@@ -7,6 +7,9 @@ import {
   refreshAdventureUiAfterFixtureMutation,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
+
+/** Engine `service_checks` suffix on the next Stealth skill_check after pack dust. */
+export const MUTED_BRASS_STEALTH_ADVANTAGE_PATTERN = /Muted brass dust\s*[—–-]\s*advantage/i;
 import { playStreamResponse, waitForAdventureComposerReady, waitForCharacterInventoryIdle } from './telegram.ts';
 
 export function countInventoryItem(inventory: string[] | undefined, label: string): number {
@@ -226,6 +229,79 @@ export async function useMutedBrassDustFromPackUi(
   }, { timeout: 45_000 }).toBe(true);
   const after = await fetchCharacterState(request, token, characterId);
   expect(countInventoryItem(after.inventory, 'Muted brass dust')).toBe(0);
+}
+
+/** Chapter graph → Bandit Camp (handles Forgotten Crypt via river leg). */
+export async function travelGraphToBanditCamp(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const start = await fetchCharacterState(request, token, characterId);
+  const startLoc = start.location ?? '';
+  if (/Bandit Camp|Tábor banditů/i.test(startLoc)) {
+    return;
+  }
+  if (/Forgotten Crypt|Zapomenut/i.test(startLoc)) {
+    await travelToLocation(request, token, characterId, 'The Underground River');
+  }
+  const mid = await fetchCharacterState(request, token, characterId);
+  const midLoc = mid.location ?? '';
+  if (!/Bandit Camp|Tábor banditů/i.test(midLoc)) {
+    if (!/Sunken Corridor|Potopen/i.test(midLoc)) {
+      await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+    }
+    await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+    await travelToLocation(request, token, characterId, 'The Goblin Market');
+    await travelToLocation(request, token, characterId, 'The Bandit Camp');
+  }
+}
+
+/**
+ * After pack dust (`muted_brass_stealth_ready`), Bandit stealth must show engine advantage
+ * text in journal/API and consume the ready flag (success or failure).
+ */
+export async function proveMutedBrassStealthAdvantageAtBanditCamp(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const primed = await fetchCharacterState(request, token, characterId);
+  expect(primed.quest_flags?.muted_brass_stealth_ready).toBeTruthy();
+
+  await travelGraphToBanditCamp(request, token, characterId);
+  await postGameAction(request, token, characterId, 'sneak past the bandit sentries');
+
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId);
+    return !snap.quest_flags?.muted_brass_stealth_ready;
+  }, { timeout: 45_000 }).toBe(true);
+
+  const events = await fetchCharacterEvents(request, token, characterId, 32);
+  const journalText = events.map(row => `${row.action ?? ''} ${row.result ?? ''}`).join('\n');
+  expect(journalText).toMatch(/Stealth check:/i);
+  expect(journalText).toMatch(MUTED_BRASS_STEALTH_ADVANTAGE_PATTERN);
+
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Bandit Camp|Tábor banditů/i,
+  });
+  await waitForAdventureComposerReady(page);
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  const adventureTab = nav.getByRole('button', { name: /^Adventure$|^Dobrodružství$/i });
+  if (await adventureTab.isVisible().catch(() => false)) {
+    await adventureTab.click();
+  }
+  const journal = page.getByRole('log', { name: /Adventure journal|Dobrodružný deník/i });
+  await expect(journal).toBeVisible({ timeout: 30_000 });
+  const sneakArticle = journal.locator('article').filter({
+    has: page.getByRole('separator', { name: /sneak past the bandit sentries/i }),
+  }).last();
+  const rollsFold = sneakArticle.locator('details.journal-mechanics-fold');
+  await expect(rollsFold.locator('summary')).toContainText(/Rolls and outcomes|Hody a výsledky/i);
+  await rollsFold.locator('summary').click();
+  await expect(sneakArticle).toContainText(MUTED_BRASS_STEALTH_ADVANTAGE_PATTERN, { timeout: 15_000 });
+  await expect(sneakArticle).toContainText(/Stealth check:/i);
 }
 
 type EchoAftermathPath = 'bind' | 'silence';

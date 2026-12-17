@@ -6,11 +6,13 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
+  travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 import {
   assertEchoWardAftermathVisible,
   assertMutedBrassDustInInventoryUi,
   useMutedBrassDustFromPackUi,
+  proveMutedBrassStealthAdvantageAtBanditCamp,
   clickSuggestedChip,
   castGuidanceForEchoRite,
   countInventoryItem,
@@ -18,7 +20,6 @@ import {
   silenceEchoWardEraseMemory,
   studyEchoWardWithDetectMagic,
   travelEchoWardGraphToCrypt,
-  travelEchoWardGraphToShrine,
 } from './echo-ward-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -30,7 +31,7 @@ import {
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
 test('Echo Ward: accept → crypt → silence → muted brass dust in pack', async ({ page, request }, testInfo) => {
-  test.setTimeout(420_000);
+  test.setTimeout(480_000);
   const telegramId = E2E_TELEGRAM_ID.echoWardSilence + testInfo.workerIndex;
   let token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
 
@@ -100,7 +101,9 @@ test('Echo Ward: accept → crypt → silence → muted brass dust in pack', asy
 
   await assertMutedBrassDustInInventoryUi(page);
   await useMutedBrassDustFromPackUi(page, request, token, characterId!);
+  await proveMutedBrassStealthAdvantageAtBanditCamp(page, request, token, characterId!);
 
-  await travelEchoWardGraphToShrine(request, token, characterId);
+  await travelToLocation(request, token, characterId!, 'The Goblin Market');
+  await travelToLocation(request, token, characterId!, 'The Shrine of the Forgotten');
   await assertEchoWardAftermathVisible(request, token, characterId, 'silence');
 });
