@@ -3,7 +3,7 @@
  * then Mini App Green Hand spine through river scavengers and Echo Ward offer.
  *
  * Mirrors pytest `run_green_hand_quiet_spine_from_shrine`, `finish_river_scavengers_natural`,
- * and `run_green_hand_coda_and_echo_offer` on rogue seed 2.
+ * `run_green_hand_coda_and_echo_offer`, and rogue crypt bind on seed 2.
  */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -13,8 +13,12 @@ import {
   resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  bindEchoWardPreserveWarning,
   clickSuggestedChip,
+  countInventoryItem,
+  disarmEchoGlyphTrap,
   pinNextE2eSkillSuccess,
+  travelEchoWardGraphToCrypt,
 } from './echo-ward-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -48,11 +52,11 @@ async function travelToGoblinMarket(page: Page) {
   }, { timeout: 90_000 }).toMatch(/Goblin Market|Gobliní/i);
 }
 
-test('Ch1 natural closure: UI Green Hand through Echo Ward offer (no post-coda seed)', async ({
+test('Ch1 natural closure: UI GH spine → Echo accept → crypt bind (no post-coda seed)', async ({
   page,
   request,
 }, testInfo) => {
-  test.setTimeout(540_000);
+  test.setTimeout(660_000);
   const telegramId = E2E_TELEGRAM_ID.campaignCh1Entry + testInfo.workerIndex;
   let token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
 
@@ -306,10 +310,36 @@ test('Ch1 natural closure: UI Green Hand through Echo Ward offer (no post-coda s
     return Boolean(s.quest_flags?.echo_ward_quest_accepted);
   }, { timeout: 90_000 }).toBe(true);
 
+  await travelEchoWardGraphToCrypt(page, request, token, characterId);
+
+  const streamRest = playStreamResponse(page);
+  await page.getByRole('textbox').fill('take a short rest');
+  await page.getByRole('textbox').press('Enter');
+  await streamRest;
+  await waitForAdventureComposerReady(page);
+
+  const studyById = page.locator('button.suggested-chip[data-interaction-id="crypt.study_echo_ward"]');
+  if (await studyById.first().isVisible().catch(() => false)) {
+    await pinNextE2eSkillSuccess(request, token, characterId);
+    await clickSuggestedChip(page, /Study the Echo Ward|study the Echo/i);
+    await expect.poll(async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.echo_ward_studied || s.quest_flags?.echo_ward_study_failed);
+    }, { timeout: 90_000 }).toBe(true);
+  }
+
+  await resolveAbilityChoiceIfPresent(page);
+  await disarmEchoGlyphTrap(page, request, token, characterId);
+  await bindEchoWardPreserveWarning(page, request, token, characterId);
+
   const done = await fetchCharacterState(request, token, characterId);
   expect(done.quest_flags?.chapter_one_complete).toBeTruthy();
   expect(done.quest_flags?.e2e_natural_chapter_closure).toBeTruthy();
   expect(done.quest_flags?.green_hand_campaign_complete).toBeTruthy();
   expect(done.quest_flags?.echo_ward_quest_offered).toBeTruthy();
   expect(done.quest_flags?.echo_ward_quest_accepted).toBeTruthy();
+  expect(done.quest_flags?.echo_ward_bound || done.quest_flags?.echo_ward_complete).toBeTruthy();
+  expect(done.quest_flags?.echo_ward_trap_triggered).toBeFalsy();
+  expect(countInventoryItem(done.inventory, 'Echo warning charm')).toBeGreaterThanOrEqual(1);
+  expect(done.location ?? '').toMatch(/Forgotten Crypt|Zapomenut/i);
 });

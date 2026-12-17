@@ -236,6 +236,7 @@ export async function bindEchoWardPreserveWarning(
   while (Date.now() < deadline) {
     const s = await fetchCharacterState(request, token, characterId);
     if (s.quest_flags?.echo_ward_complete || s.quest_flags?.echo_ward_bound) return;
+    await pinNextE2eSkillSuccess(request, token, characterId);
     const bindChip = page.locator('button.suggested-chip').filter({
       hasText: /Bind the echo|bind the Echo|svázat ozvěnu|preserve.*warning/i,
     });
@@ -251,7 +252,7 @@ export async function bindEchoWardPreserveWarning(
     await new Promise(r => setTimeout(r, 400));
   }
   const final = await fetchCharacterState(request, token, characterId);
-  expect(final.quest_flags?.echo_ward_complete).toBeTruthy();
+  expect(final.quest_flags?.echo_ward_complete || final.quest_flags?.echo_ward_bound).toBeTruthy();
 }
 
 export async function silenceEchoWardEraseMemory(

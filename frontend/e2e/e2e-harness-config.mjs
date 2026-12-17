@@ -107,7 +107,7 @@ export const DEDICATED_SPECS = {
   echoShardWardenAdvantage: 'e2e/echo-shard-warden-advantage.spec.ts',
   /** Green Hand post-coda: Soft Ledger → North Brass Yard hush via UI chips. */
   greenHandAdventure: 'e2e/green-hand-adventure-ui.spec.ts',
-  /** Ch1 natural closure hook → UI Green Hand through Echo Ward offer. */
+  /** Ch1 natural closure hook → UI GH spine → Echo accept → crypt bind. */
   campaignCh1Entry: 'e2e/campaign-ch1-entry-ui.spec.ts',
   /** Echo Ward campaign: accept → crypt → Detect Magic → bind → inventory. */
   echoWardCampaign: 'e2e/echo-ward-campaign-ui.spec.ts',
@@ -248,7 +248,7 @@ export const PHASE_TIMEOUT_MS = {
     600_000,
   [DEDICATED_SPECS.echoShardWardenAdvantage]: CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS,
   [DEDICATED_SPECS.greenHandAdventure]: 600_000,
-  [DEDICATED_SPECS.campaignCh1Entry]: 540_000,
+  [DEDICATED_SPECS.campaignCh1Entry]: 660_000,
   [DEDICATED_SPECS.echoWardCampaign]: 360_000,
   [DEDICATED_SPECS.echoCharmConsequence]: 360_000,
   [DEDICATED_SPECS.echoFightConsequence]: 180_000,
