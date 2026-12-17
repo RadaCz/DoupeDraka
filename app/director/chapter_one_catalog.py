@@ -3181,6 +3181,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
     else:
         out.append(_survey_ix(loc))
 
+    from .green_hand_catalog import echo_residue_scene_interactions
+
+    out.extend(echo_residue_scene_interactions(character))
     return _finalize_location_interactions(out, character)
 
 

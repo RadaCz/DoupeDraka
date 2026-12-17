@@ -760,3 +760,76 @@ def landing_interactions(
     )
     out.append(survey_ix(LANDING, exhausted=bool(flags.get(FLAG_LANDING_SURVEYED))))
     return out
+
+
+def echo_residue_scene_interactions(character: CharacterState) -> list[dict[str, Any]]:
+    """Echo Ward reward items and pilgrim hush — not tied to a single quest beat."""
+    if character.in_combat:
+        return []
+    from app.engine.echo_ward import (
+        FLAG_CHARM_SPENT,
+        FLAG_PILGRIM_HUSH_USED,
+        FLAG_SHRINE_CHARM_BLESSING,
+        ITEM_MUTED_DUST,
+        ITEM_WARNING_CHARM,
+        SHRINE as ECHO_SHRINE,
+    )
+
+    flags = character.quest_flags
+    inv_folded = {str(item).casefold() for item in (character.inventory or [])}
+    out: list[dict[str, Any]] = []
+
+    if (
+        character.location == ECHO_SHRINE
+        and ITEM_WARNING_CHARM.casefold() in inv_folded
+        and not flags.get(FLAG_CHARM_SPENT)
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.present_echo_warning_charm",
+                label="Present the Echo warning charm to Caldus",
+                category="manipulate",
+                suggested_action_text="present the Echo warning charm",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "use_item"},
+                outcomes_summary=(
+                    "Pilgrim blessing on your next Wisdom save; Caldus teaches the Soft Ledger hush-sign."
+                ),
+            )
+        )
+
+    if (
+        character.location == SOFT_LEDGER
+        and flags.get(FLAG_SHRINE_CHARM_BLESSING)
+        and not flags.get(FLAG_PILGRIM_HUSH_USED)
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="soft_ledger.pilgrim_hush",
+                label="Give the pilgrim hush-sign at the ledger",
+                category="talk",
+                suggested_action_text="ask about the pilgrim hush",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_SHRINE_CHARM_BLESSING],
+                    "quest_flags_absent": [FLAG_PILGRIM_HUSH_USED],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Mara knows the side door; Soft Ledger chalk crossing without heat.",
+            )
+        )
+
+    if ITEM_MUTED_DUST.casefold() in inv_folded:
+        out.append(
+            interaction_to_dict(
+                interaction_id="echo.use_muted_brass_dust",
+                label="Use muted brass dust",
+                category="manipulate",
+                suggested_action_text="use muted brass dust",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "use_item"},
+                outcomes_summary="Stealth advantage on your next hide or sneak — one quiet crossing.",
+            )
+        )
+
+    return out

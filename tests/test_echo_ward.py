@@ -217,6 +217,29 @@ def test_muted_dust_use_grants_stealth_ready():
     assert ITEM_MUTED_DUST not in hero.inventory
 
 
+def test_echo_residue_chips_surface_in_scene_package():
+    from app.engine.green_hand_arc import SHRINE, SOFT_LEDGER
+
+    game = GameEngine(random.Random(9))
+    hero = _echo_hero(game)
+    hero.location = SHRINE
+    hero.inventory = list(hero.inventory or []) + [ITEM_WARNING_CHARM]
+    pkg = build_scene_package(hero)
+    ids = {i["interaction_id"] for i in pkg["interactions"]}
+    assert "shrine.present_echo_warning_charm" in ids
+
+    hero.quest_flags["echo_charm_shrine_blessing"] = True
+    hero.location = SOFT_LEDGER
+    pkg2 = build_scene_package(hero)
+    ids2 = {i["interaction_id"] for i in pkg2["interactions"]}
+    assert "soft_ledger.pilgrim_hush" in ids2
+
+    hero.inventory = list(hero.inventory or []) + [ITEM_MUTED_DUST]
+    pkg3 = build_scene_package(hero)
+    ids3 = {i["interaction_id"] for i in pkg3["interactions"]}
+    assert "echo.use_muted_brass_dust" in ids3
+
+
 def test_begin_story_combat_rolls_initiative():
     from app.engine.models import RollResult
 
