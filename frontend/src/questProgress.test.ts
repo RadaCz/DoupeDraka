@@ -19,17 +19,25 @@ describe('chapterOneQuestProgress', () => {
     const { next, steps } = chapterOneQuestProgress({ chapter_one_complete: true });
     expect(next?.id).toBe('caldus_warden_victory_reported');
     expect(next?.label).toMatch(/Tell Caldus/i);
+    const chapterCoreDone = steps.filter(
+      step => !step.id.startsWith('green_hand_')
+        && !step.id.startsWith('broken_moon_')
+        && !step.id.startsWith('river_brass_')
+        && !step.id.startsWith('echo_ward_'),
+    );
     expect(
-      steps.filter(step => step.id !== 'caldus_warden_victory_reported').every(step => step.status === 'done'),
+      chapterCoreDone
+        .filter(step => step.id !== 'caldus_warden_victory_reported')
+        .every(step => step.status === 'done'),
     ).toBe(true);
   });
 
-  it('closes the arc after reporting the Warden fall to Caldus', () => {
+  it('opens the Green Hand quest after reporting the Warden fall to Caldus', () => {
     const { next } = chapterOneQuestProgress({
       chapter_one_complete: true,
       caldus_warden_victory_reported: true,
     });
-    expect(next).toBeNull();
+    expect(next?.id).toBe('green_hand_quest_accepted');
   });
 });
 

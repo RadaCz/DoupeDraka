@@ -551,6 +551,7 @@ SIDE_QUESTS: tuple[SideQuestPublic, ...] = (
 
 
 def quest_catalog() -> dict:
+    spine_steps = CHAPTER_ONE.steps + CONTINUATION_STEPS
     return {
         "campaigns": [
             {
@@ -559,7 +560,7 @@ def quest_catalog() -> dict:
                 "category": CHAPTER_ONE.category,
                 "steps": [
                     {"id": s.id, "label": s.label, "hint": s.hint, "location": s.location}
-                    for s in CHAPTER_ONE.steps
+                    for s in spine_steps
                 ],
             }
         ],
@@ -756,7 +757,9 @@ def main_quest_step_id(flags: dict[str, bool]) -> str | None:
 
 
 def completed_chapter_one_step_ids(flags: dict[str, bool]) -> list[str]:
-    return [step.id for step in CHAPTER_ONE_STEPS if quest_step_is_complete(step.id, flags)]
+    """Completed main-spine steps (Chapter One + Green Hand + Echo Ward) for Quest UI."""
+    spine = CHAPTER_ONE_STEPS + CONTINUATION_STEPS
+    return [step.id for step in spine if quest_step_is_complete(step.id, flags)]
 
 
 def resolve_main_quest_step(

@@ -10,6 +10,7 @@ import pytest
 from app.director.chapter_one_catalog import build_quest_context
 from app.engine.quests import (
     CHAPTER_ONE_STEPS,
+    CONTINUATION_STEPS,
     completed_chapter_one_step_ids,
     main_quest_step_id,
     quest_catalog,
@@ -25,7 +26,8 @@ def test_frontend_chapter_one_quest_steps_match_catalog():
     payload = json.loads(FE_STEPS_JSON.read_text(encoding="utf-8"))
     catalog_steps = quest_catalog()["campaigns"][0]["steps"]
     assert payload == catalog_steps
-    assert [row["id"] for row in payload] == [step.id for step in CHAPTER_ONE_STEPS]
+    spine = CHAPTER_ONE_STEPS + CONTINUATION_STEPS
+    assert [row["id"] for row in payload] == [step.id for step in spine]
 
 
 @pytest.mark.parametrize(
@@ -222,7 +224,8 @@ def test_main_quest_step_id_matches_quest_context(flags, expected_next):
     ctx = build_quest_context(_flags_hero(flags))
     assert ctx["main_quest_step_id"] == expected_next
     if expected_next is None:
-        assert ctx["completed_step_ids"] == [step.id for step in CHAPTER_ONE_STEPS]
+        spine = CHAPTER_ONE_STEPS + CONTINUATION_STEPS
+        assert ctx["completed_step_ids"] == [step.id for step in spine]
     elif expected_next in {step.id for step in CHAPTER_ONE_STEPS}:
         assert expected_next not in ctx["completed_step_ids"]
     else:
@@ -246,7 +249,7 @@ def test_completed_step_ids_align_with_open_step(flags):
     flags = dict(flags)
     completed = set(completed_chapter_one_step_ids(flags))
     open_id = main_quest_step_id(flags)
-    for step in CHAPTER_ONE_STEPS:
+    for step in CHAPTER_ONE_STEPS + CONTINUATION_STEPS:
         if step.id == open_id:
             assert step.id not in completed
             assert quest_step_is_open(step.id, flags)
