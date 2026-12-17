@@ -56,7 +56,11 @@ def test_deploy_git_sha_reads_platform_env(monkeypatch, env_key, env_value):
     assert deploy_git_sha() == env_value
 
 
-def test_health_includes_git_sha_null_when_unset(setup_db):
+def test_health_includes_git_sha_null_when_unset(setup_db, monkeypatch):
+    from app.deploy_metadata import _ENV_KEYS
+
+    for key in _ENV_KEYS:
+        monkeypatch.delenv(key, raising=False)
     response = client.get("/health")
     assert response.status_code == 200
     body = response.json()
