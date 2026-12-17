@@ -161,8 +161,11 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect(state.in_combat, 'Crypt shadow fight should still be active for Second Wind').toBe(true);
   const hpBeforeSecondWind = state.hp ?? 0;
   expect(hpBeforeSecondWind).toBeGreaterThan(0);
-  expect(state.abilities?.strength).toBe(13);
-  expect(state.ability_drain?.strength).toBe(3);
+  // Shadow Strength Drain is 1d4 — assert drain landed, not a single frozen roll.
+  const drain = state.ability_drain?.strength ?? 0;
+  expect(drain).toBeGreaterThanOrEqual(1);
+  expect(drain).toBeLessThanOrEqual(4);
+  expect(state.abilities?.strength).toBe(16 - drain);
   expect((state.combatant?.hp ?? 0)).toBeGreaterThan(0);
   expect(state.second_wind_available).toBe(true);
   await expect(hero).toContainText(new RegExp(`${hpBeforeSecondWind}/${maxHp}`));
@@ -181,8 +184,8 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
     expect(state.hp).toBeGreaterThanOrEqual(hpBeforeSecondWind);
   }
   expect(state.max_hp).toBe(12);
-  expect(state.abilities?.strength).toBe(13);
-  expect(state.ability_drain?.strength).toBe(3);
+  expect(state.ability_drain?.strength).toBe(drain);
+  expect(state.abilities?.strength).toBe(16 - drain);
   expect(state.second_wind_available).toBe(false);
   expect(state.in_combat).toBe(true);
   expect((state.combatant?.hp ?? 0)).toBeGreaterThan(0);
@@ -203,8 +206,8 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect(told.quest_flags?.crypt_relic_claimed).toBeFalsy();
   expect(told.in_combat).toBe(true);
   expect(told.hp).toBeGreaterThan(hpBeforeSecondWind);
-  expect(told.abilities?.strength).toBe(13);
-  expect(told.ability_drain?.strength).toBe(3);
+  expect(told.ability_drain?.strength).toBe(drain);
+  expect(told.abilities?.strength).toBe(16 - drain);
   expect(told.second_wind_available).toBe(false);
   expect((told.combatant?.hp ?? 0)).toBeGreaterThan(0);
   await expect(page.getByRole('group', { name: /your hero|tvůj hrdina/i })).toContainText(
