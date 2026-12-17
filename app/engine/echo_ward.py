@@ -22,6 +22,8 @@ from .story_beat_common import (
     StoryCombatHook,
     begin_story_combat,
     fold_action,
+    is_disarm_inquiry,
+    is_investigation_inquiry,
     is_situation_inquiry,
     one_shot_skill_check,
     register_story_combat_hook,
@@ -258,6 +260,18 @@ def try_study_echo_ward(engine: GameEngine, character: CharacterState, action: s
         return None
 
     subjects = ("echo", "ward", "glyph", "haunt", "brass")
+    if is_investigation_inquiry(folded, subjects=subjects) and not _wants_detect_magic(folded):
+        return TurnResult(
+            action,
+            [
+                f"The brass-fed haunt cloaks its glyph in memory — a real study attempt is "
+                f"Investigation or Arcana DC {STUDY_DC} (proficient −1). "
+                "Cast Detect Magic if you know it, name studying the ward when you mean it, "
+                "or probe the trap next."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
     if is_situation_inquiry(folded, subjects=subjects) and not _wants_detect_magic(folded):
         return TurnResult(
             action,
@@ -320,6 +334,23 @@ def try_disarm_echo_trap(engine: GameEngine, character: CharacterState, action: 
         return None
 
     subjects = ("trap", "glyph", "ward", "echo", "floor")
+    if is_disarm_inquiry(folded, subjects=subjects):
+        dc = DISARM_DC
+        if flags.get(FLAG_STUDIED):
+            dc -= 2
+        studied_note = (
+            " Studying the ward already shaved the DC." if flags.get(FLAG_STUDIED) else ""
+        )
+        return TurnResult(
+            action,
+            [
+                f"The pressure glyph arms the crypt floor — a real disarm attempt is DC {dc} "
+                f"(thieves' tools −2, Mage Hand Dexterity with advantage).{studied_note} "
+                "Name disarming the trap when you mean it, or bind/silence once it is safe."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
     if is_situation_inquiry(folded, subjects=subjects):
         studied = (
             "The pressure glyph sits mid-floor — studied lines show where a pick or Mage Hand can lift the plate."

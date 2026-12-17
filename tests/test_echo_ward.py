@@ -139,6 +139,34 @@ def test_inquiry_does_not_study_or_disarm():
     assert not rolled
 
 
+def test_inquire_study_echo_does_not_roll_skill():
+    game = GameEngine(random.Random(81))
+    hero = _echo_hero(game)
+
+    def capture(*_a, **_k):
+        raise AssertionError("inquire must not roll Investigation or Arcana")
+
+    game.skill_check = capture
+    result, _ = game.resolve_action(hero, "can I investigate the Echo Ward glyphs", None)
+    assert not result.state_changed
+    assert not hero.quest_flags.get(FLAG_STUDIED)
+    assert "DC 13" in " ".join(result.events)
+
+
+def test_inquire_disarm_trap_does_not_roll_skill():
+    game = GameEngine(random.Random(82))
+    hero = _echo_hero(game)
+
+    def capture(*_a, **_k):
+        raise AssertionError("inquire must not roll disarm check")
+
+    game.skill_check = capture
+    result, _ = game.resolve_action(hero, "how can I disarm the glyph trap", None)
+    assert not result.state_changed
+    assert not hero.quest_flags.get("echo_ward_trap_disarmed")
+    assert "DC 14" in " ".join(result.events)
+
+
 def test_open_intent_inquiry_does_not_rewrite_to_disarm():
     game = GameEngine(random.Random(9))
     hero = _echo_hero(game, "wizard")
