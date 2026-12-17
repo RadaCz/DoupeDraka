@@ -1,0 +1,144 @@
+import { expect } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
+import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
+import { playStreamResponse, waitForAdventureComposerReady, waitForCharacterInventoryIdle } from './telegram.ts';
+
+export function countInventoryItem(inventory: string[] | undefined, label: string): number {
+  const needle = label.toLowerCase();
+  return (inventory ?? []).filter(item => item.toLowerCase() === needle).length;
+}
+
+export async function dismissExploreTipIfPresent(page: Page) {
+  const tip = page.getByRole('button', { name: /Got it|Rozumím|Rozumim/i });
+  if (await tip.isVisible().catch(() => false)) {
+    await tip.click();
+  }
+}
+
+export async function clickSuggestedChip(page: Page, pattern: RegExp) {
+  await waitForAdventureComposerReady(page);
+  await dismissExploreTipIfPresent(page);
+  const chip = page.locator('button.suggested-chip').filter({ hasText: pattern });
+  await expect(chip.first()).toBeVisible({ timeout: 45_000 });
+  const stream = playStreamResponse(page);
+  await chip.first().click();
+  await stream;
+  await waitForAdventureComposerReady(page);
+}
+
+/** Shrine accepted → corridor → river → Forgotten Crypt via scene-package chips. */
+export async function travelEchoWardGraphToCrypt(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await clickSuggestedChip(page, /Set out for the Echo Ward|Echo Ward.*corridor|corridor.*Echo Ward/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
+
+  await clickSuggestedChip(page, /Take the river route toward the Echo Ward|river route.*Echo/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Underground River|Podzem/i);
+
+  await clickSuggestedChip(page, /Cross to the Forgotten Crypt|Forgotten Crypt/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Forgotten Crypt|Zapomenut/i);
+  await waitForAdventureComposerReady(page);
+}
+
+export async function studyEchoWardWithDetectMagic(page: Page) {
+  const detectChip = page.locator('button.suggested-chip').filter({
+    hasText: /Detect Magic|Odhal.*magi|study the Echo|prostuduj.*Echo/i,
+  });
+  if (await detectChip.first().isVisible().catch(() => false)) {
+    await clickSuggestedChip(page, /Detect Magic|Odhal.*magi|study the Echo|prostuduj.*Echo/i);
+  } else {
+    const streamCast = playStreamResponse(page);
+    await page.getByRole('textbox').fill('cast Detect Magic');
+    await page.getByRole('textbox').press('Enter');
+    await streamCast;
+    await waitForAdventureComposerReady(page);
+  }
+}
+
+/** Mage Hand disarm first (advantage), then generic disarm chip / composer retries. */
+export async function disarmEchoGlyphTrap(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const s = await fetchCharacterState(request, token, characterId);
+    if (s.quest_flags?.echo_ward_trap_disarmed) return;
+    if (s.quest_flags?.echo_ward_trap_triggered && s.in_combat) {
+      throw new Error('Echo glyph trap triggered combat — bind-path E2E expects a clean disarm.');
+    }
+    const mageHand = page.locator('button.suggested-chip').filter({
+      hasText: /Mage Hand|Lift the glyph|kouzeln.*ruka/i,
+    });
+    const disarm = page.locator('button.suggested-chip').filter({
+      hasText: /Disarm the Echo|Disarm.*glyph|zneškodnit past/i,
+    });
+    if (await mageHand.first().isVisible().catch(() => false)) {
+      await clickSuggestedChip(page, /Mage Hand|Lift the glyph|kouzeln.*ruka/i);
+    } else if (await disarm.first().isVisible().catch(() => false)) {
+      await clickSuggestedChip(page, /Disarm the Echo|Disarm.*glyph|zneškodnit past/i);
+    } else {
+      const stream = playStreamResponse(page);
+      await page.getByRole('textbox').fill('lift the glyph trap with Mage Hand');
+      await page.getByRole('textbox').press('Enter');
+      await stream;
+      await waitForAdventureComposerReady(page);
+    }
+    await new Promise(r => setTimeout(r, 400));
+  }
+  const final = await fetchCharacterState(request, token, characterId);
+  expect(final.quest_flags?.echo_ward_trap_disarmed).toBeTruthy();
+}
+
+export async function bindEchoWardPreserveWarning(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const s = await fetchCharacterState(request, token, characterId);
+    if (s.quest_flags?.echo_ward_complete || s.quest_flags?.echo_ward_bound) return;
+    const bindChip = page.locator('button.suggested-chip').filter({
+      hasText: /Bind the echo|bind the Echo|svázat ozvěnu|preserve.*warning/i,
+    });
+    if (await bindChip.first().isVisible().catch(() => false)) {
+      await clickSuggestedChip(page, /Bind the echo|bind the Echo|svázat ozvěnu|preserve.*warning/i);
+    } else {
+      const stream = playStreamResponse(page);
+      await page.getByRole('textbox').fill('bind the Echo Ward');
+      await page.getByRole('textbox').press('Enter');
+      await stream;
+      await waitForAdventureComposerReady(page);
+    }
+    await new Promise(r => setTimeout(r, 400));
+  }
+  const final = await fetchCharacterState(request, token, characterId);
+  expect(final.quest_flags?.echo_ward_complete).toBeTruthy();
+}
+
+export async function assertEchoWarningCharmInInventoryUi(page: Page) {
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
+  await waitForCharacterInventoryIdle(page);
+  const pack = page.getByTestId('inventory-fantasy-pack');
+  await expect(pack.getByRole('button', { name: /Echo warning charm|varovný amulet|varovny amulet/i })).toBeVisible({
+    timeout: 30_000,
+  });
+}

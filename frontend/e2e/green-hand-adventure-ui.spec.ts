@@ -1,7 +1,8 @@
 /**
  * Green Hand adventure UI playpass (post–Chapter One coda seed).
  * Chips + composer: accept → Landing pay → courier → Soft Ledger → Vex hush →
- * Wharf → camp fallout → river routing → scavenger payoff → Green Hand coda → Echo accept.
+ * Wharf → camp fallout → river routing → scavenger payoff → Green Hand coda → Echo accept
+ * → scene travel to Forgotten Crypt (bind/silence: echo-ward-campaign-ui.spec.ts).
  * Reload mid-path proves persistence. Auth + read-only verify; seed only for coda entry.
  */
 import { expect, test } from '@playwright/test';
@@ -294,4 +295,22 @@ test('Green Hand: UI chips through river scavengers to Echo accept', async ({ pa
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(s.quest_flags?.echo_ward_quest_accepted);
   }, { timeout: 90_000 }).toBe(true);
+
+  await clickSuggestedChip(page, /Set out for the Echo Ward|Echo Ward.*corridor|corridor.*Echo Ward/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
+
+  await clickSuggestedChip(page, /Take the river route toward the Echo Ward|river route.*Echo/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Underground River|Podzem/i);
+
+  await clickSuggestedChip(page, /Cross to the Forgotten Crypt|Forgotten Crypt/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Forgotten Crypt|Zapomenut/i);
 });

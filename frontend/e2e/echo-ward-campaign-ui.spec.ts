@@ -1,6 +1,7 @@
 /**
  * Echo Ward campaign UI playpass (post–Green Hand close).
- * Chips + composer: accept at shrine → Forgotten Crypt → Detect Magic study.
+ * Chips + composer: accept at shrine → Forgotten Crypt → Detect Magic study →
+ * Mage Hand disarm → bind (warning charm) → inventory UI.
  * Seed only for campaign entry; actions are real Mini App posts.
  */
 import { expect, test } from '@playwright/test';
@@ -9,34 +10,24 @@ import {
   refreshAdventureUiAfterFixtureMutation,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  assertEchoWarningCharmInInventoryUi,
+  bindEchoWardPreserveWarning,
+  clickSuggestedChip,
+  countInventoryItem,
+  disarmEchoGlyphTrap,
+  studyEchoWardWithDetectMagic,
+  travelEchoWardGraphToCrypt,
+} from './echo-ward-ui-helpers.ts';
+import {
   apiTelegramToken,
   completeWizardWizardCaster,
   mockTelegramWebApp,
-  playStreamResponse,
   signedTelegramInitData,
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
-async function dismissExploreTipIfPresent(page: import('@playwright/test').Page) {
-  const tip = page.getByRole('button', { name: /Got it|Rozumím|Rozumim/i });
-  if (await tip.isVisible().catch(() => false)) {
-    await tip.click();
-  }
-}
-
-async function clickSuggestedChip(page: import('@playwright/test').Page, pattern: RegExp) {
-  await waitForAdventureComposerReady(page);
-  await dismissExploreTipIfPresent(page);
-  const chip = page.locator('button.suggested-chip').filter({ hasText: pattern });
-  await expect(chip.first()).toBeVisible({ timeout: 45_000 });
-  const stream = playStreamResponse(page);
-  await chip.first().click();
-  await stream;
-  await waitForAdventureComposerReady(page);
-}
-
-test('Echo Ward: accept → crypt → Detect Magic study via UI', async ({ page, request }, testInfo) => {
+test('Echo Ward: accept → crypt → Detect Magic → bind → charm in pack', async ({ page, request }, testInfo) => {
   test.setTimeout(420_000);
   const telegramId = E2E_TELEGRAM_ID.echoWardCampaign + testInfo.workerIndex;
   let token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
@@ -70,43 +61,20 @@ test('Echo Ward: accept → crypt → Detect Magic study via UI', async ({ page,
     return Boolean(s.quest_flags?.echo_ward_quest_accepted);
   }, { timeout: 90_000 }).toBe(true);
 
-  // Echo Ward graph hops via scene-package chips (shrine → corridor → river → crypt).
-  await clickSuggestedChip(page, /Set out for the Echo Ward|Echo Ward.*corridor|corridor.*Echo Ward/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return s.location ?? '';
-  }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
+  await travelEchoWardGraphToCrypt(page, request, token, characterId);
 
-  await clickSuggestedChip(page, /Take the river route toward the Echo Ward|river route.*Echo/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return s.location ?? '';
-  }, { timeout: 90_000 }).toMatch(/Underground River|Podzem/i);
-
-  await clickSuggestedChip(page, /Cross to the Forgotten Crypt|Forgotten Crypt/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return s.location ?? '';
-  }, { timeout: 90_000 }).toMatch(/Forgotten Crypt|Zapomenut/i);
-  await waitForAdventureComposerReady(page);
-
-  const detectChip = page.locator('button.suggested-chip').filter({
-    hasText: /Detect Magic|Odhal.*magi|study the Echo|prostuduj.*Echo/i,
-  });
-  if (await detectChip.first().isVisible().catch(() => false)) {
-    await clickSuggestedChip(page, /Detect Magic|Odhal.*magi|study the Echo|prostuduj.*Echo/i);
-  } else {
-    const streamCast = playStreamResponse(page);
-    await page.getByRole('textbox').fill('cast Detect Magic');
-    await page.getByRole('textbox').press('Enter');
-    await streamCast;
-    await waitForAdventureComposerReady(page);
-  }
-
+  await studyEchoWardWithDetectMagic(page);
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(s.quest_flags?.echo_ward_studied);
   }, { timeout: 90_000 }).toBe(true);
+
+  await disarmEchoGlyphTrap(page, request, token, characterId);
+  await bindEchoWardPreserveWarning(page, request, token, characterId);
+
+  const done = await fetchCharacterState(request, token, characterId);
+  expect(done.quest_flags?.echo_ward_bound || done.quest_flags?.echo_ward_complete).toBeTruthy();
+  expect(countInventoryItem(done.inventory, 'Echo warning charm')).toBeGreaterThanOrEqual(1);
 
   const reloadedInit = signedTelegramInitData(telegramId);
   const tokenRef = { current: token };
@@ -119,4 +87,8 @@ test('Echo Ward: accept → crypt → Detect Magic study via UI', async ({ page,
   const reloaded = await fetchCharacterState(request, token, characterId);
   expect(reloaded.quest_flags?.echo_ward_quest_accepted).toBeTruthy();
   expect(reloaded.quest_flags?.echo_ward_studied).toBeTruthy();
+  expect(reloaded.quest_flags?.echo_ward_complete).toBeTruthy();
+  expect(countInventoryItem(reloaded.inventory, 'Echo warning charm')).toBeGreaterThanOrEqual(1);
+
+  await assertEchoWarningCharmInInventoryUi(page);
 });

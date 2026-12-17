@@ -107,7 +107,7 @@ export const DEDICATED_SPECS = {
   echoShardWardenAdvantage: 'e2e/echo-shard-warden-advantage.spec.ts',
   /** Green Hand post-coda: Soft Ledger → North Brass Yard hush via UI chips. */
   greenHandAdventure: 'e2e/green-hand-adventure-ui.spec.ts',
-  /** Echo Ward campaign: accept → crypt → Detect Magic study via UI. */
+  /** Echo Ward campaign: accept → crypt → Detect Magic → bind → inventory. */
   echoWardCampaign: 'e2e/echo-ward-campaign-ui.spec.ts',
   /** Human cleric creation: Inflict Wounds instead of Healing Word, then a cellar cast. */
   clericInflictWounds: 'e2e/cleric-inflict-wounds.spec.ts',
