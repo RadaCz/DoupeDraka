@@ -15,11 +15,12 @@ describe('Overview quest pulse', () => {
     expect(active?.label).toMatch(/Tell Caldus/i);
   });
 
-  it('clears the active objective after the Caldus report', () => {
+  it('opens the Green Hand objective after the Caldus report', () => {
     const { active } = visibleQuestTimeline({
       chapter_one_complete: true,
       caldus_warden_victory_reported: true,
     });
-    expect(active).toBeNull();
+    expect(active?.id).toBe('green_hand_quest_accepted');
+    expect(active?.label).toMatch(/Green Hand/i);
   });
 });
