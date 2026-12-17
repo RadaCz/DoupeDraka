@@ -65,7 +65,8 @@ test('Echo Ward: accept → crypt → fight shadow → muted brass dust in pack'
 
   const done = await fetchCharacterState(request, token, characterId);
   expect(done.quest_flags?.echo_ward_complete).toBeTruthy();
-  expect(done.quest_flags?.echo_ward_silenced).toBeTruthy();
+  expect(done.quest_flags?.echo_ward_fought).toBeTruthy();
+  expect(done.quest_flags?.echo_ward_silenced).toBeFalsy();
   expect(done.quest_flags?.echo_ward_bound).toBeFalsy();
   expect(countInventoryItem(done.inventory, 'Muted brass dust')).toBeGreaterThanOrEqual(1);
   expect(countInventoryItem(done.inventory, 'Echo warning charm')).toBe(0);
@@ -85,5 +86,5 @@ test('Echo Ward: accept → crypt → fight shadow → muted brass dust in pack'
   await assertMutedBrassDustInInventoryUi(page);
 
   await travelEchoWardGraphToShrine(request, token, characterId);
-  await assertEchoWardAftermathVisible(request, token, characterId, 'silence');
+  await assertEchoWardAftermathVisible(request, token, characterId, 'fight');
 });

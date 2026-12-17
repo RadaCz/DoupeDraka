@@ -8,6 +8,7 @@ from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
 from app.engine.concentration import EFFECT_GUIDANCE
 from app.engine.echo_ward import (
+    FLAG_FOUGHT,
     FLAG_ACCEPTED,
     FLAG_COMPLETE,
     FLAG_FIGHT_ENGAGED,
@@ -368,6 +369,61 @@ def test_echo_ward_silence_aftermath_at_shrine_and_market():
     assert "mute" in nib_text or "muted brass" in nib_text
 
 
+def test_echo_ward_fight_aftermath_at_shrine_and_market():
+    from app.engine.green_hand_arc import MARKET, SHRINE
+
+    game = GameEngine(random.Random(23))
+    hero = _echo_hero(game, "fighter")
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 20, "natural": 18, "modifier": 2})(),
+        True,
+        "",
+    )
+    game.resolve_action(hero, "study the Echo Ward", None)
+    game.resolve_action(hero, "disarm the glyph trap", None)
+    hero.hp = 30
+    hero.max_hp = 30
+    start, monster = game.resolve_action(hero, "attack the Echo Ward", None)
+    assert monster is not None
+    monster.hp = 0
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, monster, events)
+    assert hero.quest_flags.get(FLAG_FOUGHT)
+    assert not hero.quest_flags.get("echo_ward_silenced")
+    hero.pending_ability_score_improvement = False
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags["bell_quest_complete"] = True
+
+    hero.location = SHRINE
+    pkg = build_scene_package(hero)
+    shrine_text = " ".join(pkg["description_facts"]).casefold()
+    assert "steel" in shrine_text or "blade" in shrine_text or "nick" in shrine_text
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:echo_ward_fought" in recall_ids
+
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    caldus = " ".join(talk.events).casefold()
+    assert "steel" in caldus or "gouge" in caldus or "blade" in caldus
+
+    hero.location = MARKET
+    pkg_m = build_scene_package(hero)
+    market_text = " ".join(pkg_m["description_facts"]).casefold()
+    assert "steel" in market_text or "muted brass" in market_text or "scavenger" in market_text
+    nib, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_text = " ".join(nib.events).casefold()
+    assert "steel" in nib_text or "blade" in nib_text or "muted brass" in nib_text
+
+
+def test_inquire_fight_echo_class_hint_cleric():
+    game = GameEngine(random.Random(86))
+    hero = _echo_hero(game, "cleric")
+    result, monster = game.resolve_action(hero, "can I fight the echo ward", None)
+    assert monster is None
+    joined = " ".join(result.events).casefold()
+    assert "binding" in joined or "blunt mercy" in joined
+
+
 def test_echo_ward_bind_aftermath_at_shrine_and_market():
     from app.engine.green_hand_arc import MARKET, SHRINE
 
@@ -540,7 +596,8 @@ def test_fight_echo_victory_grants_muted_dust_not_charm():
     events: list[str] = []
     game._on_monster_killed_in_combat(hero, monster, events)
     assert hero.quest_flags.get("echo_ward_complete")
-    assert hero.quest_flags.get("echo_ward_silenced")
+    assert hero.quest_flags.get(FLAG_FOUGHT)
+    assert not hero.quest_flags.get("echo_ward_silenced")
     assert not hero.quest_flags.get("echo_ward_bound")
     assert not hero.quest_flags.get(FLAG_FIGHT_ENGAGED)
     assert ITEM_MUTED_DUST in hero.inventory

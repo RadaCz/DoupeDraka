@@ -419,7 +419,7 @@ export async function proveMutedBrassStealthAdvantageAtBanditCamp(
   await expect(sneakArticle).toContainText(/Stealth check:/i);
 }
 
-type EchoAftermathPath = 'bind' | 'silence';
+type EchoAftermathPath = 'bind' | 'silence' | 'fight';
 
 type SceneContinuity = Awaited<ReturnType<typeof fetchCharacterState>> & {
   scene_package?: {
@@ -446,7 +446,11 @@ export async function assertEchoWardAftermathVisible(
   path: EchoAftermathPath,
 ) {
   const factId =
-    path === 'bind' ? 'story:hero:echo_ward_bound' : 'story:hero:echo_ward_silenced';
+    path === 'bind'
+      ? 'story:hero:echo_ward_bound'
+      : path === 'fight'
+        ? 'story:hero:echo_ward_fought'
+        : 'story:hero:echo_ward_silenced';
   const shrine = (await fetchCharacterState(request, token, characterId)) as SceneContinuity;
   const shrineFacts = (shrine.scene_package?.description_facts || []).join(' ').toLowerCase();
   expect(
@@ -454,6 +458,8 @@ export async function assertEchoWardAftermathVisible(
   ).toBeTruthy();
   if (path === 'bind') {
     expect(shrineFacts).toMatch(/bound|warning|hum/);
+  } else if (path === 'fight') {
+    expect(shrineFacts).toMatch(/steel|blade|nick|gouge|warning died/i);
   } else {
     expect(shrineFacts).toMatch(
       /went dark|missing warning|unsettles|oddly mute|warning memory is gone/i,
@@ -466,10 +472,10 @@ export async function assertEchoWardAftermathVisible(
   if (path === 'bind') {
     expect(caldusJoined).toMatch(/bound/);
     expect(caldusJoined).toMatch(/warning|hum|charm/);
+  } else if (path === 'fight') {
+    expect(caldusJoined).toMatch(/steel|gouge|blade-work|blade work/i);
   } else {
-    expect(caldusJoined).toMatch(
-      /went dark|emptier|missing warning|falls silent under steel|ended in steel|oddly mute/i,
-    );
+    expect(caldusJoined).toMatch(/went dark|emptier|missing warning|oddly mute/i);
   }
 
   await travelToLocation(request, token, characterId, 'The Goblin Market');
@@ -477,6 +483,8 @@ export async function assertEchoWardAftermathVisible(
   const marketFacts = (market.scene_package?.description_facts || []).join(' ').toLowerCase();
   if (path === 'bind') {
     expect(marketFacts).toMatch(/warning|bound|charm/);
+  } else if (path === 'fight') {
+    expect(marketFacts).toMatch(/steel|muted brass|scavenger/i);
   } else {
     expect(marketFacts).toMatch(/mute|muted brass/);
   }
@@ -486,6 +494,8 @@ export async function assertEchoWardAftermathVisible(
   const nibJoined = nibEvents.map(row => `${row.action ?? ''} ${row.result ?? ''}`).join(' ').toLowerCase();
   if (path === 'bind') {
     expect(nibJoined).toMatch(/bound|warning charm/);
+  } else if (path === 'fight') {
+    expect(nibJoined).toMatch(/steel|blade|muted brass/i);
   } else {
     expect(nibJoined).toMatch(/mute|muted brass/);
   }
