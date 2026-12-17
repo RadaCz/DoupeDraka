@@ -10,7 +10,6 @@ import re
 from typing import TYPE_CHECKING
 
 from .chapter_one_progression import grant_idempotent_story_xp
-from .encounters import build_monster, monster_template_key
 from .models import CharacterState, TurnResult
 from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
@@ -129,33 +128,26 @@ def note_wharf_known_after_vex(character: CharacterState) -> list[str]:
     ]
 
 
-def _spawn_sera(character: CharacterState, *, ambush: bool) -> tuple[object, list[str]]:
-    monster = build_monster(character.difficulty, SERA_TEMPLATE)
-    character.in_combat = True
-    character.combat_turn = "player"
-    character.combat_round = 0
-    character.exploration_cooldown = 1
-    character.quest_flags[FLAG_WHARF_FIGHT_ENGAGED] = True
-    from .class_features import mark_player_turn_start
-    from .combat_positioning import ensure_encounter_distance
+def _spawn_sera(character: CharacterState, *, ambush: bool, engine) -> tuple[object, list[str]]:
+    from .story_beat_common import begin_story_combat
 
-    mark_player_turn_start(character)
-    open_lines = ensure_encounter_distance(character, monster_template_key(monster))
     lead = (
         "Dock toughs spring from behind stacked crates — Green Hand heat made this pier a trap!"
         if ambush
         else "Sera draws a short blade. The Broken Moon Wharf becomes a fight."
     )
-    return monster, [
-        lead,
-        f"An enemy appears: {monster.name} ({monster.hp} HP).",
-        "The creature has not attacked yet. Choose your next action.",
-        *open_lines,
-    ]
+    return begin_story_combat(
+        character,
+        template=SERA_TEMPLATE,
+        engaged_flag=FLAG_WHARF_FIGHT_ENGAGED,
+        lead=lead,
+        engine=engine,
+    )
 
 
 def try_arrive_wharf_ambush(
     character: CharacterState,
+    engine=None,
 ) -> tuple[TurnResult, object | None] | None:
     if character.location != WHARF or character.in_combat:
         return None
@@ -166,9 +158,11 @@ def try_arrive_wharf_ambush(
         if not flags.get(FLAG_WHARF_ARRIVED):
             flags[FLAG_WHARF_ARRIVED] = True
         return None
+    if engine is None:
+        return None
     flags[FLAG_WHARF_ARRIVED] = True
     flags[FLAG_WHARF_AMBUSH_DONE] = True
-    monster, events = _spawn_sera(character, ambush=True)
+    monster, events = _spawn_sera(character, ambush=True, engine=engine)
     return TurnResult("arrive at The Broken Moon Wharf", events, True, costs_adventure_mana=False), monster
 
 
@@ -397,7 +391,7 @@ def try_report_wharf_to_caldus(character: CharacterState, action: str, level_up)
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
-def try_fight_sera(character: CharacterState, action: str):
+def try_fight_sera(character: CharacterState, action: str, engine):
     if character.location != WHARF or character.in_combat:
         return None
     flags = character.quest_flags
@@ -409,7 +403,7 @@ def try_fight_sera(character: CharacterState, action: str):
         folded,
     ):
         return None
-    monster, events = _spawn_sera(character, ambush=False)
+    monster, events = _spawn_sera(character, ambush=False, engine=engine)
     return TurnResult(action, events, True, costs_adventure_mana=False), monster
 
 
@@ -430,7 +424,7 @@ def try_broken_moon_wharf_arc(engine: GameEngine, character: CharacterState, act
     if buy is not None:
         return buy, monster
 
-    fight = try_fight_sera(character, action)
+    fight = try_fight_sera(character, action, engine)
     if fight is not None:
         return fight
 

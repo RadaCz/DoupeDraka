@@ -34,9 +34,50 @@ def test_natural_chapter_closure(character_class, seed):
         sync_combatant(hero, monster)
         return result
 
-    def fight():
-        for _ in range(120):
+    def fight(*, reopen: str | None = None):
+        for _ in range(220):
+            if hero.quest_flags.get('chapter_one_complete'):
+                return
+            if reopen == VAULT and hero.quest_flags.get('vault_first_descent_story_awarded'):
+                return
             if not hero.in_combat:
+                if reopen == PIT and not hero.quest_flags.get('chapter_one_complete'):
+                    # Initiative may drop the hero first — rest and climb back via open routes.
+                    if hero.location == 'The Whispering Cellar':
+                        act('travel to The Sunken Corridor')
+                        if hero.in_combat:
+                            continue
+                    if hero.location == 'The Sunken Corridor':
+                        act(f'travel to {SHRINE}')
+                        if hero.in_combat:
+                            continue
+                    if hero.location == SHRINE and hero.hp < hero.max_hp:
+                        act('long rest')
+                    if hero.location == SHRINE:
+                        act(f'travel to {VAULT}')
+                        if hero.in_combat:
+                            continue
+                    if hero.location == VAULT:
+                        act(f'travel to {PIT}')
+                        if hero.in_combat:
+                            continue
+                    if hero.location == PIT:
+                        act('attack the Bell Warden')
+                    continue
+                if reopen == VAULT and not hero.quest_flags.get('vault_first_descent_story_awarded'):
+                    if hero.location == 'The Whispering Cellar':
+                        act('travel to The Sunken Corridor')
+                        if hero.in_combat:
+                            continue
+                    if hero.location == 'The Sunken Corridor':
+                        act(f'travel to {SHRINE}')
+                        if hero.in_combat:
+                            continue
+                    if hero.location == SHRINE and hero.hp < hero.max_hp:
+                        act('long rest')
+                    if hero.location in {SHRINE, 'The Sunken Corridor'}:
+                        act(f'travel to {VAULT}')
+                    continue
                 return
             if has_pending_reaction(hero):
                 act('cast Shield' if hero.spell_slots.get(1, 0) else 'decline reaction')
@@ -47,7 +88,10 @@ def test_natural_chapter_closure(character_class, seed):
             if hero.second_wind_available and hero.hp <= hero.max_hp // 2:
                 act('second wind')
             if not hero.in_combat:
-                return
+                continue
+            if not hero.combatant:
+                act('end turn')
+                continue
             name = hero.combatant['name']
             if character_class == 'rogue' and not hero.combat_flags.get('bonus_action_used'):
                 act('hide')
@@ -59,7 +103,9 @@ def test_natural_chapter_closure(character_class, seed):
                 if hero.in_combat and not has_pending_reaction(hero):
                     act('end turn')
             else:
+                # Advances into melee reach before the attack (same path as UI combat chips).
                 resolve_combat_action_for_simulation(game, hero, 'attack ' + name)
+                sync_combatant(hero, monster_from_hero(hero))
         pytest.fail('Combat did not settle')
 
     def reload():
@@ -82,7 +128,11 @@ def test_natural_chapter_closure(character_class, seed):
     ):
         act(action)
         if hero.in_combat:
-            fight()
+            fight(reopen=VAULT if action == f'travel to {VAULT}' else None)
+    if not hero.quest_flags.get('vault_first_descent_story_awarded'):
+        act(f'travel to {VAULT}')
+        if hero.in_combat:
+            fight(reopen=VAULT)
     assert hero.location == VAULT and hero.level >= 3
     assert hero.quest_flags['vault_first_descent_story_awarded']
     assert hero.quest_flags['bell_quest_complete']
@@ -92,9 +142,13 @@ def test_natural_chapter_closure(character_class, seed):
     if character_class != 'fighter':
         for action in (f'travel to {PIT}', 'inspect the toll carving on the wall', f'travel to {VAULT}', f'travel to {SHRINE}', "ask Caldus about the Warden's tolls"):
             act(action)
+            if hero.in_combat:
+                fight()
         assert hero.quest_flags['pit_toll_carving_studied']
     for action in (f'travel to {SHRINE}', 'long rest', f'travel to {VAULT}'):
         act(action)
+        if hero.in_combat:
+            fight()
     if character_class == 'wizard':
         act('cast Mage Armor')
     if character_class == 'cleric':
@@ -102,7 +156,7 @@ def test_natural_chapter_closure(character_class, seed):
     act(f'travel to {PIT}')
     assert hero.location == PIT
     act('attack the Bell Warden')
-    fight()
+    fight(reopen=PIT)
     assert hero.quest_flags['chapter_one_complete']
     resolve_pending_ability_choice_for_test(game, hero)
     for action in (f'travel to {VAULT}', f'travel to {SHRINE}', 'talk to Caldus about the Bell Warden'):

@@ -9,7 +9,6 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from .encounters import build_monster, monster_template_key
 from .models import CharacterState, TurnResult
 from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
@@ -318,7 +317,7 @@ def try_inquire_or_pay_green_hand_toll(
 
 
 def try_fight_green_hand_toll(
-    character: CharacterState, action: str
+    character: CharacterState, action: str, engine
 ) -> tuple[TurnResult, object | None] | None:
     if character.location != LANDING or character.in_combat:
         return None
@@ -334,25 +333,15 @@ def try_fight_green_hand_toll(
     ):
         return None
 
-    flags = character.quest_flags
-    # Engaged only — victory flag stays unset until the hired blade falls.
-    flags[FLAG_TOLL_FIGHT_ENGAGED] = True
-    monster = build_monster(character.difficulty, TOLL_BLADE_TEMPLATE)
-    character.in_combat = True
-    character.combat_turn = "player"
-    character.combat_round = 0
-    character.exploration_cooldown = 1
-    from .class_features import mark_player_turn_start
-    from .combat_positioning import ensure_encounter_distance
+    from .story_beat_common import begin_story_combat
 
-    mark_player_turn_start(character)
-    open_lines = ensure_encounter_distance(character, monster_template_key(monster))
-    events = [
-        "You cut for the toll rope — Rell's hired blade steps in!",
-        f"An enemy appears: {monster.name} ({monster.hp} HP).",
-        "The creature has not attacked yet. Choose your next action.",
-        *open_lines,
-    ]
+    monster, events = begin_story_combat(
+        character,
+        template=TOLL_BLADE_TEMPLATE,
+        engaged_flag=FLAG_TOLL_FIGHT_ENGAGED,
+        lead="You cut for the toll rope — Rell's hired blade steps in!",
+        engine=engine,
+    )
     return (
         TurnResult(action, events, True, costs_adventure_mana=False),
         monster,
@@ -594,7 +583,7 @@ def try_green_hand_arc(
     if pay is not None:
         return pay, monster
 
-    fight = try_fight_green_hand_toll(character, action)
+    fight = try_fight_green_hand_toll(character, action, engine)
     if fight is not None:
         return fight
 

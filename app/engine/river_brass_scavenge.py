@@ -10,7 +10,6 @@ import re
 from typing import TYPE_CHECKING
 
 from .chapter_one_progression import grant_idempotent_story_xp
-from .encounters import build_monster, monster_template_key
 from .models import CharacterState, TurnResult
 from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
@@ -105,41 +104,36 @@ def note_river_brass_after_camp(character: CharacterState) -> list[str]:
     ]
 
 
-def _spawn_scavenger(character: CharacterState, *, ambush: bool) -> tuple[object, list[str]]:
-    monster = build_monster(character.difficulty, SCAVENGER_TEMPLATE)
-    character.in_combat = True
-    character.combat_turn = "player"
-    character.combat_round = 0
-    character.exploration_cooldown = 1
-    character.quest_flags[FLAG_RIVER_FIGHT_ENGAGED] = True
-    from .class_features import mark_player_turn_start
-    from .combat_positioning import ensure_encounter_distance
+def _spawn_scavenger(character: CharacterState, *, ambush: bool, engine) -> tuple[object, list[str]]:
+    from .story_beat_common import begin_story_combat
 
-    mark_player_turn_start(character)
-    open_lines = ensure_encounter_distance(character, monster_template_key(monster))
     lead = (
         "Kobold scavengers spring from the black water — Green Hand steel made this silt a trap!"
         if ambush
         else "Kobold scavengers hiss and draw rusted shivs over a half-sunk brass crate."
     )
-    return monster, [
-        lead,
-        f"An enemy appears: {monster.name} ({monster.hp} HP).",
-        "The creature has not attacked yet. Choose your next action.",
-        *open_lines,
-    ]
+    return begin_story_combat(
+        character,
+        template=SCAVENGER_TEMPLATE,
+        engaged_flag=FLAG_RIVER_FIGHT_ENGAGED,
+        lead=lead,
+        engine=engine,
+    )
 
 
 def try_arrive_river_ambush(
     character: CharacterState,
+    engine=None,
 ) -> tuple[TurnResult, object | None] | None:
     if character.location != RIVER or character.in_combat:
         return None
     flags = character.quest_flags
     if not flags.get(FLAG_RIVER_KNOWN) or not river_should_ambush(flags):
         return None
+    if engine is None:
+        return None
     flags[FLAG_RIVER_AMBUSH_DONE] = True
-    monster, events = _spawn_scavenger(character, ambush=True)
+    monster, events = _spawn_scavenger(character, ambush=True, engine=engine)
     return TurnResult("arrive at The Underground River", events, True, costs_adventure_mana=False), monster
 
 
@@ -351,7 +345,7 @@ def try_report_river_to_caldus(character: CharacterState, action: str, level_up)
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
-def try_fight_river(character: CharacterState, action: str):
+def try_fight_river(character: CharacterState, action: str, engine):
     if character.location != RIVER or character.in_combat:
         return None
     flags = character.quest_flags
@@ -365,7 +359,7 @@ def try_fight_river(character: CharacterState, action: str):
         return None
     if re.search(r"\b(pay|bribe|persuade|negotiate|recover|investigate)\b", folded):
         return None
-    monster, events = _spawn_scavenger(character, ambush=False)
+    monster, events = _spawn_scavenger(character, ambush=False, engine=engine)
     return TurnResult(action, events, True, costs_adventure_mana=False), monster
 
 
@@ -384,7 +378,7 @@ def try_river_brass_scavenge_arc(
     pay = try_pay_river(character, action, engine._level_up)
     if pay is not None:
         return pay, monster
-    fight = try_fight_river(character, action)
+    fight = try_fight_river(character, action, engine)
     if fight is not None:
         return fight
     return None

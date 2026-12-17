@@ -9,7 +9,6 @@ import re
 from typing import TYPE_CHECKING
 
 from .chapter_one_progression import grant_idempotent_story_xp
-from .encounters import build_monster, monster_template_key
 from .models import CharacterState, TurnResult
 from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
@@ -109,41 +108,36 @@ def note_camp_fallout_after_wharf(character: CharacterState) -> list[str]:
     ]
 
 
-def _spawn_second(character: CharacterState, *, ambush: bool) -> tuple[object, list[str]]:
-    monster = build_monster(character.difficulty, SECOND_TEMPLATE)
-    character.in_combat = True
-    character.combat_turn = "player"
-    character.combat_round = 0
-    character.exploration_cooldown = 1
-    character.quest_flags[FLAG_FALLOUT_FIGHT_ENGAGED] = True
-    from .class_features import mark_player_turn_start
-    from .combat_positioning import ensure_encounter_distance
+def _spawn_second(character: CharacterState, *, ambush: bool, engine) -> tuple[object, list[str]]:
+    from .story_beat_common import begin_story_combat
 
-    mark_player_turn_start(character)
-    open_lines = ensure_encounter_distance(character, monster_template_key(monster))
     lead = (
         "A camp second draws steel at the cookfire — steel on the pier made this tent a trap!"
         if ambush
         else "The captain's second steps out with a drawn blade. The Bandit Camp becomes a fight."
     )
-    return monster, [
-        lead,
-        f"An enemy appears: {monster.name} ({monster.hp} HP).",
-        "The creature has not attacked yet. Choose your next action.",
-        *open_lines,
-    ]
+    return begin_story_combat(
+        character,
+        template=SECOND_TEMPLATE,
+        engaged_flag=FLAG_FALLOUT_FIGHT_ENGAGED,
+        lead=lead,
+        engine=engine,
+    )
 
 
 def try_arrive_camp_fallout_ambush(
     character: CharacterState,
+    engine=None,
 ) -> tuple[TurnResult, object | None] | None:
     if character.location != CAMP or character.in_combat:
         return None
     flags = character.quest_flags
     if not flags.get(FLAG_FALLOUT_KNOWN) or not fallout_should_ambush(flags):
         return None
+    if engine is None:
+        return None
     flags[FLAG_FALLOUT_AMBUSH_DONE] = True
-    monster, events = _spawn_second(character, ambush=True)
+    monster, events = _spawn_second(character, ambush=True, engine=engine)
     return TurnResult("arrive at The Bandit Camp", events, True, costs_adventure_mana=False), monster
 
 
@@ -288,7 +282,7 @@ def try_pay_camp_fallout(character: CharacterState, action: str, level_up) -> Tu
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
-def try_fight_camp_fallout(character: CharacterState, action: str):
+def try_fight_camp_fallout(character: CharacterState, action: str, engine):
     if character.location != CAMP or character.in_combat:
         return None
     flags = character.quest_flags
@@ -300,7 +294,7 @@ def try_fight_camp_fallout(character: CharacterState, action: str):
         folded,
     ):
         return None
-    monster, events = _spawn_second(character, ambush=False)
+    monster, events = _spawn_second(character, ambush=False, engine=engine)
     return TurnResult(action, events, True, costs_adventure_mana=False), monster
 
 
@@ -311,7 +305,7 @@ def try_bandit_camp_fallout_arc(engine: GameEngine, character: CharacterState, a
     pay = try_pay_camp_fallout(character, action, engine._level_up)
     if pay is not None:
         return pay, monster
-    fight = try_fight_camp_fallout(character, action)
+    fight = try_fight_camp_fallout(character, action, engine)
     if fight is not None:
         return fight
     return None

@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from .encounters import build_monster, monster_template_key
+from .encounters import build_monster
 from .models import CharacterState, TurnResult
 
 
@@ -166,14 +166,14 @@ def begin_story_combat(
     template: str,
     engaged_flag: str,
     lead: str,
-    engine: Any = None,
+    engine: Any,
 ) -> tuple[Any, list[str]]:
-    """Spawn a story foe through the authoritative combat open (initiative + lifecycle).
+    """Spawn a story foe through the authoritative combat open (DEX initiative + lifecycle).
 
-    When ``engine`` is provided, uses ``open_combat_encounter`` (DEX initiative, possible
-    enemy first turn). Without engine (legacy callers), falls back to distance-only open
-    with player acting first — prefer passing engine.
+    ``engine`` is required — no player-first bypass that skips initiative.
     """
+    if engine is None:
+        raise TypeError("begin_story_combat requires engine for initiative-backed combat open")
     monster = build_monster(character.difficulty, template)
     character.exploration_cooldown = 1
     character.quest_flags[engaged_flag] = True
@@ -181,27 +181,10 @@ def begin_story_combat(
         lead,
         f"An enemy appears: {monster.name} ({monster.hp} HP).",
     ]
-    if engine is not None:
-        open_lines = engine._player_combat.open_combat_encounter(character, monster)
-        events.extend(open_lines)
-        if character.in_combat and character.combat_turn == "player" and monster.hp > 0:
-            events.append("Choose your next action.")
-        return monster, events
-
-    character.in_combat = True
-    character.combat_turn = "player"
-    character.combat_round = 0
-    from .class_features import mark_player_turn_start
-    from .combat_positioning import ensure_encounter_distance
-
-    mark_player_turn_start(character)
-    open_lines = ensure_encounter_distance(character, monster_template_key(monster))
-    events.extend(
-        [
-            "The creature has not attacked yet. Choose your next action.",
-            *open_lines,
-        ]
-    )
+    open_lines = engine._player_combat.open_combat_encounter(character, monster)
+    events.extend(open_lines)
+    if character.in_combat and character.combat_turn == "player" and monster.hp > 0:
+        events.append("Choose your next action.")
     return monster, events
 
 

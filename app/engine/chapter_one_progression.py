@@ -5,8 +5,6 @@ from __future__ import annotations
 from typing import Callable
 
 from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
-from .combat_positioning import ensure_encounter_distance
-from .encounters import build_monster
 from .models import CharacterState, MonsterState
 from .engine_constants import XP_PER_LEVEL
 from .ruleset_v1 import MAX_MVP_LEVEL
@@ -127,6 +125,7 @@ def begin_vault_first_descent(
     character: CharacterState,
     *,
     difficulty: str,
+    engine=None,
 ) -> tuple[list[str], MonsterState | None]:
     """One-time scripted encounter on first entry to the Vault (or reprise if fled)."""
     if character.location != VAULT_LOCATION:
@@ -137,6 +136,8 @@ def begin_vault_first_descent(
         return [], None
     if character.in_combat:
         return [], None
+    if engine is None:
+        return [], None
 
     reprise = character.quest_flags.get(FLAG_VAULT_DESCENT_SPAWNED)
     if reprise and character.quest_flags.get("_vault_descent_cleared_kill"):
@@ -145,33 +146,25 @@ def begin_vault_first_descent(
     if not reprise:
         character.quest_flags[FLAG_VAULT_DESCENT_SPAWNED] = True
 
-    monster = build_monster(difficulty, FIRST_DESCENT_MONSTER_KEY)
-    from .combat_continuity import clear_post_combat_continuity
-
-    clear_post_combat_continuity(character)
-    character.in_combat = True
-    character.combat_turn = "player"
-    character.combat_round = 0
-    character.exploration_cooldown = 1
-    from .class_features import mark_player_turn_start
-
-    mark_player_turn_start(character)
-    distance_lines = ensure_encounter_distance(character, FIRST_DESCENT_MONSTER_KEY)
+    from .equipment import vault_descent_names_worn_craft
+    from .story_beat_common import begin_story_combat
 
     lead = (
-        "The echoes still hunt anyone who fled the threshold."
+        "The echoes still hunt anyone who fled the threshold. "
+        "A kobold scout darts from the bell-chains — the vault still defends itself."
         if reprise
-        else "New discovery: The vault's first descent tests every pilgrim."
+        else (
+            "New discovery: The vault's first descent tests every pilgrim. "
+            "A kobold scout darts from the bell-chains — the vault still defends itself."
+        )
     )
-    from .equipment import vault_descent_names_worn_craft
-
-    events = [
-        lead,
-        "A kobold scout darts from the bell-chains — the vault still defends itself.",
-        f"An enemy appears: {monster.name} ({monster.hp} HP).",
-        "The creature has not attacked yet. Choose your next action.",
-        *distance_lines,
-    ]
+    monster, events = begin_story_combat(
+        character,
+        template=FIRST_DESCENT_MONSTER_KEY,
+        engaged_flag=FLAG_VAULT_DESCENT_SPAWNED,
+        lead=lead,
+        engine=engine,
+    )
     notice = vault_descent_names_worn_craft(character)
     if notice:
         events.append(notice)

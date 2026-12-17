@@ -6,7 +6,6 @@ import re
 from typing import TYPE_CHECKING, Callable
 
 from .economy_balance import CRYPT_RELIC_GOLD_GP
-from .encounters import build_monster, monster_template_key
 from .models import CharacterState, MonsterState, TurnResult
 from .chapter_one_progression import apply_xp_with_level_ups
 
@@ -330,24 +329,20 @@ def try_crypt_relic_action(
             "The warding magic lashes out — a shadow rises from the niche!",
         ]
         if not flags.get(FLAG_SHADOW_SPAWNED):
-            flags[FLAG_SHADOW_SPAWNED] = True
-            monster = build_monster(character.difficulty, SHADOW_KEY)
-            character.in_combat = True
-            character.combat_turn = "player"
-            character.combat_round = 0
-            character.exploration_cooldown = 1
-            from .class_features import mark_player_turn_start
-            from .combat_positioning import ensure_encounter_distance
+            from .story_beat_common import begin_story_combat
 
-            mark_player_turn_start(character)
-            open_lines = ensure_encounter_distance(character, monster_template_key(monster))
-            events.extend(
-                [
-                    f"An enemy appears: {monster.name} ({monster.hp} HP).",
-                    "The creature has not attacked yet. Choose your next action.",
-                    *open_lines,
-                ]
+            monster, spawn_events = begin_story_combat(
+                character,
+                template=SHADOW_KEY,
+                engaged_flag=FLAG_SHADOW_SPAWNED,
+                lead="The warding magic lashes out — a shadow rises from the niche!",
+                engine=engine,
             )
+            # skill failure line already in events; begin_story_combat also carries lead.
+            events = [
+                f"{skill} check: {check.total} vs DC {CRYPT_SKILL_DC} — failure.{lucky}",
+                *spawn_events,
+            ]
             return (
                 TurnResult(
                     action,

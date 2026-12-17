@@ -70,8 +70,9 @@ class ExplorationSurface:
 
         from .chapter_one_progression import begin_vault_first_descent
 
+        game = self._engine
         descent_events, descent_monster = begin_vault_first_descent(
-            character, difficulty=character.difficulty,
+            character, difficulty=character.difficulty, engine=game,
         )
         if descent_events:
             events.extend(descent_events)
@@ -84,7 +85,7 @@ class ExplorationSurface:
         if destination == "The North Brass Yard":
             from .green_hand_brass_yard import try_arrive_brass_yard_ambush
 
-            ambush = try_arrive_brass_yard_ambush(character)
+            ambush = try_arrive_brass_yard_ambush(character, engine=game)
             if ambush is not None:
                 ambush_result, ambush_monster = ambush
                 events.extend(ambush_result.events)
@@ -92,7 +93,7 @@ class ExplorationSurface:
         if destination == "The Broken Moon Wharf":
             from .broken_moon_wharf import try_arrive_wharf_ambush
 
-            ambush = try_arrive_wharf_ambush(character)
+            ambush = try_arrive_wharf_ambush(character, engine=game)
             if ambush is not None:
                 ambush_result, ambush_monster = ambush
                 events.extend(ambush_result.events)
@@ -100,7 +101,7 @@ class ExplorationSurface:
         if destination == "The Bandit Camp":
             from .bandit_camp_fallout import try_arrive_camp_fallout_ambush
 
-            ambush = try_arrive_camp_fallout_ambush(character)
+            ambush = try_arrive_camp_fallout_ambush(character, engine=game)
             if ambush is not None:
                 ambush_result, ambush_monster = ambush
                 events.extend(ambush_result.events)
@@ -108,7 +109,7 @@ class ExplorationSurface:
         if destination == "The Underground River":
             from .river_brass_scavenge import try_arrive_river_ambush
 
-            ambush = try_arrive_river_ambush(character)
+            ambush = try_arrive_river_ambush(character, engine=game)
             if ambush is not None:
                 ambush_result, ambush_monster = ambush
                 events.extend(ambush_result.events)
