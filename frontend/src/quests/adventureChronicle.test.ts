@@ -118,6 +118,35 @@ describe('adventureChronicle optional leads', () => {
     const lead = leads.find(l => l.id === 'lead.echo_pilgrim_chain');
     expect(lead?.status).toBe('complete');
   });
+
+  it('surfaces actionable muted brass lead after steel echo resolution', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          echo_ward_fought: true,
+        },
+        inventory: ['Muted brass dust'],
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.echo_muted_brass');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/Stealth advantage/i);
+  });
+
+  it('marks silence path brass lead complete after dust spend', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          echo_ward_silenced: true,
+          muted_brass_dust_spent: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.echo_muted_brass');
+    expect(lead?.status).toBe('complete');
+  });
 });
 
 describe('adventureChronicle preparations', () => {

@@ -19,6 +19,8 @@ const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'echo_ward_quest_accepted', messageKey: 'You swore to face the Echo Ward beneath the Forgotten Crypt.' },
   { flag: 'echo_ward_complete', messageKey: 'The Echo Ward no longer hunts the returned bell\'s resonance.' },
   { flag: 'echo_ward_bound', messageKey: 'You bound the Echo Ward with mercy — pilgrims may still hear a warning in the brass hum.' },
+  { flag: 'echo_ward_fought', messageKey: 'You broke the Echo Ward haunt in steel — muted brass dust was all that warning left in your pack.' },
+  { flag: 'echo_ward_silenced', messageKey: 'You silenced the Echo Ward and erased its warning — muted brass dust is the lasting hush.' },
   { flag: 'echo_charm_shrine_blessing', messageKey: 'Caldus sealed your Echo warning charm into a pilgrim blessing at the shrine.' },
   { flag: 'soft_ledger_pilgrim_door', messageKey: 'The Soft Ledger opened a pilgrim side door for Caldus\'s hush-sign — a path, not a price cut.' },
   { flag: 'mara_pilgrim_pier_tip', messageKey: 'Mara named the quieter chalk ferry approach when Green Hand brass still whispers at the river.' },
@@ -34,6 +36,21 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
   }
   if (flags.echo_charm_shrine_blessing && !flags.soft_ledger_pilgrim_door) {
     return 'Carry Caldus\'s pilgrim hush-sign to the Soft Ledger — the side door opens paths, not potion discounts.';
+  }
+  if (flags.echo_ward_bound && !flags.echo_charm_shrine_blessing) {
+    return 'Present the Echo warning charm to Caldus — binding left pilgrims a hum that shrine mercy can still shape.';
+  }
+  if (flags.echo_ward_fought) {
+    if (flags.muted_brass_dust_spent || flags.muted_brass_stealth_ready) {
+      return 'Steel settled the haunt — you already spent muted brass dust on a quiet crossing.';
+    }
+    return 'Steel ended the crypt haunt — muted brass dust in your pack still buys one Stealth advantage.';
+  }
+  if (flags.echo_ward_silenced) {
+    if (flags.muted_brass_dust_spent || flags.muted_brass_stealth_ready) {
+      return 'The crypt went mute and the dust is spent — bandit shadows already met your hushed steps.';
+    }
+    return 'The crypt warning is gone — use muted brass dust before the next Stealth beat that cannot echo.';
   }
   if (flags.echo_ward_complete) {
     return 'The crypt ward is settled — whatever hums in the bell\'s echo has been bound or silenced.';

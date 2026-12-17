@@ -182,6 +182,7 @@ function cryptRelicLead(flags: Record<string, boolean>): ChronicleCard | null {
 }
 
 const ECHO_WARNING_CHARM = 'echo warning charm';
+const MUTED_BRASS_DUST = 'muted brass dust';
 
 function echoPilgrimCharmLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
   if (!flags.echo_ward_bound && !flags.echo_charm_shrine_blessing) {
@@ -237,6 +238,69 @@ function echoPilgrimCharmLead(character: Character, flags: Record<string, boolea
   };
 }
 
+function echoMutedBrassLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
+  if (flags.echo_ward_bound || flags.echo_charm_shrine_blessing) {
+    return null;
+  }
+  if (!flags.echo_ward_complete || (!flags.echo_ward_fought && !flags.echo_ward_silenced)) {
+    return null;
+  }
+
+  const hasDust = hasInventoryItem(character, MUTED_BRASS_DUST);
+  const dustSpent = Boolean(flags.muted_brass_dust_spent);
+  const stealthReady = Boolean(flags.muted_brass_stealth_ready);
+
+  if (flags.echo_ward_fought) {
+    if (dustSpent || stealthReady) {
+      return {
+        id: 'lead.echo_muted_brass',
+        titleKey: 'Muted brass crossing',
+        bodyKey:
+          'You broke the haunt in steel and spent the muted brass dust on one quiet crossing — market gossip still remembers the blade nick.',
+        status: 'complete',
+        statusLabelKey: STATUS_LABEL.complete,
+      };
+    }
+    if (hasDust) {
+      return {
+        id: 'lead.echo_muted_brass',
+        titleKey: 'Muted brass dust',
+        bodyKey:
+          'Steel ended the Echo Ward — the muted brass dust in your pack buys one Stealth advantage before the next watchful door.',
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
+    return {
+      id: 'lead.echo_muted_brass',
+      titleKey: 'Echo Ward steel',
+      bodyKey:
+        'You gouged the haunt out in steel — pilgrims hear scavenger luck at market, not the warning hum bind would have left.',
+      status: 'story',
+      statusLabelKey: STATUS_LABEL.story,
+    };
+  }
+
+  if (dustSpent || stealthReady || !hasDust) {
+    return {
+      id: 'lead.echo_muted_brass',
+      titleKey: 'Echo Ward silence',
+      bodyKey:
+        'You erased the crypt warning — muted brass dust carried the hush past bandit shadows when stealth had to stay mute.',
+      status: 'complete',
+      statusLabelKey: STATUS_LABEL.complete,
+    };
+  }
+  return {
+    id: 'lead.echo_muted_brass',
+    titleKey: 'Muted brass dust',
+    bodyKey:
+      'The haunt went mute — use muted brass dust from your pack before the next Stealth check that must not echo.',
+    status: 'actionable',
+    statusLabelKey: STATUS_LABEL.actionable,
+  };
+}
+
 function vaultPrisonerLead(flags: Record<string, boolean>): ChronicleCard | null {
   if (flags.mc_freed_prisoner) {
     return {
@@ -273,6 +337,7 @@ export function optionalLeads(character: Character): ChronicleCard[] {
     shrineBellReturnLead(character, flags),
     banditEvidenceLead(character, flags),
     echoPilgrimCharmLead(character, flags),
+    echoMutedBrassLead(character, flags),
     cryptRelicLead(flags),
     vaultPrisonerLead(flags),
   ].filter((card): card is ChronicleCard => Boolean(card));
