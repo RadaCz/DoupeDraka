@@ -717,6 +717,24 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
                 "Hard justice from the bandit camp still cools his greeting, even with the Warden gone."
             )
 
+    if flags.get("green_hand_adventure_complete"):
+        if flags.get("green_hand_vex_defeated"):
+            lines.append(
+                "He hisses that steel at the North Brass Yard heated every fence — potions cost more while that word sticks."
+            )
+        elif flags.get("green_hand_vex_persuaded") or flags.get("green_hand_vex_bought_off"):
+            lines.append(
+                "He admits the north brass wagons stopped quietly — quieter coin keeps his potions softer for now."
+            )
+        elif flags.get("green_hand_vex_exposed"):
+            lines.append(
+                "He mutters that Caldus holds Vex's manifests now — quieter brass means softer potions at this stall."
+            )
+        else:
+            lines.append(
+                "He knows the Green Hand's north brass road broke — he measures what that means for his prices."
+            )
+
     if flags.get(FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT):
         lines.append(
             "He still measures every traveler who walked away with his enchanted shortsword — "
@@ -1055,10 +1073,33 @@ def resolve_npc_talk(
                     + heal_lines
                 )
                 return reply(lines, True, memories=range(len(prefix)))
-            if flags.get("green_hand_quest_complete"):
+            if flags.get("green_hand_adventure_complete"):
+                if flags.get("green_hand_vex_exposed"):
+                    path_line = (
+                        "He still holds the brass manifests you copied — the shrine coffer already thanked you."
+                    )
+                elif flags.get("green_hand_vex_persuaded"):
+                    path_line = (
+                        "Word reached him that Vex stepped back after your words — quieter than steel, and he prefers it."
+                    )
+                elif flags.get("green_hand_vex_bought_off"):
+                    path_line = (
+                        "He heard coin bought Vex's hush — the wagons stopped; he does not ask how much."
+                    )
+                elif flags.get("green_hand_vex_defeated"):
+                    path_line = (
+                        "He heard steel decided the North Brass Yard — the racket ended, and Nib will remember the heat."
+                    )
+                else:
+                    path_line = "He knows the north brass road is broken — the shrine breathes easier for it."
+                follow_up = [
+                    "Caldus tends the quiet shrine. The Green Hand's false tolls and north brass road are done.",
+                    path_line,
+                ]
+            elif flags.get("green_hand_quest_complete"):
                 follow_up = [
                     "Caldus tends the quiet shrine. He already knows you silenced the Green Hand's false tolls "
-                    "at the Moonbroken Landing — the shrine breathes easier for it.",
+                    "at the Moonbroken Landing — seek the courier and Soft Ledger if the north brass still stirs.",
                 ]
             elif flags.get("green_hand_quest_accepted"):
                 follow_up = [

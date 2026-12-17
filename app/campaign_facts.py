@@ -297,6 +297,66 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_adventure_complete",
+        CampaignFact(
+            fact_id="story:hero:green_hand_adventure_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="ended_green_hand_brass_racket",
+            object_value="north_brass_yard",
+            scene_locations=(
+                "The North Brass Yard",
+                "The Soft Ledger Cut",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "green_hand_vex_persuaded",
+        CampaignFact(
+            fact_id="story:hero:green_hand_vex_persuaded",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="persuaded_vex_stop_brass_wagons",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "green_hand_vex_bought_off",
+        CampaignFact(
+            fact_id="story:hero:green_hand_vex_bought_off",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bought_vex_hush_for_brass",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "green_hand_vex_defeated",
+        CampaignFact(
+            fact_id="story:hero:green_hand_vex_defeated",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="defeated_vex_enforcers",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "green_hand_vex_exposed",
+        CampaignFact(
+            fact_id="story:hero:green_hand_vex_exposed",
+            kind="evidence",
+            subject_id="hero",
+            predicate="copied_vex_brass_manifests",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
         "green_hand_lore",
         CampaignFact(
             fact_id="evidence:hero:green_hand_fence_brand",
@@ -958,6 +1018,21 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
+    ),
+    "story:hero:green_hand_adventure_complete": (
+        "You ended the Green Hand's north brass racket at the North Brass Yard."
+    ),
+    "story:hero:green_hand_vex_persuaded": (
+        "You persuaded Vex to stop the shrine-brass wagons — Nib's stall cools for quieter coin."
+    ),
+    "story:hero:green_hand_vex_bought_off": (
+        "You bought Vex's hush for the north brass road — Nib softens potions while the wagons stay quiet."
+    ),
+    "story:hero:green_hand_vex_defeated": (
+        "You cut down Vex's enforcers at the brass yard — Nib heats prices; word of steel travels."
+    ),
+    "story:hero:green_hand_vex_exposed": (
+        "You copied Vex's brass manifests and brought proof to Caldus — the shrine coffer answered."
     ),
     "moral:vault:freed_chained_scribe": (
         "You freed the chained vault scribe — chalk arrows, Mara's lantern, and Nib's softer potions "

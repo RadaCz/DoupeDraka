@@ -45,6 +45,30 @@ VAULT_ABANDON_HEAT_SURCHARGE_GP = 5
 WATERWAY_SAFE_ROUTE_DISCOUNT_GP = 5
 # Unsanctioned market brass rumor (stall inspect / bounty) — Nib heats potions until Caldus trusts you.
 MARKET_BRASS_RUMOR_SURCHARGE_GP = 5
+# Green Hand climax: quiet end cools Nib; steel at Vex heats the stall.
+GREEN_HAND_QUIET_DISCOUNT_GP = 5
+GREEN_HAND_STEEL_HEAT_GP = 5
+
+
+def green_hand_quiet_market_active(quest_flags: dict) -> bool:
+    """Persuade or hush at Vex — Nib softens potions while the brass road stays quiet."""
+    if not quest_flags.get("green_hand_adventure_complete"):
+        return False
+    if quest_flags.get("green_hand_vex_defeated"):
+        return False
+    return bool(
+        quest_flags.get("green_hand_vex_persuaded")
+        or quest_flags.get("green_hand_vex_bought_off")
+        or quest_flags.get("green_hand_vex_exposed")
+    )
+
+
+def green_hand_steel_heat_active(quest_flags: dict) -> bool:
+    """Fighting Vex marks the hero as Green Hand trouble — Nib charges heat."""
+    return bool(
+        quest_flags.get("green_hand_adventure_complete")
+        and quest_flags.get("green_hand_vex_defeated")
+    )
 def vault_scribe_mercy_active(quest_flags: dict) -> bool:
     """Quiet free reached the market — Nib softens potions until chapter end."""
     return bool(
@@ -120,6 +144,8 @@ def nib_market_heat_surcharge_gp(quest_flags: dict) -> int:
         extra += VAULT_ABANDON_HEAT_SURCHARGE_GP
     if market_unsanctioned_rumor_heat_active(quest_flags):
         extra += MARKET_BRASS_RUMOR_SURCHARGE_GP
+    if green_hand_steel_heat_active(quest_flags):
+        extra += GREEN_HAND_STEEL_HEAT_GP
     return extra
 
 
@@ -139,6 +165,8 @@ def healing_potion_price_gp(quest_flags: dict) -> int:
         price = max(0, price - VAULT_SCRIBE_MERCY_DISCOUNT_GP)
     if waterway_safe_route_active(quest_flags):
         price = max(0, price - WATERWAY_SAFE_ROUTE_DISCOUNT_GP)
+    if green_hand_quiet_market_active(quest_flags):
+        price = max(0, price - GREEN_HAND_QUIET_DISCOUNT_GP)
     return price
 
 

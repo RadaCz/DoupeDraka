@@ -217,6 +217,17 @@ def _complete_adventure(character: CharacterState, level_up, *, path: str) -> li
     if flags.get(FLAG_ADVENTURE_COMPLETE):
         return []
     flags[FLAG_ADVENTURE_COMPLETE] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_ADVENTURE_COMPLETE)
+    for path_flag in (
+        FLAG_VEX_PERSUADED,
+        FLAG_VEX_BOUGHT_OFF,
+        FLAG_VEX_DEFEATED,
+        FLAG_VEX_EXPOSED,
+    ):
+        if flags.get(path_flag):
+            record_fact_for_quest_flag(character, path_flag)
     events, _, _ = grant_idempotent_story_xp(
         character,
         GREEN_HAND_ADVENTURE_XP,
