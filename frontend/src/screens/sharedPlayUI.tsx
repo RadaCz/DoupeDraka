@@ -353,10 +353,10 @@ export function PlaySceneChrome({
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const combatTurnLine = combat
-    ? combatTurnStatusLine(character, t, { busy, turnPhase })
-    : null;
   const liteNarratorOnly = isLiteOnlyNarration(economy);
+  const combatTurnLine = combat
+    ? combatTurnStatusLine(character, t, { busy, turnPhase, liteNarratorOnly })
+    : null;
   const showHudCredits = economy && !liteNarratorOnly;
   const manaLabel = economy ? economy.balance.toFixed(1) : '—';
   const questObjective = !combat

@@ -104,7 +104,13 @@ export function CombatScreen(props: PlayScreenProps) {
         ) : null}
       </div>
 
-      <CombatArena character={character} busy={busy} turnPhase={turnPhase} spells={props.spells} />
+      <CombatArena
+        character={character}
+        narrationEconomy={props.economy}
+        busy={busy}
+        turnPhase={turnPhase}
+        spells={props.spells}
+      />
       <CombatHeroStrip character={character} />
       <TurnDeltaStrip message={turnDelta} />
       <ActionOutcomePanel
@@ -157,6 +163,7 @@ export function CombatScreen(props: PlayScreenProps) {
       )}
       <CombatActionDeck
         character={character}
+        narrationEconomy={props.economy}
         spells={props.spells}
         busy={busy}
         turnPhase={turnPhase}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TurnPhase } from '../pendingTurn';
-import type { Character, JournalEvent, Spell } from '../types';
+import type { Character, Economy, JournalEvent, Spell } from '../types';
+import { isLiteOnlyNarration } from '../economy/narratorAvailability';
 import { useI18n } from '../i18n';
 import { SpellSlots } from '../components/characterVitals';
 import { splitJournalResult, splitNarrationAndFacts } from '../components/journalBlocks';
@@ -138,11 +139,13 @@ export function CombatActionEconomyStrip({ character }: { character: Character }
 
 export function CombatArena({
   character,
+  narrationEconomy,
   busy,
   spells,
   turnPhase = 'idle',
 }: {
   character: Character;
+  narrationEconomy?: Economy | null;
   busy: boolean;
   spells: Spell[];
   turnPhase?: TurnPhase;
@@ -152,7 +155,8 @@ export function CombatArena({
   const bellWarden = isBellWardenCombatant(enemy);
   const wardenPhase = enemy?.boss_phase ?? 1;
   const playerTurn = isPlayerCombatTurn(character);
-  const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase });
+  const liteNarratorOnly = isLiteOnlyNarration(narrationEconomy);
+  const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase, liteNarratorOnly });
   const [turnEdge, setTurnEdge] = useState(false);
   useEffect(() => {
     setTurnEdge(true);
@@ -522,18 +526,21 @@ function CombatActionButton({
 
 export function CombatActionDeck({
   character,
+  narrationEconomy,
   spells,
   busy,
   turnPhase = 'idle',
   onAction,
 }: {
   character: Character;
+  narrationEconomy?: Economy | null;
   spells: Spell[];
   busy: boolean;
   turnPhase?: TurnPhase;
   onAction: (action: string) => void;
 }) {
   const { t, locale } = useI18n();
+  const liteNarratorOnly = isLiteOnlyNarration(narrationEconomy);
   const [pendingId, setPendingId] = useState('');
   const [openPanel, setOpenPanel] = useState<'abilities' | 'items' | null>(null);
   const defaultTarget = character.combatant?.name ?? '';
@@ -650,7 +657,7 @@ export function CombatActionDeck({
   }
 
   if (enemyActing) {
-    const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase });
+    const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase, liteNarratorOnly });
     return (
       <div
         className="combat-action-deck combat-action-deck-enemy-wait"

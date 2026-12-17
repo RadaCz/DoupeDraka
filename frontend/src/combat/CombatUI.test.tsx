@@ -72,6 +72,28 @@ describe('CombatActionDeck enemy turn', () => {
       'The narrator is shaping the moment…',
     );
   });
+
+  it('shows Lite narrator wait copy in closed-beta Lite economy during enemy turn', () => {
+    render(
+      <CombatActionDeck
+        character={{ ...combatHero, combat_turn: 'enemy', conditions: [] }}
+        narrationEconomy={{
+          balance: 0,
+          balance_tenths: 0,
+          tier: 'lite',
+          tiers: [{ key: 'lite', label: 'Lite', cost: 0, description: '' }],
+          packages: [],
+        }}
+        spells={[]}
+        busy
+        turnPhase="narrating"
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('combat-enemy-wait')).toHaveTextContent(
+      'Lite narrator is shaping your beat…',
+    );
+  });
 });
 
 describe('CombatActionDeck paralysis', () => {

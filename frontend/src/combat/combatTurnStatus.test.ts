@@ -40,6 +40,19 @@ describe('combatTurnStatusLine', () => {
     expect(combatTurnStatusLine(base, t, { busy: true, turnPhase: 'narrating' })).toBe(
       'The narrator is shaping the moment…',
     );
+    expect(combatTurnStatusLine(base, t, { busy: true, turnPhase: 'resolved' })).toBe(
+      'The dice have spoken. The narrator continues…',
+    );
+  });
+
+  it('uses Lite narrator wait copy when only Lite tier is available', () => {
+    const liteBusy = { busy: true, liteNarratorOnly: true as const };
+    expect(combatTurnStatusLine(base, t, { ...liteBusy, turnPhase: 'narrating' })).toBe(
+      'Lite narrator is shaping your beat…',
+    );
+    expect(combatTurnStatusLine(base, t, { ...liteBusy, turnPhase: 'resolved' })).toBe(
+      'Dice settled — story text is on its way…',
+    );
   });
 
   it('surfaces enemy and reaction turns', () => {
