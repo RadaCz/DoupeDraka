@@ -1258,6 +1258,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     if knows_guidance(character)
                     else "bind the Echo Ward"
                 )
+                silence_action = (
+                    "silence the Echo Ward with Guidance"
+                    if knows_guidance(character)
+                    else "silence the Echo Ward"
+                )
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.bind_echo_ward",
@@ -1277,10 +1282,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         interaction_id="crypt.silence_echo_ward",
                         label="Silence the echo (erase the memory)",
                         category="talk",
-                        suggested_action_text="silence the Echo Ward",
+                        suggested_action_text=silence_action,
                         preconditions={"not_in_combat": True},
                         resolution={"type": "engine_intent", "intent_kind": "talk"},
-                        outcomes_summary="Arcana/Intimidation — erase the brass haunt.",
+                        outcomes_summary=(
+                            "Arcana/Intimidation — erase the brass haunt. "
+                            "Cast Guidance first (concentration d4) — skill_check consumes it."
+                        ),
                     )
                 )
             out.append(

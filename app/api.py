@@ -2252,6 +2252,9 @@ async def e2e_seed_echo_ward_offered(
                 book.append("Detect Magic")
             if "Detect Magic" not in prepared:
                 prepared.append("Detect Magic")
+            # E2E-only: Guidance for Echo bind/silence rite stability (skill_check consumes it).
+            if "Guidance" not in book:
+                book.append("Guidance")
             character.known_spells = book
             character.prepared_spells = prepared
             slots = dict(character.spell_slots or {})
