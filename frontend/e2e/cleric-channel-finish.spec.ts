@@ -321,10 +321,14 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
       'Sacred Flame must appear as an engine combat cast on this playthrough',
     ).toMatch(/Sacred Flame/i);
 
+    // Fresh Mini App session before hub recover / pit — stale Bearer 401 on stream POSTs otherwise.
+    await page.reload();
+    await resumeAdventureAfterReload(page);
+    token = await apiTelegramToken(request, initData);
+
     await recoverAtSafeHubViaUi(page, request, token, characterId!);
     token = await apiTelegramToken(request, initData);
 
-    // Fresh Mini App session before the pit — avoids stale Bearer 401 on boss POSTs.
     await page.reload();
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);

@@ -936,8 +936,10 @@ export async function travelTowardForgottenCrypt(
     return;
   }
   if (LOCATION_WAIT['The Shrine of the Forgotten']!.test(state.location ?? '')) {
-    await travelToLocation(request, token, characterId, 'The Vault of Echoes');
-    await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+    await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
     return;
   }
   if (LOCATION_WAIT['The Vault of Echoes']!.test(state.location ?? '')) {
