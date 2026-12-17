@@ -1913,17 +1913,9 @@ def e2e_refresh_wizard_echo_rite_spells(character) -> None:
     """E2E: restore Detect Magic / Guidance after long playpass level-ups unprepared spells."""
     if character.character_class != "wizard":
         return
-    from app.engine.spells import spell_level
+    from app.engine.echo_ward import ensure_echo_ward_rite_spells
 
-    book = list(character.known_spells or [])
-    prepared = list(character.prepared_spells or [])
-    for spell in ("Detect Magic", "Guidance", "Mage Hand"):
-        if spell not in book:
-            book.append(spell)
-        if spell_level(spell) > 0 and spell not in prepared:
-            prepared.append(spell)
-    character.known_spells = book
-    character.prepared_spells = prepared
+    ensure_echo_ward_rite_spells(character, force=True)
     slots = dict(character.spell_slots or {})
     slots[1] = max(int(slots.get(1, 0) or 0), 2)
     character.spell_slots = slots

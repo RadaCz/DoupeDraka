@@ -660,3 +660,34 @@ def test_fight_echo_victory_grants_muted_dust_not_charm():
     assert ITEM_MUTED_DUST in hero.inventory
     assert ITEM_WARNING_CHARM not in hero.inventory
     assert any("brass-fed shadow" in line.casefold() for line in events)
+
+
+def test_green_hand_campaign_preserves_wizard_echo_rite_spells_after_level_ups():
+    from app.engine.spells import spell_is_castable
+
+    game = GameEngine(random.Random(21))
+    game.rng.randint = lambda low, high: high
+    hero = game.create_character(1, "Rite", "elf", "wizard")
+    hero.quest_flags["green_hand_quest_accepted"] = True
+    for _ in range(3):
+        hero.xp = 100
+        game._level_up(hero)
+    assert hero.level == 4
+    assert spell_is_castable(hero, "Detect Magic")
+    assert spell_is_castable(hero, "Mage Hand")
+    assert spell_is_castable(hero, "Guidance")
+
+
+def test_green_hand_campaign_preserves_cleric_echo_rite_spells_after_level_ups():
+    from app.engine.spells import spell_is_castable
+
+    game = GameEngine(random.Random(22))
+    game.rng.randint = lambda low, high: high
+    hero = game.create_character(1, "Rite", "human", "cleric")
+    hero.quest_flags["green_hand_quest_accepted"] = True
+    for _ in range(3):
+        hero.xp = 100
+        game._level_up(hero)
+    assert hero.level == 4
+    assert spell_is_castable(hero, "Guidance")
+    assert spell_is_castable(hero, "Detect Magic")
