@@ -40,7 +40,7 @@ async function clickSuggestedChip(page: import('@playwright/test').Page, pattern
 test('Echo Ward: accept → crypt → Detect Magic study via UI', async ({ page, request }, testInfo) => {
   test.setTimeout(420_000);
   const telegramId = E2E_TELEGRAM_ID.echoWardCampaign + testInfo.workerIndex;
-  const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
+  let token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
 
   await mockTelegramWebApp(page, signedTelegramInitData(telegramId));
   await page.goto('/');
@@ -94,7 +94,9 @@ test('Echo Ward: accept → crypt → Detect Magic study via UI', async ({ page,
     return Boolean(s.quest_flags?.echo_ward_studied);
   }, { timeout: 90_000 }).toBe(true);
 
-  await page.reload();
+  const reloadedInit = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, reloadedInit);
+  token = await apiTelegramToken(request, reloadedInit);
   await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
     expectLocation: /Forgotten Crypt|Zapomenut/i,
   });

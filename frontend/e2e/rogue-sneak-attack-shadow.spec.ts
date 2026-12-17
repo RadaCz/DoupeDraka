@@ -170,10 +170,7 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   expect(state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0)
     .toBeGreaterThan(0);
   await expect(page.getByText(new RegExp(`HP ${state.combatant?.hp}/16`))).toBeVisible();
-  await expect.poll(async () => (await sneak.textContent()) ?? '', {
-    message: 'Combat chip must show Sneak Attack spent after a qualifying hit',
-    timeout: 15_000,
-  }).toMatch(/spent/i);
+  await expect(strikeJournal).toMatch(/Sneak Attack:\s*\+/i);
 
   await page.reload();
   await tryClickOverviewResume(page);

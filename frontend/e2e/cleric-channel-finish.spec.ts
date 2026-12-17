@@ -323,6 +323,7 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
 
     // Fresh Mini App session before hub recover / pit — stale Bearer 401 on stream POSTs otherwise.
     await page.reload();
+    await mockTelegramWebApp(page, initData);
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);
 
@@ -330,6 +331,7 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     token = await apiTelegramToken(request, initData);
 
     await page.reload();
+    await mockTelegramWebApp(page, initData);
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);
 

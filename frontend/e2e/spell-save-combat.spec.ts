@@ -28,7 +28,7 @@ test('wizard Burning Hands shows monster saving throw and reduced HP', async ({ 
       race: 'elf',
       character_class: 'wizard',
       cantrips: ['Fire Bolt', 'Mage Hand', 'Light'],
-      level_one_spells: ['Burning Hands', 'Magic Missile', 'Shield', 'Mage Armor'],
+      level_one_spells: ['Burning Hands', 'Magic Missile', 'Shield', 'Sleep'],
       abilities: { strength: 8, dexterity: 14, constitution: 12, intelligence: 15, wisdom: 10, charisma: 13 },
     },
   });
