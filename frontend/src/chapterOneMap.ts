@@ -13,6 +13,7 @@ export const CHAPTER_ONE_LAYOUT: Record<string, { x: number; y: number }> = {
   'The Shrine of the Forgotten': { x: 64, y: 46 },
   'The Goblin Market': { x: 90, y: 42 },
   'The Bandit Camp': { x: 90, y: 18 },
+  'The Moonbroken Landing': { x: 90, y: 68 },
   'The Vault of Echoes': { x: 38, y: 65 },
   'The Forgotten Crypt': { x: 12, y: 81 },
   'The Underground River': { x: 12, y: 57 },
@@ -32,7 +33,12 @@ export const CHAPTER_ONE_CONNECTIONS: Record<string, readonly string[]> = {
     'The Underground River',
   ],
   'The Shrine of the Forgotten': ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'],
-  'The Goblin Market': ['The Shrine of the Forgotten', 'The Bandit Camp'],
+  'The Goblin Market': [
+    'The Shrine of the Forgotten',
+    'The Bandit Camp',
+    'The Moonbroken Landing',
+  ],
+  'The Moonbroken Landing': ['The Goblin Market'],
   'The Vault of Echoes': [
     'The Sunken Corridor',
     BELL_WARDEN_PIT,
@@ -210,6 +216,9 @@ export function travelAllowedDestination(
   if (route === 'The Vault of Echoes' || route === BELL_WARDEN_PIT) {
     return Boolean(quests.vault_unlocked);
   }
+  if (route === 'The Moonbroken Landing') {
+    return Boolean(quests.caldus_warden_victory_reported);
+  }
   return true;
 }
 
@@ -237,6 +246,13 @@ export function mapLockReason(
       return 'Return to the Shrine of the Forgotten and speak with Caldus again to learn the way to the Vault of Echoes.';
     }
     return 'Locked — complete the shrine bell quest first.';
+  }
+  if (route === 'The Moonbroken Landing') {
+    if (quests.caldus_warden_victory_reported) return null;
+    return (
+      "Locked — report the Bell Warden's fall to Caldus at the shrine, " +
+      'then the Moonbroken Landing opens beyond the Goblin Market.'
+    );
   }
   return 'This path is not open yet.';
 }
