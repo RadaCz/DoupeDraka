@@ -49,9 +49,12 @@ test('Echo fight payoff: seed → steel stakes → Quest chronicle brass lead', 
   expect(done.quest_flags?.echo_ward_fought).toBeTruthy();
 
   await openQuestsFromNav(page);
+  await expect(page.getByTestId('quest-resume-echo')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('quest-resume-echo')).toContainText(/shattered|steel|blade-work/i);
   await expect(page.getByRole('heading', { name: /Muted brass dust/i })).toBeVisible({
     timeout: 30_000,
   });
   await expect(page.getByText(/Stealth advantage/i).first()).toBeVisible();
   await expect(page.getByText(/muted brass dust in your pack still buys/i).first()).toBeVisible();
+  await expect(page.getByText(/broke the Echo Ward haunt in steel/i).first()).toBeVisible();
 });

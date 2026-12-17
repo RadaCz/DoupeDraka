@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import random
 
+from app.director.scene_package import build_scene_package
 from app.engine.echo_ward import (
     FLAG_COMPLETE,
     FLAG_FOUGHT,
@@ -27,6 +28,7 @@ from tests.campaign_natural_helpers import (
     resolve_echo_silence,
     return_from_echo_crypt_to_shrine,
     run_echo_bind_residue_payoff_to_river,
+    run_echo_muted_brass_economy_beat,
     run_green_hand_coda_and_echo_offer,
     run_green_hand_quiet_spine_from_shrine,
     travel_to_echo_crypt,
@@ -94,6 +96,11 @@ def test_natural_chapter_one_bridge_to_echo_silence_and_caldus():
     joined = " ".join([line, *result.events]).casefold()
     assert "went dark" in joined or "emptier" in joined or "missing warning" in joined
 
+    pkg = build_scene_package(hero)
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:echo_ward_silenced" in recall_ids
+    run_echo_muted_brass_economy_beat(game, hero)
+
 
 def test_natural_chapter_one_bridge_to_echo_fight_and_caldus():
     """Ch1 natural closure (fighter seed 2) → Green Hand → Echo steel without quest flag seeding."""
@@ -118,4 +125,9 @@ def test_natural_chapter_one_bridge_to_echo_fight_and_caldus():
     result = act(game, hero, "talk to Caldus")
     joined = " ".join([line, *result.events]).casefold()
     assert "steel" in joined or "gouge" in joined or "warning pilgrims" in joined
+
+    pkg = build_scene_package(hero)
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:echo_ward_fought" in recall_ids
+    run_echo_muted_brass_economy_beat(game, hero)
 

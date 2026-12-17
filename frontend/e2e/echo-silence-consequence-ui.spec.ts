@@ -49,9 +49,12 @@ test('Echo silence payoff: seed → mute stakes → Quest chronicle brass lead',
   expect(done.quest_flags?.echo_ward_silenced).toBeTruthy();
 
   await openQuestsFromNav(page);
+  await expect(page.getByTestId('quest-resume-echo')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('quest-resume-echo')).toContainText(/silenced|went dark|missing warning/i);
   await expect(page.getByRole('heading', { name: /Muted brass dust/i })).toBeVisible({
     timeout: 30_000,
   });
   await expect(page.getByText(/must not echo/i).first()).toBeVisible();
   await expect(page.getByText(/crypt warning is gone/i).first()).toBeVisible();
+  await expect(page.getByText(/silenced the Echo Ward/i).first()).toBeVisible();
 });

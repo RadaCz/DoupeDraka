@@ -153,6 +153,20 @@ def resolve_echo_fight(game: GameEngine, hero):
     assert not hero.in_combat
 
 
+def run_echo_muted_brass_economy_beat(game: GameEngine, hero):
+    """Fight/silence residue: spend pack dust for one Stealth crossing (engine economy)."""
+    from app.engine.echo_ward import ITEM_MUTED_DUST
+
+    assert hero.quest_flags.get("echo_ward_complete")
+    assert ITEM_MUTED_DUST in (hero.inventory or [])
+    if hero.quest_flags.get("muted_brass_stealth_ready") or hero.quest_flags.get("muted_brass_dust_spent"):
+        return
+    act(game, hero, "use muted brass dust")
+    assert hero.quest_flags.get("muted_brass_stealth_ready")
+    assert hero.quest_flags.get("muted_brass_dust_spent")
+    assert ITEM_MUTED_DUST not in hero.inventory
+
+
 def run_echo_bind_residue_payoff_to_river(game: GameEngine, hero):
     """Present charm → Soft Ledger hush → Mara pier tip → softened ferry chain (chips only)."""
     from app.director.chapter_one_catalog import CORRIDOR, RIVER
