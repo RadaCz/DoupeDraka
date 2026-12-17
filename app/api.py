@@ -1909,6 +1909,26 @@ def e2e_hooks_enabled() -> bool:
     return settings.bot_token == E2E_TEST_BOT_TOKEN
 
 
+def e2e_refresh_wizard_echo_rite_spells(character) -> None:
+    """E2E: restore Detect Magic / Guidance after long playpass level-ups unprepared spells."""
+    if character.character_class != "wizard":
+        return
+    from app.engine.spells import spell_level
+
+    book = list(character.known_spells or [])
+    prepared = list(character.prepared_spells or [])
+    for spell in ("Detect Magic", "Guidance", "Mage Hand"):
+        if spell not in book:
+            book.append(spell)
+        if spell_level(spell) > 0 and spell not in prepared:
+            prepared.append(spell)
+    character.known_spells = book
+    character.prepared_spells = prepared
+    slots = dict(character.spell_slots or {})
+    slots[1] = max(int(slots.get(1, 0) or 0), 2)
+    character.spell_slots = slots
+
+
 @app.post("/characters/{character_id}/__e2e/bandit-ledger-evidence")
 async def e2e_seed_bandit_ledger_evidence(
     character_id: str,
@@ -2189,8 +2209,44 @@ async def e2e_seed_green_hand_post_coda(
         character.quest_flags["vault_unlocked"] = True
         character.quest_flags["bell_quest_complete"] = True
         character.quest_flags[FLAG_MC_HELPED_BANDIT] = True
+        # Wizard: same Detect Magic + Guidance prep as echo-ward-offered for GH→Echo UI continuity.
+        e2e_refresh_wizard_echo_rite_spells(character)
         if "The Shrine of the Forgotten" not in character.visited_locations:
             character.visited_locations.append("The Shrine of the Forgotten")
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/wizard-echo-spell-prep")
+async def e2e_refresh_wizard_echo_spells(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """E2E: re-prepare Echo rite spells after a long GH marathon (level-up drift)."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        e2e_refresh_wizard_echo_rite_spells(character)
         claimed = await session.execute(
             update(CharacterRecord)
             .where(
@@ -2245,22 +2301,7 @@ async def e2e_seed_echo_ward_offered(
         character.quest_flags["echo_ward_quest_offered"] = True
         character.quest_flags.pop("echo_ward_quest_accepted", None)
         character.quest_flags.pop("echo_ward_complete", None)
-        # Wizard Detect Magic must be prepared (SRD spellbook) for the study chip.
-        if character.character_class == "wizard":
-            book = list(character.known_spells or [])
-            prepared = list(character.prepared_spells or [])
-            if "Detect Magic" not in book:
-                book.append("Detect Magic")
-            if "Detect Magic" not in prepared:
-                prepared.append("Detect Magic")
-            # E2E-only: Guidance for Echo bind/silence rite stability (skill_check consumes it).
-            if "Guidance" not in book:
-                book.append("Guidance")
-            character.known_spells = book
-            character.prepared_spells = prepared
-            slots = dict(character.spell_slots or {})
-            slots[1] = max(1, int(slots.get(1, 0) or 0))
-            character.spell_slots = slots
+        e2e_refresh_wizard_echo_rite_spells(character)
         if "The Shrine of the Forgotten" not in character.visited_locations:
             character.visited_locations.append("The Shrine of the Forgotten")
         claimed = await session.execute(
