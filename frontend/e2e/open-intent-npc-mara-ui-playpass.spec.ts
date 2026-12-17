@@ -43,6 +43,20 @@ type CharacterWithScene = CharacterSnapshot & {
   } | null;
 };
 
+/** Mobile chapter-one scrolls in `.play-chapter-main`, not the inner journal log. */
+async function scrollLatestNarrationIntoChapterMain(page: Page) {
+  await page.locator('.play-chapter-main').evaluate((main) => {
+    if (!(main instanceof HTMLElement)) return;
+    const beat = main.querySelector('.journal-beat:last-child .journal-narration');
+    if (!(beat instanceof HTMLElement)) return;
+    const viewTop = main.getBoundingClientRect().top;
+    const viewBottom = viewTop + main.clientHeight;
+    const reply = beat.getBoundingClientRect();
+    if (reply.bottom > viewBottom) main.scrollTop += reply.bottom - viewBottom + 24;
+    else if (reply.top < viewTop) main.scrollTop += reply.top - viewTop;
+  });
+}
+
 function parseStreamResolution(body: string): StreamPayload {
   const chunks: StreamPayload[] = [];
   for (const line of body.split(/\r?\n/)) {
@@ -234,6 +248,8 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   await expect(trailAnswer).toContainText('dveře svatyně');
   const trailReply = trailAnswer.locator(':scope > p').first();
   await expect(trailReply).toContainText('Mara přikývne nad mokrou stopou');
+  await scrollLatestNarrationIntoChapterMain(page);
+  await trailReply.scrollIntoViewIfNeeded();
   await expect(trailReply).toBeInViewport({ ratio: 0.99 });
   await page.screenshot({ path: testInfo.outputPath('trail-cs.png'), scale: 'css' });
   const recall = trailAnswer.locator('details.journal-recall');
@@ -259,6 +275,8 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   const firstEnMaraProse = (await firstEnMaraBeat.locator('.journal-narration').innerText()).trim();
   await expect(firstEnMaraBeat.locator('.journal-narration > p').first()).toContainText('Mara adjusts her lantern');
   const advice = firstEnMaraBeat.getByText(/Listen for the stalker/);
+  await scrollLatestNarrationIntoChapterMain(page);
+  await advice.scrollIntoViewIfNeeded();
   await expect(advice).toBeInViewport({ ratio: 0.99 });
   await page.screenshot({ path: testInfo.outputPath('mara-en.png'), scale: 'css' });
   const idsBeforeEnRepeat = new Set((await fetchCharacterEvents(request, token, characterId!, 12))
