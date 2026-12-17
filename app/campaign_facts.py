@@ -313,6 +313,83 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "broken_moon_wharf_known",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_wharf_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_broken_moon_wharf",
+            object_value="broken_moon_wharf",
+            scene_locations=(
+                "The Broken Moon Wharf",
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Soft Ledger Cut",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "broken_moon_wharf_complete",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_wharf_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="closed_broken_moon_wharf_crate",
+            object_value="broken_moon_wharf",
+            scene_locations=(
+                "The Broken Moon Wharf",
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "broken_moon_sera_persuaded",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_sera_persuaded",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="persuaded_sera_release_crate",
+            object_value="broken_moon_wharf",
+            scene_locations=("The Broken Moon Wharf", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "broken_moon_sera_bought",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_sera_bought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bought_sera_crate_hush",
+            object_value="broken_moon_wharf",
+            scene_locations=("The Broken Moon Wharf", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "broken_moon_sera_defeated",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_sera_defeated",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="defeated_sera_at_wharf",
+            object_value="broken_moon_wharf",
+            scene_locations=("The Broken Moon Wharf", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "broken_moon_sera_exposed",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_sera_exposed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="copied_broken_moon_crate_seals",
+            object_value="broken_moon_wharf",
+            scene_locations=("The Broken Moon Wharf", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
         "green_hand_vex_persuaded",
         CampaignFact(
             fact_id="story:hero:green_hand_vex_persuaded",
@@ -1018,6 +1095,24 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
+    ),
+    "story:hero:broken_moon_wharf_known": (
+        "You learned Soft Ledger scrap still names The Broken Moon Wharf — the last shrine-brass crate."
+    ),
+    "story:hero:broken_moon_wharf_complete": (
+        "You closed the last Green Hand crate at the Broken Moon Wharf."
+    ),
+    "story:hero:broken_moon_sera_persuaded": (
+        "You persuaded Sera to release the broken-moon crate without a fight."
+    ),
+    "story:hero:broken_moon_sera_bought": (
+        "You bought Sera's hush and unlocked the broken-moon crate with gold."
+    ),
+    "story:hero:broken_moon_sera_defeated": (
+        "You defeated Sera's dock toughs and took the pier cache."
+    ),
+    "story:hero:broken_moon_sera_exposed": (
+        "You copied the broken-moon crate seals for Caldus."
     ),
     "story:hero:green_hand_adventure_complete": (
         "You ended the Green Hand's north brass racket at the North Brass Yard."

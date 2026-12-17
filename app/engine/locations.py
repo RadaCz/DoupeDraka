@@ -54,6 +54,7 @@ LOCATIONS = {
                 "The Moonbroken Landing",
                 "The Soft Ledger Cut",
                 "The North Brass Yard",
+                "The Broken Moon Wharf",
             ),
             encounter_pool=("kobold", "goblin", "bandit", "hobgoblin", "dire_wolf"),
             track_discovery="A trail of copper scales vanishes behind the market's shuttered stalls.",
@@ -62,11 +63,19 @@ LOCATIONS = {
         ),
         Location(
             name="The Moonbroken Landing",
-            connections=("The Goblin Market",),
+            connections=("The Goblin Market", "The Broken Moon Wharf"),
             encounter_pool=("bandit", "goblin", "hobgoblin", "wolf"),
             track_discovery="Wet boot prints and green-hand chalk lead along the crooked pier.",
             clue_discovery="A rope of cracked shrine bells bars the pier — a false toll for the Green Hand.",
             arrival_beat="Broken moon tokens glitter in the silt; a fence named Rell watches the toll rope.",
+        ),
+        Location(
+            name="The Broken Moon Wharf",
+            connections=("The Moonbroken Landing", "The Goblin Market"),
+            encounter_pool=("bandit", "hobgoblin", "goblin"),
+            track_discovery="Broken-moon chalk marks a warehouse door above the black water.",
+            clue_discovery="Wax seals on a shrine-brass crate match Soft Ledger scrap under a broken moon.",
+            arrival_beat="A pier warehouse under a broken-moon mark; Sera guards the last Green Hand crate.",
         ),
         Location(
             name="The Soft Ledger Cut",
@@ -139,6 +148,7 @@ CAMPAIGN_GATED_DESTINATIONS = (
     "The Moonbroken Landing",
     "The Soft Ledger Cut",
     "The North Brass Yard",
+    "The Broken Moon Wharf",
 )
 
 
@@ -152,6 +162,8 @@ def travel_allowed(destination: str, quest_flags: dict) -> bool:
         return bool(quest_flags.get("green_hand_courier_met"))
     if destination == "The North Brass Yard":
         return bool(quest_flags.get("green_hand_north_yard_known"))
+    if destination == "The Broken Moon Wharf":
+        return bool(quest_flags.get("broken_moon_wharf_known"))
     return True
 
 
@@ -177,6 +189,13 @@ def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
         return (
             "Locked — press the Soft Ledger Cut for the north brass route, "
             "then the North Brass Yard opens."
+        )
+    if destination == "The Broken Moon Wharf":
+        if travel_allowed(destination, quest_flags):
+            return None
+        return (
+            "Locked — end Vex's brass racket first; Soft Ledger scrap then names "
+            "the Broken Moon Wharf and the last crate."
         )
     if destination not in CHAPTER_ONE_GATED_DESTINATIONS:
         return "This path is not open yet."

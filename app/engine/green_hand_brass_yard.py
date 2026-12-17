@@ -238,6 +238,9 @@ def _complete_adventure(character: CharacterState, level_up, *, path: str) -> li
     events.append(
         "The Green Hand's north brass road is broken for now — Caldus will want word at the shrine."
     )
+    from .broken_moon_wharf import note_wharf_known_after_vex
+
+    events.extend(note_wharf_known_after_vex(character))
     return events
 
 

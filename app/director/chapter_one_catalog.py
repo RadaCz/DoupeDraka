@@ -68,6 +68,7 @@ MARKET = "The Goblin Market"
 LANDING = "The Moonbroken Landing"
 SOFT_LEDGER = "The Soft Ledger Cut"
 BRASS_YARD = "The North Brass Yard"
+WHARF = "The Broken Moon Wharf"
 BANDIT_CAMP = "The Bandit Camp"
 RIVER = "The Underground River"
 PIT = "The Bell Warden's Pit"
@@ -1756,6 +1757,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         from .green_hand_catalog import brass_yard_interactions
 
         out.extend(brass_yard_interactions(character, survey_ix=_survey_ix))
+
+    elif loc == WHARF:
+        from .green_hand_catalog import wharf_interactions
+
+        out.extend(wharf_interactions(character, survey_ix=_survey_ix))
 
     elif loc == "The Bandit Camp":
         if not flags.get("bandit_bounty_read"):

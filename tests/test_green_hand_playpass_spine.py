@@ -103,7 +103,8 @@ def test_green_hand_full_adventure_persuade_climax(monkeypatch):
     _play_chip(game, restored, "brass_yard.persuade_vex")
     assert restored.quest_flags.get(FLAG_VEX_PERSUADED)
     assert restored.quest_flags.get(FLAG_ADVENTURE_COMPLETE)
-    assert main_quest_step_id(restored.quest_flags) is None
+    assert restored.quest_flags.get("broken_moon_wharf_known")
+    assert main_quest_step_id(restored.quest_flags) == "broken_moon_wharf_complete"
 
 
 def test_green_hand_pay_path_buys_vex_hush():
@@ -143,8 +144,9 @@ def test_green_hand_pay_path_buys_vex_hush():
     _play_chip(game, hero, "brass_yard.buy_hush")
     assert hero.quest_flags.get(FLAG_VEX_BOUGHT_OFF)
     assert hero.quest_flags.get(FLAG_ADVENTURE_COMPLETE)
+    assert hero.quest_flags.get("broken_moon_wharf_known")
     assert hero.gold == gold_before - cost
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "broken_moon_wharf_complete"
 
 
 def test_heat_path_ambushes_on_yard_arrival(monkeypatch):

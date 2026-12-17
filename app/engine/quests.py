@@ -158,6 +158,18 @@ CONTINUATION_STEPS: tuple[QuestStepPublic, ...] = (
         "Travel to The North Brass Yard. Negotiate, buy hush, investigate for Caldus, or fight — Chapter One debts change the yard.",
         "The North Brass Yard",
     ),
+    QuestStepPublic(
+        "broken_moon_wharf_known",
+        "Find the Broken Moon Wharf",
+        "After Vex, Soft Ledger scrap names The Broken Moon Wharf — the last shrine-brass crate under a broken moon.",
+        "The Broken Moon Wharf",
+    ),
+    QuestStepPublic(
+        "broken_moon_wharf_complete",
+        "Close the last Green Hand crate",
+        "At the Broken Moon Wharf negotiate with Sera, buy hush, investigate seals for Caldus, or fight — your Vex path changes the pier.",
+        "The Broken Moon Wharf",
+    ),
 )
 
 _CELLAR = "The Whispering Cellar"
@@ -244,6 +256,36 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": "The North Brass Yard",
         }
+    if flags.get("green_hand_adventure_complete") and not (
+        flags.get("broken_moon_wharf_known") or flags.get("broken_moon_wharf_complete")
+    ):
+        # Safety: older saves that finished Vex before the wharf tip existed.
+        return {
+            "objective_label": "Ask about remaining Green Hand brass",
+            "objective_hint": (
+                "Vex's yard is quiet — return to Caldus or the Soft Ledger for the Broken Moon Wharf tip."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if flags.get("broken_moon_wharf_known") and not flags.get("broken_moon_wharf_complete"):
+        if flags.get("broken_moon_sera_exposed") and not flags.get("broken_moon_wharf_complete"):
+            return {
+                "objective_label": "Bring crate seals to Caldus",
+                "objective_hint": (
+                    "You copied the broken-moon crate seals — report to Caldus at the Shrine of the Forgotten."
+                ),
+                "objective_location": _SHRINE,
+            }
+        return {
+            "objective_label": "Close the last Green Hand crate",
+            "objective_hint": (
+                "Travel to The Broken Moon Wharf. Negotiate with Sera, buy hush, investigate seals, "
+                "or fight — how you ended Vex changes DCs, prices, and ambush risk."
+            ),
+            "objective_location": "The Broken Moon Wharf",
+        }
+    if flags.get("chapter_one_complete") and flags.get("broken_moon_wharf_complete"):
+        return {}
     if flags.get("chapter_one_complete") and flags.get("green_hand_adventure_complete"):
         return {}
     if flags.get("chapter_one_complete") and flags.get("green_hand_quest_complete"):
@@ -412,12 +454,18 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         return bool(flags.get("green_hand_north_yard_known"))
     if step_id == "green_hand_adventure_complete":
         return bool(flags.get("green_hand_adventure_complete"))
+    if step_id == "broken_moon_wharf_known":
+        return bool(flags.get("broken_moon_wharf_known") or flags.get("broken_moon_wharf_complete"))
+    if step_id == "broken_moon_wharf_complete":
+        return bool(flags.get("broken_moon_wharf_complete"))
     if flags.get("chapter_one_complete") and step_id not in {
         "green_hand_quest_accepted",
         "green_hand_quest_complete",
         "green_hand_courier_met",
         "green_hand_north_yard_known",
         "green_hand_adventure_complete",
+        "broken_moon_wharf_known",
+        "broken_moon_wharf_complete",
     }:
         return True
     if step_id == "bell_acquired":
@@ -466,6 +514,17 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
         return bool(
             flags.get("green_hand_north_yard_known")
             and not flags.get("green_hand_adventure_complete")
+        )
+    if step_id == "broken_moon_wharf_known":
+        return bool(
+            flags.get("green_hand_adventure_complete")
+            and not flags.get("broken_moon_wharf_known")
+            and not flags.get("broken_moon_wharf_complete")
+        )
+    if step_id == "broken_moon_wharf_complete":
+        return bool(
+            flags.get("broken_moon_wharf_known")
+            and not flags.get("broken_moon_wharf_complete")
         )
     if flags.get("chapter_one_complete"):
         return False

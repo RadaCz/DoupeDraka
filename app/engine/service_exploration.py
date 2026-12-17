@@ -89,6 +89,14 @@ class ExplorationSurface:
                 ambush_result, ambush_monster = ambush
                 events.extend(ambush_result.events)
                 return TurnResult(action, events, True), ambush_monster
+        if destination == "The Broken Moon Wharf":
+            from .broken_moon_wharf import try_arrive_wharf_ambush
+
+            ambush = try_arrive_wharf_ambush(character)
+            if ambush is not None:
+                ambush_result, ambush_monster = ambush
+                events.extend(ambush_result.events)
+                return TurnResult(action, events, True), ambush_monster
         return TurnResult(action, events, True), descent_monster
 
     def explore(
@@ -114,6 +122,16 @@ class ExplorationSurface:
         crypt = try_crypt_relic_action(game, character, action, game._level_up)
         if crypt is not None:
             return crypt
+
+        from .broken_moon_wharf import try_investigate_wharf
+        from .green_hand_brass_yard import try_investigate_brass_yard
+
+        brass_inv = try_investigate_brass_yard(game, character, action)
+        if brass_inv is not None:
+            return brass_inv, None
+        wharf_inv = try_investigate_wharf(game, character, action)
+        if wharf_inv is not None:
+            return wharf_inv, None
 
         hazard = try_vault_hazard(game, character, action)
         if hazard is not None:

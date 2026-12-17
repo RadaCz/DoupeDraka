@@ -131,6 +131,17 @@
       "in_cs": "na Severním mosazném dvoře",
       "to_cs": "na Severní mosazný dvůr",
       "gen_cs": "Severního mosazného dvora"
+    },
+    "The Broken Moon Wharf": {
+      "nom": "Molo zlomeného měsíce",
+      "gen": "mola zlomeného měsíce",
+      "dat": "molu zlomeného měsíce",
+      "acc": "molo zlomeného měsíce",
+      "loc": "molu zlomeného měsíce",
+      "ins": "molem zlomeného měsíce",
+      "in_cs": "na Mole zlomeného měsíce",
+      "to_cs": "na Molo zlomeného měsíce",
+      "gen_cs": "Mola zlomeného měsíce"
     }
   },
   "quest_hints_cs": {

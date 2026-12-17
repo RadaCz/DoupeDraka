@@ -21,6 +21,13 @@ from app.engine.green_hand_arc import (
     SHRINE,
     SOFT_LEDGER,
 )
+from app.engine.broken_moon_wharf import (
+    FLAG_SERA_EXPOSED,
+    FLAG_WHARF_COMPLETE,
+    FLAG_WHARF_KNOWN,
+    WHARF,
+    sera_resolved,
+)
 from app.engine.green_hand_brass_yard import (
     BRASS_YARD,
     FLAG_ADVENTURE_COMPLETE,
@@ -56,6 +63,42 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
                 },
                 resolution={"type": "engine_intent", "intent_kind": "talk"},
                 outcomes_summary="Seal the Green Hand adventure with shrine gold and story XP.",
+            )
+        )
+    if (
+        flags.get(FLAG_SERA_EXPOSED)
+        and not flags.get(FLAG_WHARF_COMPLETE)
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.report_crate_seals",
+                label="Show Caldus the broken-moon crate seals",
+                category="talk",
+                suggested_action_text="talk to Caldus about the crate seals",
+                preconditions={
+                    "quest_flags_required": [FLAG_SERA_EXPOSED],
+                    "quest_flags_absent": [FLAG_WHARF_COMPLETE],
+                    "not_in_combat": True,
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Close the Broken Moon Wharf crate with shrine gold and story XP.",
+            )
+        )
+    if flags.get(FLAG_WHARF_KNOWN) and not flags.get(FLAG_WHARF_COMPLETE) and not character.in_combat:
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.travel_broken_moon_wharf",
+                label="Travel to the Broken Moon Wharf",
+                category="travel",
+                suggested_action_text="travel to The Broken Moon Wharf",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_WHARF_KNOWN],
+                    "quest_flags_absent": [FLAG_WHARF_COMPLETE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Follow Soft Ledger scrap to the last Green Hand pier crate.",
             )
         )
     if not flags.get("caldus_warden_victory_reported"):
@@ -141,6 +184,21 @@ def market_green_hand_interactions(character: CharacterState) -> list[dict[str, 
                 },
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
                 outcomes_summary="Follow the courier tip under the market stalls.",
+            )
+        )
+    if flags.get(FLAG_WHARF_KNOWN) and not flags.get(FLAG_WHARF_COMPLETE) and not character.in_combat:
+        out.append(
+            interaction_to_dict(
+                interaction_id="market.travel_broken_moon_wharf",
+                label="Travel to the Broken Moon Wharf",
+                category="travel",
+                suggested_action_text="travel to The Broken Moon Wharf",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_WHARF_KNOWN],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Reach the last Green Hand pier crate after Vex.",
             )
         )
     return out
@@ -292,6 +350,93 @@ def brass_yard_interactions(
     return out
 
 
+def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str, Any]]:
+    flags = character.quest_flags
+    out: list[dict[str, Any]] = []
+    if not flags.get(FLAG_WHARF_KNOWN) or character.in_combat:
+        out.append(survey_ix(WHARF))
+        return out
+    if not sera_resolved(flags) and not flags.get(FLAG_WHARF_COMPLETE):
+        out.append(
+            interaction_to_dict(
+                interaction_id="wharf.persuade_sera",
+                label="Negotiate with Sera",
+                category="talk",
+                suggested_action_text="persuade Sera to release the crate",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="DC drops after quiet Vex / mercy; rises after steel heat.",
+            )
+        )
+        out.append(
+            interaction_to_dict(
+                interaction_id="wharf.buy_hush",
+                label="Pay Sera crate hush gold",
+                category="talk",
+                suggested_action_text="pay Sera crate hush gold",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Customer rates and altar heat change the gold cost.",
+            )
+        )
+        if not flags.get(FLAG_SERA_EXPOSED):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="wharf.investigate",
+                    label="Investigate crate seals",
+                    category="inspect",
+                    suggested_action_text="investigate the crate seals",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "explore"},
+                    outcomes_summary="Copy seals for Caldus — Vex manifests soften the DC.",
+                )
+            )
+        out.append(
+            interaction_to_dict(
+                interaction_id="wharf.fight_sera",
+                label="Attack Sera's dock toughs",
+                category="combat",
+                suggested_action_text="attack Sera",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "attack"},
+                outcomes_summary="Fight for the pier cache; victory ends the crate with gold.",
+            )
+        )
+    if flags.get(FLAG_SERA_EXPOSED) and not flags.get(FLAG_WHARF_COMPLETE):
+        out.append(
+            interaction_to_dict(
+                interaction_id="wharf.report_caldus",
+                label="Take seals to Caldus",
+                category="travel",
+                suggested_action_text="travel to The Shrine of the Forgotten",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+            )
+        )
+    out.append(
+        interaction_to_dict(
+            interaction_id="wharf.travel_landing",
+            label="Return to the Moonbroken Landing",
+            category="travel",
+            suggested_action_text="travel to The Moonbroken Landing",
+            preconditions={"not_in_combat": True},
+            resolution={"type": "engine_intent", "intent_kind": "travel"},
+        )
+    )
+    out.append(
+        interaction_to_dict(
+            interaction_id="wharf.travel_market",
+            label="Return to the Goblin Market",
+            category="travel",
+            suggested_action_text="travel to The Goblin Market",
+            preconditions={"not_in_combat": True},
+            resolution={"type": "engine_intent", "intent_kind": "travel"},
+        )
+    )
+    out.append(survey_ix(WHARF, exhausted=bool(flags.get(FLAG_WHARF_COMPLETE))))
+    return out
+
+
 def landing_interactions(
     character: CharacterState, *, survey_ix
 ) -> list[dict[str, Any]]:
@@ -383,6 +528,21 @@ def landing_interactions(
                     "Engage Rell's hired blade; only defeating that blade ends the toll. "
                     "Flee leaves the quest open."
                 ),
+            )
+        )
+    if flags.get(FLAG_WHARF_KNOWN) and not flags.get(FLAG_WHARF_COMPLETE) and not character.in_combat:
+        out.append(
+            interaction_to_dict(
+                interaction_id="landing.travel_broken_moon_wharf",
+                label="Travel to the Broken Moon Wharf",
+                category="travel",
+                suggested_action_text="travel to The Broken Moon Wharf",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_WHARF_KNOWN],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Follow the pier warehouse under the broken-moon mark.",
             )
         )
     out.append(
