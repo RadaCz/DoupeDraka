@@ -379,6 +379,21 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "echo_ward_fought",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_fought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="fought_echo_ward",
+            object_value="forgotten_crypt",
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",
@@ -1302,6 +1317,10 @@ _RECALL_LINES: dict[str, str] = {
     "story:hero:echo_ward_silenced": (
         "You silenced the Echo Ward — the memory of desecrated brass went dark; "
         "Caldus mourns the missing warning while Nib smells opportunity."
+    ),
+    "story:hero:echo_ward_fought": (
+        "You shattered the Echo Ward haunt in steel — muted brass dust marks the blade-work; "
+        "Caldus feels the missing warning, and Nib smells scavenger luck."
     ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."

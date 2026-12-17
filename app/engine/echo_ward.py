@@ -45,6 +45,7 @@ FLAG_TRAP_DISARMED = "echo_ward_trap_disarmed"
 FLAG_TRAP_TRIGGERED = "echo_ward_trap_triggered"
 FLAG_BOUND = "echo_ward_bound"
 FLAG_SILENCED = "echo_ward_silenced"
+FLAG_FOUGHT = "echo_ward_fought"
 FLAG_COMPLETE = "echo_ward_complete"
 FLAG_STUDY_FAILED = "echo_ward_study_failed"
 FLAG_FIGHT_ENGAGED = "echo_ward_fight_engaged"
@@ -71,7 +72,12 @@ def _folded(action: str) -> str:
 
 
 def echo_resolved(flags: dict) -> bool:
-    return bool(flags.get(FLAG_BOUND) or flags.get(FLAG_SILENCED) or flags.get(FLAG_COMPLETE))
+    return bool(
+        flags.get(FLAG_BOUND)
+        or flags.get(FLAG_SILENCED)
+        or flags.get(FLAG_FOUGHT)
+        or flags.get(FLAG_COMPLETE)
+    )
 
 
 def echo_detect_magic_eligible(character: CharacterState) -> bool:
@@ -663,12 +669,29 @@ def try_fight_echo(engine: GameEngine, character: CharacterState, action: str):
             if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED)
             else ""
         )
+        cls = (character.character_class or "").casefold()
+        if cls in {"fighter", "barbarian"}:
+            class_note = (
+                " Martial training favors a straight challenge once the floor glyph is safe."
+            )
+        elif cls == "rogue":
+            class_note = (
+                " Rogues often disarm first — then Sneak Attack when the shadow tears free."
+            )
+        elif cls in {"cleric", "paladin"}:
+            class_note = (
+                " Binding preserves a pilgrim warning — steel is blunt mercy if you must."
+            )
+        elif cls == "wizard":
+            class_note = " Study or silence the ward with spells; steel still ends the haunt if you commit."
+        else:
+            class_note = ""
         return TurnResult(
             action,
             [
                 f"The brass haunt will answer steel as well as rite — a real fight means "
-                f"calling the shadow out (attack or challenge the echo in the crypt).{trap_note} "
-                "Bind or silence the ward instead if you want a quieter end."
+                f"calling the shadow out (attack or challenge the echo in the crypt).{trap_note}"
+                f"{class_note} Bind or silence the ward instead if you want a quieter end."
             ],
             False,
             costs_adventure_mana=False,
@@ -692,7 +715,7 @@ def _complete_echo(character: CharacterState, level_up, *, path: str) -> list[st
     from app.campaign_facts import record_fact_for_quest_flag
 
     record_fact_for_quest_flag(character, FLAG_COMPLETE)
-    for path_flag in (FLAG_BOUND, FLAG_SILENCED):
+    for path_flag in (FLAG_BOUND, FLAG_SILENCED, FLAG_FOUGHT):
         if flags.get(path_flag):
             record_fact_for_quest_flag(character, path_flag)
     events, _, _ = grant_idempotent_story_xp(
@@ -745,7 +768,7 @@ def note_echo_fight_victory(character: CharacterState, defeated_key: str | None,
     if defeated_key != ECHO_TEMPLATE:
         return []
     flags.pop(FLAG_FIGHT_ENGAGED, None)
-    flags[FLAG_SILENCED] = True
+    flags[FLAG_FOUGHT] = True
     events = [
         "The brass-fed shadow tears apart. The Echo Ward falls silent under steel.",
     ]

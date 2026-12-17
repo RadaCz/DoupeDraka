@@ -262,6 +262,11 @@ def _caldus_echo_ward_line(character: CharacterState, flags: dict[str, bool]) ->
             "Caldus's hand pauses on the returned bell — he knows the Echo Ward went dark. "
             "The shrine is safer, and emptier; he will not pretend the missing warning costs nothing."
         )
+    if flags.get("echo_ward_fought"):
+        return (
+            "Caldus traces a fresh gouge on the returned bell — he heard you ended the Echo Ward in steel. "
+            "The haunt is gone, but so is the warning pilgrims counted on."
+        )
     if (
         flags.get("echo_ward_quest_accepted")
         and not flags.get("echo_ward_complete")
@@ -713,6 +718,11 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
         lines.append(
             "He heard the crypt went mute — muted brass dust is for soft steps, not his price chalk. "
             "Caldus will not thank you for erasing the warning."
+        )
+    elif flags.get("echo_ward_fought"):
+        lines.append(
+            "He heard you broke the haunt with steel — muted brass dust on your pack is scavenger luck, "
+            "not shrine mercy. Caldus feels that blade-work in the bell's hum."
         )
 
     if flags.get("nib_ledger_bargain_gold"):

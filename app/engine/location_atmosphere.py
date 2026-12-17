@@ -91,6 +91,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "Caldus tends the shrine in a silence that unsettles him — the Echo Ward went dark "
                     "in the crypt, and he will not pretend the missing warning costs nothing."
                 )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Caldus rubs a nick on the returned bell — he heard you ended the Echo Ward in steel. "
+                    "Pilgrims are safe, but the warning died with the haunt."
+                )
         if flags.get("caldus_warden_victory_reported"):
             return (
                 "The shrine feels settled. Caldus tends the returned bell, listening past the quiet "
@@ -122,6 +127,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "Nib pretends not to listen, yet his claws still — "
                 "market gossip says the crypt went mute, and muted brass dust is not his price chalk."
+            )
+        if flags.get("echo_ward_fought"):
+            return (
+                "Nib's stall still glitters, but scavengers whisper — "
+                "you scraped muted brass from a haunt you broke in steel, not rite."
             )
         if flags.get("chapter_one_complete"):
             if flags.get("nib_ledger_bargain_gold"):
@@ -263,6 +273,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 return (
                     "The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — "
                     "the warning memory is gone."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, "
+                    "not binding rope or hush-rite."
                 )
             return (
                 "Brass dust lies inert on the crypt floor. The Echo Ward's conflict is over."
