@@ -617,6 +617,7 @@ export function PlayJournal({
   busy,
   turnPhase,
   narrationStatus,
+  actionFeedback,
   locations,
   onAction,
   onOpenQuests,
@@ -624,7 +625,7 @@ export function PlayJournal({
   onCancelTurn,
   preferPersistentScene = false,
   suppressNpcTopics = false,
-}: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
+}: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'actionFeedback' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
   /** When ScenePackage drives AdventureSceneContext, skip duplicate intro cards. */
   preferPersistentScene?: boolean;
   /** Scene-dominant Play: NPC topic verbs live in composer chips only. */
@@ -683,7 +684,7 @@ export function PlayJournal({
           </div>
         </div>
       )}
-      {busy && (
+      {busy && !actionFeedback?.message && (
         <div className="thinking play-feed-thinking" data-lite-wait={liteNarratorWait ? 'true' : 'false'} role="status">
           <div key={thinkingSeconds >= 12 ? 'long' : thinkingSeconds >= 5 ? 'mid' : 'short'}>
             <span className="thinking-die" aria-hidden="true">◆</span>

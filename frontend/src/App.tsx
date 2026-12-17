@@ -755,7 +755,9 @@ function AppContent() {
             || outcomeStatus === 'rejected'
             || outcomeStatus === 'clarification',
           );
-          if (rejectedOutcome || outcomeStatus === 'narrative_only') {
+          // Rejected / clarification are non-journal turns — Action Outcome panel only.
+          // narrative_only is journal + offline narrator (row 15); no duplicate strip.
+          if (rejectedOutcome) {
             const message = (
               result.resolution?.player_message
               || result.events[0]
@@ -768,11 +770,7 @@ function AppContent() {
               && !hasConcreteClarify
               && mentionsCellarPanel(message);
             setActionFeedback({
-              status: (outcomeStatus === 'clarification'
-                ? 'clarification'
-                : outcomeStatus === 'narrative_only'
-                  ? 'narrative_only'
-                  : 'rejected'),
+              status: outcomeStatus === 'clarification' ? 'clarification' : 'rejected',
               message,
               reasonCode: result.resolution?.reason_code,
               suggestion: cellarHint

@@ -37,6 +37,27 @@ const sampleCharacter: Character = {
 const PENDING_TURN_RECOVERY_CS =
   'Poslední akce se možná nedokončila. Zkus to znovu – nic se nezapočítá dvakrát.';
 
+describe('PlayJournal action outcome vs narrator wait', () => {
+  it('hides narrator thinking strip while Action Outcome panel is active', () => {
+    render(
+      <LocaleProvider>
+        <PlayJournal
+          character={sampleCharacter}
+          economy={null}
+          events={[{ id: 1, created_at: '2026-01-01T00:00:00.000Z', action: 'leave', result: 'x' }]}
+          busy
+          turnPhase="resolved"
+          narrationStatus={null}
+          actionFeedback={{ status: 'clarification', message: 'The captive is still chained.' }}
+          locations={[]}
+          onAction={vi.fn()}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.queryByText(/narrator is shaping|vypravěč/i)).not.toBeInTheDocument();
+  });
+});
+
 describe('PlayJournal pending recovery', () => {
   it('shows Czech recovery copy and Zkusit znovu without idempotency jargon', () => {
     localStorage.setItem('app_locale', 'cs');

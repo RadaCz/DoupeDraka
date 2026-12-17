@@ -5410,6 +5410,10 @@
     letter-spacing: 0.06em;
   }
 
+  .adventure-screen.play-chapter-one-layout .journal-beat[data-explore-roll] .journal-mechanics-fold {
+    animation: explore-chronicle-nudge 0.65s ease-out 1;
+  }
+
   .adventure-screen.play-chapter-one-layout .game-play-journal .play-feed-thinking {
     margin-top: 4px;
     padding: 6px 8px;
