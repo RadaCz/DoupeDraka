@@ -495,10 +495,22 @@ export function buildCombatActionDeck(
 
   const classPowerActions = buildClassFeatureActions(character, playerTurn, economy, t);
 
+  const spellSlots = character.spell_slots ?? {};
+  const hasLeveledSlot = Object.entries(spellSlots).some(
+    ([level, count]) => Number(level) >= 1 && Number(count) > 0,
+  );
   const abilityActions: CombatActionItem[] = [
     ...modeled.map(spell => {
       const rangeRow = spellRangeRow(character, spell.name);
       const outOfRange = rangeRow?.can_cast === false;
+      const needsSlot = (spell.level ?? 0) > 0;
+      const noSlot = needsSlot && !hasLeveledSlot;
+      let denyReason: string | undefined;
+      if (outOfRange && rangeRow) {
+        denyReason = formatSpellRangeDenial(rangeRow, locale, t, positioning?.distance_ft);
+      } else if (noSlot) {
+        denyReason = t('No spell slots remaining.');
+      }
       return wrap(
         character,
         playerTurn,
@@ -513,10 +525,8 @@ export function buildCombatActionDeck(
           action: castSpellAction(spell.name, enemy),
           economySlot: spellEconomySlot(spell.name),
         },
-        outOfRange,
-        outOfRange && rangeRow
-          ? formatSpellRangeDenial(rangeRow, locale, t, positioning?.distance_ft)
-          : undefined,
+        outOfRange || noSlot,
+        denyReason,
       );
     }),
   ];

@@ -226,6 +226,25 @@ describe('combatActions', () => {
     expect(modeledCombatSpells(wizard, spells).map(s => s.name)).toEqual(['Fire Bolt']);
   });
 
+  it('disables leveled spells when no spell slots remain', () => {
+    const cleric = {
+      ...fighter,
+      character_class: 'cleric',
+      known_spells: ['Sacred Flame', 'Healing Word', 'Bless'],
+      prepared_spells: ['Sacred Flame', 'Healing Word', 'Bless'],
+      spell_slots: { '1': 0 },
+      max_spell_slots: { '1': 2 },
+    };
+    const deck = buildCombatActionDeck(cleric, [
+      { name: 'Sacred Flame', level: 0, school: 'evocation', text: '', effect_modeled: true },
+      { name: 'Healing Word', level: 1, school: 'evocation', text: '', effect_modeled: true },
+      { name: 'Bless', level: 1, school: 'enchantment', text: '', effect_modeled: true },
+    ], t);
+    expect(deck.abilityActions.find(a => a.id === 'spell-Sacred Flame')?.disabled).toBe(false);
+    expect(deck.abilityActions.find(a => a.id === 'spell-Healing Word')?.disabled).toBe(true);
+    expect(deck.abilityActions.find(a => a.id === 'spell-Bless')?.disabled).toBe(true);
+  });
+
   it('disables out-of-range modeled spells from combat_tactics.spells', () => {
     const wizard = {
       ...fighter,
