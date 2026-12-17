@@ -35,6 +35,32 @@ def is_price_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     return False
 
 
+def is_situation_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True for ask/look/what-about questions — never treat as a skill or trap attempt.
+
+    Attempt verbs (study, disarm, cast, attack, pay, …) clear the inquiry so free text
+    that both asks and commits still resolves as an attempt.
+    """
+    if re.search(
+        r"\b(study|investigate|examine|inspect|disarm|disable|sabotage|cast|attack|fight|"
+        r"bind|silence|pay|bribe|pick|prozkoum|zneškod|zneskod|zaútoč|zautoc)\b",
+        folded,
+    ):
+        return False
+    if re.search(
+        r"\b(how\s+(?:does|do|can|should)|what\s+(?:is|are|about)|tell\s+me\s+about|"
+        r"ask\s+about|look\s+at|look\s+around|describe|co\s+(?:je|to)|jak\s+(?:to|funguje)|"
+        r"zept\w*|podív|podiv)\b",
+        folded,
+    ):
+        if not subjects:
+            return True
+        return bool(
+            re.search(rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded)
+        )
+    return False
+
+
 def is_pay_consent(
     folded: str,
     *,

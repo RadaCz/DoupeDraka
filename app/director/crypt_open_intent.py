@@ -94,6 +94,133 @@ def classify_crypt_approach(text: str) -> str | None:
     return None
 
 
+def _echo_ward_open_intent(
+    text: str,
+    interactions: dict[str, Any],
+    *,
+    language: str,
+) -> StructuredActionProposal | None:
+    """When Echo Ward chips are live, map free text onto those handlers first."""
+    folded = _fold(text)
+    cs = language == "cs"
+    if "crypt.detect_magic_echo_ward" in interactions and re.search(
+        r"\bdetect\s+magic\b|\bdetekc\w*\s+magie\b", folded
+    ):
+        if re.search(r"echo|ward|glyph|haunt|brass", folded) or "crypt.detect_magic_wards" not in interactions:
+            row = interactions["crypt.detect_magic_echo_ward"]
+            return StructuredActionProposal(
+                interaction_id="crypt.detect_magic_echo_ward",
+                normalized_action=row.get("suggested_action_text") or text.strip(),
+                intent_kind="cast",
+                confidence=0.9,
+                target_refs=(),
+            )
+    if "crypt.study_echo_ward" in interactions and re.search(
+        r"\b(study|investigate|examine|prozkoum).{0,32}(echo\s*ward|ward|haunt)\b|"
+        r"\b(echo\s*ward|ward).{0,24}(study|investigate|prozkoum)\b",
+        folded,
+    ):
+        row = interactions["crypt.study_echo_ward"]
+        return StructuredActionProposal(
+            interaction_id="crypt.study_echo_ward",
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="explore",
+            confidence=0.88,
+            target_refs=(),
+        )
+    if "crypt.mage_hand_echo_glyph" in interactions and re.search(r"\bmage\s+hand\b", folded):
+        row = interactions["crypt.mage_hand_echo_glyph"]
+        return StructuredActionProposal(
+            interaction_id="crypt.mage_hand_echo_glyph",
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="cast",
+            confidence=0.9,
+            target_refs=(),
+        )
+    if "crypt.pick_echo_glyph_tools" in interactions and (
+        ("thieves" in folded and "tool" in folded) or "lockpick" in folded
+    ):
+        row = interactions["crypt.pick_echo_glyph_tools"]
+        return StructuredActionProposal(
+            interaction_id="crypt.pick_echo_glyph_tools",
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="explore",
+            confidence=0.9,
+            target_refs=(),
+        )
+    if "crypt.disarm_echo_glyph" in interactions and re.search(
+        r"\b(disarm|disable|glyph|trap)\b", folded
+    ):
+        row = interactions["crypt.disarm_echo_glyph"]
+        return StructuredActionProposal(
+            interaction_id="crypt.disarm_echo_glyph",
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="explore",
+            confidence=0.86,
+            target_refs=(),
+        )
+    if "crypt.bind_echo_ward" in interactions and re.search(r"\b(bind|preserve|guidance)\b", folded):
+        row = interactions["crypt.bind_echo_ward"]
+        return StructuredActionProposal(
+            interaction_id="crypt.bind_echo_ward",
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="talk",
+            confidence=0.88,
+            target_refs=(),
+        )
+    if "crypt.silence_echo_ward" in interactions and re.search(
+        r"\b(silence|erase|banish)\b", folded
+    ):
+        row = interactions["crypt.silence_echo_ward"]
+        return StructuredActionProposal(
+            interaction_id="crypt.silence_echo_ward",
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="talk",
+            confidence=0.88,
+            target_refs=(),
+        )
+    if "crypt.fight_echo_ward" in interactions and re.search(
+        r"\b(attack|fight|strike).{0,24}(echo|ward|haunt|shadow)\b", folded
+    ):
+        row = interactions["crypt.fight_echo_ward"]
+        return StructuredActionProposal(
+            interaction_id="crypt.fight_echo_ward",
+            normalized_action=row.get("suggested_action_text") or text.strip(),
+            intent_kind="attack",
+            confidence=0.88,
+            target_refs=(),
+        )
+    # Soft clarification when Echo Ward is the live conflict.
+    if any(iid.startswith("crypt.") and "echo" in iid for iid in interactions):
+        if re.search(r"\b(echo|ward|haunt|glyph)\b", folded) and _AMBIGUOUS_RE.search(folded):
+            options = []
+            for iid, label in (
+                ("crypt.study_echo_ward", "studovat Echo Ward" if cs else "study the Echo Ward"),
+                ("crypt.detect_magic_echo_ward", "Detect Magic"),
+                ("crypt.disarm_echo_glyph", "zneškodnit past" if cs else "disarm the glyph"),
+                ("crypt.bind_echo_ward", "svázat ozvěnu" if cs else "bind the echo"),
+                ("crypt.silence_echo_ward", "umlčet ozvěnu" if cs else "silence the echo"),
+            ):
+                if iid in interactions:
+                    options.append(label)
+            if options:
+                question = (
+                    "Co přesně u Echo Ward zkusíš: " + ", nebo ".join(options) + "?"
+                    if cs
+                    else "What exactly do you want to try for the Echo Ward: "
+                    + ", or ".join(options)
+                    + "?"
+                )
+                return StructuredActionProposal(
+                    interaction_id=None,
+                    normalized_action=text.strip(),
+                    needs_clarification=True,
+                    clarification_question=question,
+                    confidence=0.45,
+                )
+    return None
+
+
 def crypt_open_intent_proposal(
     text: str,
     package: dict[str, Any],
@@ -103,12 +230,17 @@ def crypt_open_intent_proposal(
     if package.get("location_id") != CRYPT:
         return None
 
+    cs = language == "cs"
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+
+    echo = _echo_ward_open_intent(text, interactions, language=language)
+    if echo is not None:
+        return echo
+
     approach = classify_crypt_approach(text)
     if approach is None:
         return None
 
-    cs = language == "cs"
-    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     id_by_approach = {
         "inspect": _INSPECT,
         "investigate": _INVESTIGATE,

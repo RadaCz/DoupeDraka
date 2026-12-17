@@ -232,6 +232,35 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == CRYPT:
+        if flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "The crypt floor glyph is quiet under a bound brass hum — a pilgrim warning, "
+                    "not a weapon. Bone dust settles where the haunt once pressed."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — "
+                    "the warning memory is gone."
+                )
+            return (
+                "Brass dust lies inert on the crypt floor. The Echo Ward's conflict is over."
+            )
+        if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_trap_disarmed"):
+                return (
+                    "A disarmed pressure glyph waits under brass dust. The Echo Ward still hums — "
+                    "bind the pain as warning, silence it, or call the haunt to steel."
+                )
+            if flags.get("echo_ward_studied"):
+                return (
+                    "You already mapped the brass-fed haunt: a pressure glyph mid-floor feeds the Echo Ward. "
+                    "Disarm carefully, or the shadow will tear free."
+                )
+            return (
+                "Brass-fed memory hums through the niches. An Echo Ward stirs here — "
+                "study it, reveal it with Detect Magic if you know the spell, or risk the floor glyph blind."
+            )
         if flags.get("crypt_relic_claimed"):
             from .crypt_relic import claimed_crypt_relic_description
 

@@ -243,6 +243,42 @@ def _caldus_crypt_shard_line(character: CharacterState, flags: dict[str, bool]) 
     return ""
 
 
+def _caldus_echo_ward_line(character: CharacterState, flags: dict[str, bool]) -> str:
+    """Post–Green Hand Echo Ward — lasting moral residue at the shrine."""
+    if flags.get("echo_ward_bound"):
+        return (
+            "Caldus touches the returned bell and smiles thinly — he heard you bound the Echo Ward. "
+            "Pilgrims will still feel the warning hum; the Echo warning charm in your pack marks that mercy."
+            if any(str(i).casefold() == "echo warning charm" for i in (character.inventory or []))
+            else (
+                "Caldus touches the returned bell and smiles thinly — he heard you bound the Echo Ward. "
+                "Pilgrims will still feel the warning hum."
+            )
+        )
+    if flags.get("echo_ward_silenced"):
+        return (
+            "Caldus's hand pauses on the returned bell — he knows the Echo Ward went dark. "
+            "The shrine is safer, and emptier; he will not pretend the missing warning costs nothing."
+        )
+    if (
+        flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and flags.get("green_hand_campaign_complete")
+    ):
+        return (
+            "Caldus glances toward the crypt road — the Echo Ward still waits where desecrated brass woke memory."
+        )
+    if (
+        flags.get("echo_ward_quest_offered")
+        and not flags.get("echo_ward_quest_accepted")
+        and flags.get("green_hand_campaign_complete")
+    ):
+        return (
+            "Caldus's voice catches on the returned bell's wrong hum — ask him about the Echo Ward when ready."
+        )
+    return ""
+
+
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
     """Cross-location echo: camp mercy/refusal is already known at the shrine (no new flags)."""
     # Chapter-end report weaves these beats via `_caldus_chapter_path_echoes` instead.
@@ -643,6 +679,16 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             "Nib glances toward the shrine road. The Vault's silence reached even this stall — "
             "Caldus still waits to hear how the Bell Warden fell."
         )
+    if flags.get("echo_ward_bound"):
+        lines.append(
+            "He eyes an Echo warning charm the way a fence eyes a shrine seal — "
+            "Green Hand brass talk softens while that warning sits on your belt."
+        )
+    elif flags.get("echo_ward_silenced"):
+        lines.append(
+            "He sniffs muted brass dust on you and grins too wide — "
+            "a quiet haunt means quieter questions at this stall, and Caldus will hate that."
+        )
 
     if flags.get("nib_ledger_bargain_gold"):
         lines.append(
@@ -1015,6 +1061,7 @@ def resolve_npc_talk(
         tag_line = _caldus_vault_shrine_tag_line(flags)
         toll_lore_line = _caldus_pit_toll_lore_line(flags)
         crypt_line = _caldus_crypt_shard_line(character, flags)
+        echo_ward_line = _caldus_echo_ward_line(character, flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
             + ([mercy_line] if mercy_line else [])
@@ -1025,6 +1072,7 @@ def resolve_npc_talk(
             + ([tag_line] if tag_line else [])
             + ([toll_lore_line] if toll_lore_line else [])
             + ([crypt_line] if crypt_line else [])
+            + ([echo_ward_line] if echo_ward_line else [])
         )
 
         from .discoveries import (

@@ -1182,7 +1182,26 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         suggested_action_text="study the Echo Ward",
                         preconditions={"not_in_combat": True},
                         resolution={"type": "engine_intent", "intent_kind": "explore"},
-                        outcomes_summary="Investigation (class/Detect Magic softens DC) — one attempt.",
+                        outcomes_summary=(
+                            "Investigation or Arcana skill check (proficiency softens DC) — one attempt. "
+                            "Saying Detect Magic is not a cast."
+                        ),
+                    )
+                )
+            from app.engine.echo_ward import echo_detect_magic_eligible
+
+            if echo_detect_magic_eligible(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.detect_magic_echo_ward",
+                        label="Reveal the Echo Ward with Detect Magic",
+                        category="cast",
+                        suggested_action_text="reveal the Echo Ward with Detect Magic",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "cast"},
+                        outcomes_summary=(
+                            "Must know Detect Magic and spend a 1st-level slot — maps the ward without a skill roll."
+                        ),
                     )
                 )
             if not flags.get("echo_ward_trap_disarmed"):
@@ -1194,19 +1213,58 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         suggested_action_text="disarm the glyph trap",
                         preconditions={"not_in_combat": True},
                         resolution={"type": "engine_intent", "intent_kind": "explore"},
-                        outcomes_summary="Dexterity trap — failure spawns the brass shadow.",
+                        outcomes_summary=(
+                            "Dexterity trap; thieves' tools or Mage Hand (if known) are safer approaches — "
+                            "failure spawns the brass shadow."
+                        ),
                     )
                 )
+                from app.engine.cellar_passage import carries_thieves_tools, knows_mage_hand
+
+                if carries_thieves_tools(character):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="crypt.pick_echo_glyph_tools",
+                            label="Pick the glyph with thieves' tools",
+                            category="manipulate",
+                            suggested_action_text="pick the glyph trap with thieves' tools",
+                            preconditions={"not_in_combat": True},
+                            resolution={"type": "engine_intent", "intent_kind": "explore"},
+                            outcomes_summary="Requires thieves' tools in inventory — easier Dexterity DC.",
+                        )
+                    )
+                if knows_mage_hand(character):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="crypt.mage_hand_echo_glyph",
+                            label="Lift the glyph with Mage Hand",
+                            category="cast",
+                            suggested_action_text="lift the glyph trap with Mage Hand",
+                            preconditions={"not_in_combat": True},
+                            resolution={"type": "engine_intent", "intent_kind": "cast"},
+                            outcomes_summary="Must know Mage Hand (cantrip) — safer Arcana/Dexterity approach.",
+                        )
+                    )
             if flags.get("echo_ward_trap_disarmed") or flags.get("echo_ward_trap_triggered"):
+                from app.engine.cellar_passage import knows_guidance
+
+                bind_action = (
+                    "bind the Echo Ward with Guidance"
+                    if knows_guidance(character) and not flags.get("echo_ward_guidance_bind_used")
+                    else "bind the Echo Ward"
+                )
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.bind_echo_ward",
                         label="Bind the echo (keep the warning)",
                         category="talk",
-                        suggested_action_text="bind the Echo Ward",
+                        suggested_action_text=bind_action,
                         preconditions={"not_in_combat": True},
                         resolution={"type": "engine_intent", "intent_kind": "talk"},
-                        outcomes_summary="History/Religion — preserve painful memory as pilgrim warning.",
+                        outcomes_summary=(
+                            "History/Religion — preserve painful memory as pilgrim warning. "
+                            "Guidance (if known) softens the rite once."
+                        ),
                     )
                 )
                 out.append(

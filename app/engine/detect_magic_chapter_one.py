@@ -64,6 +64,35 @@ def resolve_detect_magic_scene(
     flags = character.quest_flags
 
     if character.location == CRYPT_LOCATION:
+        # Echo Ward Detect Magic (accepted quest) before sarcophagus relic claim.
+        from .echo_ward import (
+            FLAG_ACCEPTED as ECHO_ACCEPTED,
+            FLAG_STUDIED as ECHO_STUDIED,
+            apply_echo_detect_magic,
+            echo_resolved,
+        )
+
+        if (
+            flags.get(ECHO_ACCEPTED)
+            and not flags.get(ECHO_STUDIED)
+            and not echo_resolved(flags)
+        ):
+            result = apply_echo_detect_magic(
+                character, action, consume_slot=consume_slot_inline
+            )
+            if result is not None:
+                return DetectMagicSceneResult(
+                    state_changed=result.state_changed,
+                    events=list(result.events),
+                    effect_facts={
+                        "utility_effect": "detect_magic",
+                        "scene": "echo_ward",
+                        "echo_studied": bool(flags.get(ECHO_STUDIED)),
+                    },
+                    # Inline interaction already spent (or denied); cast_spell path spends after success.
+                    skip_slot_consumption=consume_slot_inline or not result.state_changed,
+                )
+
         if flags.get(FLAG_CLAIMED):
             return None
         if not flags.get(FLAG_SARCOPHAGUS_INSPECTED):

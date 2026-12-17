@@ -2,6 +2,9 @@
 
 Magic, exploration, a crypt ward trap, class-relevant options, and a moral bind/silence
 choice — not another brass smuggler ledger.
+
+SRD contract: Detect Magic requires knowing the spell and spending a 1st-level slot.
+Mentioning a spell name alone never softens a skill DC. Inquire ≠ attempt.
 """
 
 from __future__ import annotations
@@ -9,12 +12,15 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from .cellar_passage import carries_thieves_tools, knows_guidance, knows_mage_hand
+from .chapter_one_prep import knows_detect_magic, spend_level_one_spell_slot
 from .chapter_one_progression import grant_idempotent_story_xp
 from .models import CharacterState, TurnResult
 from .story_beat_common import (
     StoryCombatHook,
     begin_story_combat,
     fold_action,
+    is_situation_inquiry,
     one_shot_skill_check,
     register_story_combat_hook,
 )
@@ -36,12 +42,17 @@ FLAG_COMPLETE = "echo_ward_complete"
 FLAG_STUDY_FAILED = "echo_ward_study_failed"
 FLAG_FIGHT_ENGAGED = "echo_ward_fight_engaged"
 FLAG_STORY_XP = "story_xp_echo_ward_awarded"
+FLAG_GUIDANCE_BIND_USED = "echo_ward_guidance_bind_used"
+
+ITEM_WARNING_CHARM = "Echo warning charm"
+ITEM_MUTED_DUST = "Muted brass dust"
 
 ECHO_TEMPLATE = "shadow"
 ECHO_XP = 60
 STUDY_DC = 13
 DISARM_DC = 14
 BIND_DC = 12
+SILENCE_DC = 12
 
 
 def _folded(action: str) -> str:
@@ -50,6 +61,105 @@ def _folded(action: str) -> str:
 
 def echo_resolved(flags: dict) -> bool:
     return bool(flags.get(FLAG_BOUND) or flags.get(FLAG_SILENCED) or flags.get(FLAG_COMPLETE))
+
+
+def echo_detect_magic_eligible(character: CharacterState) -> bool:
+    """True when Detect Magic can still reveal the Echo Ward (knows spell + L1 slot)."""
+    if character.in_combat or character.location != CRYPT:
+        return False
+    flags = character.quest_flags or {}
+    if not flags.get(FLAG_ACCEPTED) or flags.get(FLAG_STUDIED) or echo_resolved(flags):
+        return False
+    if not knows_detect_magic(character):
+        return False
+    return int((character.spell_slots or {}).get(1, 0) or 0) > 0
+
+
+def _wants_detect_magic(folded: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(detect\s+magic|detekc\w*\s+magie|reveal.{0,24}(?:ward|echo).{0,16}magic|"
+            r"sense\s+magic.{0,24}(?:ward|echo)|cast\s+detect)\b",
+            folded,
+        )
+    )
+
+
+def _wants_study_skill(folded: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(study|investigate|examine|inspect|arcana|prozkoumej|prohledej|vyšetř|vysetr)\b",
+            folded,
+        )
+    )
+
+
+def _wants_disarm(folded: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(disarm|disable|sabotage|thieves['’]?\s*tools|pick|trap|glyph|"
+            r"mage\s+hand|zneškod|zneskod|odstran)\b",
+            folded,
+        )
+    )
+
+
+def _grant_unique_item(character: CharacterState, item: str) -> bool:
+    inv = list(character.inventory or [])
+    if any(str(i).casefold() == item.casefold() for i in inv):
+        return False
+    inv.append(item)
+    character.inventory = inv
+    return True
+
+
+def apply_echo_detect_magic(
+    character: CharacterState,
+    action: str,
+    *,
+    consume_slot: bool = True,
+) -> TurnResult | None:
+    """Authoritative Detect Magic study of the Echo Ward (know + optional slot spend)."""
+    if character.location != CRYPT or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_ACCEPTED) or flags.get(FLAG_STUDIED) or echo_resolved(flags):
+        return None
+    if not knows_detect_magic(character):
+        return TurnResult(
+            action,
+            ["You do not know Detect Magic — the Echo Ward's auras stay unread."],
+            False,
+            costs_adventure_mana=False,
+        )
+    events: list[str] = []
+    if consume_slot:
+        ok, slot_line = spend_level_one_spell_slot(character)
+        if not ok:
+            return TurnResult(action, [slot_line], False, costs_adventure_mana=False)
+        events.append(slot_line)
+    flags[FLAG_STUDIED] = True
+    events = [
+        "Detect Magic: brass-fed necromantic auras crawl over a pressure glyph on the crypt floor — "
+        "a haunt bound to memory, not coin.",
+        *events,
+        "You map the Echo Ward fully. Disarm the glyph before you bind or silence the echo — "
+        "or trigger it and fight the shadow.",
+    ]
+    return TurnResult(
+        action,
+        events,
+        True,
+        save_facts={
+            "spell": {
+                "spell_name": "Detect Magic",
+                "slot_level": 1 if consume_slot else None,
+                "challenge_id": "echo_ward_detect_magic",
+                "success": True,
+            }
+        },
+        costs_adventure_mana=False,
+    )
 
 
 def try_accept_echo_ward(character: CharacterState, action: str) -> TurnResult | None:
@@ -75,7 +185,8 @@ def try_accept_echo_ward(character: CharacterState, action: str) -> TurnResult |
         action,
         [
             "Caldus names the Echo Ward: desecrated shrine brass woke a memory-haunt in the Forgotten Crypt.",
-            "Study the ward, disarm its glyph trap, then bind the echo (keep the pain as warning) "
+            "Study the ward (Investigation or Arcana), cast Detect Magic if you know it, "
+            "disarm its glyph trap with care or Mage Hand, then bind the echo (keep the pain as warning) "
             "or silence it (erase the memory). Magic and careful hands matter — not hush gold.",
             "Travel to The Forgotten Crypt when ready.",
         ],
@@ -91,22 +202,38 @@ def try_study_echo_ward(engine: GameEngine, character: CharacterState, action: s
     if not flags.get(FLAG_ACCEPTED) or flags.get(FLAG_STUDIED) or echo_resolved(flags):
         return None
     folded = _folded(action)
-    if not re.search(
-        r"\b(study|investigate|examine|inspect|detect\s+magic|arcana|prozkoumej|prohledej)\b",
-        folded,
-    ):
+    if not (_wants_study_skill(folded) or _wants_detect_magic(folded)):
         return None
-    # Class / magic path softens DC.
+
+    subjects = ("echo", "ward", "glyph", "haunt", "brass")
+    if is_situation_inquiry(folded, subjects=subjects) and not _wants_detect_magic(folded):
+        return TurnResult(
+            action,
+            [
+                "The crypt hums with brass-fed memory. Studying the ward in earnest, "
+                "casting Detect Magic (if you know it), or probing the floor glyph are real attempts — "
+                "asking alone will not map the haunt.",
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    if _wants_detect_magic(folded):
+        return apply_echo_detect_magic(character, action, consume_slot=True)
+
+    # Skill path — class opens different *skills*, not a blanket DC discount for casters.
+    skill = "Arcana" if re.search(r"\b(arcana|arkan)\b", folded) else "Investigation"
+    proficiencies = {str(s) for s in (character.skill_proficiencies or [])}
+    if skill == "Arcana" and "Arcana" not in proficiencies and "Investigation" in proficiencies:
+        skill = "Investigation"
     dc = STUDY_DC
-    if character.character_class in {"wizard", "sorcerer", "warlock", "cleric", "bard"}:
-        dc -= 2
-    if re.search(r"\b(detect\s+magic|arcana)\b", folded):
+    if skill in proficiencies:
         dc -= 1
     result = one_shot_skill_check(
         engine,
         character,
         action,
-        skill="Investigation",
+        skill=skill,
         dc=dc,
         challenge_id="echo_ward_study",
         fail_flag=FLAG_STUDY_FAILED,
@@ -114,15 +241,16 @@ def try_study_echo_ward(engine: GameEngine, character: CharacterState, action: s
             "The ward glyphs already blurred under your first study — try disarming carefully or face the echo.",
         ],
         failure_lines=[
-            "The brass echo resists study. You can still attempt to disarm the glyph trap or confront the haunt.",
+            "The brass echo resists study. You can still attempt to disarm the glyph trap, "
+            "cast Detect Magic if you know it, or confront the haunt.",
         ],
         success_lines=[
             "You map the Echo Ward: a brass-fed haunt bound to a pressure glyph on the crypt floor.",
             "Disarm the trap before you bind or silence the echo — or trigger it and fight the shadow.",
         ],
     )
-    skill = (result.save_facts or {}).get("skill") or {}
-    if skill.get("success"):
+    skill_facts = (result.save_facts or {}).get("skill") or {}
+    if skill_facts.get("success"):
         flags[FLAG_STUDIED] = True
     return result
 
@@ -134,34 +262,77 @@ def try_disarm_echo_trap(engine: GameEngine, character: CharacterState, action: 
     if not flags.get(FLAG_ACCEPTED) or flags.get(FLAG_TRAP_DISARMED) or echo_resolved(flags):
         return None
     folded = _folded(action)
-    if not re.search(
-        r"\b(disarm|disable|sabotage|thieves['’]?\s*tools|pick|trap|glyph)\b",
-        folded,
-    ):
+    if not _wants_disarm(folded):
         return None
-    dc = DISARM_DC
+
+    subjects = ("trap", "glyph", "ward", "echo", "floor")
+    if is_situation_inquiry(folded, subjects=subjects):
+        studied = (
+            "The pressure glyph sits mid-floor — studied lines show where a pick or Mage Hand can lift the plate."
+            if flags.get(FLAG_STUDIED)
+            else "A pressure glyph waits under brass dust. Asking about it is not disarming it."
+        )
+        return TurnResult(action, [studied], False, costs_adventure_mana=False)
+
+    wants_mage_hand = bool(re.search(r"\bmage\s+hand\b|spectral\s+hand|kouzeln", folded))
+    wants_tools = bool(
+        re.search(r"\bthieves['’]?\s*tools\b|\blockpick|\bpick\s+(?:the\s+)?(?:lock|glyph|trap)\b", folded)
+        or ("thieves" in folded and "tool" in folded)
+    )
+
+    if wants_mage_hand:
+        if not knows_mage_hand(character):
+            return TurnResult(
+                action,
+                ["You do not know Mage Hand — the glyph stays underfoot."],
+                False,
+                costs_adventure_mana=False,
+            )
+        # Cantrip: spectral fingers lift the plate without standing on it.
+        dc = DISARM_DC - 3
+        skill = "Arcana" if "Arcana" in (character.skill_proficiencies or []) else "Dexterity"
+        approach = "mage_hand"
+    elif wants_tools:
+        if not carries_thieves_tools(character):
+            return TurnResult(
+                action,
+                ["You need thieves' tools in hand to pick the glyph plate that way."],
+                False,
+                costs_adventure_mana=False,
+            )
+        dc = DISARM_DC - 2
+        skill = "Dexterity"
+        approach = "thieves_tools"
+    else:
+        dc = DISARM_DC
+        skill = "Dexterity"
+        approach = "dexterity"
+
     if flags.get(FLAG_STUDIED):
         dc -= 2
-    if any("thieves" in str(i).casefold() and "tool" in str(i).casefold() for i in (character.inventory or [])):
-        dc -= 2
-    if character.character_class == "rogue":
-        dc -= 1
-    check, success, lucky = engine.skill_check(character, "Dexterity", dc)
-    # Use tools skill label if preferred — keep Dexterity for trap disable without thieves tools skill.
+
+    check, success, lucky = engine.skill_check(character, skill, dc)
     skill_facts = {
-        "skill": "Dexterity",
+        "skill": skill,
         "dc": dc,
         "total": check.total,
         "success": success,
         "challenge_id": "echo_ward_disarm",
+        "approach": approach,
     }
     if success:
         flags[FLAG_TRAP_DISARMED] = True
+        lead = {
+            "mage_hand": "Mage Hand lifts the pressure plate clear of the brass pins.",
+            "thieves_tools": "Thieves' tools click the glyph pins safe.",
+            "dexterity": "Careful fingers still the pressure glyph.",
+        }[approach]
         return TurnResult(
             action,
             [
-                f"Dexterity check: {check.total} vs DC {dc} — success.{lucky}",
-                "The pressure glyph clicks safe. The Echo Ward still hums — bind or silence it.",
+                f"{skill} check: {check.total} vs DC {dc} — success.{lucky}",
+                lead,
+                "The Echo Ward still hums — bind or silence it.",
             ],
             True,
             save_facts={"skill": skill_facts},
@@ -178,7 +349,7 @@ def try_disarm_echo_trap(engine: GameEngine, character: CharacterState, action: 
         TurnResult(
             action,
             [
-                f"Dexterity check: {check.total} vs DC {dc} — failure.{lucky}",
+                f"{skill} check: {check.total} vs DC {dc} — failure.{lucky}",
                 *spawn_events,
             ],
             True,
@@ -205,12 +376,32 @@ def try_bind_echo(engine: GameEngine, character: CharacterState, action: str):
             False,
             costs_adventure_mana=False,
         )
+
+    wants_guidance = bool(re.search(r"\bguidance\b|veden", folded))
+    if wants_guidance and not knows_guidance(character):
+        return TurnResult(
+            action,
+            ["You do not know Guidance — the binding rite waits without that blessing."],
+            False,
+            costs_adventure_mana=False,
+        )
+
     dc = BIND_DC
-    if character.character_class in {"cleric", "paladin", "bard"}:
-        dc -= 2
     if flags.get(FLAG_STUDIED):
         dc -= 1
+    guidance_note = ""
+    if wants_guidance and knows_guidance(character) and not flags.get(FLAG_GUIDANCE_BIND_USED):
+        # Cantrip once per bind attempt path — not a free retry after failure.
+        flags[FLAG_GUIDANCE_BIND_USED] = True
+        dc -= 2
+        guidance_note = "Guidance steadies your hands for the binding rite. "
+
     skill = "Religion" if character.character_class in {"cleric", "paladin"} else "History"
+    if re.search(r"\breligion\b|nábožen|nabozen", folded):
+        skill = "Religion"
+    elif re.search(r"\bhistory\b|histori", folded):
+        skill = "History"
+
     result = one_shot_skill_check(
         engine,
         character,
@@ -222,7 +413,7 @@ def try_bind_echo(engine: GameEngine, character: CharacterState, action: str):
         already_failed_lines=["The echo already refused your binding — silence it or fight."],
         failure_lines=["The haunt slips your rite. Silence or steel may still end it."],
         success_lines=[
-            "You bind the brass echo into a quiet ward — the pain remains as warning, not a weapon.",
+            f"{guidance_note}You bind the brass echo into a quiet ward — the pain remains as warning, not a weapon.",
             "Pilgrims will hear a soft brass hum and remember why shrine metal must not be fenced.",
         ],
     )
@@ -253,10 +444,14 @@ def try_silence_echo(engine: GameEngine, character: CharacterState, action: str)
             False,
             costs_adventure_mana=False,
         )
-    dc = 12
-    if character.character_class in {"wizard", "sorcerer", "warlock"}:
-        dc -= 2
+    dc = SILENCE_DC
+    if flags.get(FLAG_STUDIED):
+        dc -= 1
     skill = "Arcana" if character.character_class in {"wizard", "sorcerer", "warlock"} else "Intimidation"
+    if re.search(r"\barcana\b|arkan", folded):
+        skill = "Arcana"
+    elif re.search(r"\bintimidation\b|zastraš|zastras", folded):
+        skill = "Intimidation"
     result = one_shot_skill_check(
         engine,
         character,
@@ -319,6 +514,24 @@ def _complete_echo(character: CharacterState, level_up, *, path: str) -> list[st
         level_up,
         f"You gain {ECHO_XP} XP for resolving the Echo Ward ({path}).",
     )
+    if path == "bound":
+        if _grant_unique_item(character, ITEM_WARNING_CHARM):
+            events.append(
+                f"A cool {ITEM_WARNING_CHARM} settles in your pack — "
+                "pilgrims and merchants who fear Green Hand brass recognize the warning."
+            )
+    elif path == "silenced":
+        if _grant_unique_item(character, ITEM_MUTED_DUST):
+            events.append(
+                f"{ITEM_MUTED_DUST} sifts into a vial — useful hush for a market stall, "
+                "but Caldus will feel the missing warning."
+            )
+    else:
+        # Fought path still silences; no charm, smaller steel residue via flag already set.
+        if _grant_unique_item(character, ITEM_MUTED_DUST):
+            events.append(
+                f"Scraped {ITEM_MUTED_DUST} clings to your blade — the haunt ended in steel, not rite."
+            )
     events.append("The Forgotten Crypt settles. The Green Hand brass war's magical wake is answered.")
     return events
 

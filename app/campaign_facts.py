@@ -1296,10 +1296,12 @@ _RECALL_LINES: dict[str, str] = {
         "You resolved the Echo Ward — brass-fed haunt answered by bind, silence, or steel."
     ),
     "story:hero:echo_ward_bound": (
-        "You bound the Echo Ward so pilgrims still hear a warning in the brass hum."
+        "You bound the Echo Ward so pilgrims still hear a warning in the brass hum — "
+        "an Echo warning charm marks that mercy at shrine and market."
     ),
     "story:hero:echo_ward_silenced": (
-        "You silenced the Echo Ward — the memory of desecrated brass went dark."
+        "You silenced the Echo Ward — the memory of desecrated brass went dark; "
+        "Caldus mourns the missing warning while Nib smells opportunity."
     ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."
