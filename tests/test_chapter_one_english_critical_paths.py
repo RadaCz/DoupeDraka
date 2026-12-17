@@ -75,3 +75,21 @@ async def test_en_whispering_cellar_force_panel_no_czech_player_message():
     assert result.kind == "normalized"
     assert result.proposal and result.proposal.approach == "force"
     assert _CZECH_DIACRITICS.search(result.player_message or "") is None
+
+
+@pytest.mark.asyncio
+async def test_en_market_stall_inspect_open_intent_no_czech_in_engine_events():
+    game = GameEngine()
+    hero = game.create_character(1, "EnMarket", "elf", "rogue")
+    hero.location = "The Goblin Market"
+
+    result = await interpret_player_text(
+        "I'll inspect Nib's stall carefully.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="en",
+    )
+    assert result.kind == "normalized"
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    _assert_events_stay_english(turn.events)
