@@ -1886,8 +1886,20 @@ const cs: Record<string, string> = {
     'Zapečetěná cesta do Komnaty ozvěn je otevřená.',
   'You defeated the Bell Warden and ended the echo-threat for now.':
     'Porazil jsi Strážce zvonu a načas utišil hrozbu ozvěn.',
-  'Caldus heard how the Warden fell — and warned that a deeper rhythm still waits.':
-    'Caldus slyšel, jak Strážce padl — a varoval, že hlubší rytmus stále čeká.',
+  'Caldus heard how the Warden fell — and named the Green Hand tolls at the Moonbroken Landing.':
+    'Caldus slyšel, jak Strážce padl — a pojmenoval mýtné Zelené ruky u Přístaviště zlomeného měsíce.',
+  'You took Caldus\'s charge to silence the false Green Hand tolls.':
+    'Přijal jsi od Calda úkol utišit falešné mýto Zelené ruky.',
+  'The Moonbroken Landing no longer rings for the Green Hand.':
+    'Přístaviště zlomeného měsíce už nezvoní pro Zelenou ruku.',
+  'The false toll is quiet — the campaign road beyond the market remains open.':
+    'Falešné mýto ztichlo — cesta kampaně za trhem zůstává otevřená.',
+  'False Green Hand tolls still ring at the Moonbroken Landing — persuade, pay, or cut the rope.':
+    'Falešné mýto Zelené ruky stále zní u Přístaviště — přesvědč, zaplať, nebo přeřízni lano.',
+  'Caldus named the next road — ask him about the Green Hand tolls, then travel past the Goblin Market.':
+    'Caldus pojmenoval další cestu — zeptej se na mýtné Zelené ruky a jdi za Gobliní trh.',
+  'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.':
+    'Sklep může znovu dýchat — řekni Caldovi o pádu Strážce, pak kampaň pokračuje.',
   'Tell Caldus the Warden fell': 'Řekni Caldusovi, že Strážce padl',
   'Report the Bell Warden’s defeat and hear what still stirs below.':
     'Ohlas porážku Strážce zvonu a vyslechni, co ještě víří v hlubinách.',

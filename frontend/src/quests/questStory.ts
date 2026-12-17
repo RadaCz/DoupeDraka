@@ -10,7 +10,9 @@ const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'vault_hint_given', messageKey: 'Caldus revealed the path to the Vault of Echoes beneath the cellar.' },
   { flag: 'vault_unlocked', messageKey: 'The sealed route to the Vault of Echoes is open.' },
   { flag: 'chapter_one_complete', messageKey: 'You defeated the Bell Warden and ended the echo-threat for now.' },
-  { flag: 'caldus_warden_victory_reported', messageKey: 'Caldus heard how the Warden fell — and warned that a deeper rhythm still waits.' },
+  { flag: 'caldus_warden_victory_reported', messageKey: 'Caldus heard how the Warden fell — and named the Green Hand tolls at the Moonbroken Landing.' },
+  { flag: 'green_hand_quest_accepted', messageKey: 'You took Caldus\'s charge to silence the false Green Hand tolls.' },
+  { flag: 'green_hand_quest_complete', messageKey: 'The Moonbroken Landing no longer rings for the Green Hand.' },
 ];
 
 export function questLearnedFromFlags(flags: Record<string, boolean> = {}): string[] {
@@ -18,8 +20,17 @@ export function questLearnedFromFlags(flags: Record<string, boolean> = {}): stri
 }
 
 export function questStakesMessage(flags: Record<string, boolean> = {}): string {
+  if (flags.green_hand_quest_complete) {
+    return 'The false toll is quiet — the campaign road beyond the market remains open.';
+  }
+  if (flags.green_hand_quest_accepted) {
+    return 'False Green Hand tolls still ring at the Moonbroken Landing — persuade, pay, or cut the rope.';
+  }
+  if (flags.caldus_warden_victory_reported) {
+    return 'Caldus named the next road — ask him about the Green Hand tolls, then travel past the Goblin Market.';
+  }
   if (flags.chapter_one_complete) {
-    return 'The cellar can breathe again — but deeper halls still whisper.';
+    return 'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.';
   }
   if (!flags.bell_quest_accepted) {
     return 'Someone below the shrine needs answers before the echoes spill into the village.';
