@@ -88,8 +88,9 @@ def test_mercy_deal_settles_camp():
     result, _ = game.resolve_action(hero, "negotiate a deal about the Green Hand brass", None)
     assert hero.quest_flags.get(FLAG_FALLOUT_DEAL)
     assert hero.quest_flags.get(FLAG_FALLOUT_COMPLETE)
+    assert hero.quest_flags.get("river_brass_scavenge_known")
     assert hero.gold == before + 10
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "river_brass_scavenge_complete"
     assert any("deal" in e.casefold() or "share" in e.casefold() for e in result.events)
 
 
@@ -101,6 +102,7 @@ def test_pay_camp_heat():
     game.resolve_action(hero, "pay camp heat gold", None)
     assert hero.quest_flags.get(FLAG_FALLOUT_PAID)
     assert hero.quest_flags.get(FLAG_FALLOUT_COMPLETE)
+    assert hero.quest_flags.get("river_brass_scavenge_known")
     assert hero.gold == before - cost
 
 

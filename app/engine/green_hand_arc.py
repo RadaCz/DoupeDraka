@@ -542,10 +542,15 @@ def try_green_hand_arc(
     from .bandit_camp_fallout import try_bandit_camp_fallout_arc
     from .broken_moon_wharf import try_broken_moon_wharf_arc
     from .green_hand_brass_yard import try_brass_yard_arc
+    from .river_brass_scavenge import try_river_brass_scavenge_arc
 
     accept = try_accept_green_hand_quest(character, action)
     if accept is not None:
         return accept, monster
+
+    river = try_river_brass_scavenge_arc(engine, character, action, monster)
+    if river is not None:
+        return river
 
     fallout = try_bandit_camp_fallout_arc(engine, character, action, monster)
     if fallout is not None:

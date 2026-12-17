@@ -105,6 +105,14 @@ class ExplorationSurface:
                 ambush_result, ambush_monster = ambush
                 events.extend(ambush_result.events)
                 return TurnResult(action, events, True), ambush_monster
+        if destination == "The Underground River":
+            from .river_brass_scavenge import try_arrive_river_ambush
+
+            ambush = try_arrive_river_ambush(character)
+            if ambush is not None:
+                ambush_result, ambush_monster = ambush
+                events.extend(ambush_result.events)
+                return TurnResult(action, events, True), ambush_monster
         return TurnResult(action, events, True), descent_monster
 
     def explore(
@@ -133,6 +141,7 @@ class ExplorationSurface:
 
         from .broken_moon_wharf import try_investigate_wharf
         from .green_hand_brass_yard import try_investigate_brass_yard
+        from .river_brass_scavenge import try_recover_river_seals
 
         brass_inv = try_investigate_brass_yard(game, character, action)
         if brass_inv is not None:
@@ -140,6 +149,9 @@ class ExplorationSurface:
         wharf_inv = try_investigate_wharf(game, character, action)
         if wharf_inv is not None:
             return wharf_inv, None
+        river_inv = try_recover_river_seals(game, character, action)
+        if river_inv is not None:
+            return river_inv, None
 
         hazard = try_vault_hazard(game, character, action)
         if hazard is not None:

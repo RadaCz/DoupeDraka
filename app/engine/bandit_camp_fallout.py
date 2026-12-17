@@ -201,6 +201,9 @@ def _complete_fallout(character: CharacterState, level_up, *, path: str) -> list
         f"You gain {FALLOUT_XP} XP for settling the Bandit Camp Green Hand fallout ({path}).",
     )
     events.append("The Bandit Camp stops hunting Green Hand brass — for now.")
+    from .river_brass_scavenge import note_river_brass_after_camp
+
+    events.extend(note_river_brass_after_camp(character))
     return events
 
 

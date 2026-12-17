@@ -313,6 +313,72 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "river_brass_scavenge_known",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_river_brass_scavenge",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Bandit Camp", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_complete",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="cleared_river_brass_scavenge",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_deal",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_deal",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="dealt_river_brass_scavengers",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Goblin Market"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_paid",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_paid",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="paid_river_brass_scavengers",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Goblin Market"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_fought",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_fought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="fought_river_brass_scavengers",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Goblin Market"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_recovered",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_recovered",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="recovered_river_brass_seals",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
         "green_hand_camp_fallout_known",
         CampaignFact(
             fact_id="story:hero:green_hand_camp_fallout_known",
@@ -1150,6 +1216,24 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
+    ),
+    "story:hero:river_brass_scavenge_known": (
+        "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."
+    ),
+    "story:hero:river_brass_scavenge_complete": (
+        "You settled the river brass scavengers and cleared the silt crate."
+    ),
+    "story:hero:river_brass_scavenge_deal": (
+        "You bargained river scavengers off the Green Hand silt crate."
+    ),
+    "story:hero:river_brass_scavenge_paid": (
+        "You bought river scavengers off the Green Hand silt crate with gold."
+    ),
+    "story:hero:river_brass_scavenge_fought": (
+        "You defeated river scavengers over the Green Hand silt crate."
+    ),
+    "story:hero:river_brass_scavenge_recovered": (
+        "You recovered silt-stained seals from the river brass crate for Caldus."
     ),
     "story:hero:green_hand_camp_fallout_known": (
         "You learned the Bandit Camp wants a cut after the Green Hand pier went quiet."

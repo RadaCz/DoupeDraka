@@ -182,6 +182,18 @@ CONTINUATION_STEPS: tuple[QuestStepPublic, ...] = (
         "At the Bandit Camp cut a deal, pay camp heat, or fight the captain's second — Ch1 mercy and pier steel change the tents.",
         "The Bandit Camp",
     ),
+    QuestStepPublic(
+        "river_brass_scavenge_known",
+        "Find river brass scavengers",
+        "After the camp settles, scrap names Green Hand brass still washing The Underground River.",
+        "The Underground River",
+    ),
+    QuestStepPublic(
+        "river_brass_scavenge_complete",
+        "Clear the river brass silt",
+        "At the Underground River bargain, buy scavengers off, recover seals for Caldus, or fight — ferry chain and steel paths change the bank.",
+        "The Underground River",
+    ),
 )
 
 _CELLAR = "The Whispering Cellar"
@@ -317,6 +329,37 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": "The Bandit Camp",
         }
+    if flags.get("green_hand_camp_fallout_complete") and not (
+        flags.get("river_brass_scavenge_known") or flags.get("river_brass_scavenge_complete")
+    ):
+        return {
+            "objective_label": "Ask about river Green Hand brass",
+            "objective_hint": (
+                "Camp heat is settled — scrap still names brass washing The Underground River."
+            ),
+            "objective_location": "The Underground River",
+        }
+    if flags.get("river_brass_scavenge_known") and not flags.get("river_brass_scavenge_complete"):
+        if flags.get("river_brass_scavenge_recovered") and not flags.get(
+            "river_brass_scavenge_complete"
+        ):
+            return {
+                "objective_label": "Bring river seals to Caldus",
+                "objective_hint": (
+                    "You recovered silt-stained seals — report to Caldus at the Shrine of the Forgotten."
+                ),
+                "objective_location": _SHRINE,
+            }
+        return {
+            "objective_label": "Clear the river brass silt",
+            "objective_hint": (
+                "Travel to The Underground River. Bargain, buy scavengers off, recover seals for Caldus, "
+                "or fight — ferry chain and pier steel change DCs, prices, and ambush risk."
+            ),
+            "objective_location": "The Underground River",
+        }
+    if flags.get("chapter_one_complete") and flags.get("river_brass_scavenge_complete"):
+        return {}
     if flags.get("chapter_one_complete") and flags.get("green_hand_camp_fallout_complete"):
         return {}
     if flags.get("chapter_one_complete") and flags.get("broken_moon_wharf_complete"):
@@ -500,6 +543,12 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         )
     if step_id == "green_hand_camp_fallout_complete":
         return bool(flags.get("green_hand_camp_fallout_complete"))
+    if step_id == "river_brass_scavenge_known":
+        return bool(
+            flags.get("river_brass_scavenge_known") or flags.get("river_brass_scavenge_complete")
+        )
+    if step_id == "river_brass_scavenge_complete":
+        return bool(flags.get("river_brass_scavenge_complete"))
     if flags.get("chapter_one_complete") and step_id not in {
         "green_hand_quest_accepted",
         "green_hand_quest_complete",
@@ -510,6 +559,8 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         "broken_moon_wharf_complete",
         "green_hand_camp_fallout_known",
         "green_hand_camp_fallout_complete",
+        "river_brass_scavenge_known",
+        "river_brass_scavenge_complete",
     }:
         return True
     if step_id == "bell_acquired":
@@ -580,6 +631,17 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
         return bool(
             flags.get("green_hand_camp_fallout_known")
             and not flags.get("green_hand_camp_fallout_complete")
+        )
+    if step_id == "river_brass_scavenge_known":
+        return bool(
+            flags.get("green_hand_camp_fallout_complete")
+            and not flags.get("river_brass_scavenge_known")
+            and not flags.get("river_brass_scavenge_complete")
+        )
+    if step_id == "river_brass_scavenge_complete":
+        return bool(
+            flags.get("river_brass_scavenge_known")
+            and not flags.get("river_brass_scavenge_complete")
         )
     if flags.get("chapter_one_complete"):
         return False

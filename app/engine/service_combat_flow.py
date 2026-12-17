@@ -58,6 +58,7 @@ class CombatFlowSurface:
         from .broken_moon_wharf import note_wharf_fight_defeated
         from .green_hand_arc import note_green_hand_toll_fight_defeated
         from .green_hand_brass_yard import note_vex_fight_defeated
+        from .river_brass_scavenge import note_river_fight_defeated
 
         lines = [
             "Defeated in combat. You black out and wake at "
@@ -67,6 +68,7 @@ class CombatFlowSurface:
         lines.extend(note_vex_fight_defeated(character))
         lines.extend(note_wharf_fight_defeated(character))
         lines.extend(note_fallout_fight_defeated(character))
+        lines.extend(note_river_fight_defeated(character))
         return lines
 
     def require_player_combat_turn(self, character: CharacterState, action: str) -> TurnResult | None:
@@ -247,11 +249,13 @@ class CombatFlowSurface:
         from .broken_moon_wharf import note_wharf_fight_victory
         from .green_hand_arc import note_green_hand_toll_fight_victory
         from .green_hand_brass_yard import note_vex_fight_victory
+        from .river_brass_scavenge import note_river_fight_victory
 
         events.extend(note_green_hand_toll_fight_victory(character, defeated_key))
         events.extend(note_vex_fight_victory(character, defeated_key, game._level_up))
         events.extend(note_wharf_fight_victory(character, defeated_key, game._level_up))
         events.extend(note_fallout_fight_victory(character, defeated_key, game._level_up))
+        events.extend(note_river_fight_victory(character, defeated_key, game._level_up))
         events.extend(level_events)
         events.extend(self.post_combat_recovery_hint(character))
         return level_up_facts

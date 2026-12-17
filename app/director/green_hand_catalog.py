@@ -27,6 +27,13 @@ from app.engine.bandit_camp_fallout import (
     FLAG_FALLOUT_KNOWN,
     fallout_resolved,
 )
+from app.engine.river_brass_scavenge import (
+    FLAG_RIVER_COMPLETE,
+    FLAG_RIVER_KNOWN,
+    FLAG_RIVER_RECOVERED,
+    RIVER,
+    river_resolved,
+)
 from app.engine.broken_moon_wharf import (
     FLAG_SERA_EXPOSED,
     FLAG_WHARF_COMPLETE,
@@ -105,6 +112,42 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
                 },
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
                 outcomes_summary="Follow Soft Ledger scrap to the last Green Hand pier crate.",
+            )
+        )
+    if (
+        flags.get(FLAG_RIVER_RECOVERED)
+        and not flags.get(FLAG_RIVER_COMPLETE)
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.report_river_seals",
+                label="Show Caldus the river silt seals",
+                category="talk",
+                suggested_action_text="talk to Caldus about the river seals",
+                preconditions={
+                    "quest_flags_required": [FLAG_RIVER_RECOVERED],
+                    "quest_flags_absent": [FLAG_RIVER_COMPLETE],
+                    "not_in_combat": True,
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Close the river brass ledger with shrine gold and story XP.",
+            )
+        )
+    if flags.get(FLAG_RIVER_KNOWN) and not flags.get(FLAG_RIVER_COMPLETE) and not character.in_combat:
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.travel_underground_river",
+                label="Travel toward the Underground River",
+                category="travel",
+                suggested_action_text="travel to The Sunken Corridor",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_RIVER_KNOWN],
+                    "quest_flags_absent": [FLAG_RIVER_COMPLETE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Reach the silt crate via corridor or crypt routes.",
             )
         )
     if not flags.get("caldus_warden_victory_reported"):
@@ -353,6 +396,69 @@ def brass_yard_interactions(
         )
     )
     out.append(survey_ix(BRASS_YARD, exhausted=bool(flags.get(FLAG_ADVENTURE_COMPLETE))))
+    return out
+
+
+def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[dict[str, Any]]:
+    flags = character.quest_flags
+    out: list[dict[str, Any]] = []
+    if not flags.get(FLAG_RIVER_KNOWN) or character.in_combat:
+        return out
+    if not river_resolved(flags) and not flags.get(FLAG_RIVER_COMPLETE):
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.bargain_scavengers",
+                label="Bargain with brass scavengers",
+                category="talk",
+                suggested_action_text="negotiate a deal about the river brass",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Ferry chain and camp mercy soften Persuasion; steel heat hardens it.",
+            )
+        )
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.pay_scavengers",
+                label="Buy scavengers off",
+                category="talk",
+                suggested_action_text="pay the scavengers off",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+            )
+        )
+        if not flags.get(FLAG_RIVER_RECOVERED):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.recover_seals",
+                    label="Recover silt seals for Caldus",
+                    category="inspect",
+                    suggested_action_text="recover the river seals",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "explore"},
+                )
+            )
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.fight_scavengers",
+                label="Attack the scavengers",
+                category="combat",
+                suggested_action_text="attack the scavengers",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "attack"},
+            )
+        )
+    if flags.get(FLAG_RIVER_RECOVERED) and not flags.get(FLAG_RIVER_COMPLETE):
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.report_caldus",
+                label="Take seals to Caldus",
+                category="travel",
+                suggested_action_text="travel to The Shrine of the Forgotten",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+            )
+        )
+    out.append(survey_ix(RIVER, exhausted=bool(flags.get(FLAG_RIVER_COMPLETE))))
     return out
 
 

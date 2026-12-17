@@ -552,11 +552,13 @@ class ActionRouter:
             from .broken_moon_wharf import note_wharf_fight_fled
             from .green_hand_arc import note_green_hand_toll_fight_fled
             from .green_hand_brass_yard import note_vex_fight_fled
+            from .river_brass_scavenge import note_river_fight_fled
 
             flee_events.extend(note_green_hand_toll_fight_fled(character))
             flee_events.extend(note_vex_fight_fled(character))
             flee_events.extend(note_wharf_fight_fled(character))
             flee_events.extend(note_fallout_fight_fled(character))
+            flee_events.extend(note_river_fight_fled(character))
             flee_events.extend(self._engine._post_combat_recovery_hint(character))
             return TurnResult(action, flee_events, True, True), None
 

@@ -2575,6 +2575,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.append(_survey_ix(loc))
 
     elif loc == RIVER:
+        from .green_hand_catalog import river_brass_interactions
+
+        out.extend(river_brass_interactions(character, survey_ix=_survey_ix))
         river_slug = location_slug(RIVER)
         clue_key = clue_flag(river_slug)
         if not flags.get(clue_key):
