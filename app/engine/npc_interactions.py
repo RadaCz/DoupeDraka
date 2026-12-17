@@ -1047,18 +1047,29 @@ def resolve_npc_talk(
                     + [lead]
                     + path_echoes
                     + [
-                        "He says the shrine can finally breathe — yet a deeper rhythm still travels through the stone, "
-                        "older than the Warden and not yet named.",
-                        "Rest in the Whispering Cellar when you need refuge. When the next chapter opens, "
-                        "that buried pulse will be waiting for someone who already silenced one echo.",
+                        "He says the shrine can finally breathe — yet false Green Hand tolls still ring "
+                        "at the Moonbroken Landing beyond the Goblin Market.",
+                        "Ask him about those tolls when you are ready — that road continues your campaign "
+                        "with the same hero and the same debts.",
                     ]
                     + heal_lines
                 )
                 return reply(lines, True, memories=range(len(prefix)))
-            follow_up = [
-                "Caldus tends the quiet shrine. He already knows the Warden fell — "
-                "and that something deeper still stirs beyond this chapter.",
-            ]
+            if flags.get("green_hand_quest_complete"):
+                follow_up = [
+                    "Caldus tends the quiet shrine. He already knows you silenced the Green Hand's false tolls "
+                    "at the Moonbroken Landing — the shrine breathes easier for it.",
+                ]
+            elif flags.get("green_hand_quest_accepted"):
+                follow_up = [
+                    "Caldus tends the quiet shrine. The Moonbroken Landing still waits beyond the Goblin Market — "
+                    "persuade Rell, pay the toll, or cut the rope.",
+                ]
+            else:
+                follow_up = [
+                    "Caldus tends the quiet shrine. He already knows the Warden fell — "
+                    "ask him about the Green Hand tolls if you have not yet taken that road.",
+                ]
             if path_echoes:
                 follow_up.append(
                     "He still measures your path — the choices that shaped how you reached the Pit."

@@ -125,3 +125,32 @@ def test_scene_package_at_landing():
     assert "landing.cut_toll_rope" in ids
     gates = package["quest_context"].get("chapter_one_travel_gates") or {}
     assert gates.get(LANDING, {}).get("allowed") is True
+
+
+def test_fight_toll_completes_on_victory():
+    game = GameEngine(random.Random(4))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    hero.hp = 40
+    hero.max_hp = 40
+
+    start, monster = game.resolve_action(hero, "cut the toll rope", None)
+    assert start.state_changed
+    assert hero.in_combat
+    assert monster is not None
+    assert hero.quest_flags.get("green_hand_toll_fought")
+
+    monster.hp = 0
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, monster, events)
+    assert hero.quest_flags.get(FLAG_QUEST_COMPLETE)
+    assert any("Quest complete" in line or "false toll" in line.casefold() for line in events)
+
+
+def test_caldus_follow_up_names_green_hand_road():
+    game = GameEngine(random.Random(5))
+    hero = _hero_after_ch1_coda(game)
+    result, _ = game.resolve_action(hero, "talk to Caldus", None)
+    joined = " ".join(result.events).casefold()
+    assert "green hand" in joined or "moonbroken" in joined
