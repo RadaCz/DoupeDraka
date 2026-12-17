@@ -4,18 +4,21 @@ import {
   buildCastAction,
   castBlockReasonKey,
   castSpellAction,
+  detectMagicSceneModeled,
   heroModeledSpellRows,
   heroSpellRows,
   heroStoryOnlySpellRows,
   isCasterClass,
   modeledCombatSpells,
   slotAvailableForSpell,
+  spellEffectModeledForPlay,
 } from './spellbook';
 
 const spells: Spell[] = [
   { name: 'Fire Bolt', level: 0, school: 'evocation', range: '120 feet', text: '', effect_modeled: true },
   { name: 'Shield', level: 1, school: 'abjuration', range: 'Self', text: '', effect_modeled: false },
   { name: 'Magic Missile', level: 1, school: 'evocation', range: '120 feet', text: '', effect_modeled: true },
+  { name: 'Detect Magic', level: 1, school: 'divination', range: 'Self', text: '', effect_modeled: false },
 ];
 
 const wizard: Character = {
@@ -61,6 +64,21 @@ describe('spellbook', () => {
 
   it('blocks non-modeled cast', () => {
     expect(castBlockReasonKey(wizard, spells[1], false)).toBe('not_modeled');
+  });
+
+  it('allows Detect Magic in Forgotten Crypt Echo Ward study scene', () => {
+    const detect = spells[3];
+    expect(castBlockReasonKey(wizard, detect, false)).toBe('not_learned');
+    const cryptWizard: Character = {
+      ...wizard,
+      location: 'The Forgotten Crypt',
+      prepared_spells: ['Detect Magic', 'Fire Bolt'],
+      known_spells: ['Detect Magic', 'Fire Bolt', 'Shield', 'Magic Missile'],
+      quest_flags: { echo_ward_quest_accepted: true },
+    };
+    expect(detectMagicSceneModeled(cryptWizard)).toBe(true);
+    expect(spellEffectModeledForPlay(cryptWizard, detect)).toBe(true);
+    expect(castBlockReasonKey(cryptWizard, detect, false)).toBeNull();
   });
 
   it('respects the engine reaction-only Shield contract', () => {

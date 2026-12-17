@@ -23,7 +23,7 @@ import { combatTurnStatusLine } from '../combat/combatTurnStatus';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
-import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, hasSpellSlots, heroSpellRows } from '../spells/spellbook';
+import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, hasSpellSlots, heroSpellRows, spellEffectModeledForPlay } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
 import {
   dismissExploreDiceCoach,
@@ -958,7 +958,7 @@ export function ActionComposer(props: PlayScreenProps) {
 
   const actionSpellName = action.match(/^(?:cast|kouzli(?:t)?)\s+(.+?)(?:\s+at\s+.+)?$/i)?.[1]?.trim().replace(/\s+/g, ' ').toLowerCase();
   const actionSpell = characterSpells.find(spell => spell.name.toLowerCase() === actionSpellName);
-  const spellWarning = actionSpell && !actionSpell.effect_modeled
+  const spellWarning = actionSpell && !spellEffectModeledForPlay(character, actionSpell)
     ? t('This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.')
     : null;
   const spellNotice = actionSpell?.name === 'Healing Word'
@@ -1205,7 +1205,7 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             </div>
             <ul className="composer-spell-sheet-list">
-              {characterSpells.filter(spell => spell.effect_modeled).map(spell => {
+              {characterSpells.filter(spell => spellEffectModeledForPlay(character, spell)).map(spell => {
                 const blocked = castBlockReasonKey(character, spell, busy);
                 return (
                 <li key={spell.name}>
