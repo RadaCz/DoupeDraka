@@ -138,4 +138,9 @@ export const E2E_TELEGRAM_ID = {
   echoShardWardenAdvantage: 781_110_001,
   /** Green Hand post-coda UI playpass through Soft Ledger → North Brass Yard. */
   greenHandAdventure: 781_130_001,
+  /**
+   * Echo Ward campaign UI: accept at shrine → Forgotten Crypt → Detect Magic study.
+   * Elf wizard. Name must stay Echo Ward UI.
+   */
+  echoWardCampaign: 781_140_001,
 } as const;

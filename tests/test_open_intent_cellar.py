@@ -517,20 +517,51 @@ def test_api_inspect_stamps_approach_on_resolution(auth):
 
 
 def test_api_pry_without_tool_rejected_free(auth):
-    created = client.post("/characters/presets/tank", headers=auth).json()
-    cid = created["id"]
-    # Mark panel first so pry is a known approach, then strip tools via unsupported path.
+    import asyncio
+
+    from app.db import CharacterRecord, Session, decode_character_state, encode_character_state
+    from app.engine.equipment import default_item_instances
+
+    created = client.post(
+        "/characters",
+        headers=auth,
+        json={
+            "name": "Pry Free",
+            "race": "human",
+            "character_class": "fighter",
+            "language": "en",
+        },
+    )
+    assert created.status_code == 201
+    cid = created.json()["id"]
+    # Mark panel so pry is a known approach.
     client.post(
         f"/characters/{cid}/actions",
         headers=auth,
         json={"action": "I examine the scratches around the stone panel."},
     )
-    # Fighter preset may lack dagger — pry should reject without inventing tools.
+
+    pry_tokens = ("dagger", "dýk", "knife", "crowbar", "thieves")
+
+    async def strip_pry_tools():
+        async with Session() as session:
+            record = await session.get(CharacterRecord, cid)
+            state = decode_character_state(record.payload)
+            state["inventory"] = [
+                item
+                for item in (state.get("inventory") or [])
+                if not any(token in str(item).casefold() for token in pry_tokens)
+            ]
+            state["item_instances"] = default_item_instances(state["inventory"])
+            record.payload = encode_character_state(state)
+            await session.commit()
+
+    asyncio.run(strip_pry_tools())
+
     before = client.get(f"/characters/{cid}", headers=auth).json()
     flags_before = dict(before.get("quest_flags") or {})
-    inv = [str(i).casefold() for i in (before.get("inventory") or [])]
-    if any(t in " ".join(inv) for t in ("dagger", "dýk", "knife", "crowbar", "thieves")):
-        pytest.skip("preset carries a pry tool; unsupported-pry path not exercised")
+    inv = " ".join(str(i).casefold() for i in (before.get("inventory") or []))
+    assert not any(token in inv for token in pry_tokens)
     energy_before = before.get("energy_tenths")
     resp = client.post(
         f"/characters/{cid}/actions",

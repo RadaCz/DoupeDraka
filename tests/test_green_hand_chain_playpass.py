@@ -1,4 +1,8 @@
-"""Continuous Wharf → Camp → River → Green Hand coda playpass."""
+"""Engine fixture integration for Wharf → Camp → River → Green Hand coda.
+
+Teleports locations and forces skill checks — not a Mini App E2E playpass.
+UI coverage: frontend/e2e/green-hand-adventure-ui.spec.ts.
+"""
 
 from __future__ import annotations
 
@@ -56,7 +60,7 @@ def test_wharf_camp_river_coda_quiet_playpass():
     assert hero.quest_flags.get("green_hand_coda_ready")
     assert main_quest_step_id(hero.quest_flags) == "green_hand_campaign_complete"
 
-    # Story XP may open ASI — clear so coda talk is not gated.
+    # Story XP may open ASI — clear so coda talk is not gated (fixture, not play).
     if hero.pending_ability_score_improvement:
         game.resolve_action(hero, "improve strength and dexterity", None)
         hero.pending_ability_score_improvement = False
@@ -65,13 +69,11 @@ def test_wharf_camp_river_coda_quiet_playpass():
     game.resolve_action(hero, "talk to Caldus about ending the Green Hand brass war", None)
     assert hero.quest_flags.get("green_hand_campaign_complete")
     assert hero.quest_flags.get("echo_ward_quest_offered")
-    assert hero.quest_flags.get("green_hand_lasting_quiet_favor") or hero.quest_flags.get(
-        "green_hand_lasting_mixed_standing"
-    )
+    # Quiet pay/hush path must leave quiet favor (not steel heat).
+    assert hero.quest_flags.get("green_hand_lasting_quiet_favor")
+    assert not hero.quest_flags.get("green_hand_lasting_steel_heat")
     assert any("healing potion" in str(i).casefold() for i in hero.inventory)
-    assert main_quest_step_id(hero.quest_flags) is None or "echo" in (
-        main_quest_step_id(hero.quest_flags) or ""
-    )
+    assert main_quest_step_id(hero.quest_flags) == "echo_ward_quest_accepted"
 
 
 def test_price_inquiry_does_not_spend_wharf_hush():
