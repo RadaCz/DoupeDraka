@@ -8,6 +8,7 @@ from app.director.green_hand_catalog import wharf_interactions
 from app.engine.broken_moon_wharf import (
     FLAG_SERA_BOUGHT,
     FLAG_SERA_EXPOSED,
+    FLAG_SERA_PERSUADED,
     FLAG_WHARF_COMPLETE,
     FLAG_WHARF_KNOWN,
     WHARF,
@@ -76,6 +77,25 @@ def test_vex_complete_opens_wharf_known_and_objective():
     assert main_quest_step_id(hero.quest_flags) == "broken_moon_wharf_complete"
     overlay = chapter_one_objective_overlay(hero)
     assert overlay.get("objective_location") == WHARF
+
+
+def test_inquire_persuade_sera_does_not_roll_skill():
+    game = GameEngine(random.Random(88))
+    hero = _wharf_ready(game)
+    rolled = []
+
+    def capture(*_a, **_k):
+        rolled.append(True)
+        raise AssertionError("inquire must not roll Persuasion")
+
+    game.skill_check = capture
+    result, _ = game.resolve_action(
+        hero, "can I persuade Sera to release the crate", None
+    )
+    assert not result.state_changed
+    assert not rolled
+    assert "DC" in " ".join(result.events)
+    assert not hero.quest_flags.get(FLAG_SERA_PERSUADED)
 
 
 def test_buy_crate_hush_completes_wharf():
