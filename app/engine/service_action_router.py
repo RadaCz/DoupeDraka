@@ -350,11 +350,14 @@ class ActionRouter:
 
                         cantrip_notes = clear_resting_cantrip_benefits(character)
                         drain_notes = restore_ability_drain(character)
-                        lines = (
-                            ["You finish a short rest. " + " ".join(feature_notes)]
-                            if feature_notes
-                            else ["You finish a short rest."]
+                        rest_core = (
+                            f"You take a short rest and recover {restored} HP. "
+                            f"Your HP: {character.hp}/{character.max_hp}."
                         )
+                        if feature_notes:
+                            lines = [rest_core + " " + " ".join(feature_notes)]
+                        else:
+                            lines = [rest_core]
                         lines.extend(hit_die_journal(character, hit_die))
                         lines.extend(drain_notes)
                         lines.extend(cantrip_notes)

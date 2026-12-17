@@ -368,3 +368,44 @@ def try_crypt_relic_action(
         )
 
     return None
+
+
+def _note_crypt_shadow_fled(character: CharacterState) -> list[str]:
+    if not character.quest_flags.get(FLAG_SHADOW_SPAWNED):
+        return []
+    return [
+        "The crypt shadow melts into the niche. "
+        "The warding still blocks the echo shard — study it again when you are ready."
+    ]
+
+
+def _note_crypt_shadow_defeated(character: CharacterState) -> list[str]:
+    if not character.quest_flags.get(FLAG_SHADOW_SPAWNED):
+        return []
+    return [
+        "The warding shadow scatters. Return to the Forgotten Crypt and try the relic study again."
+    ]
+
+
+def _note_crypt_shadow_victory(character: CharacterState, _level_up: Callable) -> list[str]:
+    if character.location != CRYPT_LOCATION or not character.quest_flags.get(FLAG_SHADOW_SPAWNED):
+        return []
+    return ["The crypt shadow is gone. The relic wards still need your skill before the shard is yours."]
+
+
+def _register_crypt_shadow_story_combat_hook() -> None:
+    from .story_beat_common import StoryCombatHook, register_story_combat_hook
+
+    register_story_combat_hook(
+        StoryCombatHook(
+            engaged_flag=FLAG_SHADOW_SPAWNED,
+            location=CRYPT_LOCATION,
+            monster_key=SHADOW_KEY,
+            on_flee=_note_crypt_shadow_fled,
+            on_player_defeat=_note_crypt_shadow_defeated,
+            on_victory=_note_crypt_shadow_victory,
+        )
+    )
+
+
+_register_crypt_shadow_story_combat_hook()

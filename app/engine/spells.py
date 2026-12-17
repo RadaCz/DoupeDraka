@@ -229,13 +229,39 @@ def _normalize_spell_name(spell_name: str) -> str:
     return re.sub(r"\s+", " ", (spell_name or "").casefold()).strip()
 
 
+_WIZARD_LEVELED_PREPARE_PRIORITY: tuple[str, ...] = (
+    "Magic Missile",
+    "Mage Armor",
+    "Shield",
+)
+
+
+def select_wizard_leveled_prepared(leveled: list[str], limit: int) -> list[str]:
+    """Pick leveled prepares: class-identity spells first, then spellbook order (SRD cap)."""
+    if limit <= 0:
+        return []
+    picked: list[str] = []
+    by_norm = {_normalize_spell_name(name): name for name in leveled}
+    for pref in _WIZARD_LEVELED_PREPARE_PRIORITY:
+        norm = _normalize_spell_name(pref)
+        if norm in by_norm and len(picked) < limit:
+            picked.append(by_norm[norm])
+    for name in leveled:
+        if name in picked:
+            continue
+        if len(picked) >= limit:
+            break
+        picked.append(name)
+    return picked
+
+
 def _prepare_wizard_from_spellbook(character: CharacterState) -> None:
     """Fill prepared_spells from the spellbook (known_spells) up to the SRD limit."""
     book = list(character.known_spells or [])
     cantrips = [name for name in book if spell_level(name) == 0]
     leveled = [name for name in book if (spell_level(name) or 0) > 0]
     limit = wizard_prepared_limit(character) if character.spell_slots else 0
-    character.prepared_spells = cantrips + leveled[:limit]
+    character.prepared_spells = cantrips + select_wizard_leveled_prepared(leveled, limit)
 
 
 def apply_creation_spell_choices(
