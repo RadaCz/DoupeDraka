@@ -240,7 +240,7 @@ export const PHASE_TIMEOUT_MS = {
     600_000,
   [DEDICATED_SPECS.echoShardWardenAdvantage]: CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS,
   [DEDICATED_SPECS.greenHandAdventure]: 600_000,
-  [DEDICATED_SPECS.echoWardCampaign]: 420_000,
+  [DEDICATED_SPECS.echoWardCampaign]: 360_000,
   [DEDICATED_SPECS.echoWardSilence]: 480_000,
   [DEDICATED_SPECS.echoWardFight]: 480_000,
   [DEDICATED_SPECS.clericInflictWounds]: 240_000,

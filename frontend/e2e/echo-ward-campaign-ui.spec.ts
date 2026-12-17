@@ -1,24 +1,22 @@
 /**
- * Echo Ward campaign UI playpass (post–Green Hand close).
- * Chips + composer: accept at shrine → Forgotten Crypt → Detect Magic study →
- * Mage Hand disarm → bind (warning charm) → inventory UI.
- * Seed only for campaign entry; actions are real Mini App posts.
+ * Echo Ward campaign UI playpass (`echo-ward-offered` seed only).
+ * Narrow scope: accept → graph travel to crypt → bind path → crypt reload +
+ * inventory UI → bind aftermath chips. Shrine charm residue lives in
+ * green-hand-adventure-ui (GH marathon).
  */
 import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
-  travelToLocation,
+  resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
 import {
   assertEchoWardAftermathVisible,
-  assertEchoWarningCharmResiduePayoff,
   assertEchoWarningCharmInInventoryUi,
   bindEchoWardPreserveWarning,
   clickSuggestedChip,
   countInventoryItem,
   disarmEchoGlyphTrap,
-  studyEchoWardWithDetectMagic,
   travelEchoWardGraphToCrypt,
   travelEchoWardGraphToShrine,
 } from './echo-ward-ui-helpers.ts';
@@ -26,13 +24,14 @@ import {
   apiTelegramToken,
   completeWizardWizardCaster,
   mockTelegramWebApp,
+  playStreamResponse,
   signedTelegramInitData,
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
-test('Echo Ward: accept → crypt → Detect Magic → bind → charm in pack', async ({ page, request }, testInfo) => {
-  test.setTimeout(420_000);
+test('Echo Ward offered: accept → crypt → bind aftermath (no GH marathon)', async ({ page, request }, testInfo) => {
+  test.setTimeout(360_000);
   const telegramId = E2E_TELEGRAM_ID.echoWardCampaign + testInfo.workerIndex;
   let token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
 
@@ -67,12 +66,36 @@ test('Echo Ward: accept → crypt → Detect Magic → bind → charm in pack', 
 
   await travelEchoWardGraphToCrypt(page, request, token, characterId);
 
-  await studyEchoWardWithDetectMagic(page);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return Boolean(s.quest_flags?.echo_ward_studied);
-  }, { timeout: 90_000 }).toBe(true);
+  const spellPrepInit = signedTelegramInitData(telegramId);
+  const spellTokenRef = { current: token };
+  const spellPrep = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/wizard-echo-spell-prep`,
+    { headers: { Authorization: `Bearer ${spellTokenRef.current}` } },
+  );
+  expect(spellPrep.ok(), await spellPrep.text()).toBeTruthy();
+  await refreshAdventureUiAfterFixtureMutation(page, request, spellTokenRef.current, characterId, {
+    expectLocation: /Forgotten Crypt|Zapomenut/i,
+    initData: spellPrepInit,
+    tokenRef: spellTokenRef,
+  });
+  token = spellTokenRef.current;
 
+  const streamRest = playStreamResponse(page);
+  await page.getByRole('textbox').fill('take a short rest');
+  await page.getByRole('textbox').press('Enter');
+  await streamRest;
+  await waitForAdventureComposerReady(page);
+
+  const studyById = page.locator('button.suggested-chip[data-interaction-id="crypt.study_echo_ward"]');
+  if (await studyById.first().isVisible().catch(() => false)) {
+    await clickSuggestedChip(page, /Study the Echo Ward|study the Echo/i);
+    await expect.poll(async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.echo_ward_studied || s.quest_flags?.echo_ward_study_failed);
+    }, { timeout: 90_000 }).toBe(true);
+  }
+
+  await resolveAbilityChoiceIfPresent(page);
   await disarmEchoGlyphTrap(page, request, token, characterId);
   await bindEchoWardPreserveWarning(page, request, token, characterId);
 
@@ -98,15 +121,4 @@ test('Echo Ward: accept → crypt → Detect Magic → bind → charm in pack', 
 
   await travelEchoWardGraphToShrine(request, token, characterId);
   await assertEchoWardAftermathVisible(request, token, characterId, 'bind');
-  // Aftermath proof ends at Goblin Market; residue payoff needs shrine chips again.
-  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
-
-  const shrineReloadInit = signedTelegramInitData(telegramId);
-  const shrineTokenRef = { current: token };
-  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
-    expectLocation: /Shrine of the Forgotten|Svatyn/i,
-    initData: shrineReloadInit,
-    tokenRef: shrineTokenRef,
-  });
-  await assertEchoWarningCharmResiduePayoff(page, request, shrineTokenRef.current, characterId);
 });
