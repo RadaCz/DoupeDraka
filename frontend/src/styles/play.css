@@ -5340,6 +5340,57 @@
     max-height: none !important;
     overflow: visible !important;
   }
+
+  /* Mobile feed: full chronicle in play-chapter-main scroll — not peek-only last beat. */
+  .adventure-screen.play-chapter-one-layout .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
+    display: block;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat-play-feed {
+    margin-bottom: 8px;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat:not(:last-child) {
+    opacity: 0.72;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat:not(:last-child) .journal-narration-prose {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.82rem;
+    line-height: 1.38;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat:last-child .journal-narration-prose {
+    font-size: 0.94rem;
+    line-height: 1.48;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-turn-boundary {
+    margin: 10px 0 4px;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-mechanics-fold summary {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+  }
+
+  .adventure-screen.play-chapter-one-layout .game-play-journal .play-feed-thinking {
+    margin-top: 4px;
+    padding: 6px 8px;
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-turn-boundary-label {
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 /* Recovery must have its own visible space, not spill from a capped story peek

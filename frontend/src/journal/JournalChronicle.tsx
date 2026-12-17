@@ -68,7 +68,7 @@ export function JournalChronicle({
             anchorId={isLatestPageEntry ? 'journal-latest-entry' : undefined}
             character={character}
             mode={mode}
-            collapseMechanics={mode === 'page' || (mode === 'play' && !isLatestPlayBeat)}
+            collapseMechanics
             showTurnBoundary={
               mode === 'play'
               && !isLatestPlayBeat
