@@ -41,8 +41,8 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 | Skupina | Master # | Stav (2025-12-12) | Obsah |
 |---------|----------|-------------------|--------|
 | **A** | **17–22** | **DONE** | Definition, assertions, engine nav, scene contract, Caldus coda, boss-as-scene |
-| **B** | **23–26** | **QUEUED** (lead **23**) | Scene-first Play UI, plates, EN paths, `service.py` split |
-| **C** | **27–30** | **QUEUED** | Human playtest, triage, invite gate, friends vertical slice (owner) |
+| **B** | **23–26** | **DONE** | Scene-first Play UI (**23**), plates (**24**), EN paths (**25**), `service.py` split (**26**) |
+| **C** | **27–30** | **QUEUED** (lead **27**) | Human playtest, triage, invite gate, friends vertical slice (owner) |
 
 **Architektura (technický odkaz):** [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md), [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md).
 
@@ -83,9 +83,9 @@ Lineární **teď / pak** a číslované **Hotovo:** [`EXECUTION_SEQUENCE.md`](E
 | **3** | **DONE** | — | — |
 | **4** | **DONE** | — | SRD tranche **4** (exekuce) |
 | **5** | **DONE** | — | — |
-| **6** | **QUEUED** | dokud SRD tranches **4–10** nejsou v plánu hotové | **7** po billing |
-| **7** | **QUEUED** | dokud **6** neuzavře billing smlouvu dle STATE **#4** | master **23** (CPE skupina **B**) |
-| **8** | **QUEUED** | **7** (skupina **B**) | **9** |
+| **6** | **DONE** | — | **7** landed on tip (`0fa410b6` postgres **37.4**) |
+| **7** | **DONE** | — | CPE skupina **C** (**27–30**) |
+| **8** | **QUEUED** (human **ACTIVE**) | — | **9** WebView acceptance |
 | **9** | **QUEUED** | **8** (CPE skupina **C** + green tip) | owner merge `main` |
 | **10** | **QUEUED** | po plánu položky **2** | architektura fáze 2–5 |
 
@@ -98,8 +98,8 @@ Lineární **teď / pak** a číslované **Hotovo:** [`EXECUTION_SEQUENCE.md`](E
 | **3** | Mobilní layout 320–430 px, Ch1 scene-first (`f6b5b88` tap authority) | Na reálném telefonu musí být scéna čitelná a akce klikatelné; překryvy ≠ hrátelná Kapitola 1 — SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md). |
 | **4** | SRD closure gate `chapter_one_srd_item4_closure_ready` | Ch1 mechaniky bez uzavřeného scoped katalogu vedou k nelegálním akcím nebo tichým mezerám v pravidlech; bulk import záměrně odložen. |
 | **5** | Assembly / friend journey — `critical` + `journeys` lokálně zelené (lineage `28f2c6b` / `bbdc2b0`) | Dlouhý friend spine ověřuje data path journal → persistence → UI; bez předpokladů **1–4** je maraton diagnostický šum, ne důkaz CPE. |
-| **6** | Billing #4 — Normal narrace beze změny smlouvy | Structural **12 PARTIAL** + smlouva Normal tier — viz detail § položka **6** a STATE § Produktová fronta **#4**. |
-| **7** | CPE master **23–26** (skupina **B**) | Hloubka po skupině **A** — scene, desky, EN, split; blokuje se na billing položce **6** — viz [`queue-dod-contracts.json`](queue-dod-contracts.json). |
+| **6** | Billing #4 — Normal narrace beze změny smlouvy | **DONE** — settlement **37.4** na `backend-postgres` (`0fa410b6` / **50093389317**); master **12** **DONE**. |
+| **7** | CPE master **23–26** (skupina **B**) | **DONE** — **23–25** registry/pytest on tip; **26** backbone (`23a0af1`). |
 | **8** | Quality / release gates **27–30** (skupina **C**) | Release dráha po skupině **B** — playtest, triage, invite SHA, owner **30**; viz detail § položka **8**. |
 | **9** | Human acceptance — Telegram WebView + Railway SHA | Finální vrstva mimo CI; blokuje owner merge `main` — viz STATE § Acceptance vrstvy (human). |
 | **10** | Architektura fáze 2–5 | Po journal SSOT (**1.x**) musí následovat audit scén, persistence a narrator hranice bez druhého enginu — až po plánu položky **2**. |
@@ -277,7 +277,7 @@ Backendové řádky deníku a `resolution_json` jsou autorita; klient nesmí zah
 
 ## Položka 6 — Billing #4
 
-**QUEUED** — **za** SRD import tranches **4–10** dle [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (ne head dokud SRD blok není v plánu uzavřen; ve STATE strukturální **12 PARTIAL**).
+**DONE** — settlement **37.4** evidenced on `backend-postgres` each push (`0fa410b6`, CI **50093389317**); master **12** **DONE** per STATE § **#4**.
 
 **Proč:** Placená **Normal** narrace je produktová závazek ([`AGENTS.md`](../AGENTS.md) — Lite zdarma, billing kontrakt nesmí tiše driftovat). Structural gate **12** zůstává **PARTIAL**, dokud job `backend-postgres` neprokáže settlement **37.4** **na každém pushi**, ne jen na historickém běhu #745 — dokončení mapuje STATE § Produktová fronta **#4**. Bez uzavření položky **6** hrozí dvojité účtování, tiché selhání placeného tieru v produkci nebo náhodná změna narrator hranice; paralelní CPE skupina **B** (položka **7**) má v [`queue-dod-contracts.json`](queue-dod-contracts.json) explicitní závislost na billing smlouvě.
 
@@ -293,10 +293,10 @@ Detailní Definition of Done zůstává v STATE § Master queue a [`queue-dod-co
 
 | Master # | Téma | Stav |
 |----------|------|------|
-| **23** | Skill challenges / persistence důkazů | dle STATE |
-| **24** | Background features | dle STATE |
-| **25** | Action economy | dle STATE |
-| **26** | Racial traits (+ v STATE také dokončení rozdělení `service.py` v owner scope) | dle STATE |
+| **23** | Scene-first Play UI (320–430) | **DONE** |
+| **24** | Location plates (minimum) | **DONE** |
+| **25** | English critical paths | **DONE** |
+| **26** | `service.py` modular split | **DONE** (`23a0af1`) |
 
 *(Položka **26** se technicky překrývá s backbone položkou **2** — obojí musí splnit DoD bez druhého enginu.)*
 
@@ -306,7 +306,7 @@ Detailní Definition of Done zůstává v STATE § Master queue a [`queue-dod-co
 
 **Proč:** Skupina **C** je **release candidate** dráha — ne další engine feature, ale důkazy před pozvánkou přátel: neřízený human playtest (**27**), zápis triáže do STATE (**28**), tabulka invite gate (Railway runtime SHA = CI-green tip, WebView checklist — **29**) a owner north star **30** (friends vertical slice accepted). [`queue-dod-contracts.json`](queue-dod-contracts.json) blokuje **C** na dokončení skupiny **B** (**23–26**). Bez položky **8** může být strojový spine zelený, ale chybí commitnuté playtest notes, SHA parita a formaální uzavření před mergem `main`.
 
-Strukturální / quality gates **27–30** per `queue-dod-contracts.json` (`cpe_release_groups.C`) a STATE § Definition of Done. **QUEUED** po položce **7** (skupina **B**).
+Strukturální / quality gates **27–30** per `queue-dod-contracts.json` (`cpe_release_groups.C`) a STATE § Definition of Done. **QUEUED** — skupina **B** **DONE**; **TEĎ** human lead po machine MERGED **6–7** na tipu `73e07ee6`.
 
 ---
 
@@ -337,3 +337,4 @@ Strukturální / quality gates **27–30** per `queue-dod-contracts.json` (`cpe_
 | 2025-12-12 | Položky **1–10** — pole **Proč** v popisné tabulce a v § detailech (priorita hloubka **6–9**: billing, CPE B/C, human WebView). |
 | 2025-12-12 | SRD tranches **4–10** v SRD stopě před billing; položka **6** za SRD blokem; head = tranche **4** monsters. |
 | 2025-12-12 | Položky **3–4** hlavičky **DONE**; SRD tranche damage+equipment; backbone honesty; glossary/NORTH_STAR odkazy; tip `8c4fcad` / `6d52158`. |
+| 2025-12-17 | Položky **6–7** **DONE**; položka **8** human lead (CPE **27–30**); EXECUTION_SEQUENCE row **18** machine half closed. |

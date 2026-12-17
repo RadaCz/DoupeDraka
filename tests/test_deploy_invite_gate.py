@@ -109,3 +109,5 @@ def test_friends_playtest_guide_facilitator_gate_placeholders():
     assert "**NOT VERIFIED**" in text
     assert "`________`" in text
     assert "W1–W11" in text
+    assert "verify_railway_invite_sha.py" in text
+    assert "tools/verify_railway_invite_sha.py" in text

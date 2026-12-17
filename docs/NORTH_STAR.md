@@ -52,7 +52,7 @@ Implementation truth        →  code + CI on exact SHA
 
 ## Billing vs vision (one operational sentence)
 
-GDD states the product vision **does not authorize** open-ended billing experiments ([`design/GDD.md`](../design/GDD.md) — preserve Lite free and the existing Normal narration contract). **MERGED item 6** (*Billing #4*) is **explicitly queued** work to **prove** that contract on Postgres each push — not to expand monetization scope. Structural master **12** stays **PARTIAL** until that proof is continuous; see STATE § Produktová **#4**.
+GDD states the product vision **does not authorize** open-ended billing experiments ([`design/GDD.md`](../design/GDD.md) — preserve Lite free and the existing Normal narration contract). **MERGED item 6** (*Billing #4*) **proved** settlement **37.4** on `backend-postgres` each push (`0fa410b6` / CI **50093389317**) — not monetization expansion. Structural master **12** **DONE** on that evidence; human release (**27–30**) remains open — see STATE § Produktová **#4**.
 
 ---
 
@@ -64,7 +64,7 @@ GDD states the product vision **does not authorize** open-ended billing experime
 
 **Bulk SRD** beyond tranche pattern (319 spells / 334 monsters at once) — **not** the lead; tranches **4–10** follow data → parity test → engine ([`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md)).
 
-**Current execution head (2025-12-12):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — **backbone closeout** (řádek **13**); Ch1 scoped SRD closure **HOTOVO** (řádek **10**); **MERGED 6** Billing **after** backbone closeout. Tip/CI: STATE Snapshot only.
+**Current execution head (2025-12-17):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — MERGED **8** CPE **27–30** (human) + řádek **19** WebView prep; machine MERGED **6–7** closed on tip `73e07ee6`. Tip/CI: STATE Snapshot only.
 
 ---
 
@@ -76,3 +76,4 @@ GDD states the product vision **does not authorize** open-ended billing experime
 | 2025-12-12 | EXECUTION_SEQUENCE as execution ladder; MERGED index subordinate. |
 | 2025-12-12 | Initial NORTH_STAR — GDD condensate, queue authority, billing sentence (owner docs rebuild). |
 | 2025-12-16 | Queue authority aligned with AGENTS router + AGENT_CONTRACT §6; MASTER_PLAN explicitly non-authority. |
+| 2025-12-17 | Billing MERGED **6** done; execution head → CPE skupina **C** + WebView prep. |

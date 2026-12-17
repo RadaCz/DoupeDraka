@@ -44,8 +44,8 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 15 | **(g)** Narrator | Po řádku **14** | Normal/Lite narrace vs Action Outcome; `log_offline_builtin` dedupe; billing hranice | **HOTOVO** (`31744649`) |
 | 16 | **(e)** Assembly — dlouhé E2E (`critical` + `journeys`) | Po řádku **15** | Friend journey maraton na **zeleném tip CI** (ne jen lokální batch) | **HOTOVO** (tip `baff556d`, CI **50088359137**) |
 | 17 | **(c)** Mobilní layout Kapitola 1 — **320–430 px** | Po řádku **16** | Scene-first Ch1 na úzkých šířkách; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md) | **HOTOVO** — regression verified on `baff556d` (lokální `test:e2e:responsive` + combat/play visual slices exit **0**; bez nového CSS diff) |
-| 18 | **(h)** Billing — CPE **23–30** | Po řádku **17** | MERGED **6–8**; settlement **37.4** v `backend-postgres` na pushi | **PAK** |
-| 19 | **(i)** Telegram WebView acceptance | Po řádku **18** | MERGED **9**; Railway SHA + W1–W11; blokuje owner merge `main`, ne kódování **18** | **PAK** |
+| 18 | **(h)** Billing — CPE **23–30** | Po řádku **17** | MERGED **6–8**; settlement **37.4** v `backend-postgres` na pushi | **ČÁSTEČNĚ HOTOVO** — machine MERGED **6–7** (`0fa410b6` / **50093389317** … `73e07ee6` / **50108849834**); human **27–30** otevřeno |
+| 19 | **(i)** Telegram WebView acceptance | Po řádku **18** | MERGED **9**; Railway SHA + W1–W11; blokuje owner merge `main`, ne kódování **18** | **TEĎ (prep)** — owner WebView + Railway SHA |
 | 20 | Architektura fáze **2–5** | Po řádku **19** | MERGED **10**; journal SSOT | **PAK** |
 
 **Vzor SRD řádků 1–9:** (1) SRD record / manifest → (2) generated parity pytest → (3) engine `app/engine/srd_*` **až po** zelené parity.
@@ -67,17 +67,18 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
-### TEĎ — § **2** řádek **18** — Billing (CPE **23–30**)
+### TEĎ — § **2** řádek **18** / MERGED **8** — CPE **27–30** (human prep) + řádek **19** WebView (owner)
 
 | Co | Detail |
 |----|--------|
-| **Tip (verified green)** | `baff556d824003778617e407a9b54b0998389d46` — Actions run **50088359137** **`success`** (`head_sha` match) |
-| **Scope** | MERGED **6–8**; settlement **37.4** v `backend-postgres` job na pushi; **ne** nové mobilní layout úpravy (řádek **17** uzavřen) |
-| **Pravidlo** | **Ne** reopen Bell Warden / Second Wind / mobilní Ch1 bez nové regrese v datech |
+| **Tip (verified green)** | `73e07ee65cf9b5db2d14f597b3dfc3d096f51e1b` — Actions run **50108849834** **`success`** (`head_sha` match) |
+| **Machine closed** | MERGED **6** settlement **37.4** (`0fa410b6` / **50093389317**); MERGED **7** CPE **23–25** (`852edb65`…`424e8368`); invite-gate SHA tooling (`6d442b17`, `73e07ee6`) + playtest doc contracts |
+| **Human open** | **27–30** — WebView sessions, triage, Railway runtime SHA fill-in, owner **30**; **ne** claim PASS bez owner |
+| **Scope** | **Ne** reopen billing / layout / Second Wind bez nové regrese |
 
-**Uzavřeno před billingem:** interim player **1–3** (`e5cfc2ef` … `b3a15d2c`); řádky **15–17** (`31744649` narrator → assembly CI na tipu → mobilní Ch1 regression důkaz lokálně na `baff556d`).
+### PAK — po owner WebView — § **2** řádek **19** Telegram WebView acceptance (MERGED **9**)
 
-**Backbone:** řádek **13** **HOTOVO** (`23a0af1`, CI **#911** / `48974942701`, master **26** DoD).
+**Uzavřeno (machine):** interim player **1–3**; řádky **15–17**; billing MERGED **6–7** na tipu výše. **Backbone:** řádek **13** **HOTOVO** (`23a0af1`, CI **#911**).
 
 ---
 
@@ -116,3 +117,4 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 2025-12-12 | Owner binding **závázná fronta** § **2** řádky **1–20**; SRD **2–4** HOTOVO; **TEĎ** řádek **4** classes; post-SRD **(d)(a)(b)(f)(g)(e)(c)(h)(i)**; tip `a587311` green. |
 | 2025-12-12 | Gap expansion §5 řádky 1–29 + backbone audit (superseded tabulkou §2). |
 | 2025-12-12 | Initial EXECUTION_SEQUENCE — SRD před billing; MERGED subordinate. |
+| 2025-12-17 | Řádek **18** machine half (MERGED **6–7**) **HOTOVO**; § **4** → MERGED **8** human **27–30** + řádek **19** WebView prep; tip `73e07ee6` / CI **50108849834**. |
