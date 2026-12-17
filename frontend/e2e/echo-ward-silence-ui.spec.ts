@@ -10,6 +10,7 @@ import {
 import {
   assertEchoWardAftermathVisible,
   assertMutedBrassDustInInventoryUi,
+  useMutedBrassDustFromPackUi,
   clickSuggestedChip,
   castGuidanceForEchoRite,
   countInventoryItem,
@@ -98,6 +99,7 @@ test('Echo Ward: accept → crypt → silence → muted brass dust in pack', asy
   expect(countInventoryItem(reloaded.inventory, 'Muted brass dust')).toBeGreaterThanOrEqual(1);
 
   await assertMutedBrassDustInInventoryUi(page);
+  await useMutedBrassDustFromPackUi(page, request, token, characterId!);
 
   await travelEchoWardGraphToShrine(request, token, characterId);
   await assertEchoWardAftermathVisible(request, token, characterId, 'silence');

@@ -206,6 +206,28 @@ export async function assertMutedBrassDustInInventoryUi(page: Page) {
   });
 }
 
+/** Pack card → sift dust → Stealth advantage flag (silence-path payoff). */
+export async function useMutedBrassDustFromPackUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
+  await waitForCharacterInventoryIdle(page);
+  const pack = page.getByTestId('inventory-fantasy-pack');
+  await pack.getByRole('button', { name: /Muted brass dust|ztlumený mosazný prach/i }).click();
+  await page.getByTestId('inventory-use-muted-brass-dust').click();
+  await waitForCharacterInventoryIdle(page);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.muted_brass_stealth_ready);
+  }, { timeout: 45_000 }).toBe(true);
+  const after = await fetchCharacterState(request, token, characterId);
+  expect(countInventoryItem(after.inventory, 'Muted brass dust')).toBe(0);
+}
+
 type EchoAftermathPath = 'bind' | 'silence';
 
 type SceneContinuity = Awaited<ReturnType<typeof fetchCharacterState>> & {
