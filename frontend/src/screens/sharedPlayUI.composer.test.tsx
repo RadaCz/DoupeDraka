@@ -112,7 +112,15 @@ describe('ActionComposer mobile UX', () => {
 
   it('explains exhausted slots while leaving known cantrips selectable', () => {
     const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0 };
-    renderComposer({ ...hero, known_spells: ['Magic Missile', 'Fire Bolt'] }, [...spells, cantrip]);
+    renderComposer(
+      {
+        ...hero,
+        known_spells: ['Magic Missile', 'Fire Bolt'],
+        prepared_spells: ['Magic Missile', 'Fire Bolt'],
+        spell_slots: {},
+      },
+      [...spells, cantrip],
+    );
     fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
     fireEvent.click(screen.getByRole('button', { name: /Cast spell/i }));
     const sheet = screen.getByRole('dialog', { name: /Pick a spell/i });
