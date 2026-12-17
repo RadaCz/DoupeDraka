@@ -1,6 +1,7 @@
 /**
  * Green Hand adventure UI playpass (post–Chapter One coda seed).
- * Chips + composer drive accept → Landing pay → courier → Soft Ledger → Brass Yard hush.
+ * Chips + composer: accept → Landing pay → courier → Soft Ledger → Vex hush →
+ * Wharf → camp fallout → shrine/corridor river routing chips.
  * Reload mid-path proves persistence. Auth + read-only verify; seed only for coda entry.
  */
 import { expect, test } from '@playwright/test';
@@ -36,8 +37,16 @@ async function clickSuggestedChip(page: import('@playwright/test').Page, pattern
   await waitForAdventureComposerReady(page);
 }
 
-test('Green Hand: UI chips through Soft Ledger to Brass Yard hush', async ({ page, request }, testInfo) => {
-  test.setTimeout(420_000);
+async function travelToGoblinMarket(page: import('@playwright/test').Page) {
+  const stream = playStreamResponse(page);
+  await page.getByRole('textbox').fill('travel to The Goblin Market');
+  await page.getByRole('textbox').press('Enter');
+  await stream;
+  await waitForAdventureComposerReady(page);
+}
+
+test('Green Hand: UI chips through Soft Ledger to river routing', async ({ page, request }, testInfo) => {
+  test.setTimeout(480_000);
   const telegramId = E2E_TELEGRAM_ID.greenHandAdventure + testInfo.workerIndex;
   const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
 
@@ -149,4 +158,64 @@ test('Green Hand: UI chips through Soft Ledger to Brass Yard hush', async ({ pag
 
   const done = await fetchCharacterState(request, token, characterId);
   expect(done.quest_flags?.green_hand_vex_bought_off || done.quest_flags?.green_hand_adventure_complete).toBeTruthy();
+
+  // Post-Vex spine: wharf → camp fallout → shrine/corridor river routing (scene-package chips only).
+  await travelToGoblinMarket(page);
+  await clickSuggestedChip(page, /Broken Moon Wharf|Rozbit/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Broken Moon Wharf|Rozbit/i);
+
+  const seraChip = page.locator('button.suggested-chip').filter({
+    hasText: /Pay Sera|Sera.*hush|crate hush|Zapla.*Sera/i,
+  });
+  if (await seraChip.first().isVisible().catch(() => false)) {
+    await clickSuggestedChip(page, /Pay Sera|Sera.*hush|crate hush|Zapla.*Sera/i);
+  } else {
+    const streamSera = playStreamResponse(page);
+    await page.getByRole('textbox').fill('pay Sera crate hush gold');
+    await page.getByRole('textbox').press('Enter');
+    await streamSera;
+    await waitForAdventureComposerReady(page);
+  }
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.broken_moon_wharf_complete && s.quest_flags?.green_hand_camp_fallout_known);
+  }, { timeout: 90_000 }).toBe(true);
+
+  await travelToGoblinMarket(page);
+  await clickSuggestedChip(page, /Bandit Camp fallout|táboř|taboř|fallout/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Bandit Camp|Bandit/i);
+
+  await clickSuggestedChip(page, /Pay camp heat|camp heat|Zapla.*táboř|teplo táboře/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.green_hand_camp_fallout_complete && s.quest_flags?.river_brass_scavenge_known);
+  }, { timeout: 90_000 }).toBe(true);
+
+  await travelToGoblinMarket(page);
+  await clickSuggestedChip(page, /Underground River via the shrine|Reach the Underground River|shrine.*river|řeka.*svatyn/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Shrine of the Forgotten|Svatyn/i);
+
+  await clickSuggestedChip(page, /Travel toward the Underground River|toward the Underground River|Sunken Corridor|Potopen/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
+
+  await clickSuggestedChip(page, /Travel to the Underground River|Underground River|Podzem/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Underground River|Podzem/i);
+
+  const river = await fetchCharacterState(request, token, characterId);
+  expect(river.quest_flags?.river_brass_scavenge_known).toBeTruthy();
 });
