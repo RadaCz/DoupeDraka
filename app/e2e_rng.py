@@ -13,6 +13,10 @@ def parse_e2e_rng_base() -> int | None:
     return None
 
 
+# Quest flag: next skill_check in E2E harness rolls natural 20 (+ modifiers).
+E2E_PIN_NEXT_SKILL_SUCCESS = "e2e_pin_next_skill_success"
+
+
 def build_e2e_rng_identity(telegram_id: int | None, character_name: str) -> str:
     """Stable E2E dice stream key — independent of per-run character UUID."""
     name = (character_name or "").strip() or "unnamed"

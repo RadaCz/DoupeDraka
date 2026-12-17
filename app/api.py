@@ -2316,6 +2316,41 @@ async def e2e_seed_echo_ward_offered(
         return character_api_payload(character)
 
 
+@app.post("/characters/{character_id}/__e2e/pin-next-skill-success")
+async def e2e_pin_next_skill_success(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """E2E: force the next skill_check to succeed (natural 20 + modifiers). Harness-only."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.e2e_rng import E2E_PIN_NEXT_SKILL_SUCCESS
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        character.quest_flags[E2E_PIN_NEXT_SKILL_SUCCESS] = True
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
 @app.post("/characters/{character_id}/revive")
 async def revive_character(character_id: str, user: User = Depends(get_user_by_token)) -> dict:
     """Recover a fallen hero at the cost of 10% of carried gold (minimum 1)."""
