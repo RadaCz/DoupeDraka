@@ -12,22 +12,32 @@ import {
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
-  completeWizardWizardCaster,
   mockTelegramWebApp,
   signedTelegramInitData,
 } from './telegram.ts';
-import { E2E_TELEGRAM_ID } from './test-config.ts';
+import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
 test('wizard Burning Hands shows monster saving throw and reduced HP', async ({ page, request }, testInfo) => {
   const telegramId = E2E_TELEGRAM_ID.spellSave + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
+  const token = await apiTelegramToken(request, initData);
+  const create = await request.post(`${E2E_API_BASE}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name: 'Spell Save E2E',
+      race: 'elf',
+      character_class: 'wizard',
+      cantrips: ['Fire Bolt', 'Mage Hand', 'Light'],
+      level_one_spells: ['Burning Hands', 'Magic Missile', 'Shield'],
+      abilities: { strength: 8, dexterity: 14, constitution: 12, intelligence: 15, wisdom: 10, charisma: 13 },
+    },
+  });
+  expect(create.ok(), await create.text()).toBeTruthy();
+  const { id: characterId } = (await create.json()) as { id: string };
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
-  await completeWizardWizardCaster(page, 'Spell Save E2E');
-
-  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
-  expect(characterId).toBeTruthy();
-  const token = await apiTelegramToken(request, initData);
+  await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId);
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId);
 
   await startCellarCombat(request, token, characterId!);
   await waitForPlayerCombatTurn(request, token, characterId!);

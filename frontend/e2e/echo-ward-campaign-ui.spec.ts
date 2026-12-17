@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
+  travelTowardForgottenCrypt,
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
@@ -70,14 +71,10 @@ test('Echo Ward: accept → crypt → Detect Magic study via UI', async ({ page,
     return Boolean(s.quest_flags?.echo_ward_quest_accepted);
   }, { timeout: 90_000 }).toBe(true);
 
-  const streamCrypt = playStreamResponse(page);
-  await page.getByRole('textbox').fill('travel to The Forgotten Crypt');
-  await page.getByRole('textbox').press('Enter');
-  await streamCrypt;
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return s.location ?? '';
-  }, { timeout: 90_000 }).toMatch(/Forgotten Crypt|Zapomenut/i);
+  await travelTowardForgottenCrypt(request, token, characterId!);
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId!, {
+    expectLocation: /Forgotten Crypt|Zapomenut/i,
+  });
 
   const detectChip = page.locator('button.suggested-chip').filter({
     hasText: /Detect Magic|Odhal.*magi|study the Echo|prostuduj.*Echo/i,

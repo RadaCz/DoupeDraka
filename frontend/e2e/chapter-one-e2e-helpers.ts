@@ -908,6 +908,54 @@ function isCryptEchoShadowEncounter(state: CharacterSnapshot): boolean {
   return Boolean(state.in_combat && state.quest_flags?.crypt_echo_shadow_spawned);
 }
 
+/** Legal chapter-one hops toward the Forgotten Crypt (no single-hop from Shrine/Cellar). */
+export async function travelTowardForgottenCrypt(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
+    return;
+  }
+  await leaveCombatIfNeeded(request, token, characterId, 40);
+  state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
+    return;
+  }
+  if (LOCATION_WAIT['The Whispering Cellar']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  } else if (LOCATION_WAIT['The Goblin Market']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+  } else if (LOCATION_WAIT['The Bandit Camp']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Goblin Market');
+    await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
+    return;
+  }
+  if (LOCATION_WAIT['The Shrine of the Forgotten']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Vault of Echoes');
+    await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+    return;
+  }
+  if (LOCATION_WAIT['The Vault of Echoes']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+    return;
+  }
+  if (LOCATION_WAIT['The Sunken Corridor']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Underground River');
+    await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+    return;
+  }
+  if (LOCATION_WAIT['The Underground River']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+    return;
+  }
+  await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+}
+
 async function ensureForgottenCryptForRelic(
   request: APIRequestContext,
   token: string,
@@ -917,7 +965,7 @@ async function ensureForgottenCryptForRelic(
   if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
     return state;
   }
-  await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+  await travelTowardForgottenCrypt(request, token, characterId);
   return fetchCharacterState(request, token, characterId);
 }
 
@@ -1527,12 +1575,7 @@ export async function clickCombatDeckButtonAwaitState(
   }
   const button = deck.getByRole('button', { name }).first();
   await expect(button).toBeEnabled({ timeout: 8_000 });
-  const streamDone = page.waitForResponse(
-    response => response.url().includes('/actions/stream')
-      && response.request().method() === 'POST'
-      && response.status() === 200,
-    { timeout: 25_000 },
-  );
+  const streamDone = playStreamResponse(page);
   await button.click();
   await streamDone;
   if (await continueAdventure.isVisible().catch(() => false)) {
@@ -1575,12 +1618,7 @@ async function clickCombatActionIdAwaitState(
   await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
   const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
   await expect(button).toBeEnabled({ timeout: 8_000 });
-  const streamDone = page.waitForResponse(
-    response => response.url().includes('/actions/stream')
-      && response.request().method() === 'POST'
-      && response.status() === 200,
-    { timeout: 25_000 },
-  );
+  const streamDone = playStreamResponse(page);
   await button.click();
   await streamDone;
   if (await continueAdventure.isVisible().catch(() => false)) {

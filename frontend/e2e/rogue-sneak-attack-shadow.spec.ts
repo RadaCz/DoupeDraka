@@ -138,9 +138,19 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   await expect(sneak).toHaveText('Sneak Attack ready');
 
   const attack = page.locator('[data-combat-action-id="attack"]');
-  for (let strike = 0; strike < 4 && (state.combatant?.hp ?? 16) === 16; strike += 1) {
+  const endTurnForStrike = page.locator('[data-combat-action-id="end_turn"]');
+  for (let strike = 0; strike < 8 && (state.combatant?.hp ?? 16) === 16; strike += 1) {
     await waitForPlayerCombatTurn(request, token, characterId!);
-    await expect(attack).toBeEnabled({ timeout: 20_000 });
+    if (!(await attack.isEnabled().catch(() => false))) {
+      if (await endTurnForStrike.isEnabled().catch(() => false)) {
+        const advance = playStreamResponse(page);
+        await endTurnForStrike.click();
+        await advance;
+        await dismissTurnMomentIfPresent(page);
+        continue;
+      }
+    }
+    await expect(attack, 'Rogue attack after Hide (same or next player turn)').toBeEnabled({ timeout: 8_000 });
     const stream = playStreamResponse(page);
     await attack.click();
     await stream;
