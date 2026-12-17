@@ -225,6 +225,35 @@ def test_muted_dust_use_grants_stealth_ready():
     assert ITEM_MUTED_DUST not in hero.inventory
 
 
+def test_muted_dust_stealth_advantage_spent_on_bandit_stealth():
+    """Pack dust → next real Stealth skill_check (Bandit Camp) consumes the ready flag."""
+    from app.engine.chapter_one_srd_data import CHAPTER_ONE_BANDIT_CAMP_LOCATION
+
+    game = GameEngine(random.Random(42))
+    hero = game.create_character(1, "Scout", "human", "rogue")
+    hero.abilities["dexterity"] = 14
+    hero.location = CHAPTER_ONE_BANDIT_CAMP_LOCATION
+    hero.inventory = list(hero.inventory or []) + [ITEM_MUTED_DUST]
+
+    use, _ = game.resolve_action(hero, "use muted brass dust", None)
+    assert use.state_changed
+    assert hero.quest_flags.get("muted_brass_stealth_ready")
+
+    rolls = iter([3, 18])
+
+    def queued_randint(_a: int, _b: int) -> int:
+        return next(rolls)
+
+    game.rng.randint = queued_randint  # type: ignore[method-assign]
+
+    sneak, _ = game.resolve_action(hero, "sneak past the bandit sentries", None)
+    assert sneak.state_changed
+    stealth_lines = [line for line in sneak.events if line.startswith("Stealth check:")]
+    assert len(stealth_lines) == 1
+    assert "Muted brass dust" in stealth_lines[0]
+    assert "muted_brass_stealth_ready" not in hero.quest_flags
+
+
 def test_echo_ward_silence_aftermath_at_shrine_and_market():
     from app.engine.green_hand_arc import MARKET, SHRINE
 
