@@ -108,6 +108,28 @@ def test_accept_quest_and_pay_toll():
     assert main_quest_step_id(hero.quest_flags) == "green_hand_courier_met"
 
 
+def test_inquire_persuade_does_not_roll_skill():
+    game = GameEngine(random.Random(88))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    rolled = []
+
+    def capture(*_a, **_k):
+        rolled.append(True)
+        raise AssertionError("inquire must not roll Persuasion")
+
+    game.skill_check = capture
+    result, _ = game.resolve_action(
+        hero, "can I persuade Rell to drop the toll", None
+    )
+    assert not result.state_changed
+    assert not rolled
+    assert "DC" in " ".join(result.events)
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADED)
+
+
 def test_persuade_toll_with_real_bandit_mercy(monkeypatch):
     game = GameEngine(random.Random(2))
     hero = _hero_after_ch1_coda(game)

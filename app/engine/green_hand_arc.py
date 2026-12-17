@@ -211,6 +211,20 @@ def try_persuade_green_hand_toll(
         if not re.search(r"\btalk\s+to\s+rell\b", folded):
             return None
 
+    from .story_beat_common import is_persuasion_inquiry
+
+    if is_persuasion_inquiry(folded, subjects=("rell", "toll", "collector")):
+        dc = persuasion_dc(character.quest_flags)
+        return TurnResult(
+            action,
+            [
+                f"Rell's false toll is a Green Hand shakedown — a real Persuasion attempt is DC {dc}. "
+                f"Name persuading him to drop the rope when you mean it, pay {TOLL_GOLD_GP} gp, or cut the rope with steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     flags = character.quest_flags
     if flags.get(FLAG_TOLL_PERSUADE_FAILED):
         return TurnResult(

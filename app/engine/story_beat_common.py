@@ -35,6 +35,33 @@ def is_price_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     return False
 
 
+def is_persuasion_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True when the player asks whether/how persuasion might work — not a Persuasion attempt."""
+    if not re.search(
+        r"\b(persuade|convince|negotiate|reason with|přesvědč|presvedc)\b",
+        folded,
+    ):
+        return False
+    if re.search(
+        r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
+        r"how (?:do|can|would|should)|what (?:would|does|will)|"
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        folded,
+    ):
+        return True
+    if subjects and re.search(
+        rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
+    ):
+        if re.search(r"\b(what|how|why)\b", folded) and not re.search(
+            r"\b(persuade|convince)\s+(?:"
+            + "|".join(re.escape(s) for s in subjects)
+            + r")\s+(?:to|aby)\b",
+            folded,
+        ):
+            return True
+    return False
+
+
 def is_situation_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     """True for ask/look/what-about questions — never treat as a skill or trap attempt.
 
