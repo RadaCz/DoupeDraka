@@ -22,8 +22,10 @@ from .story_beat_common import (
     StoryCombatHook,
     begin_story_combat,
     fold_action,
+    is_bind_inquiry,
     is_disarm_inquiry,
     is_investigation_inquiry,
+    is_silence_inquiry,
     is_situation_inquiry,
     one_shot_skill_check,
     register_story_combat_hook,
@@ -473,6 +475,32 @@ def try_bind_echo(engine: GameEngine, character: CharacterState, action: str):
     folded = _folded(action)
     if not re.search(r"\b(bind|preserve|keep|ward\s+the\s+echo|history)\b", folded):
         return None
+
+    subjects = ("echo", "ward", "bind", "haunt", "brass", "history")
+    if is_bind_inquiry(folded, subjects=subjects):
+        dc = BIND_DC
+        if flags.get(FLAG_STUDIED):
+            dc -= 1
+        studied_note = (
+            " Studying the ward already shaved the DC." if flags.get(FLAG_STUDIED) else ""
+        )
+        trap_note = (
+            " Disarm the glyph trap first — the floor still arms."
+            if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED)
+            else ""
+        )
+        return TurnResult(
+            action,
+            [
+                f"The brass echo answers a binding rite, not idle questions — a real attempt is "
+                f"Religion or History DC {dc} (cleric/paladin lean Religion; Guidance blesses once "
+                f"you mean it).{studied_note}{trap_note} "
+                "Name binding the echo when you are ready, or silence it instead."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED):
         return TurnResult(
             action,
@@ -551,6 +579,31 @@ def try_silence_echo(engine: GameEngine, character: CharacterState, action: str)
     folded = _folded(action)
     if not re.search(r"\b(silence|erase|destroy|banish|end\s+the\s+echo)\b", folded):
         return None
+
+    subjects = ("echo", "ward", "silence", "haunt", "brass", "memory")
+    if is_silence_inquiry(folded, subjects=subjects):
+        dc = SILENCE_DC
+        if flags.get(FLAG_STUDIED):
+            dc -= 1
+        studied_note = (
+            " Studying the ward already shaved the DC." if flags.get(FLAG_STUDIED) else ""
+        )
+        trap_note = (
+            " Disarm the glyph trap first — the floor still arms."
+            if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED)
+            else ""
+        )
+        return TurnResult(
+            action,
+            [
+                f"Erasing the haunt takes nerve or spell-savvy — a real silence attempt is "
+                f"Arcana or Intimidation DC {dc} (arcane casters lean Arcana).{studied_note}{trap_note} "
+                "Name silencing the echo when you mean it, or bind the memory instead."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED):
         return TurnResult(
             action,

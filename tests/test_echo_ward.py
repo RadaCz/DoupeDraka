@@ -167,6 +167,40 @@ def test_inquire_disarm_trap_does_not_roll_skill():
     assert "DC 14" in " ".join(result.events)
 
 
+def test_inquire_bind_echo_does_not_roll_skill():
+    game = GameEngine(random.Random(83))
+    hero = _echo_hero(game)
+
+    def capture(*_a, **_k):
+        raise AssertionError("inquire must not roll bind check")
+
+    game.skill_check = capture
+    result, _ = game.resolve_action(hero, "can I bind the echo ward", None)
+    assert not result.state_changed
+    assert not hero.quest_flags.get("echo_ward_bound")
+    assert not hero.quest_flags.get(FLAG_COMPLETE)
+    text = " ".join(result.events)
+    assert "DC 12" in text
+    assert "Disarm the glyph trap first" in text
+
+
+def test_inquire_silence_echo_does_not_roll_or_cast_guidance():
+    game = GameEngine(random.Random(84))
+    hero = _echo_hero(game, "cleric")
+    before_slots = dict(hero.spell_slots)
+
+    def capture(*_a, **_k):
+        raise AssertionError("inquire must not roll silence check")
+
+    game.skill_check = capture
+    result, _ = game.resolve_action(hero, "how can I silence the echo", None)
+    assert not result.state_changed
+    assert not hero.quest_flags.get("echo_ward_silenced")
+    assert hero.spell_slots == before_slots
+    assert hero.concentration_effect != EFFECT_GUIDANCE
+    assert "DC 12" in " ".join(result.events)
+
+
 def test_open_intent_inquiry_does_not_rewrite_to_disarm():
     game = GameEngine(random.Random(9))
     hero = _echo_hero(game, "wizard")
