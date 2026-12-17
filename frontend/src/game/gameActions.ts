@@ -593,9 +593,11 @@ export function playActionChips(
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key));
   const contextualCap = useScenePackage ? 4 : 3;
-  const moral = scored.filter(entry => isMoralAftermathPlayChip(entry.chip));
+  const moral = scored.filter(
+    entry => isMoralAftermathPlayChip(entry.chip) || isGreenHandPlayChip(entry.chip),
+  );
   const capped = scored
-    .filter(entry => !isMoralAftermathPlayChip(entry.chip))
+    .filter(entry => !isMoralAftermathPlayChip(entry.chip) && !isGreenHandPlayChip(entry.chip))
     .slice(0, contextualCap);
   const selected = [...moral, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
@@ -617,6 +619,20 @@ function isMoralAftermathPlayChip(chip: { key: string }): boolean {
     default:
       return false;
   }
+}
+
+function isGreenHandPlayChip(chip: { key: string }): boolean {
+  const key = chip.key.toLowerCase();
+  return (
+    key.startsWith('landing.')
+    || key.startsWith('soft_ledger.')
+    || key.startsWith('brass_yard.')
+    || key === 'shrine.accept_green_hand_toll'
+    || key === 'shrine.report_brass_manifests'
+    || key === 'market.green_hand_courier'
+    || key === 'market.travel_moonbroken_landing'
+    || key === 'market.travel_soft_ledger_cut'
+  );
 }
 
 /** Generic graph exits use "Travel to …"; labeled aftermath routes use consequence copy. */
@@ -690,6 +706,10 @@ export function scorePlayChip(
   // The row also keeps these chips outside the contextual cap (see playActionChips).
   if (isMoralAftermathPlayChip(chip)) {
     return 925;
+  }
+  // Green Hand adventure verbs — Landing toll / Soft Ledger / Brass Yard climax.
+  if (isGreenHandPlayChip(chip)) {
+    return 935;
   }
   if (
     (/talk to caldus about the (shrine )?bell|ask caldus about the (shrine )?bell/.test(action)

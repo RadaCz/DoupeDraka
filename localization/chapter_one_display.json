@@ -120,6 +120,17 @@
       "in_cs": "ve Výřezu měkké účetní knihy",
       "to_cs": "do Výřezu měkké účetní knihy",
       "gen_cs": "Výřezu měkké účetní knihy"
+    },
+    "The North Brass Yard": {
+      "nom": "Severní mosazný dvůr",
+      "gen": "severního mosazného dvora",
+      "dat": "severnímu mosaznému dvoru",
+      "acc": "severní mosazný dvůr",
+      "loc": "severním mosazném dvoře",
+      "ins": "severním mosazným dvorem",
+      "in_cs": "na Severním mosazném dvoře",
+      "to_cs": "na Severní mosazný dvůr",
+      "gen_cs": "Severního mosazného dvora"
     }
   },
   "quest_hints_cs": {
@@ -143,6 +154,7 @@
     "A quiet caretaker named Caldus asks you to return a stolen shrine bell.": "Tichý správce Caldus tě prosí o návrat ukradeného chrámového zvonu.",
     "Broken moon tokens glitter in the silt; a fence named Rell watches the toll rope.": "V bahně se lesknou žetony zlomeného měsíce; překupník Rell hlídá mýtní lano.",
     "Damp culvert air; Green Hand chalk frames a narrow cut under the market.": "Vlhky vzduch kanálu; křída Zelené ruky lemuje úzký výřez pod trhem.",
+    "Stacked shrine brass, chalk alarms, and a hobgoblin fence named Vex.": "Nahromaděná chrámová mosaz, křídové alarmy a hobgobliní překupník Vex.",
     "Goblin trader Nib watches from a stall of mismatched charms and stolen bells.": "Gobliní obchodník Nib pozoruje zpoza pultu s levnými amulety a ukradenými zvony.",
     "Damp stone amplifies every footstep; broken bells hang from rusted chains.": "Vlhký kámen zesiluje každý krok; z rezavých řetězů visí rozbité zvony.",
     "A hulking Bell Warden stirs, shackled bells rattling on its rusted armor.": "Mohutný Strážce zvonu se probouzí, řetězy a zvony cinkají na zrezivělé zbroji.",

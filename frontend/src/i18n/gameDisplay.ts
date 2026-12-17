@@ -27,6 +27,7 @@ const LOCATION_SHORT: Record<string, { en: string; cs: string }> = {
   "The Bell Warden's Pit": { en: 'Pit', cs: 'Jáma' },
   'The Moonbroken Landing': { en: 'Landing', cs: 'Přístaviště' },
   'The Soft Ledger Cut': { en: 'Ledger Cut', cs: 'Měkký výřez' },
+  'The North Brass Yard': { en: 'Brass Yard', cs: 'Mosazný dvůr' },
 };
 
 /** Canonical engine creature id → Czech display label. Synced with localization/chapter_one_display.json */

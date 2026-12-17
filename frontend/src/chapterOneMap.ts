@@ -15,6 +15,7 @@ export const CHAPTER_ONE_LAYOUT: Record<string, { x: number; y: number }> = {
   'The Bandit Camp': { x: 90, y: 18 },
   'The Moonbroken Landing': { x: 90, y: 68 },
   'The Soft Ledger Cut': { x: 72, y: 58 },
+  'The North Brass Yard': { x: 58, y: 72 },
   'The Vault of Echoes': { x: 38, y: 65 },
   'The Forgotten Crypt': { x: 12, y: 81 },
   'The Underground River': { x: 12, y: 57 },
@@ -39,9 +40,11 @@ export const CHAPTER_ONE_CONNECTIONS: Record<string, readonly string[]> = {
     'The Bandit Camp',
     'The Moonbroken Landing',
     'The Soft Ledger Cut',
+    'The North Brass Yard',
   ],
   'The Moonbroken Landing': ['The Goblin Market'],
-  'The Soft Ledger Cut': ['The Goblin Market'],
+  'The Soft Ledger Cut': ['The Goblin Market', 'The North Brass Yard'],
+  'The North Brass Yard': ['The Soft Ledger Cut', 'The Goblin Market'],
   'The Vault of Echoes': [
     'The Sunken Corridor',
     BELL_WARDEN_PIT,
@@ -225,6 +228,9 @@ export function travelAllowedDestination(
   if (route === 'The Soft Ledger Cut') {
     return Boolean(quests.green_hand_courier_met);
   }
+  if (route === 'The North Brass Yard') {
+    return Boolean(quests.green_hand_north_yard_known);
+  }
   return true;
 }
 
@@ -265,6 +271,13 @@ export function mapLockReason(
     return (
       'Locked — silence the Moonbroken Landing toll, then seek the Green Hand courier ' +
       'at the Goblin Market for the Soft Ledger Cut.'
+    );
+  }
+  if (route === 'The North Brass Yard') {
+    if (quests.green_hand_north_yard_known) return null;
+    return (
+      'Locked — press the Soft Ledger Cut for the north brass route, ' +
+      'then the North Brass Yard opens.'
     );
   }
   return 'This path is not open yet.';
