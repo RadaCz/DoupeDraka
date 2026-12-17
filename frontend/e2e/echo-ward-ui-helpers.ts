@@ -586,9 +586,32 @@ export async function assertEchoWarningCharmResiduePayoff(
   await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
     expectLocation: /Sunken Corridor|Potopen/i,
   });
+  const corridor = (await fetchCharacterState(request, token, characterId)) as SceneContinuity;
+  const corridorRecall = new Set(
+    (corridor.scene_package?.campaign_recall || []).map(row => row.fact_id),
+  );
+  expect(corridorRecall.has('story:hero:echo_charm_shrine_blessing')).toBeTruthy();
+  expect(corridorRecall.has('story:hero:soft_ledger_pilgrim_door')).toBeTruthy();
+  const corridorFacts = (corridor.scene_package?.description_facts || []).join(' ').toLowerCase();
+  expect(corridorFacts).toMatch(/pilgrim|mara|ferry|charm|warning/);
+
   await clickSuggestedChip(page, /pilgrim pier|Ask Mara about the pilgrim/i);
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(s.quest_flags?.mara_pilgrim_pier_tip);
   }, { timeout: 90_000 }).toBe(true);
+
+  const afterMara = (await fetchCharacterState(request, token, characterId)) as SceneContinuity;
+  const afterMaraRecall = new Set(
+    (afterMara.scene_package?.campaign_recall || []).map(row => row.fact_id),
+  );
+  expect(afterMaraRecall.has('story:hero:mara_pilgrim_pier_tip')).toBeTruthy();
+
+  await travelToLocation(request, token, characterId, 'The Underground River');
+  const river = (await fetchCharacterState(request, token, characterId)) as SceneContinuity;
+  const riverRecall = new Set((river.scene_package?.campaign_recall || []).map(row => row.fact_id));
+  expect(riverRecall.has('story:hero:mara_pilgrim_pier_tip')).toBeTruthy();
+  expect(riverRecall.has('story:hero:echo_charm_shrine_blessing')).toBeTruthy();
+  const riverFacts = (river.scene_package?.description_facts || []).join(' ').toLowerCase();
+  expect(riverFacts).toMatch(/pilgrim|chalk|ferry|charm|warning/);
 }
