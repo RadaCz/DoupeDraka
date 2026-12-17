@@ -353,6 +353,24 @@ def try_investigate_wharf(engine: GameEngine, character: CharacterState, action:
         folded,
     ) and not re.search(r"\b(crate\s+seals?|broken[- ]moon\s+seals?|wax\s+seals?)\b", folded):
         return None
+
+    from .story_beat_common import is_investigation_inquiry
+
+    if is_investigation_inquiry(
+        folded,
+        subjects=("wharf", "crate", "seal", "seals", "sera", "broken", "moon", "pier", "wax"),
+    ):
+        dc = investigate_crate_dc(flags)
+        return TurnResult(
+            action,
+            [
+                f"The broken-moon crate seals hide behind Sera's ledger — a real Investigation attempt is DC {dc}. "
+                "Name investigating the seals when you mean it, pay crate hush, persuade her, or draw steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     dc = investigate_crate_dc(flags)
     check, success, lucky = engine.skill_check(character, "Investigation", dc)
     skill_facts = {
