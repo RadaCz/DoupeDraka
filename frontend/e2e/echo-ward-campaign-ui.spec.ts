@@ -66,20 +66,6 @@ test('Echo Ward offered: accept → crypt → bind aftermath (no GH marathon)', 
 
   await travelEchoWardGraphToCrypt(page, request, token, characterId);
 
-  const spellPrepInit = signedTelegramInitData(telegramId);
-  const spellTokenRef = { current: token };
-  const spellPrep = await request.post(
-    `${E2E_API_BASE}/characters/${characterId}/__e2e/wizard-echo-spell-prep`,
-    { headers: { Authorization: `Bearer ${spellTokenRef.current}` } },
-  );
-  expect(spellPrep.ok(), await spellPrep.text()).toBeTruthy();
-  await refreshAdventureUiAfterFixtureMutation(page, request, spellTokenRef.current, characterId, {
-    expectLocation: /Forgotten Crypt|Zapomenut/i,
-    initData: spellPrepInit,
-    tokenRef: spellTokenRef,
-  });
-  token = spellTokenRef.current;
-
   const streamRest = playStreamResponse(page);
   await page.getByRole('textbox').fill('take a short rest');
   await page.getByRole('textbox').press('Enter');

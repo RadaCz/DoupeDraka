@@ -67,11 +67,12 @@ export async function travelEchoWardGraphToCrypt(
 
 export async function studyEchoWardWithDetectMagic(page: Page) {
   const detectChip = page.locator('button.suggested-chip').filter({
-    hasText: /Detect Magic|Odhal.*magi|study the Echo|prostuduj.*Echo/i,
+    hasText: /Detect Magic|Odhal.*magi/i,
   });
   if (await detectChip.first().isVisible().catch(() => false)) {
-    await clickSuggestedChip(page, /Detect Magic|Odhal.*magi|study the Echo|prostuduj.*Echo/i);
+    await clickSuggestedChip(page, /Detect Magic|Odhal.*magi/i);
   } else {
+    await waitForAdventureComposerReady(page);
     const streamCast = playStreamResponse(page);
     await page.getByRole('textbox').fill('cast Detect Magic');
     await page.getByRole('textbox').press('Enter');
@@ -109,6 +110,14 @@ export async function disarmEchoGlyphTrap(
     if (s.quest_flags?.echo_ward_trap_triggered && s.in_combat) {
       throw new Error('Echo glyph trap triggered combat — bind-path E2E expects a clean disarm.');
     }
+    const klass = String(s.character_class ?? '').toLowerCase();
+    const mageHandDisarm = klass === 'wizard' || klass === 'sorcerer' || klass === 'warlock';
+    const composerPhrase = mageHandDisarm
+      ? 'lift the glyph trap with Mage Hand'
+      : 'disarm the echo glyph trap carefully';
+    if (!mageHandDisarm && !s.quest_flags?.echo_ward_trap_disarmed) {
+      await castGuidanceForEchoRite(page);
+    }
     const mageHandById = page.locator('button.suggested-chip[data-interaction-id="crypt.mage_hand_echo_glyph"]');
     const mageHand = page.locator('button.suggested-chip').filter({
       hasText: /Mage Hand|Lift the glyph|kouzeln.*ruka/i,
@@ -116,25 +125,19 @@ export async function disarmEchoGlyphTrap(
     const disarm = page.locator('button.suggested-chip').filter({
       hasText: /Disarm the Echo|Disarm.*glyph|zneškodnit past/i,
     });
-    if (await mageHandById.first().isVisible().catch(() => false)) {
+    if (mageHandDisarm && (await mageHandById.first().isVisible().catch(() => false))) {
       await waitForAdventureComposerReady(page);
       const streamMh = playStreamResponse(page);
       await mageHandById.first().click();
       await streamMh;
       await waitForAdventureComposerReady(page);
-    } else if (await mageHand.first().isVisible().catch(() => false)) {
+    } else if (mageHandDisarm && (await mageHand.first().isVisible().catch(() => false))) {
       await clickSuggestedChip(page, /Mage Hand|Lift the glyph|kouzeln.*ruka/i);
     } else if (await disarm.first().isVisible().catch(() => false)) {
-      // Prefer Mage Hand phrasing over the generic disarm chip (no advantage on bare Dex).
-      await waitForAdventureComposerReady(page);
-      const streamComposer = playStreamResponse(page);
-      await page.getByRole('textbox').fill('lift the glyph trap with Mage Hand');
-      await page.getByRole('textbox').press('Enter');
-      await streamComposer;
-      await waitForAdventureComposerReady(page);
+      await clickSuggestedChip(page, /Disarm the Echo|Disarm.*glyph|zneškodnit past/i);
     } else {
       const stream = playStreamResponse(page);
-      await page.getByRole('textbox').fill('lift the glyph trap with Mage Hand');
+      await page.getByRole('textbox').fill(composerPhrase);
       await page.getByRole('textbox').press('Enter');
       await stream;
       await waitForAdventureComposerReady(page);
