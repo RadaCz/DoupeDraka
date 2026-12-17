@@ -13,6 +13,7 @@ import {
   itemDetailDescription,
   inventoryPackItemNote,
   itemEquippedSlot,
+  mutedBrassDustUseBlocked,
   potionUseBlocked,
 } from './characterSheet';
 import { inventoryAdventureCallout } from '../quests/adventureChronicle';
@@ -52,7 +53,12 @@ export function CharacterInventoryPanel({
       const kind = gearKind(row.label);
       if (kind === 'weapon') weapons.push(row);
       else if (kind === 'armor' || kind === 'shield') armorShields.push(row);
-      else if (row.label.toLowerCase().includes('potion')) consumables.push(row);
+      else if (
+        row.label.toLowerCase().includes('potion')
+        || row.label.toLowerCase().includes('muted brass dust')
+      ) {
+        consumables.push(row);
+      }
       else gear.push(row);
     }
     return { weapons, armorShields, consumables, gear };
@@ -68,9 +74,11 @@ export function CharacterInventoryPanel({
   const wieldable = activeLabel ? canWieldInventoryItem(activeLabel) : false;
   const equippable = activeLabel ? isEquippableGear(activeLabel) : false;
   const potionBlock = potionUseBlocked(character);
+  const mutedDustBlock = mutedBrassDustUseBlocked(character);
   const equipTurnBlock = equipBlocked(character);
   const proficiencyBlock = activeLabel ? equipBlockReason(character, activeLabel) : null;
   const isPotion = activeLabel?.toLowerCase().includes('potion');
+  const isMutedBrassDust = Boolean(activeLabel?.toLowerCase().includes('muted brass dust'));
   const acHint = activeLabel ? armorImpactHint(character, activeLabel) : null;
   const adventureCallout = activeLabel ? inventoryAdventureCallout(character, activeLabel) : null;
   const packNote = activeLabel ? inventoryPackItemNote(activeLabel) : null;
@@ -326,6 +334,22 @@ export function CharacterInventoryPanel({
               )}
               {isPotion && potionBlock && (
                 <p className="char-v2-item-note" role="note">{t(potionBlock)}</p>
+              )}
+              {isMutedBrassDust && onInventoryAction && (
+                <button
+                  type="button"
+                  className="primary"
+                  data-testid="inventory-use-muted-brass-dust"
+                  disabled={busy || Boolean(mutedDustBlock)}
+                  aria-busy={busy && lastSent === 'use muted brass dust' ? true : undefined}
+                  title={mutedDustBlock ?? undefined}
+                  onClick={() => fire('use muted brass dust')}
+                >
+                  {t('Use muted brass dust')}
+                </button>
+              )}
+              {isMutedBrassDust && mutedDustBlock && (
+                <p className="char-v2-item-note" role="note">{t(mutedDustBlock)}</p>
               )}
               <button type="button" className="ghost" disabled={busy} onClick={() => setSelected(null)}>
                 {t('Close')}

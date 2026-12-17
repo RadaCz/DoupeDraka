@@ -71,11 +71,29 @@ export function canWieldInventoryItem(label: string): boolean {
 /** Pack items with no equip / potion verb — show honest copy instead of a dead action. */
 export function inventoryPackItemNote(label: string): string | null {
   const key = label.toLowerCase().trim();
-  if (isEquippableGear(label) || key.includes('potion')) return null;
+  if (isEquippableGear(label) || key.includes('potion') || key.includes('muted brass dust')) return null;
   if (key.includes('arrow')) {
     return 'Ammunition for bows and crossbows. Loaded automatically when you attack with a ranged weapon.';
   }
+  if (key.includes('echo warning charm')) {
+    return 'Present to Caldus from the Play tab when you are at the shrine — not from the pack.';
+  }
   return 'Adventure gear — read the description above. No equip or use action on this item in chapter one.';
+}
+
+export function mutedBrassDustUseBlocked(character: Character): string | null {
+  const hasDust = character.inventory.some(item => item.toLowerCase().includes('muted brass dust'));
+  if (!hasDust) return 'No muted brass dust in your pack.';
+  if (character.in_combat) {
+    return 'Leave combat before you sift muted brass dust over your gear.';
+  }
+  if (character.combat_reaction_pending?.kind) {
+    return 'Resolve the incoming attack before using items.';
+  }
+  if (character.combat_turn === 'reaction') {
+    return 'Resolve the incoming attack before using items.';
+  }
+  return null;
 }
 
 function slotForEntry(entry: ItemInstance): 'weapon' | 'armor' | 'shield' | null {
