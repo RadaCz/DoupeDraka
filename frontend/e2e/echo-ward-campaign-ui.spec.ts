@@ -11,6 +11,7 @@ import {
 } from './chapter-one-e2e-helpers.ts';
 import {
   assertEchoWardAftermathVisible,
+  assertEchoWarningCharmResiduePayoff,
   assertEchoWarningCharmInInventoryUi,
   bindEchoWardPreserveWarning,
   clickSuggestedChip,
@@ -96,4 +97,13 @@ test('Echo Ward: accept → crypt → Detect Magic → bind → charm in pack', 
 
   await travelEchoWardGraphToShrine(request, token, characterId);
   await assertEchoWardAftermathVisible(request, token, characterId, 'bind');
+
+  const shrineReloadInit = signedTelegramInitData(telegramId);
+  const shrineTokenRef = { current: token };
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Shrine of the Forgotten|Svatyn/i,
+    initData: shrineReloadInit,
+    tokenRef: shrineTokenRef,
+  });
+  await assertEchoWarningCharmResiduePayoff(page, request, shrineTokenRef.current, characterId);
 });

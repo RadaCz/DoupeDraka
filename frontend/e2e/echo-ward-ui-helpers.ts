@@ -4,6 +4,7 @@ import {
   fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
+  refreshAdventureUiAfterFixtureMutation,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady, waitForCharacterInventoryIdle } from './telegram.ts';
@@ -271,4 +272,31 @@ export async function assertEchoWardAftermathVisible(
   } else {
     expect(nibJoined).toMatch(/mute|muted brass/);
   }
+}
+
+/** Bind reward: present charm at shrine (UI chip) → pilgrim hush at Soft Ledger. */
+export async function assertEchoWarningCharmResiduePayoff(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await clickSuggestedChip(page, /Present the Echo warning charm|present the Echo warning/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.echo_charm_shrine_blessing);
+  }, { timeout: 90_000 }).toBe(true);
+  expect(countInventoryItem((await fetchCharacterState(request, token, characterId)).inventory, 'Echo warning charm')).toBe(
+    0,
+  );
+
+  await travelToLocation(request, token, characterId, 'The Soft Ledger Cut');
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Soft Ledger|Soft Ledger Cut|Měkký/i,
+  });
+  await clickSuggestedChip(page, /pilgrim hush|hush-sign/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.echo_pilgrim_hush_used && s.quest_flags?.soft_ledger_pilgrim_door);
+  }, { timeout: 90_000 }).toBe(true);
 }
