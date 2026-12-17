@@ -312,9 +312,10 @@ export async function assertEchoWarningCharmResiduePayoff(
     0,
   );
 
+  await travelToLocation(request, token, characterId, 'The Goblin Market');
   await travelToLocation(request, token, characterId, 'The Soft Ledger Cut');
   await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
-    expectLocation: /Soft Ledger|Soft Ledger Cut|Měkký/i,
+    expectLocation: /Soft Ledger|Ledger Cut|Měkký výřez/i,
   });
   await clickSuggestedChip(page, /pilgrim hush|hush-sign/i);
   await expect.poll(async () => {

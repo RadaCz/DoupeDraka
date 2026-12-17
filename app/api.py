@@ -2239,6 +2239,7 @@ async def e2e_seed_echo_ward_offered(
         character.quest_flags["caldus_warden_victory_reported"] = True
         character.quest_flags["bell_quest_complete"] = True
         character.quest_flags["green_hand_campaign_complete"] = True
+        character.quest_flags["green_hand_courier_met"] = True
         character.quest_flags["river_brass_scavenge_known"] = True
         character.quest_flags["river_brass_scavenge_complete"] = True
         character.quest_flags["echo_ward_quest_offered"] = True

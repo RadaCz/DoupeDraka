@@ -686,6 +686,7 @@ const LOCATION_WAIT: Record<string, RegExp> = {
   'The Forgotten Crypt': /Forgotten Crypt|Zapomenutá krypta/i,
   'The Bandit Camp': /Bandit Camp|Tábor banditů/i,
   'The Underground River': /Underground River|Podzemní řeka/i,
+  'The Soft Ledger Cut': /Soft Ledger|Ledger Cut|Měkký výřez/i,
 };
 
 const TRAVEL_DENIED = /That route is not open|cannot find a known route|path is still sealed/i;
