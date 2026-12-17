@@ -24,13 +24,14 @@ export function advanceReplyReveal(
   };
 }
 
-/** Reveal a short reply in full, or the beginning of a reply taller than its scrollport. */
+/** Reveal a settled reply inside the adventure scrollport (prefer the newest lines when clipped below). */
 export function replyScrollDelta(
   viewport: { top: number; bottom: number },
   reply: { top: number; bottom: number },
 ): number {
   if (viewport.bottom <= viewport.top || reply.bottom <= reply.top) return 0;
+  if (reply.top >= viewport.top && reply.bottom <= viewport.bottom) return 0;
+  if (reply.bottom > viewport.bottom) return reply.bottom - viewport.bottom;
   if (reply.top < viewport.top) return reply.top - viewport.top;
-  if (reply.bottom <= viewport.bottom) return 0;
-  return Math.min(reply.top - viewport.top, reply.bottom - viewport.bottom);
+  return 0;
 }

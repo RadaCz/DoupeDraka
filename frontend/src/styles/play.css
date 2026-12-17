@@ -5347,6 +5347,7 @@
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior-y: contain;
+    scroll-padding-bottom: calc(var(--app-safe-bottom, var(--tg-safe-bottom, 0px)) + 120px);
   }
 
   .adventure-screen.play-chapter-one-layout .play-world-stage {
@@ -5375,6 +5376,12 @@
   }
 
   /* Mobile feed: full chronicle in play-chapter-main scroll — not peek-only last beat. */
+  .adventure-screen.play-chapter-one-layout .game-play-story.game-play-story-peek {
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
+  }
+
   .adventure-screen.play-chapter-one-layout .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
     display: block;
   }

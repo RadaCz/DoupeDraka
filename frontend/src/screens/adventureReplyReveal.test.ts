@@ -25,10 +25,11 @@ describe('adventure reply reveal', () => {
     const pending = advanceReplyReveal(initial, 'hero-a', 1, true).state;
     expect(advanceReplyReveal(pending, 'hero-a', undefined, false).reveal).toBe(false);
   });
-  it('reveals the entire short reply or the beginning of a long reply', () => {
+  it('reveals a reply clipped below the scrollport (newest lines first)', () => {
     const viewport = { top: 100, bottom: 300 };
     expect(replyScrollDelta(viewport, { top: 320, bottom: 400 })).toBe(100);
-    expect(replyScrollDelta(viewport, { top: 320, bottom: 720 })).toBe(220);
+    expect(replyScrollDelta(viewport, { top: 320, bottom: 720 })).toBe(420);
+    expect(replyScrollDelta(viewport, { top: 70, bottom: 400 })).toBe(100);
     expect(replyScrollDelta(viewport, { top: 70, bottom: 150 })).toBe(-30);
     expect(replyScrollDelta(viewport, { top: 120, bottom: 250 })).toBe(0);
     expect(replyScrollDelta(viewport, { top: 120, bottom: 120 })).toBe(0);

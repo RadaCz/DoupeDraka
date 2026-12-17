@@ -215,15 +215,22 @@ export function AdventureScreen(props: PlayScreenProps) {
     const next = advanceReplyReveal(revealState.current, character.id, latestEvent?.id, props.busy);
     revealState.current = next.state;
     if (!next.reveal) return;
-    const reply = replyRef.current;
     const scene = sceneScrollRef.current;
-    if (!reply || !scene || !reply.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
-    // Use the actual scrollport, not the reply's DOM parent or the host WebView.
+    if (!scene || !scene.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
+    // Scroll the latest narration beat — not the whole peek box — so mobile full-chronicle
+    // feeds still bring the new reply into the play-chapter-main scrollport.
+    const replyRoot = replyRef.current;
+    const revealTarget = replyRoot?.querySelector('.journal-beat:last-child .journal-narration')
+      ?? replyRoot;
+    if (!revealTarget || !(revealTarget instanceof HTMLElement) || !revealTarget.clientHeight) return;
     const bounds = scene.getBoundingClientRect();
     const top = bounds.top + scene.clientTop;
-    const delta = replyScrollDelta({ top, bottom: top + scene.clientHeight }, reply.getBoundingClientRect());
+    const delta = replyScrollDelta(
+      { top, bottom: top + scene.clientHeight },
+      revealTarget.getBoundingClientRect(),
+    );
     if (delta !== 0) scene.scrollTop += delta;
-  }, [character.id, props.busy, latestEvent?.id]);
+  }, [character.id, props.busy, latestEvent?.id, latestEvent?.result.length]);
 
   return (
     <section
