@@ -147,4 +147,6 @@ export const E2E_TELEGRAM_ID = {
    * Elf wizard. Name must stay Echo Ward UI.
    */
   echoWardCampaign: 781_140_001,
+  /** Echo Ward silence UI: crypt study → silence → muted brass dust pack visibility. */
+  echoWardSilence: 781_140_002,
 } as const;

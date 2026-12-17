@@ -69,6 +69,21 @@ export async function studyEchoWardWithDetectMagic(page: Page) {
 }
 
 /** Mage Hand disarm first (advantage), then generic disarm chip / composer retries. */
+export async function castGuidanceForEchoRite(page: Page) {
+  const guidanceChip = page.locator('button.suggested-chip').filter({
+    hasText: /cast Guidance|Guidance|Vedení/i,
+  });
+  if (await guidanceChip.first().isVisible().catch(() => false)) {
+    await clickSuggestedChip(page, /cast Guidance|Guidance|Vedení/i);
+  } else {
+    const stream = playStreamResponse(page);
+    await page.getByRole('textbox').fill('cast Guidance');
+    await page.getByRole('textbox').press('Enter');
+    await stream;
+    await waitForAdventureComposerReady(page);
+  }
+}
+
 export async function disarmEchoGlyphTrap(
   page: Page,
   request: APIRequestContext,
@@ -133,12 +148,54 @@ export async function bindEchoWardPreserveWarning(
   expect(final.quest_flags?.echo_ward_complete).toBeTruthy();
 }
 
+export async function silenceEchoWardEraseMemory(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const s = await fetchCharacterState(request, token, characterId);
+    if (s.quest_flags?.echo_ward_complete || s.quest_flags?.echo_ward_silenced) return;
+    if (s.quest_flags?.echo_ward_silence_failed) {
+      throw new Error('Echo silence skill check failed permanently — silence-path E2E needs a clean Arcana success.');
+    }
+    const silenceChip = page.locator('button.suggested-chip').filter({
+      hasText: /Silence the echo|silence the Echo|erase the memory|ztišit ozvěnu/i,
+    });
+    if (await silenceChip.first().isVisible().catch(() => false)) {
+      await clickSuggestedChip(page, /Silence the echo|silence the Echo|erase the memory|ztišit ozvěnu/i);
+    } else {
+      const stream = playStreamResponse(page);
+      await page.getByRole('textbox').fill('silence the Echo Ward');
+      await page.getByRole('textbox').press('Enter');
+      await stream;
+      await waitForAdventureComposerReady(page);
+    }
+    await new Promise(r => setTimeout(r, 400));
+  }
+  const final = await fetchCharacterState(request, token, characterId);
+  expect(final.quest_flags?.echo_ward_complete).toBeTruthy();
+  expect(final.quest_flags?.echo_ward_silenced).toBeTruthy();
+}
+
 export async function assertEchoWarningCharmInInventoryUi(page: Page) {
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
   await waitForCharacterInventoryIdle(page);
   const pack = page.getByTestId('inventory-fantasy-pack');
   await expect(pack.getByRole('button', { name: /Echo warning charm|varovný amulet|varovny amulet/i })).toBeVisible({
+    timeout: 30_000,
+  });
+}
+
+export async function assertMutedBrassDustInInventoryUi(page: Page) {
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
+  await waitForCharacterInventoryIdle(page);
+  const pack = page.getByTestId('inventory-fantasy-pack');
+  await expect(pack.getByRole('button', { name: /Muted brass dust|ztlumený mosazný prach/i })).toBeVisible({
     timeout: 30_000,
   });
 }

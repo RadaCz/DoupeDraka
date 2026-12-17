@@ -2,7 +2,7 @@
  * Green Hand adventure UI playpass (post–Chapter One coda seed).
  * Chips + composer: accept → Landing pay → courier → Soft Ledger → Vex hush →
  * Wharf → camp fallout → river routing → scavenger payoff → Green Hand coda → Echo accept
- * → scene travel to Forgotten Crypt (bind/silence: echo-ward-campaign-ui.spec.ts).
+ * → scene travel to Forgotten Crypt (bind/silence: echo-ward-campaign-ui / echo-ward-silence-ui).
  * Reload mid-path proves persistence. Auth + read-only verify; seed only for coda entry.
  */
 import { expect, test } from '@playwright/test';
