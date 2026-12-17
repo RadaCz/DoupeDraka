@@ -30,6 +30,7 @@ import {
 } from '../game/playerOnboarding';
 import {
   EXPLORE_DICE_SPIN_MS,
+  exploreDiceLandDelayMs,
   firstExplorationRollAfterIndex,
   isExploreDiceChip,
   latestExplorationRollFromEvents,
@@ -798,6 +799,7 @@ function ExploreDiceChipButton({
   t: (value: string) => string;
 }) {
   const eventsAtClickRef = useRef(0);
+  const spinStartedAtRef = useRef(0);
   const [pendingExplore, setPendingExplore] = useState(false);
   const [spinFace, setSpinFace] = useState(1);
   const [landedRoll, setLandedRoll] = useState<number | null>(null);
@@ -807,19 +809,25 @@ function ExploreDiceChipButton({
     : null;
 
   useEffect(() => {
-    if (rollFromThisAction !== null) {
+    if (rollFromThisAction === null) return;
+    const delay = exploreDiceLandDelayMs(spinStartedAtRef.current);
+    const id = window.setTimeout(() => {
       setLandedRoll(rollFromThisAction);
       playExploreDiceLand();
-    }
+    }, delay);
+    return () => window.clearTimeout(id);
   }, [rollFromThisAction]);
 
   useEffect(() => {
     if (busy) return;
-    setPendingExplore(false);
-    // Keep this action's settled face through request completion so the roll
-    // animation lands with its new journal beat. A stale/failed roll clears.
-    if (rollFromThisAction === null) setLandedRoll(null);
-  }, [busy]);
+    setPendingExplore(wasPending => {
+      if (wasPending) {
+        const roll = firstExplorationRollAfterIndex(events, eventsAtClickRef.current);
+        if (roll === null) setLandedRoll(null);
+      }
+      return false;
+    });
+  }, [busy, events]);
 
   const spinning = pendingExplore && landedRoll === null;
   useEffect(() => {
@@ -834,6 +842,7 @@ function ExploreDiceChipButton({
     if (busy || pendingExplore || !chip.action) return;
     dismissExploreDiceCoach(characterId);
     eventsAtClickRef.current = events.length;
+    spinStartedAtRef.current = Date.now();
     setLandedRoll(null);
     setSpinFace((Math.floor(Math.random() * 6) + 1));
     setPendingExplore(true);
@@ -850,12 +859,18 @@ function ExploreDiceChipButton({
       ? landedRoll
       : idleRoll;
   const faceDisplay = faceValue === null ? 'd6' : String(faceValue);
-  const shortLabel = spinning ? t('Rolling explore…') : t('Roll explore d6');
+  const explorePhase = spinning ? 'spinning' : settled ? 'landed' : 'idle';
+  const shortLabel = spinning
+    ? t('Rolling explore…')
+    : settled && landedRoll !== null
+      ? t('Explore roll: {n}').replace('{n}', String(landedRoll))
+      : t('Roll explore d6');
 
   return (
     <button
       type="button"
       data-testid="explore-dice-chip"
+      data-explore-phase={explorePhase}
       data-interaction-id={chip.key}
       data-action={chip.action ?? ''}
       title={`${t(chip.label)} — ${t('Roll a six-sided die to explore')}${chip.action ? ` (${t(chip.action)})` : ''}`}

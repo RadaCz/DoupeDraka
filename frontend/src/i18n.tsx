@@ -1424,6 +1424,7 @@ const cs: Record<string, string> = {
   'The dice have spoken. The narrator continues…': 'Kostky padly. Vypravěč pokračuje…',
   'Roll a six-sided die to explore': 'Hod šestistrannou kostkou pro průzkum',
   'Roll explore d6': 'Hod průzkum 1d6',
+  'Explore roll: {n}': 'Průzkum: {n}',
   'Rolling explore…': 'Hodí kostkou…',
   'Last exploration roll': 'Poslední hod průzkumu',
   'Restoring the saved result…': 'Obnovuji uložený výsledek…',

@@ -1,4 +1,5 @@
 import type { TurnResolution } from '../types';
+import { parseExplorationRollFromText } from '../game/exploreDice';
 import { useI18n } from '../i18n';
 import { localizeMechanicsLine, presentEngineEventLine } from '../i18n/gameDisplay';
 import { presentNarrationProse } from '../i18n/narrationPresent';
@@ -115,8 +116,11 @@ export function splitJournalResult(result: string, locale: 'en' | 'cs') {
   return blocks;
 }
 
-function blockClass(kind: JournalBlockKind, tone?: 'success' | 'failure' | 'neutral') {
-  if (kind === 'mechanic') return `journal-mechanic journal-mechanic-${tone ?? 'neutral'}`;
+function blockClass(kind: JournalBlockKind, tone?: 'success' | 'failure' | 'neutral', text?: string) {
+  if (kind === 'mechanic') {
+    const exploration = Boolean(text && parseExplorationRollFromText(text) !== null);
+    return `journal-mechanic journal-mechanic-${tone ?? 'neutral'}${exploration ? ' journal-mechanic-exploration' : ''}`;
+  }
   if (kind === 'quest') return 'journal-quest';
   if (kind === 'state') return 'journal-state';
   if (kind === 'dialogue') return 'journal-dialogue';
@@ -140,7 +144,7 @@ function FactBlocks({
       {visible.map((block, index) => (
         <p
           key={`sec-${index}`}
-          className={blockClass(block.kind, block.tone)}
+          className={blockClass(block.kind, block.tone, block.text)}
           role={block.kind === 'prose' ? undefined : 'status'}
         >
           {block.text}
@@ -152,7 +156,7 @@ function FactBlocks({
           {mechanicBlocks.map((block, index) => (
             <p
               key={`mech-${index}`}
-              className={blockClass(block.kind, block.tone)}
+              className={blockClass(block.kind, block.tone, block.text)}
               role="status"
             >
               {block.text}

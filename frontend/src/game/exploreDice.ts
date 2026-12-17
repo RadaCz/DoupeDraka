@@ -8,6 +8,13 @@ const EXPLORATION_ROLL_RE = /Exploration roll:\s*(\d+)\s+on a six-sided die/i;
 /** Face cycling interval while waiting for the engine journal line (UI only). */
 export const EXPLORE_DICE_SPIN_MS = 70;
 
+/** Minimum spin before showing the landed face — keeps a readable spin→beat handoff. */
+export const EXPLORE_DICE_MIN_LAND_MS = 320;
+
+export function exploreDiceLandDelayMs(spinStartedAtMs: number, nowMs = Date.now()): number {
+  return Math.max(0, EXPLORE_DICE_MIN_LAND_MS - (nowMs - spinStartedAtMs));
+}
+
 /** ScenePackage explore.survey and legacy generic search/explore chips. */
 export function isExploreDiceChip(chip: { key: string; action?: string; label: string }): boolean {
   const key = chip.key.toLowerCase();

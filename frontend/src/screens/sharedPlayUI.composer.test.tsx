@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
 import { ActionComposer, PlayCharacterStatusRail } from './sharedPlayUI';
@@ -209,6 +209,7 @@ describe('ActionComposer mobile UX', () => {
   });
 
   it('lands the d6 face when a new Exploration roll journal line arrives', () => {
+    vi.useFakeTimers();
     const actions: string[] = [];
     const heroWithSurvey: Character = {
       ...hero,
@@ -262,9 +263,15 @@ describe('ActionComposer mobile UX', () => {
         />
       </LocaleProvider>,
     );
+    expect(screen.getByTestId('explore-dice-chip')).toHaveAttribute('data-explore-phase', 'spinning');
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
     const explore = screen.getByTestId('explore-dice-chip');
     expect(explore.querySelector('.explore-dice-face')?.getAttribute('data-face')).toBe('4');
     expect(explore).toHaveClass('explore-dice-chip--landed');
+    expect(explore).toHaveAttribute('data-explore-phase', 'landed');
+    expect(explore).toHaveTextContent(/Explore roll: 4|Průzkum: 4/i);
     rerender(
       <LocaleProvider>
         <ActionComposer

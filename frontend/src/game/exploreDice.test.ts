@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  exploreDiceLandDelayMs,
   firstExplorationRollAfterIndex,
   isExploreDiceChip,
   latestExplorationRollFromEvents,
@@ -30,6 +31,12 @@ describe('exploreDice', () => {
     expect(firstExplorationRollAfterIndex(events, 0)).toBe(2);
     expect(firstExplorationRollAfterIndex(events, 1)).toBe(5);
     expect(firstExplorationRollAfterIndex(events, 3)).toBeNull();
+  });
+
+  it('enforces a minimum spin before the chip can land', () => {
+    const started = 1_000;
+    expect(exploreDiceLandDelayMs(started, started + 100)).toBe(220);
+    expect(exploreDiceLandDelayMs(started, started + 400)).toBe(0);
   });
 
   it('flags explore.survey and generic search chips', () => {
