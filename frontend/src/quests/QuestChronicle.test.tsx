@@ -73,6 +73,42 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.getByTestId('quest-still-open-objective')).toHaveAttribute('data-still-open', 'true');
   });
 
+  it('surfaces Echo Ward steel recall on quest continue path', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const echoFoughtRecall = {
+      ...hero(3),
+      location: 'The Shrine of the Forgotten',
+      quest_flags: { echo_ward_complete: true, echo_ward_fought: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_shrine_of_the_forgotten.default',
+        location_id: 'The Shrine of the Forgotten',
+        description_facts: [],
+        npcs_present: [],
+        objects: [],
+        interactions: [],
+        clues: [],
+        quest_context: {},
+        risks: [],
+        ui_suggestions: [],
+        campaign_recall: [
+          {
+            fact_id: 'story:hero:echo_ward_fought',
+            summary:
+              'You shattered the Echo Ward haunt in steel — muted brass dust marks the blade-work; '
+              + 'Caldus feels the missing warning, and Nib smells scavenger luck.',
+          },
+        ],
+      },
+    } as Character;
+    renderQuest(
+      <QuestChronicle character={echoFoughtRecall} onContinueAdventure={() => undefined} />,
+    );
+    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent(/ocelí/);
+    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent('Pamatují si');
+  });
+
   it('surfaces living campaign recall on quest continue path', () => {
     localStorage.setItem('app_locale', 'cs');
     const withRecall = {
