@@ -145,11 +145,6 @@ export const E2E_TELEGRAM_ID = {
   /** Ch1 engine-natural closure → UI Green Hand campaign entry (not post-coda seed). */
   campaignCh1Entry: 781_132_001,
   /**
-   * Campaign Ch1-entry: human rogue Pilgrim — natural Chapter One UI → Green Hand accept → Landing toll.
-   * No `green-hand-post-coda` seed. Name must stay Pilgrim.
-   */
-  campaignCh1EntryGreenHand: 781_150_001,
-  /**
    * Echo Ward campaign UI: accept at shrine → Forgotten Crypt → Detect Magic study.
    * Elf wizard. Name must stay Echo Ward UI.
    */
