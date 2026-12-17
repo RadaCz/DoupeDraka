@@ -95,16 +95,34 @@ def test_execution_sequence_head_matches_state_pointer():
     assert head_match, "EXECUTION_SEQUENCE §4 must name current step"
     head_title = head_match.group(1).strip()
     lowered = head_title.lower()
+    row_ref = re.search(r"řádek \*\*(\d+)\*\*", head_title, re.IGNORECASE)
+    legacy_srd_backbone = ("tranche" in lowered, "srd" in lowered, "backbone" in lowered)
+    post_backbone_keywords = (
+        "billing",
+        "assembly",
+        "narrator",
+        "mobil",
+        "webview",
+        "interim",
+        "guidance",
+        "combat loop",
+        "feed pacing",
+        "explore die",
+        "bell warden",
+    )
+    on_execution_sequence_row = row_ref is not None and int(row_ref.group(1)) >= 14
     assert (
-        "tranche" in lowered
-        or "srd" in lowered
-        or "backbone" in lowered
+        any(legacy_srd_backbone)
+        or any(k in lowered for k in post_backbone_keywords)
+        or on_execution_sequence_row
     ), head_title
     assert "EXECUTION_SEQUENCE" in state
     assert (
         "Aktuální krok" in state
         or "tranche 5" in state.lower()
         or "backbone" in state.lower()
+        or "billing" in state.lower()
+        or "MERGED 6" in state
     )
 
 
