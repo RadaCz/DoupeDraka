@@ -8,6 +8,7 @@ import {
   refreshAdventureUiAfterFixtureMutation,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  assertEchoWardAftermathVisible,
   assertMutedBrassDustInInventoryUi,
   clickSuggestedChip,
   castGuidanceForEchoRite,
@@ -16,6 +17,7 @@ import {
   silenceEchoWardEraseMemory,
   studyEchoWardWithDetectMagic,
   travelEchoWardGraphToCrypt,
+  travelEchoWardGraphToShrine,
 } from './echo-ward-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -96,4 +98,7 @@ test('Echo Ward: accept → crypt → silence → muted brass dust in pack', asy
   expect(countInventoryItem(reloaded.inventory, 'Muted brass dust')).toBeGreaterThanOrEqual(1);
 
   await assertMutedBrassDustInInventoryUi(page);
+
+  await travelEchoWardGraphToShrine(request, token, characterId);
+  await assertEchoWardAftermathVisible(request, token, characterId, 'silence');
 });

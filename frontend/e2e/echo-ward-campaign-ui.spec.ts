@@ -10,6 +10,7 @@ import {
   refreshAdventureUiAfterFixtureMutation,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  assertEchoWardAftermathVisible,
   assertEchoWarningCharmInInventoryUi,
   bindEchoWardPreserveWarning,
   clickSuggestedChip,
@@ -17,6 +18,7 @@ import {
   disarmEchoGlyphTrap,
   studyEchoWardWithDetectMagic,
   travelEchoWardGraphToCrypt,
+  travelEchoWardGraphToShrine,
 } from './echo-ward-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -91,4 +93,7 @@ test('Echo Ward: accept → crypt → Detect Magic → bind → charm in pack', 
   expect(countInventoryItem(reloaded.inventory, 'Echo warning charm')).toBeGreaterThanOrEqual(1);
 
   await assertEchoWarningCharmInInventoryUi(page);
+
+  await travelEchoWardGraphToShrine(request, token, characterId);
+  await assertEchoWardAftermathVisible(request, token, characterId, 'bind');
 });

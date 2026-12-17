@@ -1,6 +1,11 @@
 import { expect } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
-import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
+import {
+  fetchCharacterEvents,
+  fetchCharacterState,
+  postGameAction,
+  travelToLocation,
+} from './chapter-one-e2e-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady, waitForCharacterInventoryIdle } from './telegram.ts';
 
 export function countInventoryItem(inventory: string[] | undefined, label: string): number {
@@ -198,4 +203,72 @@ export async function assertMutedBrassDustInInventoryUi(page: Page) {
   await expect(pack.getByRole('button', { name: /Muted brass dust|ztlumený mosazný prach/i })).toBeVisible({
     timeout: 30_000,
   });
+}
+
+type EchoAftermathPath = 'bind' | 'silence';
+
+type SceneContinuity = Awaited<ReturnType<typeof fetchCharacterState>> & {
+  scene_package?: {
+    description_facts?: string[];
+    campaign_recall?: Array<{ fact_id?: string; summary?: string }>;
+  } | null;
+};
+
+/** Crypt → river graph → shrine (API travel — graph return chips optional). */
+export async function travelEchoWardGraphToShrine(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await travelToLocation(request, token, characterId, 'The Underground River');
+  await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+}
+
+export async function assertEchoWardAftermathVisible(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  path: EchoAftermathPath,
+) {
+  const factId =
+    path === 'bind' ? 'story:hero:echo_ward_bound' : 'story:hero:echo_ward_silenced';
+  const shrine = (await fetchCharacterState(request, token, characterId)) as SceneContinuity;
+  const shrineFacts = (shrine.scene_package?.description_facts || []).join(' ').toLowerCase();
+  expect(
+    (shrine.scene_package?.campaign_recall || []).some(row => row.fact_id === factId),
+  ).toBeTruthy();
+  if (path === 'bind') {
+    expect(shrineFacts).toMatch(/bound|warning|hum/);
+  } else {
+    expect(shrineFacts).toMatch(/went dark|missing warning|unsettles/);
+  }
+
+  await postGameAction(request, token, characterId, 'talk to Caldus');
+  const caldusEvents = await fetchCharacterEvents(request, token, characterId, 24);
+  const caldusJoined = caldusEvents.map(row => `${row.action ?? ''} ${row.result ?? ''}`).join(' ').toLowerCase();
+  if (path === 'bind') {
+    expect(caldusJoined).toMatch(/bound/);
+    expect(caldusJoined).toMatch(/warning|hum|charm/);
+  } else {
+    expect(caldusJoined).toMatch(/went dark|emptier|missing warning/);
+  }
+
+  await travelToLocation(request, token, characterId, 'The Goblin Market');
+  const market = (await fetchCharacterState(request, token, characterId)) as SceneContinuity;
+  const marketFacts = (market.scene_package?.description_facts || []).join(' ').toLowerCase();
+  if (path === 'bind') {
+    expect(marketFacts).toMatch(/warning|bound|charm/);
+  } else {
+    expect(marketFacts).toMatch(/mute|muted brass/);
+  }
+
+  await postGameAction(request, token, characterId, 'talk to Nib');
+  const nibEvents = await fetchCharacterEvents(request, token, characterId, 24);
+  const nibJoined = nibEvents.map(row => `${row.action ?? ''} ${row.result ?? ''}`).join(' ').toLowerCase();
+  if (path === 'bind') {
+    expect(nibJoined).toMatch(/bound|warning charm/);
+  } else {
+    expect(nibJoined).toMatch(/mute|muted brass/);
+  }
 }
