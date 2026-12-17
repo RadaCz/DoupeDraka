@@ -129,7 +129,7 @@ export async function assertCaldusWardenReportJournalEcho(
   const state = await fetchCharacterState(request, token, characterId);
   await expectAdventureJournalProse(
     page,
-    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|quiet mercy|osvobo|Caldus listens.*Bell Warden|how the Bell Warden fell|shrine can finally breathe|deeper rhythm still travels/i,
+    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|quiet mercy|osvobo|Caldus listens.*Bell Warden|how the Bell Warden fell|shrine can finally breathe|Green Hand|Moonbroken|false toll|mýtn/i,
   );
   if (state.quest_flags?.mc_refused_bandit) {
     await expectAdventureJournalProse(
