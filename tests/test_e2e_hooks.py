@@ -320,6 +320,28 @@ def test_e2e_echo_silence_payoff_seeds_mute_dust(client, monkeypatch):
     _clear_settings_cache()
 
 
+def test_e2e_chapter_one_natural_closure_seeds_shrine_campaign_bridge(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    path = f"/characters/{char_id}/__e2e/chapter-one-natural-closure?character_class=rogue&seed=2"
+    first = client.post(path, headers=headers)
+    assert first.status_code == 200
+    body = first.json()
+    flags = body.get("quest_flags") or body["character"]["quest_flags"]
+    assert flags.get("chapter_one_complete")
+    assert flags.get("caldus_warden_victory_reported")
+    assert flags.get("e2e_natural_chapter_closure")
+    assert not flags.get("green_hand_quest_accepted")
+    location = body.get("location") or body["character"]["location"]
+    assert location == "The Shrine of the Forgotten"
+    again = client.post(path, headers=headers)
+    assert again.status_code == 409
+    _clear_settings_cache()
+
+
 def test_e2e_green_hand_post_coda_seeds_shrine_ready(client, monkeypatch):
     monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
     monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
