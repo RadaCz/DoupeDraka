@@ -126,6 +126,22 @@ CHAPTER_ONE_STEPS: tuple[QuestStepPublic, ...] = (
     ),
 )
 
+# Post–Chapter One continuation (same hero / campaign — not a second engine).
+CONTINUATION_STEPS: tuple[QuestStepPublic, ...] = (
+    QuestStepPublic(
+        "green_hand_quest_accepted",
+        "Take the Green Hand toll quest",
+        "After reporting the Warden, ask Caldus what still stirs — he names false tolls at the Moonbroken Landing.",
+        "The Shrine of the Forgotten",
+    ),
+    QuestStepPublic(
+        "green_hand_quest_complete",
+        "Silence the false tolls",
+        "Travel past the Goblin Market to the Moonbroken Landing. Persuade Rell, pay the toll, or cut the rope in a fight.",
+        "The Moonbroken Landing",
+    ),
+)
+
 _CELLAR = "The Whispering Cellar"
 _SHRINE = "The Shrine of the Forgotten"
 
@@ -152,6 +168,29 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_hint": "Chapter One is done. Travel to the shrine and tell Caldus the Warden fell.",
             "objective_location": _SHRINE,
         }
+    if flags.get("caldus_warden_victory_reported") and not (
+        flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete")
+    ):
+        return {
+            "objective_label": "Take the Green Hand toll quest",
+            "objective_hint": (
+                "Ask Caldus what still stirs — he names false Green Hand tolls at the Moonbroken Landing "
+                "beyond the Goblin Market."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete"):
+        return {
+            "objective_label": "Silence the false tolls",
+            "objective_hint": (
+                "Travel to the Moonbroken Landing past the Goblin Market. "
+                "Persuade Rell, pay the toll gold, or cut the rope in a fight — "
+                "Chapter One choices change how hard Rell is to move."
+            ),
+            "objective_location": "The Moonbroken Landing",
+        }
+    if flags.get("chapter_one_complete") and flags.get("green_hand_quest_complete"):
+        return {}
     if flags.get("chapter_one_complete"):
         return {}
     if (
@@ -303,10 +342,17 @@ def quest_catalog() -> dict:
 
 
 def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
-    """Whether a chapter-one step is done — canonical for API, director, and UI contract tests."""
+    """Whether a chapter-one or continuation step is done — API / director / UI contract."""
     if step_id == "caldus_warden_victory_reported":
         return bool(flags.get("caldus_warden_victory_reported"))
-    if flags.get("chapter_one_complete"):
+    if step_id == "green_hand_quest_accepted":
+        return bool(flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete"))
+    if step_id == "green_hand_quest_complete":
+        return bool(flags.get("green_hand_quest_complete"))
+    if flags.get("chapter_one_complete") and step_id not in {
+        "green_hand_quest_accepted",
+        "green_hand_quest_complete",
+    }:
         return True
     if step_id == "bell_acquired":
         return bool(flags.get("bell_acquired") or flags.get("bell_found"))
@@ -324,10 +370,20 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
 
 
 def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
-    """Whether this step is the engine's next unresolved chapter-one objective."""
+    """Whether this step is the engine's next unresolved objective."""
     if step_id == "caldus_warden_victory_reported":
         return bool(
             flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported")
+        )
+    if step_id == "green_hand_quest_accepted":
+        return bool(
+            flags.get("caldus_warden_victory_reported")
+            and not flags.get("green_hand_quest_accepted")
+            and not flags.get("green_hand_quest_complete")
+        )
+    if step_id == "green_hand_quest_complete":
+        return bool(
+            flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete")
         )
     if flags.get("chapter_one_complete"):
         return False
@@ -342,6 +398,9 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
 
 def main_quest_step_id(flags: dict[str, bool]) -> str | None:
     for step in CHAPTER_ONE_STEPS:
+        if quest_step_is_open(step.id, flags):
+            return step.id
+    for step in CONTINUATION_STEPS:
         if quest_step_is_open(step.id, flags):
             return step.id
     return None

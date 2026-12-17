@@ -233,6 +233,9 @@ class CombatFlowSurface:
         events.extend(story_events)
         if story_facts:
             level_up_facts = {**level_up_facts, **story_facts}
+        from .green_hand_arc import note_green_hand_toll_fight_victory
+
+        events.extend(note_green_hand_toll_fight_victory(character))
         events.extend(level_events)
         events.extend(self.post_combat_recovery_hint(character))
         return level_up_facts

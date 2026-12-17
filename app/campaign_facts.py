@@ -212,6 +212,36 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_quest_accepted",
+        CampaignFact(
+            fact_id="story:caldus:green_hand_toll_quest",
+            kind="story_obligation",
+            subject_id="caldus",
+            predicate="asked_hero_to_silence_false_tolls",
+            object_value="moonbroken_landing",
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+                "The Moonbroken Landing",
+            ),
+        ),
+    ),
+    (
+        "green_hand_quest_complete",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_silenced",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="silenced_green_hand_false_tolls",
+            object_value="moonbroken_landing",
+            scene_locations=(
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
         "green_hand_lore",
         CampaignFact(
             fact_id="evidence:hero:green_hand_fence_brand",

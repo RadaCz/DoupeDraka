@@ -19,6 +19,7 @@ def test_location_graph_is_connected():
         "The Sunken Corridor",
         "The Shrine of the Forgotten",
         "The Goblin Market",
+        "The Moonbroken Landing",
         "The Vault of Echoes",
         "The Bell Warden's Pit",
         "The Forgotten Crypt",

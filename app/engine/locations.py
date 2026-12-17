@@ -48,11 +48,23 @@ LOCATIONS = {
         ),
         Location(
             name="The Goblin Market",
-            connections=("The Shrine of the Forgotten", "The Bandit Camp"),
+            connections=(
+                "The Shrine of the Forgotten",
+                "The Bandit Camp",
+                "The Moonbroken Landing",
+            ),
             encounter_pool=("kobold", "goblin", "bandit", "hobgoblin", "dire_wolf"),
             track_discovery="A trail of copper scales vanishes behind the market's shuttered stalls.",
             clue_discovery="Nib, a goblin trader, claims the stolen shrine bell changed hands at this market.",
             arrival_beat="Goblin trader Nib watches from a stall of mismatched charms and stolen bells.",
+        ),
+        Location(
+            name="The Moonbroken Landing",
+            connections=("The Goblin Market",),
+            encounter_pool=("bandit", "goblin", "hobgoblin", "wolf"),
+            track_discovery="Wet boot prints and green-hand chalk lead along the crooked pier.",
+            clue_discovery="A rope of cracked shrine bells bars the pier — a false toll for the Green Hand.",
+            arrival_beat="Broken moon tokens glitter in the silt; a fence named Rell watches the toll rope.",
         ),
         Location(
             name="The Vault of Echoes",
@@ -104,17 +116,30 @@ LOCATIONS = {
 
 
 CHAPTER_ONE_GATED_DESTINATIONS = ("The Vault of Echoes", "The Bell Warden's Pit")
+CAMPAIGN_GATED_DESTINATIONS = (
+    *CHAPTER_ONE_GATED_DESTINATIONS,
+    "The Moonbroken Landing",
+)
 
 
 def travel_allowed(destination: str, quest_flags: dict) -> bool:
-    """Campaign gates for chapter one routes."""
+    """Campaign gates for Chapter One vault routes and post-chapter landing."""
     if destination in CHAPTER_ONE_GATED_DESTINATIONS:
         return bool(quest_flags.get("vault_unlocked"))
+    if destination == "The Moonbroken Landing":
+        return bool(quest_flags.get("caldus_warden_victory_reported"))
     return True
 
 
 def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
-    """Player-facing map lock copy when ``travel_allowed`` is false (Vault / Pit)."""
+    """Player-facing map lock copy when ``travel_allowed`` is false."""
+    if destination == "The Moonbroken Landing":
+        if travel_allowed(destination, quest_flags):
+            return None
+        return (
+            "Locked — report the Bell Warden's fall to Caldus at the shrine, "
+            "then the Moonbroken Landing opens beyond the Goblin Market."
+        )
     if destination not in CHAPTER_ONE_GATED_DESTINATIONS:
         return "This path is not open yet."
     if travel_allowed(destination, quest_flags):
@@ -130,7 +155,7 @@ def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
 def chapter_one_travel_gates(quest_flags: dict) -> dict[str, dict[str, object]]:
     """Serialized gates for ScenePackage quest_context (frontend map SOT)."""
     gates: dict[str, dict[str, object]] = {}
-    for dest in CHAPTER_ONE_GATED_DESTINATIONS:
+    for dest in CAMPAIGN_GATED_DESTINATIONS:
         allowed = travel_allowed(dest, quest_flags)
         gates[dest] = {
             "allowed": allowed,

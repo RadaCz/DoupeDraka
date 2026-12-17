@@ -559,6 +559,13 @@ class ActionRouter:
                 return travel_result, travel_monster if travel_monster is not None else monster
             return self._engine._explore(character, action)
 
+        from .green_hand_arc import try_green_hand_arc
+
+        # Post–Chapter One Green Hand beat before generic Caldus/Nib talk templates.
+        green_hand_early = try_green_hand_arc(self._engine, character, action, monster)
+        if green_hand_early is not None:
+            return green_hand_early
+
         if intent.kind == TALK:
             from .npc_interactions import npc_id_from_action, resolve_npc_talk
 
