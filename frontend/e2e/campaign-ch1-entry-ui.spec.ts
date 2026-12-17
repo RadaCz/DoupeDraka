@@ -1,16 +1,21 @@
 /**
  * Campaign Ch1-entry segment — engine-natural Chapter One closure (not post-coda seed)
- * then Mini App Green Hand accept + landing toll via chips.
+ * then Mini App Green Hand spine through river scavengers and Echo Ward offer.
  *
- * Mirrors pytest `test_natural_chapter_one_bridge_to_echo_silence` entry spine;
- * stops after first paid campaign beat to keep CI budget reasonable.
+ * Mirrors pytest `run_green_hand_quiet_spine_from_shrine`, `finish_river_scavengers_natural`,
+ * and `run_green_hand_coda_and_echo_offer` on rogue seed 2.
  */
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
+  resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
-import { clickSuggestedChip } from './echo-ward-ui-helpers.ts';
+import {
+  clickSuggestedChip,
+  pinNextE2eSkillSuccess,
+} from './echo-ward-ui-helpers.ts';
 import {
   apiTelegramToken,
   completeCharacterWizard,
@@ -23,11 +28,31 @@ import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
 const HERO_NAME = 'Pilgrim';
 
-test('Ch1 natural closure: UI Green Hand accept and landing toll (no post-coda seed)', async ({
+async function travelToGoblinMarket(page: Page) {
+  await resolveAbilityChoiceIfPresent(page);
+  const returnChip = page.locator('button.suggested-chip').filter({
+    hasText: /Return to the Goblin Market|Gobliní trh/i,
+  });
+  if (await returnChip.first().isVisible().catch(() => false)) {
+    await clickSuggestedChip(page, /Return to the Goblin Market|Gobliní trh/i);
+    return;
+  }
+  const stream = playStreamResponse(page);
+  await page.getByRole('textbox').fill('travel to The Goblin Market');
+  await page.getByRole('textbox').press('Enter');
+  await stream;
+  await waitForAdventureComposerReady(page);
+  await expect.poll(async () => {
+    const heading = await page.getByRole('heading', { level: 1 }).textContent();
+    return heading ?? '';
+  }, { timeout: 90_000 }).toMatch(/Goblin Market|Gobliní/i);
+}
+
+test('Ch1 natural closure: UI Green Hand through Echo Ward offer (no post-coda seed)', async ({
   page,
   request,
 }, testInfo) => {
-  test.setTimeout(360_000);
+  test.setTimeout(540_000);
   const telegramId = E2E_TELEGRAM_ID.campaignCh1Entry + testInfo.workerIndex;
   let token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
 
@@ -104,8 +129,187 @@ test('Ch1 natural closure: UI Green Hand accept and landing toll (no post-coda s
     return Boolean(s.quest_flags?.green_hand_toll_paid && s.quest_flags?.green_hand_quest_complete);
   }, { timeout: 90_000 }).toBe(true);
 
+  await travelToGoblinMarket(page);
+  await clickSuggestedChip(page, /Green Hand courier|kurýr|kuryr|courier/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.green_hand_courier_met);
+  }, { timeout: 90_000 }).toBe(true);
+
+  await clickSuggestedChip(page, /Soft Ledger|měkké účetní|Ledger Cut/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Soft Ledger/i);
+
+  await clickSuggestedChip(page, /Read the soft|Přečti|soft-bound|soft ledger/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.green_hand_north_yard_known);
+  }, { timeout: 90_000 }).toBe(true);
+
+  await clickSuggestedChip(page, /North Brass Yard|mosazný dvůr|Brass Yard/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/North Brass Yard|mosazn/i);
+
+  await clickSuggestedChip(page, /Pay Vex hush|hush gold|Zapla.*Vex|Vex hush/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.green_hand_adventure_complete);
+  }, { timeout: 120_000 }).toBe(true);
+
+  await travelToGoblinMarket(page);
+  await clickSuggestedChip(page, /Broken Moon Wharf|Rozbit/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Broken Moon Wharf|Rozbit/i);
+
+  const seraChip = page.locator('button.suggested-chip').filter({
+    hasText: /Pay Sera|Sera.*hush|crate hush|Zapla.*Sera/i,
+  });
+  if (await seraChip.first().isVisible().catch(() => false)) {
+    await clickSuggestedChip(page, /Pay Sera|Sera.*hush|crate hush|Zapla.*Sera/i);
+  } else {
+    const streamSera = playStreamResponse(page);
+    await page.getByRole('textbox').fill('pay Sera crate hush gold');
+    await page.getByRole('textbox').press('Enter');
+    await streamSera;
+    await waitForAdventureComposerReady(page);
+  }
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.broken_moon_wharf_complete && s.quest_flags?.green_hand_camp_fallout_known);
+  }, { timeout: 90_000 }).toBe(true);
+
+  await travelToGoblinMarket(page);
+  const banditTravelChip = page.locator('button.suggested-chip').filter({
+    hasText: /Bandit Camp fallout|táboř|taboř|fallout/i,
+  });
+  if (await banditTravelChip.first().isVisible().catch(() => false)) {
+    await clickSuggestedChip(page, /Bandit Camp fallout|táboř|taboř|fallout/i);
+  } else {
+    const streamBandit = playStreamResponse(page);
+    await page.getByRole('textbox').fill('travel to The Bandit Camp');
+    await page.getByRole('textbox').press('Enter');
+    await streamBandit;
+    await waitForAdventureComposerReady(page);
+  }
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Bandit Camp|Bandit/i);
+
+  await clickSuggestedChip(page, /Pay camp heat|camp heat|Zapla.*táboř|teplo táboře/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.green_hand_camp_fallout_complete && s.quest_flags?.river_brass_scavenge_known);
+  }, { timeout: 90_000 }).toBe(true);
+
+  await travelToGoblinMarket(page);
+  await clickSuggestedChip(page, /Underground River via the shrine|Reach the Underground River|shrine.*river|řeka.*svatyn/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Shrine of the Forgotten|Svatyn/i);
+
+  await clickSuggestedChip(page, /Travel toward the Underground River|toward the Underground River|Sunken Corridor|Potopen/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
+
+  await clickSuggestedChip(page, /Travel to the Underground River|Underground River|Podzem/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Underground River|Podzem/i);
+
+  const river = await fetchCharacterState(request, token, characterId);
+  expect(river.quest_flags?.river_brass_scavenge_known).toBeTruthy();
+
+  const rfl = river.quest_flags ?? {};
+  let scavengerPayoffGp = 10;
+  if (rfl.mc_helped_bandit || rfl.green_hand_camp_fallout_deal) {
+    scavengerPayoffGp = 5;
+  } else if (rfl.green_hand_camp_fallout_fought || rfl.broken_moon_sera_defeated) {
+    scavengerPayoffGp = 15;
+  }
+  const riverGold = typeof river.gold === 'number' ? river.gold : 0;
+
+  if (riverGold >= scavengerPayoffGp) {
+    const payScavChip = page.locator('button.suggested-chip').filter({
+      hasText: /Buy scavengers off|pay the scavengers|Zapla.*lupič|lupič/i,
+    });
+    if (await payScavChip.first().isVisible().catch(() => false)) {
+      await clickSuggestedChip(page, /Buy scavengers off|pay the scavengers|Zapla.*lupič/i);
+    } else {
+      const streamScav = playStreamResponse(page);
+      await page.getByRole('textbox').fill('pay the scavengers off');
+      await page.getByRole('textbox').press('Enter');
+      await streamScav;
+      await waitForAdventureComposerReady(page);
+    }
+  } else {
+    await pinNextE2eSkillSuccess(request, token, characterId);
+    const bargainChip = page.locator('button.suggested-chip').filter({
+      hasText: /Bargain with brass scavengers|Bargain|Vyjedná/i,
+    });
+    if (await bargainChip.first().isVisible().catch(() => false)) {
+      await clickSuggestedChip(page, /Bargain with brass scavengers|Bargain|Vyjedná/i);
+    } else {
+      const streamScav = playStreamResponse(page);
+      await page.getByRole('textbox').fill('negotiate a deal about the river brass');
+      await page.getByRole('textbox').press('Enter');
+      await streamScav;
+      await waitForAdventureComposerReady(page);
+    }
+  }
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(
+      s.quest_flags?.river_brass_scavenge_complete && s.quest_flags?.green_hand_coda_ready,
+    );
+  }, { timeout: 90_000 }).toBe(true);
+
+  const streamCorridor = playStreamResponse(page);
+  await page.getByRole('textbox').fill('travel to The Sunken Corridor');
+  await page.getByRole('textbox').press('Enter');
+  await streamCorridor;
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
+
+  const streamShrine = playStreamResponse(page);
+  await page.getByRole('textbox').fill('travel to The Shrine of the Forgotten');
+  await page.getByRole('textbox').press('Enter');
+  await streamShrine;
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Shrine of the Forgotten|Svatyn/i);
+
+  await clickSuggestedChip(page, /Close the Green Hand war|ending the Green Hand brass war|Ukonči.*Zelen/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(
+      s.quest_flags?.green_hand_campaign_complete && s.quest_flags?.echo_ward_quest_offered,
+    );
+  }, { timeout: 90_000 }).toBe(true);
+
+  await clickSuggestedChip(page, /Ask Caldus about the Echo Ward|Echo Ward|ozvěn/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.echo_ward_quest_accepted);
+  }, { timeout: 90_000 }).toBe(true);
+
   const done = await fetchCharacterState(request, token, characterId);
-  expect(done.quest_flags?.green_hand_quest_accepted).toBeTruthy();
   expect(done.quest_flags?.chapter_one_complete).toBeTruthy();
   expect(done.quest_flags?.e2e_natural_chapter_closure).toBeTruthy();
+  expect(done.quest_flags?.green_hand_campaign_complete).toBeTruthy();
+  expect(done.quest_flags?.echo_ward_quest_offered).toBeTruthy();
+  expect(done.quest_flags?.echo_ward_quest_accepted).toBeTruthy();
 });
