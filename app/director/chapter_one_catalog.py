@@ -4789,6 +4789,8 @@ def _mara_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("chapter_one_complete")
     ):
         return "ask Mara about the wet footprints"
+    if flags.get("soft_ledger_pilgrim_door") and not flags.get("mara_pilgrim_pier_tip"):
+        return "ask Mara about the pilgrim pier"
     if (
         river_crossing_complete(flags)
         or flags.get(FLAG_RIVER_CHAIN_SLIPPED)

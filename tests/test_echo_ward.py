@@ -558,6 +558,14 @@ def test_echo_residue_chips_surface_in_scene_package():
     ids3 = {i["interaction_id"] for i in pkg3["interactions"]}
     assert "echo.use_muted_brass_dust" in ids3
 
+    from app.director.chapter_one_catalog import CORRIDOR
+
+    hero.quest_flags["soft_ledger_pilgrim_door"] = True
+    hero.location = CORRIDOR
+    pkg4 = build_scene_package(hero)
+    ids4 = {i["interaction_id"] for i in pkg4["interactions"]}
+    assert "corridor.ask_mara_pilgrim_pier" in ids4
+
 
 def test_mara_pilgrim_pier_tip_after_soft_ledger_hush_lowers_river_dc():
     """Bind payoff: Soft Ledger hush door → ask Mara about pilgrim pier → easier ferry DCs."""

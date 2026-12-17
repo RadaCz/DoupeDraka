@@ -402,6 +402,27 @@ def corridor_green_hand_routing_interactions(character: CharacterState) -> list[
                 outcomes_summary="Cross to the Forgotten Crypt from the river tunnel.",
             )
         )
+    if (
+        flags.get("soft_ledger_pilgrim_door")
+        and not flags.get("mara_pilgrim_pier_tip")
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="corridor.ask_mara_pilgrim_pier",
+                label="Ask Mara about the pilgrim pier",
+                category="talk",
+                suggested_action_text="ask Mara about the pilgrim pier",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["soft_ledger_pilgrim_door"],
+                    "quest_flags_absent": ["mara_pilgrim_pier_tip"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary=(
+                    "Mara names the low chalk ferry approach — softer Athletics on the river chain."
+                ),
+            )
+        )
     return out
 
 

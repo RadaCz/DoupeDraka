@@ -129,3 +129,49 @@ def resolve_echo_bind(game: GameEngine, hero):
 def resolve_echo_silence(game: GameEngine, hero):
     resolve_echo_study_disarm(game, hero)
     play_chip(game, hero, "crypt.silence_echo_ward")
+
+
+def run_echo_bind_residue_payoff_to_river(game: GameEngine, hero):
+    """Present charm → Soft Ledger hush → Mara pier tip → softened ferry chain (chips only)."""
+    from app.director.chapter_one_catalog import CORRIDOR, RIVER
+    from app.engine.discoveries import RIVER_CHAIN_ATHLETICS_DC, clue_flag, location_slug
+    from app.engine.echo_ward import ITEM_WARNING_CHARM
+    from app.engine.green_hand_arc import SHRINE
+    from app.engine.waterway_arc import river_approach_dc
+
+    assert ITEM_WARNING_CHARM in (hero.inventory or [])
+    assert hero.quest_flags.get("echo_ward_complete")
+    if hero.location != SHRINE:
+        return_from_echo_crypt_to_shrine(game, hero)
+
+    play_chip(game, hero, "shrine.present_echo_warning_charm")
+    assert hero.quest_flags.get("echo_charm_shrine_blessing")
+    assert ITEM_WARNING_CHARM not in hero.inventory
+
+    act(game, hero, "travel to The Goblin Market")
+    act(game, hero, "travel to The Soft Ledger Cut")
+    play_chip(game, hero, "soft_ledger.pilgrim_hush")
+    assert hero.quest_flags.get("soft_ledger_pilgrim_door")
+
+    act(game, hero, "travel to The Goblin Market")
+    act(game, hero, "travel to The Shrine of the Forgotten")
+    act(game, hero, "travel to The Sunken Corridor")
+    assert hero.location == CORRIDOR
+    play_chip(game, hero, "corridor.ask_mara_pilgrim_pier")
+    assert hero.quest_flags.get("mara_pilgrim_pier_tip")
+    assert river_approach_dc(hero.quest_flags, RIVER_CHAIN_ATHLETICS_DC) == (
+        RIVER_CHAIN_ATHLETICS_DC - 2
+    )
+
+    hero.location = RIVER
+    hero.quest_flags[clue_flag(location_slug(RIVER))] = True
+    seen: list[int] = []
+
+    def fake_check(_character, skill, dc, **kwargs):
+        assert skill == "Athletics"
+        seen.append(dc)
+        return RollResult("1d20", (14,), 2, 16), True, ""
+
+    game.skill_check = fake_check  # type: ignore[method-assign]
+    act(game, hero, "secure the ferry chain")
+    assert seen == [RIVER_CHAIN_ATHLETICS_DC - 2]

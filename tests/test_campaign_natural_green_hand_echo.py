@@ -24,6 +24,7 @@ from tests.campaign_natural_helpers import (
     resolve_echo_bind,
     resolve_echo_silence,
     return_from_echo_crypt_to_shrine,
+    run_echo_bind_residue_payoff_to_river,
     run_green_hand_coda_and_echo_offer,
     run_green_hand_quiet_spine_from_shrine,
     travel_to_echo_crypt,
@@ -63,6 +64,8 @@ def test_natural_quiet_pay_path_to_echo_ward_bind():
     result = act(game, hero, "talk to Caldus")
     joined = " ".join([line, *result.events]).casefold()
     assert "bound" in joined and ("warning" in joined or "hum" in joined or "charm" in joined)
+
+    run_echo_bind_residue_payoff_to_river(game, hero)
 
 
 def test_natural_chapter_one_bridge_to_echo_silence_and_caldus():
