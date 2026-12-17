@@ -2180,7 +2180,7 @@ async def e2e_seed_green_hand_post_coda(
         character.level = max(int(character.level or 1), 3)
         character.hp = max(int(character.hp or 1), 20)
         character.max_hp = max(int(character.max_hp or 1), character.hp)
-        character.gold = max(int(character.gold or 0), 50)
+        character.gold = max(int(character.gold or 0), 80)
         character.location = "The Shrine of the Forgotten"
         character.in_combat = False
         character.combatant = None
