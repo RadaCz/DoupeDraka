@@ -313,6 +313,72 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_coda_ready",
+        CampaignFact(
+            fact_id="story:hero:green_hand_coda_ready",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="ready_to_close_green_hand_war",
+            object_value="shrine",
+            scene_locations=("The Shrine of the Forgotten", "The Underground River"),
+        ),
+    ),
+    (
+        "green_hand_campaign_complete",
+        CampaignFact(
+            fact_id="story:hero:green_hand_campaign_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="closed_green_hand_campaign",
+            object_value="shrine",
+            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
+        ),
+    ),
+    (
+        "echo_ward_quest_accepted",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_quest_accepted",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="accepted_echo_ward_quest",
+            object_value="forgotten_crypt",
+            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "echo_ward_complete",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="resolved_echo_ward",
+            object_value="forgotten_crypt",
+            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "echo_ward_bound",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_bound",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bound_echo_ward",
+            object_value="forgotten_crypt",
+            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "echo_ward_silenced",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_silenced",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="silenced_echo_ward",
+            object_value="forgotten_crypt",
+            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",
@@ -1216,6 +1282,24 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
+    ),
+    "story:hero:green_hand_coda_ready": (
+        "The brass road from landing to river is broken — Caldus waits to close the Green Hand war."
+    ),
+    "story:hero:green_hand_campaign_complete": (
+        "Caldus closed the Green Hand campaign with lasting standing and a pilgrim draught."
+    ),
+    "story:hero:echo_ward_quest_accepted": (
+        "You accepted Caldus's charge to face the Echo Ward in the Forgotten Crypt."
+    ),
+    "story:hero:echo_ward_complete": (
+        "You resolved the Echo Ward — brass-fed haunt answered by bind, silence, or steel."
+    ),
+    "story:hero:echo_ward_bound": (
+        "You bound the Echo Ward so pilgrims still hear a warning in the brass hum."
+    ),
+    "story:hero:echo_ward_silenced": (
+        "You silenced the Echo Ward — the memory of desecrated brass went dark."
     ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."

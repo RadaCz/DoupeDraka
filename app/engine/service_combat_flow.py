@@ -54,21 +54,21 @@ class CombatFlowSurface:
 
         mark_combat_exit_won(character)
         clear_economy_on_combat_end(character)
-        from .bandit_camp_fallout import note_fallout_fight_defeated
-        from .broken_moon_wharf import note_wharf_fight_defeated
-        from .green_hand_arc import note_green_hand_toll_fight_defeated
-        from .green_hand_brass_yard import note_vex_fight_defeated
-        from .river_brass_scavenge import note_river_fight_defeated
+        from .story_beat_common import note_all_story_fight_defeated
+
+        # Ensure Green Hand / continuation hooks are registered once.
+        from . import bandit_camp_fallout as _bandit_camp_fallout  # noqa: F401
+        from . import broken_moon_wharf as _broken_moon_wharf  # noqa: F401
+        from . import echo_ward as _echo_ward  # noqa: F401
+        from . import green_hand_arc as _green_hand_arc  # noqa: F401
+        from . import green_hand_brass_yard as _green_hand_brass_yard  # noqa: F401
+        from . import river_brass_scavenge as _river_brass_scavenge  # noqa: F401
 
         lines = [
             "Defeated in combat. You black out and wake at "
             f"{SAFE_RESPAWN_LOCATION} with 1 HP ({character.hp}/{character.max_hp}).",
         ]
-        lines.extend(note_green_hand_toll_fight_defeated(character))
-        lines.extend(note_vex_fight_defeated(character))
-        lines.extend(note_wharf_fight_defeated(character))
-        lines.extend(note_fallout_fight_defeated(character))
-        lines.extend(note_river_fight_defeated(character))
+        lines.extend(note_all_story_fight_defeated(character))
         return lines
 
     def require_player_combat_turn(self, character: CharacterState, action: str) -> TurnResult | None:
@@ -245,17 +245,16 @@ class CombatFlowSurface:
         events.extend(story_events)
         if story_facts:
             level_up_facts = {**level_up_facts, **story_facts}
-        from .bandit_camp_fallout import note_fallout_fight_victory
-        from .broken_moon_wharf import note_wharf_fight_victory
-        from .green_hand_arc import note_green_hand_toll_fight_victory
-        from .green_hand_brass_yard import note_vex_fight_victory
-        from .river_brass_scavenge import note_river_fight_victory
+        from .story_beat_common import note_all_story_fight_victory
 
-        events.extend(note_green_hand_toll_fight_victory(character, defeated_key))
-        events.extend(note_vex_fight_victory(character, defeated_key, game._level_up))
-        events.extend(note_wharf_fight_victory(character, defeated_key, game._level_up))
-        events.extend(note_fallout_fight_victory(character, defeated_key, game._level_up))
-        events.extend(note_river_fight_victory(character, defeated_key, game._level_up))
+        from . import bandit_camp_fallout as _bandit_camp_fallout  # noqa: F401
+        from . import broken_moon_wharf as _broken_moon_wharf  # noqa: F401
+        from . import echo_ward as _echo_ward  # noqa: F401
+        from . import green_hand_arc as _green_hand_arc  # noqa: F401
+        from . import green_hand_brass_yard as _green_hand_brass_yard  # noqa: F401
+        from . import river_brass_scavenge as _river_brass_scavenge  # noqa: F401
+
+        events.extend(note_all_story_fight_victory(character, defeated_key, game._level_up))
         events.extend(level_events)
         events.extend(self.post_combat_recovery_hint(character))
         return level_up_facts

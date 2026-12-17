@@ -115,6 +115,48 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
             )
         )
     if (
+        flags.get("green_hand_coda_ready")
+        and not flags.get("green_hand_campaign_complete")
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.close_green_hand_war",
+                label="Close the Green Hand war with Caldus",
+                category="talk",
+                suggested_action_text="talk to Caldus about ending the Green Hand brass war",
+                preconditions={
+                    "quest_flags_required": ["green_hand_coda_ready"],
+                    "quest_flags_absent": ["green_hand_campaign_complete"],
+                    "not_in_combat": True,
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Lasting quiet/steel standing, bounty, pilgrim draught — then Echo Ward offer.",
+            )
+        )
+    if (
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_quest_offered")
+        and not flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.ask_echo_ward",
+                label="Ask Caldus about the Echo Ward",
+                category="talk",
+                suggested_action_text="talk to Caldus about the Echo Ward",
+                preconditions={
+                    "quest_flags_required": ["green_hand_campaign_complete", "echo_ward_quest_offered"],
+                    "quest_flags_absent": ["echo_ward_quest_accepted"],
+                    "not_in_combat": True,
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Opens a magic/crypt conflict — not another brass smuggler beat.",
+            )
+        )
+    if (
         flags.get(FLAG_RIVER_RECOVERED)
         and not flags.get(FLAG_RIVER_COMPLETE)
         and not character.in_combat

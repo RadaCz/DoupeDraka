@@ -542,11 +542,21 @@ def try_green_hand_arc(
     from .bandit_camp_fallout import try_bandit_camp_fallout_arc
     from .broken_moon_wharf import try_broken_moon_wharf_arc
     from .green_hand_brass_yard import try_brass_yard_arc
+    from .echo_ward import try_echo_ward_arc
+    from .green_hand_coda import try_green_hand_coda
     from .river_brass_scavenge import try_river_brass_scavenge_arc
 
     accept = try_accept_green_hand_quest(character, action)
     if accept is not None:
         return accept, monster
+
+    echo = try_echo_ward_arc(engine, character, action, monster)
+    if echo is not None:
+        return echo
+
+    coda = try_green_hand_coda(engine, character, action)
+    if coda is not None:
+        return coda
 
     river = try_river_brass_scavenge_arc(engine, character, action, monster)
     if river is not None:
@@ -589,3 +599,21 @@ def try_green_hand_arc(
         return fight
 
     return None
+
+
+def _register_toll_combat_hook() -> None:
+    from .story_beat_common import StoryCombatHook, register_story_combat_hook
+
+    register_story_combat_hook(
+        StoryCombatHook(
+            engaged_flag=FLAG_TOLL_FIGHT_ENGAGED,
+            location=LANDING,
+            monster_key=TOLL_BLADE_TEMPLATE,
+            on_flee=note_green_hand_toll_fight_fled,
+            on_player_defeat=note_green_hand_toll_fight_defeated,
+            on_victory=lambda c, _lu: note_green_hand_toll_fight_victory(c, TOLL_BLADE_TEMPLATE),
+        )
+    )
+
+
+_register_toll_combat_hook()

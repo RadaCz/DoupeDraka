@@ -172,6 +172,13 @@ class ActionRouter:
             if spare_find is not None:
                 return spare_find, None
 
+            from .echo_ward import try_echo_ward_arc
+
+            # Full Echo Ward arc before crypt relic prompts swallow bind/silence/study.
+            echo = try_echo_ward_arc(self._engine, character, action, monster)
+            if echo is not None:
+                return echo
+
             from .crypt_relic import try_crypt_relic_action
 
             crypt = try_crypt_relic_action(self._engine, character, action, self._engine._level_up)
@@ -548,17 +555,16 @@ class ActionRouter:
             flee_events = [
                 f"Dexterity check: {check.total} vs DC {FLEE_DC} — you break away and escape the fight.{lucky}"
             ]
-            from .bandit_camp_fallout import note_fallout_fight_fled
-            from .broken_moon_wharf import note_wharf_fight_fled
-            from .green_hand_arc import note_green_hand_toll_fight_fled
-            from .green_hand_brass_yard import note_vex_fight_fled
-            from .river_brass_scavenge import note_river_fight_fled
+            from .story_beat_common import note_all_story_fight_fled
 
-            flee_events.extend(note_green_hand_toll_fight_fled(character))
-            flee_events.extend(note_vex_fight_fled(character))
-            flee_events.extend(note_wharf_fight_fled(character))
-            flee_events.extend(note_fallout_fight_fled(character))
-            flee_events.extend(note_river_fight_fled(character))
+            from . import bandit_camp_fallout as _bandit_camp_fallout  # noqa: F401
+            from . import broken_moon_wharf as _broken_moon_wharf  # noqa: F401
+            from . import echo_ward as _echo_ward  # noqa: F401
+            from . import green_hand_arc as _green_hand_arc  # noqa: F401
+            from . import green_hand_brass_yard as _green_hand_brass_yard  # noqa: F401
+            from . import river_brass_scavenge as _river_brass_scavenge  # noqa: F401
+
+            flee_events.extend(note_all_story_fight_fled(character))
             flee_events.extend(self._engine._post_combat_recovery_hint(character))
             return TurnResult(action, flee_events, True, True), None
 

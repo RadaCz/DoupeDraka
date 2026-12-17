@@ -339,47 +339,35 @@ def try_persuade_vex(
 
 
 def try_buy_vex_hush(character: CharacterState, action: str, level_up) -> TurnResult | None:
+    from .story_beat_common import quote_or_pay_gold
+
     if character.location != BRASS_YARD or character.in_combat:
         return None
     flags = character.quest_flags
     if not flags.get(FLAG_NORTH_YARD_KNOWN) or vex_resolved(flags):
         return None
-    folded = _folded(action)
-    if not re.search(
-        r"\b(pay|bribe|buy\s+(?:off|hush)|hush\s+gold|zapla[tť])\b",
-        folded,
-    ):
-        return None
-    if re.search(r"\b(how\s+much|price|kolik|cena)\b", folded) and not re.search(
-        r"\b(pay|bribe|buy)\b", folded
-    ):
-        cost = vex_hush_gp(flags)
-        return TurnResult(
-            action,
-            [f"Vex names hush gold: {cost} gp. Say you pay if you agree."],
-            False,
-            costs_adventure_mana=False,
-        )
-    if not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded):
-        return None
     cost = vex_hush_gp(flags)
-    gold = int(getattr(character, "gold", 0) or 0)
-    if gold < cost:
-        return TurnResult(
-            action,
-            [f"You need {cost} gp for Vex's hush — you have {gold} gp."],
-            False,
-            costs_adventure_mana=False,
-        )
-    character.gold = gold - cost
-    flags[FLAG_VEX_BOUGHT_OFF] = True
-    events = [
+    paid = [
         f"You count out {cost} gp. Vex pockets the hush and orders the north brass wagons stopped.",
     ]
     if flags.get(FLAG_CUSTOMER_RATE):
-        events.append("Customer rates from the Soft Ledger kept the price honest.")
+        paid.append("Customer rates from the Soft Ledger kept the price honest.")
     if flags.get("mc_took_altar_gold") and not flags.get("mc_altar_coins_washed"):
-        events.append("Pilgrim-marked altar heat made Vex squeeze harder — the hush cost more.")
+        paid.append("Pilgrim-marked altar heat made Vex squeeze harder — the hush cost more.")
+    result = quote_or_pay_gold(
+        character,
+        action,
+        cost=cost,
+        quote_line=f"Vex names hush gold: {cost} gp. Say you pay if you agree.",
+        paid_events=paid,
+        subjects=("vex", "hush", "brass", "yard"),
+    )
+    if result is None:
+        return None
+    if not result.state_changed:
+        return result
+    flags[FLAG_VEX_BOUGHT_OFF] = True
+    events = list(result.events)
     events.extend(_complete_adventure(character, level_up, path="bought"))
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
@@ -501,3 +489,21 @@ def try_brass_yard_arc(engine: GameEngine, character: CharacterState, action: st
         return fight
 
     return None
+
+
+def _register_yard_combat_hook() -> None:
+    from .story_beat_common import StoryCombatHook, register_story_combat_hook
+
+    register_story_combat_hook(
+        StoryCombatHook(
+            engaged_flag=FLAG_YARD_FIGHT_ENGAGED,
+            location=BRASS_YARD,
+            monster_key=VEX_TEMPLATE,
+            on_flee=note_vex_fight_fled,
+            on_player_defeat=note_vex_fight_defeated,
+            on_victory=lambda c, lu: note_vex_fight_victory(c, VEX_TEMPLATE, lu),
+        )
+    )
+
+
+_register_yard_combat_hook()

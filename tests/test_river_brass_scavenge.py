@@ -85,7 +85,8 @@ def test_river_deal_completes():
     game.resolve_action(hero, "negotiate a deal about the river brass", None)
     assert hero.quest_flags.get(FLAG_RIVER_DEAL)
     assert hero.quest_flags.get(FLAG_RIVER_COMPLETE)
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert hero.quest_flags.get("green_hand_coda_ready")
+    assert main_quest_step_id(hero.quest_flags) == "green_hand_campaign_complete"
 
 
 def test_heat_path_ambushes_on_river_arrival():

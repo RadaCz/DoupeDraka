@@ -194,6 +194,30 @@ CONTINUATION_STEPS: tuple[QuestStepPublic, ...] = (
         "At the Underground River bargain, buy scavengers off, recover seals for Caldus, or fight — ferry chain and steel paths change the bank.",
         "The Underground River",
     ),
+    QuestStepPublic(
+        "green_hand_coda_ready",
+        "Close the Green Hand war with Caldus",
+        "Return to the shrine. Caldus settles lasting consequences from how you walked the brass road — then names a different conflict.",
+        "The Shrine of the Forgotten",
+    ),
+    QuestStepPublic(
+        "green_hand_campaign_complete",
+        "End the Green Hand campaign",
+        "Caldus closes the brass war with bounty, standing, and a pilgrim draught — not another smuggler ledger.",
+        "The Shrine of the Forgotten",
+    ),
+    QuestStepPublic(
+        "echo_ward_quest_accepted",
+        "Ask Caldus about the Echo Ward",
+        "After the Green Hand war closes, the returned bell hums wrong — accept the Echo Ward charge.",
+        "The Shrine of the Forgotten",
+    ),
+    QuestStepPublic(
+        "echo_ward_complete",
+        "Face the Echo Ward",
+        "In the Forgotten Crypt study the ward, disarm its glyph, then bind or silence the echo — magic and morals, not hush gold.",
+        "The Forgotten Crypt",
+    ),
 )
 
 _CELLAR = "The Whispering Cellar"
@@ -358,6 +382,40 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": "The Underground River",
         }
+    if flags.get("green_hand_coda_ready") and not flags.get("green_hand_campaign_complete"):
+        return {
+            "objective_label": "Close the Green Hand war with Caldus",
+            "objective_hint": (
+                "Return to the Shrine of the Forgotten. Caldus settles lasting market and shrine "
+                "consequences from quiet vs steel — then names the Echo Ward, not another brass ledger."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if (
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_quest_offered")
+        and not flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+    ):
+        return {
+            "objective_label": "Ask Caldus about the Echo Ward",
+            "objective_hint": (
+                "The returned bell hums wrong — an Echo Ward stirs in the Forgotten Crypt. "
+                "Ask Caldus; this is magic and memory, not Green Hand coin."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+        return {
+            "objective_label": "Face the Echo Ward",
+            "objective_hint": (
+                "Travel to the Forgotten Crypt. Study the ward, disarm its trap, bind or silence the echo — "
+                "class magic and moral choice matter here."
+            ),
+            "objective_location": "The Forgotten Crypt",
+        }
+    if flags.get("chapter_one_complete") and flags.get("green_hand_campaign_complete"):
+        return {}
     if flags.get("chapter_one_complete") and flags.get("river_brass_scavenge_complete"):
         return {}
     if flags.get("chapter_one_complete") and flags.get("green_hand_camp_fallout_complete"):
@@ -549,6 +607,14 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         )
     if step_id == "river_brass_scavenge_complete":
         return bool(flags.get("river_brass_scavenge_complete"))
+    if step_id == "green_hand_coda_ready":
+        return bool(flags.get("green_hand_coda_ready") or flags.get("green_hand_campaign_complete"))
+    if step_id == "green_hand_campaign_complete":
+        return bool(flags.get("green_hand_campaign_complete"))
+    if step_id == "echo_ward_quest_accepted":
+        return bool(flags.get("echo_ward_quest_accepted") or flags.get("echo_ward_complete"))
+    if step_id == "echo_ward_complete":
+        return bool(flags.get("echo_ward_complete"))
     if flags.get("chapter_one_complete") and step_id not in {
         "green_hand_quest_accepted",
         "green_hand_quest_complete",
@@ -561,6 +627,10 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         "green_hand_camp_fallout_complete",
         "river_brass_scavenge_known",
         "river_brass_scavenge_complete",
+        "green_hand_coda_ready",
+        "green_hand_campaign_complete",
+        "echo_ward_quest_accepted",
+        "echo_ward_complete",
     }:
         return True
     if step_id == "bell_acquired":
@@ -642,6 +712,27 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
         return bool(
             flags.get("river_brass_scavenge_known")
             and not flags.get("river_brass_scavenge_complete")
+        )
+    if step_id == "green_hand_coda_ready":
+        return bool(
+            flags.get("river_brass_scavenge_complete")
+            and not flags.get("green_hand_coda_ready")
+            and not flags.get("green_hand_campaign_complete")
+        )
+    if step_id == "green_hand_campaign_complete":
+        return bool(
+            flags.get("green_hand_coda_ready") and not flags.get("green_hand_campaign_complete")
+        )
+    if step_id == "echo_ward_quest_accepted":
+        return bool(
+            flags.get("green_hand_campaign_complete")
+            and flags.get("echo_ward_quest_offered")
+            and not flags.get("echo_ward_quest_accepted")
+            and not flags.get("echo_ward_complete")
+        )
+    if step_id == "echo_ward_complete":
+        return bool(
+            flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete")
         )
     if flags.get("chapter_one_complete"):
         return False

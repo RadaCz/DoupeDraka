@@ -133,15 +133,26 @@ class ExplorationSurface:
             if notice:
                 lines.append(notice)
 
+        from .broken_moon_wharf import try_investigate_wharf
+        from .echo_ward import try_disarm_echo_trap, try_study_echo_ward
+        from .green_hand_brass_yard import try_investigate_brass_yard
+        from .river_brass_scavenge import try_recover_river_seals
+
+        # Echo Ward before crypt relic gate — study/disarm must not be swallowed by sarcophagus prompts.
+        echo_study = try_study_echo_ward(game, character, action)
+        if echo_study is not None:
+            return echo_study, None
+        echo_disarm = try_disarm_echo_trap(game, character, action)
+        if echo_disarm is not None:
+            if isinstance(echo_disarm, tuple):
+                return echo_disarm
+            return echo_disarm, None
+
         from .crypt_relic import try_crypt_relic_action
 
         crypt = try_crypt_relic_action(game, character, action, game._level_up)
         if crypt is not None:
             return crypt
-
-        from .broken_moon_wharf import try_investigate_wharf
-        from .green_hand_brass_yard import try_investigate_brass_yard
-        from .river_brass_scavenge import try_recover_river_seals
 
         brass_inv = try_investigate_brass_yard(game, character, action)
         if brass_inv is not None:

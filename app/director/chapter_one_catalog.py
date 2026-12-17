@@ -1168,6 +1168,68 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.append(_survey_ix(VAULT))
 
     elif loc == CRYPT:
+        if (
+            flags.get("echo_ward_quest_accepted")
+            and not flags.get("echo_ward_complete")
+            and not character.in_combat
+        ):
+            if not flags.get("echo_ward_studied") and not flags.get("echo_ward_study_failed"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.study_echo_ward",
+                        label="Study the Echo Ward",
+                        category="inspect",
+                        suggested_action_text="study the Echo Ward",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "explore"},
+                        outcomes_summary="Investigation (class/Detect Magic softens DC) — one attempt.",
+                    )
+                )
+            if not flags.get("echo_ward_trap_disarmed"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.disarm_echo_glyph",
+                        label="Disarm the Echo Ward glyph trap",
+                        category="manipulate",
+                        suggested_action_text="disarm the glyph trap",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "explore"},
+                        outcomes_summary="Dexterity trap — failure spawns the brass shadow.",
+                    )
+                )
+            if flags.get("echo_ward_trap_disarmed") or flags.get("echo_ward_trap_triggered"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.bind_echo_ward",
+                        label="Bind the echo (keep the warning)",
+                        category="talk",
+                        suggested_action_text="bind the Echo Ward",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "talk"},
+                        outcomes_summary="History/Religion — preserve painful memory as pilgrim warning.",
+                    )
+                )
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.silence_echo_ward",
+                        label="Silence the echo (erase the memory)",
+                        category="talk",
+                        suggested_action_text="silence the Echo Ward",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "talk"},
+                        outcomes_summary="Arcana/Intimidation — erase the brass haunt.",
+                    )
+                )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="crypt.fight_echo_ward",
+                    label="Attack the brass echo",
+                    category="combat",
+                    suggested_action_text="attack the Echo Ward",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "attack"},
+                )
+            )
         if not flags.get("crypt_relic_claimed"):
             if not flags.get("crypt_sarcophagus_inspected"):
                 out.append(

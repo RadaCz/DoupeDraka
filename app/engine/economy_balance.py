@@ -51,12 +51,18 @@ GREEN_HAND_STEEL_HEAT_GP = 5
 
 
 def green_hand_quiet_market_active(quest_flags: dict) -> bool:
-    """Quiet Vex / pier / camp paths — Nib softens potions while brass heat stays low."""
+    """Quiet path residue — lasting coda favor wins; else transient quiet beats while heat is low."""
+    if quest_flags.get("green_hand_lasting_steel_heat"):
+        return False
+    if quest_flags.get("green_hand_lasting_quiet_favor"):
+        return True
     if quest_flags.get("green_hand_vex_defeated"):
         return False
     if quest_flags.get("broken_moon_sera_defeated"):
         return False
     if quest_flags.get("green_hand_camp_fallout_fought"):
+        return False
+    if quest_flags.get("river_brass_scavenge_fought"):
         return False
     quiet_vex = bool(
         quest_flags.get("green_hand_adventure_complete")
@@ -78,15 +84,25 @@ def green_hand_quiet_market_active(quest_flags: dict) -> bool:
         quest_flags.get("green_hand_camp_fallout_deal")
         or quest_flags.get("green_hand_camp_fallout_paid")
     )
-    return quiet_vex or quiet_wharf or quiet_camp
+    quiet_river = bool(
+        quest_flags.get("river_brass_scavenge_deal")
+        or quest_flags.get("river_brass_scavenge_paid")
+        or quest_flags.get("river_brass_scavenge_recovered")
+    )
+    return quiet_vex or quiet_wharf or quiet_camp or quiet_river
 
 
 def green_hand_steel_heat_active(quest_flags: dict) -> bool:
-    """Steel at Vex, Sera, or the camp second marks Green Hand trouble — Nib charges heat."""
+    """Steel residue — lasting coda heat wins; else transient steel beats."""
+    if quest_flags.get("green_hand_lasting_quiet_favor"):
+        return False
+    if quest_flags.get("green_hand_lasting_steel_heat"):
+        return True
     return bool(
         quest_flags.get("green_hand_vex_defeated")
         or quest_flags.get("broken_moon_sera_defeated")
         or quest_flags.get("green_hand_camp_fallout_fought")
+        or quest_flags.get("river_brass_scavenge_fought")
     )
 def vault_scribe_mercy_active(quest_flags: dict) -> bool:
     """Quiet free reached the market — Nib softens potions until chapter end."""

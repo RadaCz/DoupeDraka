@@ -24,6 +24,7 @@ SHRINE = "The Shrine of the Forgotten"
 FLAG_FALLOUT_COMPLETE = "green_hand_camp_fallout_complete"
 FLAG_RIVER_KNOWN = "river_brass_scavenge_known"
 FLAG_RIVER_COMPLETE = "river_brass_scavenge_complete"
+FLAG_RIVER_DEAL_FAILED = "river_brass_scavenge_deal_failed"
 FLAG_RIVER_DEAL = "river_brass_scavenge_deal"
 FLAG_RIVER_PAID = "river_brass_scavenge_paid"
 FLAG_RIVER_FOUGHT = "river_brass_scavenge_fought"
@@ -196,10 +197,15 @@ def _complete_river(character: CharacterState, level_up, *, path: str) -> list[s
         f"You gain {RIVER_XP} XP for settling the river brass scavengers ({path}).",
     )
     events.append("The Underground River silt goes quiet — no more Green Hand brass in the current.")
+    from .green_hand_coda import note_coda_ready_after_river
+
+    events.extend(note_coda_ready_after_river(character))
     return events
 
 
 def try_deal_river(engine: GameEngine, character: CharacterState, action: str):
+    from .story_beat_common import one_shot_skill_check
+
     if character.location != RIVER or character.in_combat:
         return None
     flags = character.quest_flags
@@ -214,61 +220,63 @@ def try_deal_river(engine: GameEngine, character: CharacterState, action: str):
     if re.search(r"\b(pay|bribe|buy|attack|fight|recover|investigate|zapla[tť])\b", folded):
         return None
     dc = persuade_river_dc(flags)
-    check, success, lucky = engine.skill_check(character, "Persuasion", dc)
-    skill_facts = {
-        "skill": "Persuasion",
-        "dc": dc,
-        "total": check.total,
-        "success": success,
-        "challenge_id": "river_brass_scavenge_deal",
-    }
-    if not success:
-        return TurnResult(
-            action,
-            [
-                f"Persuasion check: {check.total} vs DC {dc} — failure.{lucky}",
-                "The scavengers clutch the silt crate. Coin, recovery for Caldus, or steel may still move them.",
-            ],
-            True,
-            save_facts={"skill": skill_facts},
-            costs_adventure_mana=False,
-        )
-    flags[FLAG_RIVER_DEAL] = True
-    character.gold = int(getattr(character, "gold", 0) or 0) + CACHE_GP // 2
-    events = [
-        f"Persuasion check: {check.total} vs DC {dc} — success.{lucky}",
-        "You bargain the scavengers off the crate — they keep scrap; shrine marks stay with you.",
-        f"You gain {CACHE_GP // 2} gp from the shared silt purse.",
-    ]
-    events.extend(_complete_river(character, engine._level_up, path="deal"))
-    return TurnResult(
-        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+    share = CACHE_GP // 2
+    result = one_shot_skill_check(
+        engine,
+        character,
+        action,
+        skill="Persuasion",
+        dc=dc,
+        challenge_id="river_brass_scavenge_deal",
+        fail_flag=FLAG_RIVER_DEAL_FAILED,
+        already_failed_lines=[
+            "The scavengers already refused your bargain once — coin, recovery, or steel remain.",
+        ],
+        failure_lines=[
+            "The scavengers clutch the silt crate. Coin, recovery for Caldus, or steel may still move them.",
+        ],
+        success_lines=[
+            "You bargain the scavengers off the crate — they keep scrap; shrine marks stay with you.",
+            f"You gain {share} gp from the shared silt purse.",
+        ],
     )
+    skill = (result.save_facts or {}).get("skill") or {}
+    if skill.get("success"):
+        flags[FLAG_RIVER_DEAL] = True
+        character.gold = int(getattr(character, "gold", 0) or 0) + share
+        events = list(result.events)
+        events.extend(_complete_river(character, engine._level_up, path="deal"))
+        return TurnResult(
+            action, events, True, save_facts=result.save_facts, costs_adventure_mana=False
+        )
+    return result
 
 
 def try_pay_river(character: CharacterState, action: str, level_up) -> TurnResult | None:
+    from .story_beat_common import quote_or_pay_gold
+
     if character.location != RIVER or character.in_combat:
         return None
     flags = character.quest_flags
     if not flags.get(FLAG_RIVER_KNOWN) or river_resolved(flags):
         return None
-    folded = _folded(action)
-    if not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded):
-        return None
     cost = river_payoff_gp(flags)
-    gold = int(getattr(character, "gold", 0) or 0)
-    if gold < cost:
-        return TurnResult(
-            action,
-            [f"You need {cost} gp to buy the scavengers off — you have {gold} gp."],
-            False,
-            costs_adventure_mana=False,
-        )
-    character.gold = gold - cost
+    result = quote_or_pay_gold(
+        character,
+        action,
+        cost=cost,
+        quote_line=f"The scavengers want {cost} gp to leave the silt. Say you pay if you agree.",
+        paid_events=[
+            f"You count out {cost} gp. The scavengers melt into the tunnels and leave the silt crate.",
+        ],
+        subjects=("scavenger", "river", "silt", "brass"),
+    )
+    if result is None:
+        return None
+    if not result.state_changed:
+        return result
     flags[FLAG_RIVER_PAID] = True
-    events = [
-        f"You count out {cost} gp. The scavengers melt into the tunnels and leave the silt crate."
-    ]
+    events = list(result.events)
     events.extend(_complete_river(character, level_up, path="paid"))
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
@@ -380,3 +388,21 @@ def try_river_brass_scavenge_arc(
     if fight is not None:
         return fight
     return None
+
+
+def _register_river_combat_hook() -> None:
+    from .story_beat_common import StoryCombatHook, register_story_combat_hook
+
+    register_story_combat_hook(
+        StoryCombatHook(
+            engaged_flag=FLAG_RIVER_FIGHT_ENGAGED,
+            location=RIVER,
+            monster_key=SCAVENGER_TEMPLATE,
+            on_flee=note_river_fight_fled,
+            on_player_defeat=note_river_fight_defeated,
+            on_victory=lambda c, lu: note_river_fight_victory(c, SCAVENGER_TEMPLATE, lu),
+        )
+    )
+
+
+_register_river_combat_hook()

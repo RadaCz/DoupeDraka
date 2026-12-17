@@ -34,6 +34,7 @@ FLAG_SERA_BOUGHT = "broken_moon_sera_bought"
 FLAG_SERA_EXPOSED = "broken_moon_sera_exposed"
 FLAG_SERA_DEFEATED = "broken_moon_sera_defeated"
 FLAG_WHARF_COMPLETE = "broken_moon_wharf_complete"
+FLAG_SERA_PERSUADE_FAILED = "broken_moon_sera_persuade_failed"
 FLAG_STORY_XP = "story_xp_broken_moon_wharf_awarded"
 
 SERA_TEMPLATE = "bandit"
@@ -242,6 +243,8 @@ def _complete_wharf(character: CharacterState, level_up, *, path: str) -> list[s
 
 
 def try_persuade_sera(engine: GameEngine, character: CharacterState, action: str):
+    from .story_beat_common import one_shot_skill_check
+
     if character.location != WHARF or character.in_combat:
         return None
     flags = character.quest_flags
@@ -253,84 +256,75 @@ def try_persuade_sera(engine: GameEngine, character: CharacterState, action: str
         folded,
     ):
         return None
-    # Avoid swallowing pay/buy/attack lines that only name Sera.
     if re.search(r"\b(pay|bribe|buy|attack|fight|zapla[tť]|zaútoč|zautoc)\b", folded):
         return None
     dc = persuade_sera_dc(flags)
-    check, success, lucky = engine.skill_check(character, "Persuasion", dc)
-    skill_facts = {
-        "skill": "Persuasion",
-        "dc": dc,
-        "total": check.total,
-        "success": success,
-        "challenge_id": "broken_moon_sera_persuade",
-    }
-    if not success:
-        return TurnResult(
-            action,
-            [
-                f"Persuasion check: {check.total} vs DC {dc} — failure.{lucky}",
-                "Sera keeps a hand on the crate lid. Coin, seals, or steel may still move her.",
-            ],
-            True,
-            save_facts={"skill": skill_facts},
-            costs_adventure_mana=False,
-        )
-    flags[FLAG_SERA_PERSUADED] = True
-    events = [
-        f"Persuasion check: {check.total} vs DC {dc} — success.{lucky}",
+    success_extra = [
         "Sera exhales and slides the broken-moon crate aside — no more shrine brass leaves this pier.",
     ]
     if flags.get("green_hand_vex_persuaded"):
-        events.append("Word that Vex stepped back opens her ledger faster.")
+        success_extra.append("Word that Vex stepped back opens her ledger faster.")
     if flags.get(FLAG_MC_HELPED_BANDIT):
-        events.append("A debt-runner signal from camp mercy softens her stance.")
-    events.extend(_complete_wharf(character, engine._level_up, path="persuaded"))
-    return TurnResult(
-        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+        success_extra.append("A debt-runner signal from camp mercy softens her stance.")
+    result = one_shot_skill_check(
+        engine,
+        character,
+        action,
+        skill="Persuasion",
+        dc=dc,
+        challenge_id="broken_moon_sera_persuade",
+        fail_flag=FLAG_SERA_PERSUADE_FAILED,
+        already_failed_lines=[
+            "Sera already refused your words once — coin, seals, or steel remain.",
+        ],
+        failure_lines=[
+            "Sera keeps a hand on the crate lid. Coin, seals, or steel may still move her.",
+        ],
+        success_lines=success_extra,
     )
+    skill = (result.save_facts or {}).get("skill") or {}
+    if skill.get("success"):
+        flags[FLAG_SERA_PERSUADED] = True
+        events = list(result.events)
+        events.extend(_complete_wharf(character, engine._level_up, path="persuaded"))
+        return TurnResult(
+            action,
+            events,
+            True,
+            save_facts=result.save_facts,
+            costs_adventure_mana=False,
+        )
+    return result
 
 
 def try_buy_crate_hush(character: CharacterState, action: str, level_up) -> TurnResult | None:
+    from .story_beat_common import quote_or_pay_gold
+
     if character.location != WHARF or character.in_combat:
         return None
     flags = character.quest_flags
     if not flags.get(FLAG_WHARF_KNOWN) or sera_resolved(flags):
         return None
-    folded = _folded(action)
-    if not re.search(
-        r"\b(pay|bribe|buy\s+(?:off|hush|crate)|hush\s+gold|zapla[tť])\b",
-        folded,
-    ):
-        return None
-    if re.search(r"\b(how\s+much|price|kolik|cena)\b", folded) and not re.search(
-        r"\b(pay|bribe|buy)\b", folded
-    ):
-        cost = crate_hush_gp(flags)
-        return TurnResult(
-            action,
-            [f"Sera names crate hush: {cost} gp. Say you pay if you agree."],
-            False,
-            costs_adventure_mana=False,
-        )
-    if not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded):
-        return None
     cost = crate_hush_gp(flags)
-    gold = int(getattr(character, "gold", 0) or 0)
-    if gold < cost:
-        return TurnResult(
-            action,
-            [f"You need {cost} gp for Sera's crate hush — you have {gold} gp."],
-            False,
-            costs_adventure_mana=False,
-        )
-    character.gold = gold - cost
-    flags[FLAG_SERA_BOUGHT] = True
-    events = [
+    paid = [
         f"You count out {cost} gp. Sera pockets the hush and unlocks the broken-moon crate for quiet scrap.",
     ]
     if flags.get("green_hand_customer_rate"):
-        events.append("Customer rates from the Soft Ledger kept the pier price honest.")
+        paid.append("Customer rates from the Soft Ledger kept the pier price honest.")
+    result = quote_or_pay_gold(
+        character,
+        action,
+        cost=cost,
+        quote_line=f"Sera names crate hush: {cost} gp. Say you pay if you agree.",
+        paid_events=paid,
+        subjects=("sera", "crate", "hush", "wharf"),
+    )
+    if result is None:
+        return None
+    if not result.state_changed:
+        return result
+    flags[FLAG_SERA_BOUGHT] = True
+    events = list(result.events)
     events.extend(_complete_wharf(character, level_up, path="bought"))
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
@@ -441,3 +435,21 @@ def try_broken_moon_wharf_arc(engine: GameEngine, character: CharacterState, act
         return fight
 
     return None
+
+
+def _register_wharf_combat_hook() -> None:
+    from .story_beat_common import StoryCombatHook, register_story_combat_hook
+
+    register_story_combat_hook(
+        StoryCombatHook(
+            engaged_flag=FLAG_WHARF_FIGHT_ENGAGED,
+            location=WHARF,
+            monster_key=SERA_TEMPLATE,
+            on_flee=note_wharf_fight_fled,
+            on_player_defeat=note_wharf_fight_defeated,
+            on_victory=lambda c, lu: note_wharf_fight_victory(c, SERA_TEMPLATE, lu),
+        )
+    )
+
+
+_register_wharf_combat_hook()

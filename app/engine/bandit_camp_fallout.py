@@ -22,6 +22,7 @@ MARKET = "The Goblin Market"
 FLAG_WHARF_COMPLETE = "broken_moon_wharf_complete"
 FLAG_FALLOUT_KNOWN = "green_hand_camp_fallout_known"
 FLAG_FALLOUT_COMPLETE = "green_hand_camp_fallout_complete"
+FLAG_FALLOUT_DEAL_FAILED = "green_hand_camp_fallout_deal_failed"
 FLAG_FALLOUT_DEAL = "green_hand_camp_fallout_deal"
 FLAG_FALLOUT_PAID = "green_hand_camp_fallout_paid"
 FLAG_FALLOUT_FOUGHT = "green_hand_camp_fallout_fought"
@@ -208,6 +209,8 @@ def _complete_fallout(character: CharacterState, level_up, *, path: str) -> list
 
 
 def try_deal_camp_fallout(engine: GameEngine, character: CharacterState, action: str):
+    from .story_beat_common import one_shot_skill_check
+
     if character.location != CAMP or character.in_combat:
         return None
     flags = character.quest_flags
@@ -222,63 +225,65 @@ def try_deal_camp_fallout(engine: GameEngine, character: CharacterState, action:
     if re.search(r"\b(pay|bribe|buy|attack|fight|zapla[tť])\b", folded):
         return None
     dc = persuade_fallout_dc(flags)
-    check, success, lucky = engine.skill_check(character, "Persuasion", dc)
-    skill_facts = {
-        "skill": "Persuasion",
-        "dc": dc,
-        "total": check.total,
-        "success": success,
-        "challenge_id": "green_hand_camp_fallout_deal",
-    }
-    if not success:
-        return TurnResult(
-            action,
-            [
-                f"Persuasion check: {check.total} vs DC {dc} — failure.{lucky}",
-                "The captain's second keeps a hand on their purse. Coin or steel may still settle it.",
-            ],
-            True,
-            save_facts={"skill": skill_facts},
-            costs_adventure_mana=False,
-        )
-    flags[FLAG_FALLOUT_DEAL] = True
-    character.gold = int(getattr(character, "gold", 0) or 0) + DEAL_GOLD
-    events = [
-        f"Persuasion check: {check.total} vs DC {dc} — success.{lucky}",
+    success_extra = [
         "You cut a quiet share: the camp stops chasing Green Hand brass and slides you a runner purse.",
         f"You gain {DEAL_GOLD} gp from the deal.",
     ]
     if flags.get(FLAG_MC_HELPED_BANDIT):
-        events.append("Camp mercy from the wounded runner still opens doors at these tents.")
-    events.extend(_complete_fallout(character, engine._level_up, path="deal"))
-    return TurnResult(
-        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+        success_extra.append("Camp mercy from the wounded runner still opens doors at these tents.")
+    result = one_shot_skill_check(
+        engine,
+        character,
+        action,
+        skill="Persuasion",
+        dc=dc,
+        challenge_id="green_hand_camp_fallout_deal",
+        fail_flag=FLAG_FALLOUT_DEAL_FAILED,
+        already_failed_lines=[
+            "The second already refused your deal once — coin or steel remain.",
+        ],
+        failure_lines=[
+            "The captain's second keeps a hand on their purse. Coin or steel may still settle it.",
+        ],
+        success_lines=success_extra,
     )
+    skill = (result.save_facts or {}).get("skill") or {}
+    if skill.get("success"):
+        flags[FLAG_FALLOUT_DEAL] = True
+        character.gold = int(getattr(character, "gold", 0) or 0) + DEAL_GOLD
+        events = list(result.events)
+        events.extend(_complete_fallout(character, engine._level_up, path="deal"))
+        return TurnResult(
+            action, events, True, save_facts=result.save_facts, costs_adventure_mana=False
+        )
+    return result
 
 
 def try_pay_camp_fallout(character: CharacterState, action: str, level_up) -> TurnResult | None:
+    from .story_beat_common import quote_or_pay_gold
+
     if character.location != CAMP or character.in_combat:
         return None
     flags = character.quest_flags
     if not flags.get(FLAG_FALLOUT_KNOWN) or fallout_resolved(flags):
         return None
-    folded = _folded(action)
-    if not re.search(r"\b(pay|bribe|buy\s+off|camp\s+heat|zapla[tť])\b", folded):
-        return None
     cost = fallout_payoff_gp(flags)
-    gold = int(getattr(character, "gold", 0) or 0)
-    if gold < cost:
-        return TurnResult(
-            action,
-            [f"You need {cost} gp to settle camp heat — you have {gold} gp."],
-            False,
-            costs_adventure_mana=False,
-        )
-    character.gold = gold - cost
+    result = quote_or_pay_gold(
+        character,
+        action,
+        cost=cost,
+        quote_line=f"Camp heat runs {cost} gp. Say you pay if you agree.",
+        paid_events=[
+            f"You count out {cost} gp. The captain's second pockets the heat and waves the tents quiet.",
+        ],
+        subjects=("camp", "heat", "second", "brass"),
+    )
+    if result is None:
+        return None
+    if not result.state_changed:
+        return result
     flags[FLAG_FALLOUT_PAID] = True
-    events = [
-        f"You count out {cost} gp. The captain's second pockets the heat and waves the tents quiet.",
-    ]
+    events = list(result.events)
     events.extend(_complete_fallout(character, level_up, path="paid"))
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
@@ -310,3 +315,21 @@ def try_bandit_camp_fallout_arc(engine: GameEngine, character: CharacterState, a
     if fight is not None:
         return fight
     return None
+
+
+def _register_camp_combat_hook() -> None:
+    from .story_beat_common import StoryCombatHook, register_story_combat_hook
+
+    register_story_combat_hook(
+        StoryCombatHook(
+            engaged_flag=FLAG_FALLOUT_FIGHT_ENGAGED,
+            location=CAMP,
+            monster_key=SECOND_TEMPLATE,
+            on_flee=note_fallout_fight_fled,
+            on_player_defeat=note_fallout_fight_defeated,
+            on_victory=lambda c, lu: note_fallout_fight_victory(c, SECOND_TEMPLATE, lu),
+        )
+    )
+
+
+_register_camp_combat_hook()
