@@ -151,4 +151,9 @@ export const E2E_TELEGRAM_ID = {
   echoWardSilence: 781_140_002,
   /** Echo Ward fight UI: crypt attack → combat deck → muted brass dust pack visibility. */
   echoWardFight: 781_140_003,
+  /**
+   * Cleric Echo Ward bind UI: Heloise → Guidance + pinned crypt disarm → charm pack.
+   * Name must stay Heloise.
+   */
+  clericEchoWardBind: 781_140_004,
 } as const;

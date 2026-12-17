@@ -14,6 +14,7 @@ import {
 /** Engine `service_checks` suffix on the next Stealth skill_check after pack dust. */
 export const MUTED_BRASS_STEALTH_ADVANTAGE_PATTERN = /Muted brass dust\s*[—–-]\s*advantage/i;
 import { playStreamResponse, waitForAdventureComposerReady, waitForCharacterInventoryIdle } from './telegram.ts';
+import { E2E_API_BASE } from './test-config.ts';
 
 export function countInventoryItem(inventory: string[] | undefined, label: string): number {
   const needle = label.toLowerCase();
@@ -63,6 +64,19 @@ export async function travelEchoWardGraphToCrypt(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Forgotten Crypt|Zapomenut/i);
   await waitForAdventureComposerReady(page);
+}
+
+/** Harness-only: next engine skill_check succeeds (avoids Dex disarm flake on cleric path). */
+export async function pinNextE2eSkillSuccess(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const res = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/pin-next-skill-success`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(res.ok(), await res.text()).toBeTruthy();
 }
 
 export async function studyEchoWardWithDetectMagic(page: Page) {
@@ -117,6 +131,7 @@ export async function disarmEchoGlyphTrap(
       : 'disarm the echo glyph trap carefully';
     if (!mageHandDisarm && !s.quest_flags?.echo_ward_trap_disarmed) {
       await castGuidanceForEchoRite(page);
+      await pinNextE2eSkillSuccess(request, token, characterId);
     }
     const mageHandById = page.locator('button.suggested-chip[data-interaction-id="crypt.mage_hand_echo_glyph"]');
     const mageHand = page.locator('button.suggested-chip').filter({

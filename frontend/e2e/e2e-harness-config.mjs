@@ -113,6 +113,8 @@ export const DEDICATED_SPECS = {
   echoWardSilence: 'e2e/echo-ward-silence-ui.spec.ts',
   /** Echo Ward fight path: crypt → attack shadow → muted brass dust in pack. */
   echoWardFight: 'e2e/echo-ward-fight-ui.spec.ts',
+  /** Cleric Echo bind: Guidance + harness skill pin on crypt disarm (no shadow combat). */
+  clericEchoWardBind: 'e2e/cleric-echo-ward-bind-ui.spec.ts',
   /** Human cleric creation: Inflict Wounds instead of Healing Word, then a cellar cast. */
   clericInflictWounds: 'e2e/cleric-inflict-wounds.spec.ts',
   /** Elf wizard creation: Sleep instead of Burning Hands, then a cellar cast. */
@@ -243,6 +245,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.echoWardCampaign]: 360_000,
   [DEDICATED_SPECS.echoWardSilence]: 480_000,
   [DEDICATED_SPECS.echoWardFight]: 480_000,
+  [DEDICATED_SPECS.clericEchoWardBind]: 360_000,
   [DEDICATED_SPECS.clericInflictWounds]: 240_000,
   [DEDICATED_SPECS.wizardSleep]: 240_000,
   [DEDICATED_SPECS.clericBless]: 240_000,
@@ -337,6 +340,7 @@ export const JOURNEY_FIGHTER_PHASES = [
 ];
 export const JOURNEY_CLERIC_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericChannelFinish, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.clericEchoWardBind, '--retries=0'),
 ];
 export const JOURNEY_WIZARD_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.wizardCantripFinish, '--retries=0'),
