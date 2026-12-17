@@ -206,18 +206,31 @@ def require_admin(token: str) -> None:
         raise HTTPException(403, "Admin token required")
 
 MAX_API_KEYS_PER_USER = 5
+E2E_TEST_BOT_TOKEN = "123456:e2e-test-token"
+E2E_MAX_API_KEYS_PER_USER = 64
 
 # Telegram-only accounts have no password to check, so they must never satisfy a
 # password login. bcrypt can never produce this value, so verification always fails.
 UNUSABLE_PASSWORD = "!telegram-no-password!"
 
+def api_key_retention_limit() -> int:
+    """Mini App re-auth on each Playwright reload mints keys; E2E journeys need headroom."""
+    settings = get_settings()
+    if settings.app_environment.strip().casefold() == "production":
+        return MAX_API_KEYS_PER_USER
+    if settings.e2e_hooks_enabled and settings.bot_token == E2E_TEST_BOT_TOKEN:
+        return E2E_MAX_API_KEYS_PER_USER
+    return MAX_API_KEYS_PER_USER
+
+
 async def prune_api_keys(session, user_id: int) -> None:
     """Keep only the newest keys so repeated logins cannot grow the table forever."""
     await session.flush()
+    limit = api_key_retention_limit()
     keys = (await session.scalars(
         select(ApiKey).where(ApiKey.user_id == user_id).order_by(ApiKey.created_at.desc())
     )).all()
-    for stale in keys[MAX_API_KEYS_PER_USER:]:
+    for stale in keys[limit:]:
         await session.delete(stale)
 
 
@@ -1895,9 +1908,6 @@ async def commit_action_turn(
         )
 
     raise HTTPException(409, "Character state changed during the turn; retry")
-
-E2E_TEST_BOT_TOKEN = "123456:e2e-test-token"
-
 
 def e2e_hooks_enabled() -> bool:
     """Explicit opt-in + dedicated test bot token; never on in production."""
