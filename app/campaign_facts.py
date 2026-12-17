@@ -242,6 +242,61 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_toll_persuaded",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_persuaded",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="persuaded_rell_false_toll",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing", "The Goblin Market", "The Soft Ledger Cut"),
+        ),
+    ),
+    (
+        "green_hand_toll_paid",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_paid",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="paid_rell_false_toll",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing", "The Goblin Market", "The Soft Ledger Cut"),
+        ),
+    ),
+    (
+        "green_hand_toll_fought",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_fought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="defeated_rell_hired_blade",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing", "The Goblin Market", "The Soft Ledger Cut"),
+        ),
+    ),
+    (
+        "green_hand_courier_met",
+        CampaignFact(
+            fact_id="story:hero:green_hand_courier_met",
+            kind="story_obligation",
+            subject_id="hero",
+            predicate="met_green_hand_courier",
+            object_value="soft_ledger_cut",
+            scene_locations=("The Goblin Market", "The Soft Ledger Cut"),
+        ),
+    ),
+    (
+        "soft_ledger_cut_read",
+        CampaignFact(
+            fact_id="story:hero:soft_ledger_read",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="read_soft_ledger_cut",
+            object_value="soft_ledger_cut",
+            scene_locations=("The Soft Ledger Cut", "The Goblin Market"),
+        ),
+    ),
+    (
         "green_hand_lore",
         CampaignFact(
             fact_id="evidence:hero:green_hand_fence_brand",

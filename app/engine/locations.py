@@ -52,6 +52,7 @@ LOCATIONS = {
                 "The Shrine of the Forgotten",
                 "The Bandit Camp",
                 "The Moonbroken Landing",
+                "The Soft Ledger Cut",
             ),
             encounter_pool=("kobold", "goblin", "bandit", "hobgoblin", "dire_wolf"),
             track_discovery="A trail of copper scales vanishes behind the market's shuttered stalls.",
@@ -65,6 +66,14 @@ LOCATIONS = {
             track_discovery="Wet boot prints and green-hand chalk lead along the crooked pier.",
             clue_discovery="A rope of cracked shrine bells bars the pier — a false toll for the Green Hand.",
             arrival_beat="Broken moon tokens glitter in the silt; a fence named Rell watches the toll rope.",
+        ),
+        Location(
+            name="The Soft Ledger Cut",
+            connections=("The Goblin Market",),
+            encounter_pool=("bandit", "goblin", "hobgoblin"),
+            track_discovery="Chalk arrows mark a dry culvert under the market stalls.",
+            clue_discovery="A soft-bound ledger lists shrine brass moving without bells.",
+            arrival_beat="Damp culvert air; Green Hand chalk frames a narrow cut under the market.",
         ),
         Location(
             name="The Vault of Echoes",
@@ -119,15 +128,18 @@ CHAPTER_ONE_GATED_DESTINATIONS = ("The Vault of Echoes", "The Bell Warden's Pit"
 CAMPAIGN_GATED_DESTINATIONS = (
     *CHAPTER_ONE_GATED_DESTINATIONS,
     "The Moonbroken Landing",
+    "The Soft Ledger Cut",
 )
 
 
 def travel_allowed(destination: str, quest_flags: dict) -> bool:
-    """Campaign gates for Chapter One vault routes and post-chapter landing."""
+    """Campaign gates for Chapter One vault routes and post-chapter Green Hand roads."""
     if destination in CHAPTER_ONE_GATED_DESTINATIONS:
         return bool(quest_flags.get("vault_unlocked"))
     if destination == "The Moonbroken Landing":
         return bool(quest_flags.get("caldus_warden_victory_reported"))
+    if destination == "The Soft Ledger Cut":
+        return bool(quest_flags.get("green_hand_courier_met"))
     return True
 
 
@@ -139,6 +151,13 @@ def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
         return (
             "Locked — report the Bell Warden's fall to Caldus at the shrine, "
             "then the Moonbroken Landing opens beyond the Goblin Market."
+        )
+    if destination == "The Soft Ledger Cut":
+        if travel_allowed(destination, quest_flags):
+            return None
+        return (
+            "Locked — silence the Moonbroken Landing toll, then seek the Green Hand courier "
+            "at the Goblin Market for the Soft Ledger Cut."
         )
     if destination not in CHAPTER_ONE_GATED_DESTINATIONS:
         return "This path is not open yet."

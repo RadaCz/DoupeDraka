@@ -109,6 +109,17 @@
       "in_cs": "v Přístavišti zlomeného měsíce",
       "to_cs": "do Přístaviště zlomeného měsíce",
       "gen_cs": "Přístaviště zlomeného měsíce"
+    },
+    "The Soft Ledger Cut": {
+      "nom": "Výřez měkké účetní knihy",
+      "gen": "výřezu měkké účetní knihy",
+      "dat": "výřezu měkké účetní knihy",
+      "acc": "výřez měkké účetní knihy",
+      "loc": "výřezu měkké účetní knihy",
+      "ins": "výřezem měkké účetní knihy",
+      "in_cs": "ve Výřezu měkké účetní knihy",
+      "to_cs": "do Výřezu měkké účetní knihy",
+      "gen_cs": "Výřezu měkké účetní knihy"
     }
   },
   "quest_hints_cs": {
@@ -131,6 +142,7 @@
     "Mara, a lantern-bearing scavenger, warns that something follows the waterway.": "Mara s lucernou varuje, že po kanálu něco kráčí.",
     "A quiet caretaker named Caldus asks you to return a stolen shrine bell.": "Tichý správce Caldus tě prosí o návrat ukradeného chrámového zvonu.",
     "Broken moon tokens glitter in the silt; a fence named Rell watches the toll rope.": "V bahně se lesknou žetony zlomeného měsíce; překupník Rell hlídá mýtní lano.",
+    "Damp culvert air; Green Hand chalk frames a narrow cut under the market.": "Vlhky vzduch kanálu; křída Zelené ruky lemuje úzký výřez pod trhem.",
     "Goblin trader Nib watches from a stall of mismatched charms and stolen bells.": "Gobliní obchodník Nib pozoruje zpoza pultu s levnými amulety a ukradenými zvony.",
     "Damp stone amplifies every footstep; broken bells hang from rusted chains.": "Vlhký kámen zesiluje každý krok; z rezavých řetězů visí rozbité zvony.",
     "A hulking Bell Warden stirs, shackled bells rattling on its rusted armor.": "Mohutný Strážce zvonu se probouzí, řetězy a zvony cinkají na zrezivělé zbroji.",

@@ -109,8 +109,9 @@ def test_travel_to_new_locations():
 
 
 def test_location_graph_includes_expansion():
-    assert len(LOCATIONS) == 10
+    assert len(LOCATIONS) == 11
     assert "The Moonbroken Landing" in LOCATIONS
+    assert "The Soft Ledger Cut" in LOCATIONS
     for name in (
         "The Forgotten Crypt",
         "The Bandit Camp",

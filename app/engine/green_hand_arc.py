@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from .encounters import build_monster, monster_template_key
 from .models import CharacterState, TurnResult
+from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
 
 if TYPE_CHECKING:
     from .service import GameEngine
@@ -18,19 +19,30 @@ if TYPE_CHECKING:
 LANDING = "The Moonbroken Landing"
 MARKET = "The Goblin Market"
 SHRINE = "The Shrine of the Forgotten"
+SOFT_LEDGER = "The Soft Ledger Cut"
 
 FLAG_QUEST_ACCEPTED = "green_hand_quest_accepted"
 FLAG_QUEST_COMPLETE = "green_hand_quest_complete"
 FLAG_LANDING_SURVEYED = "moonbroken_landing_surveyed"
 FLAG_TOLL_PERSUADED = "green_hand_toll_persuaded"
 FLAG_TOLL_PAID = "green_hand_toll_paid"
+# Victory over Rell's hired blade only — never set on fight start.
 FLAG_TOLL_FOUGHT = "green_hand_toll_fought"
+# Active encounter marker for the hired blade (cleared on flee/defeat without win).
+FLAG_TOLL_FIGHT_ENGAGED = "green_hand_toll_fight_engaged"
+FLAG_TOLL_FLED = "green_hand_toll_fled"
+FLAG_TOLL_PERSUADE_FAILED = "green_hand_toll_persuade_failed"
 FLAG_TOLL_BRIBE_OFFERED = "green_hand_toll_bribe_seen"
+# Aftermath contact at the market (path-dependent).
+FLAG_COURIER_MET = "green_hand_courier_met"
+FLAG_SOFT_LEDGER_READ = "soft_ledger_cut_read"
+FLAG_SOFT_LEDGER_HEAT = "soft_ledger_cut_heat"
 
 TOLL_GOLD_GP = 8
 PERSUASION_DC_BASE = 14
-PERSUASION_DC_MERCY = 11  # helped wounded bandit
+PERSUASION_DC_MERCY = 11  # helped bandit at camp (FLAG_MC_HELPED_BANDIT)
 PERSUASION_DC_HARD = 16  # abandoned vault prisoner
+TOLL_BLADE_TEMPLATE = "bandit"
 
 
 def green_hand_quest_active(flags: dict) -> bool:
@@ -38,6 +50,7 @@ def green_hand_quest_active(flags: dict) -> bool:
 
 
 def green_hand_toll_cleared(flags: dict) -> bool:
+    """True only when a resolution path finished — not merely that a fight started."""
     return bool(
         flags.get(FLAG_TOLL_PERSUADED)
         or flags.get(FLAG_TOLL_PAID)
@@ -46,7 +59,7 @@ def green_hand_toll_cleared(flags: dict) -> bool:
 
 
 def persuasion_dc(flags: dict) -> int:
-    if flags.get("mc_helped_wounded_bandit"):
+    if flags.get(FLAG_MC_HELPED_BANDIT):
         return PERSUASION_DC_MERCY
     if flags.get("mc_abandoned_prisoner"):
         return PERSUASION_DC_HARD
@@ -60,6 +73,35 @@ def landing_travel_unlocked(flags: dict) -> bool:
 
 def _folded(action: str) -> str:
     return re.sub(r"\s+", " ", (action or "").casefold()).strip()
+
+
+def _is_price_inquiry(folded: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(how\s+much|what\s+(?:does|is)\s+(?:the\s+)?(?:toll|price|cost)|"
+            r"price\s+(?:of|for)|cost\s+of|kolik|cena|ask\s+(?:about\s+)?(?:the\s+)?(?:toll\s+)?price)\b",
+            folded,
+        )
+        or (
+            re.search(r"\b(toll|mýt|myto)\b", folded)
+            and re.search(r"\b(price|cost|gold|gp|zl)\b", folded)
+            and not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded)
+        )
+    )
+
+
+def _is_pay_toll_consent(folded: str) -> bool:
+    """True only for explicit payment consent — not bare 'gold' or price questions."""
+    if _is_price_inquiry(folded):
+        return False
+    if re.search(r"\b(do\s+not|don't|dont|refuse|won't|wont|nechci|nezapla)\b", folded):
+        return False
+    # Explicit consent: pay/bribe tied to the toll — not bare "gold".
+    if re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded) and re.search(
+        r"\b(toll|rell|collector|green\s*hand|8\s*gp|mýt|myto)\b", folded
+    ):
+        return True
+    return False
 
 
 def try_accept_green_hand_quest(
@@ -83,7 +125,6 @@ def try_accept_green_hand_quest(
             and re.search(r"\b(ask|talk|speak|what\s+next|another|quest)\b", folded)
         ):
             return None
-        # "talk to Caldus about what stirs" / "ask Caldus about the green hand"
         if not re.search(
             r"\b(stir|green|hand|moon|toll|next|continue|landing)\b", folded
         ):
@@ -97,7 +138,7 @@ def try_accept_green_hand_quest(
         "before pilgrims mistake those bells for the shrine's again.",
         "Quest accepted: silence the false tolls at the Moonbroken Landing.",
     ]
-    if flags.get("green_hand_lore") or flags.get("mc_helped_wounded_bandit"):
+    if flags.get("green_hand_lore") or flags.get(FLAG_MC_HELPED_BANDIT):
         events.append(
             "He adds that your earlier path through the underworld already brushes the Green Hand's brand — "
             "use what you learned."
@@ -133,6 +174,10 @@ def try_survey_moonbroken_landing(
         "a false toll, ringing for the Green Hand, not the shrine.",
         "A fence named Rell watches from a shuttered booth, weighing whether you are buyer or blade.",
     ]
+    if flags.get(FLAG_TOLL_FLED):
+        events.append(
+            "The toll rope is still strung — Rell remembers you fled his hired blade."
+        )
     if flags.get("mc_took_altar_gold") and not flags.get("mc_altar_coins_washed"):
         events.append(
             "Rell's eyes flick to your purse — pilgrim-marked heat still clings to altar gold."
@@ -149,15 +194,30 @@ def try_persuade_green_hand_toll(
         return None
     if green_hand_toll_cleared(character.quest_flags):
         return None
+    if character.quest_flags.get(FLAG_TOLL_FIGHT_ENGAGED):
+        return None
     folded = _folded(action)
     if not re.search(
         r"\b(persuade|convince|talk\s+(?:to\s+)?rell|negotiate|reason|"
-        r"přesvědč|presvedc|mluv)\b",
+        r"přesvědč|presvedc)\b",
         folded,
     ):
-        return None
+        # Bare "mluv" / talk without persuade intent — leave for other talk handlers.
+        if not re.search(r"\btalk\s+to\s+rell\b", folded):
+            return None
 
     flags = character.quest_flags
+    if flags.get(FLAG_TOLL_PERSUADE_FAILED):
+        return TurnResult(
+            action,
+            [
+                "Rell already refused your words. Persuasion will not work again — "
+                "pay the toll gold, or cut the rope with steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     dc = persuasion_dc(flags)
     check, success, lucky = engine.skill_check(character, "Persuasion", dc)
     skill_facts = {
@@ -173,9 +233,11 @@ def try_persuade_green_hand_toll(
         events = [
             f"Persuasion check: {check.total} vs DC {dc} — success.{lucky}",
             "Rell cuts the toll rope. The cracked bells fall silent.",
+            "He presses a smudged courier mark into your palm — a Green Hand contact at the Goblin Market "
+            "will answer that brand once.",
             "The Green Hand will hear that this road answers to the shrine's quiet now — quest complete.",
         ]
-        if flags.get("mc_helped_wounded_bandit"):
+        if flags.get(FLAG_MC_HELPED_BANDIT):
             events.insert(
                 1,
                 "Your mercy at the bandit camp opens Rell's ear — the collector stands down without a fight.",
@@ -183,26 +245,48 @@ def try_persuade_green_hand_toll(
         return TurnResult(
             action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
         )
+    flags[FLAG_TOLL_PERSUADE_FAILED] = True
+    flags[FLAG_TOLL_BRIBE_OFFERED] = True
     events = [
         f"Persuasion check: {check.total} vs DC {dc} — failure.{lucky}",
-        "Rell sneers: pay the toll in gold, or cut the rope with steel.",
+        "Rell sneers: pay the toll in gold, or cut the rope with steel. Words will not work twice.",
     ]
-    flags[FLAG_TOLL_BRIBE_OFFERED] = True
     return TurnResult(
         action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
     )
 
 
-def try_pay_green_hand_toll(character: CharacterState, action: str) -> TurnResult | None:
+def try_inquire_or_pay_green_hand_toll(
+    character: CharacterState, action: str
+) -> TurnResult | None:
     if character.location != LANDING or character.in_combat:
         return None
     if not green_hand_quest_active(character.quest_flags):
         return None
     if green_hand_toll_cleared(character.quest_flags):
         return None
-    folded = _folded(action)
-    if not re.search(r"\b(pay|bribe|buy\s+(?:off|the\s+toll)|zapla[tť]|gold)\b", folded):
+    if character.quest_flags.get(FLAG_TOLL_FIGHT_ENGAGED):
         return None
+    folded = _folded(action)
+
+    if _is_price_inquiry(folded) or (
+        re.search(r"\b(toll|mýt|myto)\b", folded)
+        and re.search(r"\b(gold|gp|zl)\b", folded)
+        and not _is_pay_toll_consent(folded)
+    ):
+        return TurnResult(
+            action,
+            [
+                f"Rell names the price without warmth: {TOLL_GOLD_GP} gp buys silence. "
+                "Say you pay the toll if you agree — or walk away."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    if not _is_pay_toll_consent(folded):
+        return None
+
     flags = character.quest_flags
     gold = int(getattr(character, "gold", 0) or 0)
     if gold < TOLL_GOLD_GP:
@@ -219,7 +303,8 @@ def try_pay_green_hand_toll(character: CharacterState, action: str) -> TurnResul
         action,
         [
             f"You count out {TOLL_GOLD_GP} gp. Rell pockets the coin and drops the bell rope.",
-            "The false toll ends in quiet — bought, not broken. Quest complete.",
+            "The false toll ends in quiet — bought, not broken. The Green Hand now marks you as a paying customer.",
+            "Quest complete.",
         ],
         True,
         costs_adventure_mana=False,
@@ -244,11 +329,9 @@ def try_fight_green_hand_toll(
         return None
 
     flags = character.quest_flags
-    flags[FLAG_TOLL_FOUGHT] = True
-    # Completion lands when the fight ends — mark intent; service_progression may also set.
-    # For deterministic playtests without full combat, set complete on spawn of fight win path
-    # via on_combat_end hook if present; otherwise complete when player wins.
-    monster = build_monster(character.difficulty, "bandit")
+    # Engaged only — victory flag stays unset until the hired blade falls.
+    flags[FLAG_TOLL_FIGHT_ENGAGED] = True
+    monster = build_monster(character.difficulty, TOLL_BLADE_TEMPLATE)
     character.in_combat = True
     character.combat_turn = "player"
     character.combat_round = 0
@@ -270,20 +353,169 @@ def try_fight_green_hand_toll(
     )
 
 
-def note_green_hand_toll_fight_victory(character: CharacterState) -> list[str]:
-    """Call when a Moonbroken Landing combat ends with the hero victorious."""
+def note_green_hand_toll_fight_fled(character: CharacterState) -> list[str]:
+    """Flee from Rell's blade — quest stays open; other resolutions remain available."""
+    flags = character.quest_flags
+    if not flags.get(FLAG_TOLL_FIGHT_ENGAGED):
+        return []
+    flags.pop(FLAG_TOLL_FIGHT_ENGAGED, None)
+    flags[FLAG_TOLL_FLED] = True
+    return [
+        "You leave Rell's hired blade behind. The false toll rope still bars the pier — "
+        "persuade (if you have not already failed), pay the toll, or return to cut the rope."
+    ]
+
+
+def note_green_hand_toll_fight_defeated(character: CharacterState) -> list[str]:
+    """Hero defeated while fighting the blade — clear engaged; quest remains open."""
+    flags = character.quest_flags
+    if not flags.get(FLAG_TOLL_FIGHT_ENGAGED):
+        return []
+    flags.pop(FLAG_TOLL_FIGHT_ENGAGED, None)
+    flags[FLAG_TOLL_FLED] = True
+    return [
+        "Rell's blade left you broken. The Moonbroken Landing toll still stands — "
+        "return when you can pay, persuade, or fight again."
+    ]
+
+
+def note_green_hand_toll_fight_victory(
+    character: CharacterState, defeated_key: str | None
+) -> list[str]:
+    """Complete only when the engaged hired blade is the one defeated."""
     flags = character.quest_flags
     if character.location != LANDING:
         return []
-    if not flags.get(FLAG_TOLL_FOUGHT) or flags.get(FLAG_QUEST_COMPLETE):
+    if not flags.get(FLAG_TOLL_FIGHT_ENGAGED):
         return []
-    if not green_hand_quest_active(flags) and not flags.get(FLAG_TOLL_FOUGHT):
+    if flags.get(FLAG_QUEST_COMPLETE):
+        flags.pop(FLAG_TOLL_FIGHT_ENGAGED, None)
         return []
+    if defeated_key != TOLL_BLADE_TEMPLATE:
+        # Wrong encounter while engaged — keep engaged only if somehow still true;
+        # do not complete the toll quest on an unrelated kill.
+        return []
+    flags.pop(FLAG_TOLL_FIGHT_ENGAGED, None)
+    flags[FLAG_TOLL_FOUGHT] = True
     flags[FLAG_QUEST_COMPLETE] = True
     return [
         "The hired blade falls. You sever the false toll rope — the cracked bells go quiet.",
-        "Quest complete: the Moonbroken Landing no longer rings for the Green Hand.",
+        "The Green Hand will brand you a threat on this road — quest complete.",
     ]
+
+
+def try_green_hand_courier_aftermath(
+    character: CharacterState, action: str
+) -> TurnResult | None:
+    """Path-dependent market beat after the toll is resolved — reuses Nib/market location."""
+    flags = character.quest_flags
+    if character.location != MARKET or character.in_combat:
+        return None
+    if not flags.get(FLAG_QUEST_COMPLETE) or flags.get(FLAG_COURIER_MET):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(courier|contact|rell|smuggler|green\s*hand|mark|brand|"
+        r"pašer|kurýr|kuryr)\b",
+        folded,
+    ):
+        return None
+
+    flags[FLAG_COURIER_MET] = True
+    if flags.get(FLAG_TOLL_PERSUADED):
+        events = [
+            "A thin courier at Nib's alley reads Rell's mark and nods once.",
+            "They name a night drop beyond the market — Soft Ledger Cut — where Green Hand fences "
+            "still move shrine brass without ringing false bells.",
+        ]
+        if flags.get(FLAG_MC_HELPED_BANDIT):
+            events.append(
+                "They add that camp mercy made you known as safe passage — an extra name on the Soft Ledger."
+            )
+        return TurnResult(action, events, True, costs_adventure_mana=False)
+    if flags.get(FLAG_TOLL_PAID):
+        return TurnResult(
+            action,
+            [
+                "A Green Hand runner recognizes a paying customer. They offer a sealed tip for 2 gp later — "
+                "customer, not enemy — and say the Soft Ledger Cut opens for coin, not steel.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_TOLL_FOUGHT):
+        return TurnResult(
+            action,
+            [
+                "Nib hisses that Rell's blade fell by your hand. Green Hand heat is up — "
+                "the Soft Ledger Cut will meet you with drawn knives, not courtesy.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+    return TurnResult(
+        action,
+        ["No Green Hand courier answers — finish the Moonbroken Landing toll first."],
+        False,
+        costs_adventure_mana=False,
+    )
+
+
+def try_soft_ledger_cut(character: CharacterState, action: str) -> TurnResult | None:
+    """Second Green Hand situation — outcome depends on how the Moonbroken toll ended."""
+    if character.location != SOFT_LEDGER or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_COURIER_MET):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(read|inspect|study|open|ledger|soft\s*ledger|"
+        r"threaten|draw|steel|negotiate|přečti|preceti|vyhrož)\b",
+        folded,
+    ):
+        return None
+
+    if flags.get(FLAG_SOFT_LEDGER_READ) or flags.get(FLAG_SOFT_LEDGER_HEAT):
+        return TurnResult(
+            action,
+            ["You already pressed the Soft Ledger Cut — chalk dust and old brass smell remain."],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    hostile = bool(flags.get(FLAG_TOLL_FOUGHT))
+    steel = bool(re.search(r"\b(threaten|draw|steel|vyhrož)\b", folded))
+    if hostile or steel:
+        flags[FLAG_SOFT_LEDGER_HEAT] = True
+        return TurnResult(
+            action,
+            [
+                "Knives flash in the culvert. The Soft Ledger snaps shut — Green Hand heat answers steel.",
+                "You learn only that shrine brass still moves north of the market. The cut will not welcome you again soon.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_SOFT_LEDGER_READ] = True
+    events = [
+        "You open the soft-bound ledger under chalk light. Shrine brass routes crawl north without false bells.",
+    ]
+    if flags.get(FLAG_TOLL_PERSUADED):
+        events.append(
+            "Rell's contact brand opens a named fence line — a clean tip you would not have as a stranger."
+        )
+    elif flags.get(FLAG_TOLL_PAID):
+        events.append(
+            "As a paying customer you see the customer rates — coin still buys a quieter page than steel."
+        )
+    if flags.get(FLAG_MC_HELPED_BANDIT):
+        events.append(
+            "A side note marks camp mercy as safe passage — an old bandit debt opens one extra route name."
+        )
+    events.append("The Soft Ledger Cut yields its page — another Green Hand thread for the campaign.")
+    return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
 def try_green_hand_arc(
@@ -294,6 +526,14 @@ def try_green_hand_arc(
     if accept is not None:
         return accept, monster
 
+    courier = try_green_hand_courier_aftermath(character, action)
+    if courier is not None:
+        return courier, monster
+
+    soft = try_soft_ledger_cut(character, action)
+    if soft is not None:
+        return soft, monster
+
     survey = try_survey_moonbroken_landing(character, action)
     if survey is not None:
         return survey, monster
@@ -302,7 +542,7 @@ def try_green_hand_arc(
     if persuade is not None:
         return persuade, monster
 
-    pay = try_pay_green_hand_toll(character, action)
+    pay = try_inquire_or_pay_green_hand_toll(character, action)
     if pay is not None:
         return pay, monster
 

@@ -66,6 +66,7 @@ CELLAR = "The Whispering Cellar"
 CORRIDOR = "The Sunken Corridor"
 MARKET = "The Goblin Market"
 LANDING = "The Moonbroken Landing"
+SOFT_LEDGER = "The Soft Ledger Cut"
 BANDIT_CAMP = "The Bandit Camp"
 RIVER = "The Underground River"
 PIT = "The Bell Warden's Pit"
@@ -566,32 +567,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
-        if (
-            flags.get("caldus_warden_victory_reported")
-            and not flags.get("green_hand_quest_accepted")
-            and not flags.get("green_hand_quest_complete")
-            and not character.in_combat
-        ):
-            out.append(
-                interaction_to_dict(
-                    interaction_id="shrine.accept_green_hand_toll",
-                    label="Ask Caldus about the Green Hand tolls",
-                    category="talk",
-                    suggested_action_text="ask Caldus about the green hand tolls",
-                    preconditions={
-                        "quest_flags_required": ["caldus_warden_victory_reported"],
-                        "quest_flags_absent": [
-                            "green_hand_quest_accepted",
-                            "green_hand_quest_complete",
-                        ],
-                        "not_in_combat": True,
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "talk"},
-                    outcomes_summary=(
-                        "Caldus names false tolls at the Moonbroken Landing — the next adventure opens."
-                    ),
-                )
-            )
+        from .green_hand_catalog import shrine_green_hand_interactions
+
+        out.extend(shrine_green_hand_interactions(character))
         choice = get_moral_choice_for_location(SHRINE)
         if choice and _moral_choice_surface_eligible(character, choice):
             out.extend(
@@ -1758,106 +1736,20 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
-        if (
-            flags.get("green_hand_quest_accepted")
-            and not flags.get("green_hand_quest_complete")
-            and flags.get("caldus_warden_victory_reported")
-            and not character.in_combat
-        ):
-            out.append(
-                interaction_to_dict(
-                    interaction_id="market.travel_moonbroken_landing",
-                    label="Travel to the Moonbroken Landing",
-                    category="travel",
-                    suggested_action_text="travel to The Moonbroken Landing",
-                    preconditions={
-                        "not_in_combat": True,
-                        "quest_flags_required": [
-                            "caldus_warden_victory_reported",
-                            "green_hand_quest_accepted",
-                        ],
-                        "quest_flags_absent": ["green_hand_quest_complete"],
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "travel"},
-                    outcomes_summary="Follow the Green Hand road past the market to silence false tolls.",
-                )
-            )
+        from .green_hand_catalog import market_green_hand_interactions
+
+        out.extend(market_green_hand_interactions(character))
         out.append(_survey_ix(loc))
 
     elif loc == LANDING:
-        if not flags.get("moonbroken_landing_surveyed") and not character.in_combat:
-            out.append(
-                interaction_to_dict(
-                    interaction_id="landing.survey",
-                    label="Survey the Moonbroken Landing",
-                    category="explore",
-                    suggested_action_text="survey the area",
-                    preconditions={"not_in_combat": True},
-                    resolution={"type": "engine_intent", "intent_kind": "explore"},
-                    outcomes_summary="Find the false toll rope and Rell's booth.",
-                )
-            )
-        if (
-            flags.get("green_hand_quest_accepted")
-            and not flags.get("green_hand_quest_complete")
-            and not character.in_combat
-        ):
-            out.append(
-                interaction_to_dict(
-                    interaction_id="landing.persuade_rell",
-                    label="Persuade Rell to drop the false toll",
-                    category="talk",
-                    suggested_action_text="persuade Rell to drop the toll",
-                    preconditions={
-                        "not_in_combat": True,
-                        "quest_flags_required": ["green_hand_quest_accepted"],
-                        "quest_flags_absent": ["green_hand_quest_complete"],
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "talk"},
-                    outcomes_summary="Persuasion DC depends on Chapter One mercy or abandon residue.",
-                )
-            )
-            out.append(
-                interaction_to_dict(
-                    interaction_id="landing.pay_toll",
-                    label="Pay the Green Hand toll (8 gp)",
-                    category="talk",
-                    suggested_action_text="pay the green hand toll",
-                    preconditions={
-                        "not_in_combat": True,
-                        "quest_flags_required": ["green_hand_quest_accepted"],
-                        "quest_flags_absent": ["green_hand_quest_complete"],
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "talk"},
-                    outcomes_summary="Buy silence with gold — quest completes without a fight.",
-                )
-            )
-            out.append(
-                interaction_to_dict(
-                    interaction_id="landing.cut_toll_rope",
-                    label="Cut the false toll rope",
-                    category="combat",
-                    suggested_action_text="cut the toll rope",
-                    preconditions={
-                        "not_in_combat": True,
-                        "quest_flags_required": ["green_hand_quest_accepted"],
-                        "quest_flags_absent": ["green_hand_quest_complete"],
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "attack"},
-                    outcomes_summary="Start a fight with Rell's hired blade; victory ends the toll.",
-                )
-            )
-        out.append(
-            interaction_to_dict(
-                interaction_id="landing.travel_market",
-                label="Return to the Goblin Market",
-                category="travel",
-                suggested_action_text="travel to The Goblin Market",
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "travel"},
-            )
-        )
-        out.append(_survey_ix(loc, exhausted=bool(flags.get("moonbroken_landing_surveyed"))))
+        from .green_hand_catalog import landing_interactions
+
+        out.extend(landing_interactions(character, survey_ix=_survey_ix))
+
+    elif loc == SOFT_LEDGER:
+        from .green_hand_catalog import soft_ledger_interactions
+
+        out.extend(soft_ledger_interactions(character, survey_ix=_survey_ix))
 
     elif loc == "The Bandit Camp":
         if not flags.get("bandit_bounty_read"):
