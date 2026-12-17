@@ -117,6 +117,18 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "slow: long parametrized simulations")
     config.addinivalue_line("markers", "regress: gameplay contract regressions")
 
+    # Prefer unique session basetemp under repo-local .pytest-tmp (pytest.ini).
+    # If Windows locks that tree (PermissionError on create/rmtree), fall back to
+    # the same system-temp isolation already used for throwaway SQLite DBs —
+    # no new infrastructure.
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".pytest-tmp"))
+    session_temp = os.path.join(root, f"r{os.getpid()}-{uuid.uuid4().hex[:8]}")
+    try:
+        os.makedirs(session_temp, exist_ok=True)
+    except OSError:
+        session_temp = tempfile.mkdtemp(prefix="doupe-pytest-")
+    config.option.basetemp = session_temp
+
     junit = os.environ.get("DOUPE_JUNIT", "").strip()
     if junit and not getattr(config.option, "junitxml", None):
         config.option.junitxml = junit
