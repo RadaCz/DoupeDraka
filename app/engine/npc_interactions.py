@@ -823,7 +823,23 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             "Nib glances toward the shrine road. The Vault's silence reached even this stall — "
             "Caldus still waits to hear how the Bell Warden fell."
         )
-    if flags.get("echo_ward_bound"):
+    if flags.get("echo_charm_shrine_blessing"):
+        if flags.get("mara_pilgrim_pier_tip"):
+            lines.append(
+                "He heard Caldus sealed your warning charm, the Soft Ledger opened its pilgrim door, "
+                "and Mara named the quieter ferry chalk — his prices stay honest; the mercy rides paths, not discounts."
+            )
+        elif flags.get("soft_ledger_pilgrim_door") or flags.get("echo_pilgrim_hush_used"):
+            lines.append(
+                "He eyes the Soft Ledger hush-mark on your palm — pilgrims whisper your warning charm still rides "
+                "the market air. Ask Mara downstream if you want the ferry chalk spelled out."
+            )
+        else:
+            lines.append(
+                "He heard Caldus sealed your warning charm into a pilgrim blessing — carry the hush-sign to "
+                "the Soft Ledger when brass rumors run hot; he does not cut potions for shrine mercy."
+            )
+    elif flags.get("echo_ward_bound"):
         lines.append(
             "He heard you bound a brass haunt — pilgrims talk of a warning charm, not cheaper potions. "
             "Take shrine business to Caldus if that charm still hums."
