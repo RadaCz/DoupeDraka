@@ -13,6 +13,7 @@ import {
   resolveAbilityChoiceIfPresent,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  assertEchoWarningCharmInInventoryUi,
   bindEchoWardPreserveWarning,
   clickSuggestedChip,
   countInventoryItem,
@@ -342,4 +343,18 @@ test('Ch1 natural closure: UI GH spine → Echo accept → crypt bind (no post-c
   expect(done.quest_flags?.echo_ward_trap_triggered).toBeFalsy();
   expect(countInventoryItem(done.inventory, 'Echo warning charm')).toBeGreaterThanOrEqual(1);
   expect(done.location ?? '').toMatch(/Forgotten Crypt|Zapomenut/i);
+
+  const reloadedInit = signedTelegramInitData(telegramId);
+  const tokenRef = { current: token };
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Forgotten Crypt|Zapomenut/i,
+    initData: reloadedInit,
+    tokenRef,
+  });
+  token = tokenRef.current;
+  const reloaded = await fetchCharacterState(request, token, characterId);
+  expect(reloaded.quest_flags?.echo_ward_complete).toBeTruthy();
+  expect(countInventoryItem(reloaded.inventory, 'Echo warning charm')).toBeGreaterThanOrEqual(1);
+
+  await assertEchoWarningCharmInInventoryUi(page);
 });
