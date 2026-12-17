@@ -156,4 +156,8 @@ export const E2E_TELEGRAM_ID = {
    * Name must stay Heloise.
    */
   clericEchoWardBind: 781_140_004,
+  /** Rogue Echo Ward bind: thieves' tools crypt disarm + charm pack. */
+  rogueEchoWardBind: 781_140_005,
+  /** Fighter Echo Ward bind: Dex disarm pin + charm pack. */
+  fighterEchoWardBind: 781_140_006,
 } as const;

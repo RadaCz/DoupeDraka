@@ -126,16 +126,26 @@ export async function disarmEchoGlyphTrap(
     }
     const klass = String(s.character_class ?? '').toLowerCase();
     const mageHandDisarm = klass === 'wizard' || klass === 'sorcerer' || klass === 'warlock';
+    const rogueToolsDisarm = klass === 'rogue';
+    const clericRite = klass === 'cleric';
     const composerPhrase = mageHandDisarm
       ? 'lift the glyph trap with Mage Hand'
-      : 'disarm the echo glyph trap carefully';
+      : rogueToolsDisarm
+        ? 'pick the glyph trap with thieves\' tools'
+        : 'disarm the echo glyph trap carefully';
     if (!mageHandDisarm && !s.quest_flags?.echo_ward_trap_disarmed) {
-      await castGuidanceForEchoRite(page);
+      if (clericRite) {
+        await castGuidanceForEchoRite(page);
+      }
       await pinNextE2eSkillSuccess(request, token, characterId);
     }
     const mageHandById = page.locator('button.suggested-chip[data-interaction-id="crypt.mage_hand_echo_glyph"]');
+    const toolsById = page.locator('button.suggested-chip[data-interaction-id="crypt.pick_echo_glyph_tools"]');
     const mageHand = page.locator('button.suggested-chip').filter({
       hasText: /Mage Hand|Lift the glyph|kouzeln.*ruka/i,
+    });
+    const thievesTools = page.locator('button.suggested-chip').filter({
+      hasText: /thieves' tools|Pick the glyph|zlodějsk/i,
     });
     const disarm = page.locator('button.suggested-chip').filter({
       hasText: /Disarm the Echo|Disarm.*glyph|zneškodnit past/i,
@@ -148,6 +158,17 @@ export async function disarmEchoGlyphTrap(
       await waitForAdventureComposerReady(page);
     } else if (mageHandDisarm && (await mageHand.first().isVisible().catch(() => false))) {
       await clickSuggestedChip(page, /Mage Hand|Lift the glyph|kouzeln.*ruka/i);
+    } else if (
+      rogueToolsDisarm
+      && (await toolsById.first().isVisible().catch(() => false))
+    ) {
+      await waitForAdventureComposerReady(page);
+      const streamTools = playStreamResponse(page);
+      await toolsById.first().click();
+      await streamTools;
+      await waitForAdventureComposerReady(page);
+    } else if (rogueToolsDisarm && (await thievesTools.first().isVisible().catch(() => false))) {
+      await clickSuggestedChip(page, /thieves' tools|Pick the glyph|zlodějsk/i);
     } else if (await disarm.first().isVisible().catch(() => false)) {
       await clickSuggestedChip(page, /Disarm the Echo|Disarm.*glyph|zneškodnit past/i);
     } else {

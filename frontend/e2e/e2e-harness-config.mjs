@@ -115,6 +115,7 @@ export const DEDICATED_SPECS = {
   echoWardFight: 'e2e/echo-ward-fight-ui.spec.ts',
   /** Cleric Echo bind: Guidance + harness skill pin on crypt disarm (no shadow combat). */
   clericEchoWardBind: 'e2e/cleric-echo-ward-bind-ui.spec.ts',
+  rogueFighterEchoWardBind: 'e2e/rogue-fighter-echo-ward-bind-ui.spec.ts',
   /** Human cleric creation: Inflict Wounds instead of Healing Word, then a cellar cast. */
   clericInflictWounds: 'e2e/cleric-inflict-wounds.spec.ts',
   /** Elf wizard creation: Sleep instead of Burning Hands, then a cellar cast. */
@@ -246,6 +247,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.echoWardSilence]: 480_000,
   [DEDICATED_SPECS.echoWardFight]: 480_000,
   [DEDICATED_SPECS.clericEchoWardBind]: 360_000,
+  [DEDICATED_SPECS.rogueFighterEchoWardBind]: 360_000,
   [DEDICATED_SPECS.clericInflictWounds]: 240_000,
   [DEDICATED_SPECS.wizardSleep]: 240_000,
   [DEDICATED_SPECS.clericBless]: 240_000,
@@ -334,9 +336,11 @@ export const JOURNEY_SPINE_PHASES = [
 ];
 export const JOURNEY_ROGUE_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.rogueSparkImbue, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Rogue Echo'),
 ];
 export const JOURNEY_FIGHTER_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.fighterDuelingFinish, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Fighter Echo'),
 ];
 export const JOURNEY_CLERIC_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericChannelFinish, '--retries=0'),
