@@ -31,8 +31,8 @@ import {
   assertWardenDefeatEchoAfterBellChorusBeat,
   clickOverviewResumeOrEnter,
   expectAdventureJournalProse,
+  reloadResumeSyncToken,
   resolveOpenCombatViaUi,
-  resumeAdventureAfterReload,
   submitAdventureAction,
 } from './chapter-one-complete-ui-helpers.ts';
 import {
@@ -41,6 +41,7 @@ import {
   apiTelegramToken,
   mockTelegramWebApp,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -53,18 +54,6 @@ const ADVENTURE_JOURNAL = /Adventure journal|Deník dobrodružství/i;
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(360_000);
-
-/** Mini App reload re-auths and may prune older API keys — remint before request-fixture calls. */
-async function reloadResumeRemint(
-  page: Page,
-  request: Parameters<typeof fetchCharacterState>[0],
-  initData: string,
-): Promise<string> {
-  await page.reload();
-  await resumeAdventureAfterReload(page);
-  await waitForAdventureComposerReady(page);
-  return apiTelegramToken(request, initData);
-}
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'vault-captive-pit');
@@ -91,17 +80,22 @@ async function shot(page: Page, name: string) {
   }
 }
 
-async function openPlayWithCharacter(page: Page, initData: string, characterId: string) {
+async function openPlayWithCharacter(
+  page: Page,
+  initData: string,
+  characterId: string,
+): Promise<string> {
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
   await page.evaluate(id => {
     localStorage.setItem('active_character_id', id);
     localStorage.setItem('app_locale', 'en');
   }, characterId);
-  await page.reload();
+  const token = await reloadAndSyncTelegramToken(page, initData);
   await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   await syncPlayScreen(page);
+  return token;
 }
 
 async function expandSceneContext(page: Page) {
@@ -238,8 +232,7 @@ test('Free captive: Pit shows scribe chalk consequence + reload keeps it', async
   const characterId = await createHero(request, token, 'Captive Free Pit UI');
 
   await prepVaultCaptiveReady(request, token, characterId);
-  await openPlayWithCharacter(page, initData, characterId);
-  token = await apiTelegramToken(request, initData);
+  token = await openPlayWithCharacter(page, initData, characterId);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="vault.free_prisoner"]')).toBeVisible({
@@ -263,7 +256,7 @@ test('Free captive: Pit shows scribe chalk consequence + reload keeps it', async
     const snap = await fetchCharacterState(request, token, characterId);
     return /Sunken Corridor|Potopen|Corridor|Chodb/i.test(snap.location ?? '');
   }, { timeout: 45_000 }).toBe(true);
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await expandSceneContext(page);
   const corridorScene = await page.getByTestId('adventure-scene-context').innerText();
   expect(corridorScene).toMatch(/scribe|chalk|Mara/i);
@@ -298,7 +291,7 @@ test('Free captive: Pit shows scribe chalk consequence + reload keeps it', async
   expect(objects).toContain('pit_scribe_chalk_rim');
   expect(objects).not.toContain('pit_answering_chains');
 
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await syncPlayScreen(page);
   await expandSceneContext(page);
 
@@ -324,8 +317,7 @@ test('Abandon captive: Pit shows answering-chain consequence + reload keeps it',
   const characterId = await createHero(request, token, 'Captive Abandon Pit UI');
 
   await prepVaultCaptiveReady(request, token, characterId);
-  await openPlayWithCharacter(page, initData, characterId);
-  token = await apiTelegramToken(request, initData);
+  token = await openPlayWithCharacter(page, initData, characterId);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="vault.abandon_prisoner"]')).toBeVisible({
@@ -360,7 +352,7 @@ test('Abandon captive: Pit shows answering-chain consequence + reload keeps it',
   expect(objects).toContain('pit_answering_chains');
   expect(objects).not.toContain('pit_scribe_chalk_rim');
 
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await syncPlayScreen(page);
   await expandSceneContext(page);
 
@@ -386,8 +378,7 @@ test('Freed captive: Bell Warden combat keeps Pit scene through engine phases', 
   const characterId = await createHero(request, token, 'Captive Boss Scene UI');
 
   await prepVaultCaptiveReady(request, token, characterId);
-  await openPlayWithCharacter(page, initData, characterId);
-  token = await apiTelegramToken(request, initData);
+  token = await openPlayWithCharacter(page, initData, characterId);
   await clickInteraction(page, 'vault.free_prisoner');
   await expect.poll(async () => {
     const snap = await fetchCharacterState(request, token, characterId);
@@ -396,7 +387,7 @@ test('Freed captive: Bell Warden combat keeps Pit scene through engine phases', 
 
   await travelToPitViaUi(page, request, token, characterId);
   await prepareBellWardenUiFight(request, token, characterId);
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await syncPlayScreen(page);
   await expandSceneContext(page);
   await shot(page, 'pit-pre-engage-boss-scene');
@@ -424,15 +415,19 @@ test('Freed captive: Bell Warden combat keeps Pit scene through engine phases', 
     30_000,
   );
 
-  await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId);
+  token = await assertWardenDefeatEchoAfterBellChorusBeat(
+    page, request, token, characterId, { initData },
+  );
   await shot(page, 'pit-boss-victory');
 
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await syncPlayScreen(page);
   const reloaded = await fetchCharacterState(request, token, characterId);
   expect(reloaded.quest_flags?.chapter_one_complete).toBeTruthy();
   expect(reloaded.quest_flags?.mc_freed_prisoner).toBeTruthy();
   const events = await fetchCharacterEvents(request, token, characterId, 200);
   expect(journalHasResolutionBeat(events, BELL_CHORUS_BEAT_MATCH)).toBe(true);
-  await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId);
+  token = await assertWardenDefeatEchoAfterBellChorusBeat(
+    page, request, token, characterId, { initData },
+  );
 });

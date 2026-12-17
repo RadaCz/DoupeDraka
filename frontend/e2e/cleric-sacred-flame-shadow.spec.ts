@@ -26,6 +26,7 @@ import {
   completeWizardCleric,
   mockTelegramWebApp,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -158,12 +159,12 @@ test('Cleric: Sacred Flame exploits the crypt shadow, reload', async ({ page, re
     });
   }
 
-  await page.reload();
+  const synced = await reloadAndSyncTelegramToken(page, initData);
   await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   const told = await fetchCharacterState(
     request,
-    await apiTelegramToken(request, initData),
+    synced,
     characterId!,
   );
   expect(told.character_class).toBe('cleric');

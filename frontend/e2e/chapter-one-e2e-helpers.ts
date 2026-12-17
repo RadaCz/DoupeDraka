@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import {
   apiTelegramToken,
+  beginCaptureTelegramAuth,
   playStreamResponse,
   waitForAdventureComposerReady,
   waitForGameScreenIdle,
@@ -1807,12 +1808,14 @@ export async function completeBellWardenBossViaUI(
 
   const reengageAfterFixture = async () => {
     await prepareBellWardenUiFight(request, activeToken, characterId);
+    const tokenRef = { current: activeToken };
     await refreshAdventureUiAfterFixtureMutation(page, request, activeToken, characterId, {
       expectLocation: /Bell Warden|Pit|Jáma/i,
       expectChip: BELL_WARDEN_ENGAGE_CHIP,
+      initData,
+      tokenRef,
     });
-    // Fixture refresh reloads the Mini App (new ApiKey); keep harness Bearer among the newest 5.
-    activeToken = await apiTelegramToken(request, initData, { forceRefresh: true });
+    activeToken = tokenRef.current;
     await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
     await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
   };
@@ -2330,7 +2333,9 @@ export async function completeBellWardenBossViaUI(
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, { timeout: 60_000 });
 
   if (!hooks?.skipPostFightReload) {
-    await page.reload();
+    const pendingAuth = beginCaptureTelegramAuth(page, initData);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+    activeToken = await pendingAuth;
     await resolveAbilityChoiceIfPresent(page);
     const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
     if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
@@ -2341,7 +2346,6 @@ export async function completeBellWardenBossViaUI(
     }
     await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
     await waitForGameScreenIdle(page);
-    activeToken = await apiTelegramToken(request, initData);
     const reloaded = await fetchCharacterState(request, activeToken, characterId);
     expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
     expect(reloaded.gold).toBe(final.gold);
@@ -2476,15 +2480,27 @@ export async function refreshAdventureUiAfterFixtureMutation(
   options?: {
     expectLocation?: RegExp;
     expectChip?: RegExp;
+    /** When set, adopt the Mini App Bearer after reload (no second ApiKey mint). */
+    initData?: string;
+    /** Updated with the synced Bearer when `initData` is set. */
+    tokenRef?: { current: string };
   },
 ): Promise<CharacterSnapshot> {
-  const auth = await fetchCharacterState(request, token, characterId);
+  let activeToken = token;
+  const auth = await fetchCharacterState(request, activeToken, characterId);
   expect(
     auth.in_combat,
     `Fixture UI refresh refused while in_combat. ${bossLoopSnapshot(auth, 0, 'fixture_refresh')}`,
   ).toBeFalsy();
 
+  const pendingAuth = options?.initData
+    ? beginCaptureTelegramAuth(page, options.initData)
+    : null;
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  if (pendingAuth) {
+    activeToken = await pendingAuth;
+    if (options?.tokenRef) options.tokenRef.current = activeToken;
+  }
   await resolveAbilityChoiceIfPresent(page);
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
@@ -2514,7 +2530,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
     try {
       await expect(chip.first()).toBeVisible({ timeout: 20_000 });
     } catch (error) {
-      const fresh = await fetchCharacterState(request, token, characterId);
+      const fresh = await fetchCharacterState(request, activeToken, characterId);
       const chipLabels = await page.locator('.suggested-actions-row button').allTextContents().catch(() => []);
       const headingText = (
         (await page.getByRole('heading').first().textContent().catch(() => '')) || ''
@@ -2532,7 +2548,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
     }
   }
 
-  return fetchCharacterState(request, token, characterId);
+  return fetchCharacterState(request, activeToken, characterId);
 }
 
 /**

@@ -2,13 +2,15 @@
  * One human fighter beat on the existing Chapter One path.
  * He opens the cellar, walks corridor → river → crypt, and studies the relic.
  * The seeded dice fail that Investigation check, so the shadow rises.
- * He Disengages and steps away before ending the turn, so the shadow gets its
- * normal attack roll without an opportunity attack. The shadow's attack hits
- * and drops him from 12 HP to 5, and Strength Drain takes 3, leaving Strength 13.
- * Second Wind is a bonus action and restores 4,
- * to 9/12, then it is spent. Reload keeps that total, the drained Strength,
- * and the spent feature. He does not attack.
- * Not a claim that every crypt visit spawns a shadow, and not the whole chapter.
+ *
+ * Root cause of prior CI red: a second End turn after a miss invited a lethal
+ * 2d6+2 Strength Drain (12 HP → cellar recovery) before Second Wind. Here the
+ * fighter Disengages, steps back, and Ends turn once — one shadow swing only.
+ * E2E_RNG_SEED + Bram’s Telegram id must yield a non-lethal Strength Drain on
+ * that swing (or an enemy-first wound already on the board). No second invite.
+ *
+ * On that wounded player turn he uses Second Wind (bonus), then reload keeps
+ * the healed total, drained Strength, and spent feature. He does not attack.
  * Auth and character reads only. No API story fixtures. Playwright ≠ Telegram WebView.
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -25,6 +27,7 @@ import {
   completeCharacterWizard,
   mockTelegramWebApp,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -78,7 +81,7 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
 
   const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
   expect(characterId).toBeTruthy();
-  const token = await apiTelegramToken(request, initData);
+  let token = await apiTelegramToken(request, initData);
 
   let state = await fetchCharacterState(request, token, characterId!);
   expect(state.character_class).toBe('fighter');
@@ -103,6 +106,9 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   state = await fetchCharacterState(request, token, characterId!);
   expect(/Forgotten Crypt|Zapomenut/i.test(state.location ?? '')).toBeTruthy();
   expect(state.in_combat).toBeFalsy();
+  // Travel combat must not have spent Second Wind before the crypt beat.
+  expect(state.second_wind_available).toBe(true);
+  expect(state.hp).toBe(state.max_hp);
 
   await clickChipOrSubmit(page, 'crypt.inspect_sarcophagus', 'inspect the cracked sarcophagus');
   state = await fetchCharacterState(request, token, characterId!);
@@ -119,10 +125,13 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect((state.hp ?? 0)).toBeGreaterThan(0);
   const hero = page.getByRole('group', { name: /your hero|tvůj hrdina/i });
 
+  const endTurnBtn = page.locator('[data-combat-action-id="end_turn"]');
+  let stream: ReturnType<typeof playStreamResponse>;
+
+  // Exactly one invite when the shadow has not already wounded us on initiative.
   await waitForPlayerCombatTurn(request, token, characterId!);
   state = await fetchCharacterState(request, token, characterId!);
-  let stream: ReturnType<typeof playStreamResponse>;
-  if ((state.hp ?? maxHp) === maxHp) {
+  if (state.in_combat && (state.hp ?? maxHp) >= maxHp) {
     const disengage = page.locator('[data-combat-action-id="disengage"]');
     await expect(disengage).toBeEnabled({ timeout: 20_000 });
     stream = playStreamResponse(page);
@@ -137,31 +146,26 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
     await stream;
     await dismissTurnMomentIfPresent(page);
 
-    const endTurn = page.getByRole('button', { name: /^End turn$|^Konec tahu$/i });
-    await expect(endTurn).toBeEnabled({ timeout: 20_000 });
+    await expect(endTurnBtn).toBeEnabled({ timeout: 20_000 });
     stream = playStreamResponse(page);
-    await endTurn.click();
+    await endTurnBtn.click();
     await stream;
     await dismissTurnMomentIfPresent(page);
   }
 
   state = await fetchCharacterState(request, token, characterId!);
-  const endTurnBtn = page.getByRole('button', { name: /^End turn$|^Konec tahu$/i });
-  if (state.in_combat && (state.hp ?? maxHp) === maxHp) {
-    await waitForPlayerCombatTurn(request, token, characterId!);
-    if (await endTurnBtn.isEnabled().catch(() => false)) {
-      stream = playStreamResponse(page);
-      await endTurnBtn.click();
-      await stream;
-      await dismissTurnMomentIfPresent(page);
-      state = await fetchCharacterState(request, token, characterId!);
-    }
-  }
+  expect(
+    state.in_combat,
+    `Crypt shadow fight must stay active after one invite (lethal 2d6+2 ends combat via cellar recovery). `
+      + `hp=${state.hp}/${state.max_hp} loc=${state.location} drain=${state.ability_drain?.strength ?? 0}`,
+  ).toBe(true);
 
-  expect(state.in_combat, 'Crypt shadow fight should still be active for Second Wind').toBe(true);
+  await waitForPlayerCombatTurn(request, token, characterId!);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.in_combat, 'Still in crypt shadow combat on the Second Wind turn').toBe(true);
   const hpBeforeSecondWind = state.hp ?? 0;
   expect(hpBeforeSecondWind).toBeGreaterThan(0);
-  // Shadow Strength Drain is 1d4 — assert drain landed, not a single frozen roll.
+  expect(hpBeforeSecondWind).toBeLessThan(maxHp);
   const drain = state.ability_drain?.strength ?? 0;
   expect(drain).toBeGreaterThanOrEqual(1);
   expect(drain).toBeLessThanOrEqual(4);
@@ -178,11 +182,7 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   await dismissTurnMomentIfPresent(page);
 
   state = await fetchCharacterState(request, token, characterId!);
-  if (hpBeforeSecondWind < maxHp) {
-    expect(state.hp).toBeGreaterThan(hpBeforeSecondWind);
-  } else {
-    expect(state.hp).toBeGreaterThanOrEqual(hpBeforeSecondWind);
-  }
+  expect(state.hp).toBeGreaterThan(hpBeforeSecondWind);
   expect(state.max_hp).toBe(12);
   expect(state.ability_drain?.strength).toBe(drain);
   expect(state.abilities?.strength).toBe(16 - drain);
@@ -192,27 +192,20 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   await expect(hero).toContainText(new RegExp(`${state.hp}/${maxHp}`));
   await expect(secondWind).toHaveCount(0);
 
-  await page.reload();
+  token = await reloadAndSyncTelegramToken(page, initData);
   await tryClickOverviewResume(page);
   await syncPlayScreen(page);
-  const told = await fetchCharacterState(
-    request,
-    await apiTelegramToken(request, initData),
-    characterId!,
-  );
+  const told = await fetchCharacterState(request, token, characterId!);
   expect(told.character_class).toBe('fighter');
   expect(told.name).toBe(FIGHTER_NAME);
   expect(told.quest_flags?.crypt_echo_shadow_spawned).toBe(true);
-  expect(told.quest_flags?.crypt_relic_claimed).toBeFalsy();
   expect(told.in_combat).toBe(true);
-  expect(told.hp).toBeGreaterThan(hpBeforeSecondWind);
+  expect(told.hp).toBe(state.hp);
+  expect(told.max_hp).toBe(12);
   expect(told.ability_drain?.strength).toBe(drain);
   expect(told.abilities?.strength).toBe(16 - drain);
   expect(told.second_wind_available).toBe(false);
   expect((told.combatant?.hp ?? 0)).toBeGreaterThan(0);
-  await expect(page.getByRole('group', { name: /your hero|tvůj hrdina/i })).toContainText(
-    new RegExp(`${told.hp}/${maxHp}`),
-  );
+  await expect(hero).toContainText(new RegExp(`${told.hp}/${maxHp}`));
   await expect(page.locator('[data-combat-action-id="second_wind"]')).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 });

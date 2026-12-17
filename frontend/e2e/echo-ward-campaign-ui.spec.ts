@@ -13,7 +13,6 @@ import {
   apiTelegramToken,
   completeWizardWizardCaster,
   mockTelegramWebApp,
-  mockTelegramWebAppReturning,
   playStreamResponse,
   signedTelegramInitData,
   waitForAdventureComposerReady,
@@ -96,11 +95,13 @@ test('Echo Ward: accept → crypt → Detect Magic study via UI', async ({ page,
   }, { timeout: 90_000 }).toBe(true);
 
   const reloadedInit = signedTelegramInitData(telegramId);
-  await mockTelegramWebAppReturning(page, reloadedInit);
-  token = await apiTelegramToken(request, reloadedInit, { forceRefresh: true });
+  const tokenRef = { current: token };
   await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
     expectLocation: /Forgotten Crypt|Zapomenut/i,
+    initData: reloadedInit,
+    tokenRef,
   });
+  token = tokenRef.current;
   const reloaded = await fetchCharacterState(request, token, characterId);
   expect(reloaded.quest_flags?.echo_ward_quest_accepted).toBeTruthy();
   expect(reloaded.quest_flags?.echo_ward_studied).toBeTruthy();

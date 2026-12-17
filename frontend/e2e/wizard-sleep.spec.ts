@@ -5,7 +5,7 @@
  * Playwright ≠ Telegram WebView.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
+import { fetchCharacterState, syncPlayScreen, waitForPlayerCombatTurn } from './chapter-one-e2e-helpers.ts';
 import {
   clickOverviewResume,
   dismissTurnMomentIfPresent,
@@ -21,6 +21,7 @@ import {
   mockTelegramWebApp,
   openCharacterCreation,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -58,12 +59,21 @@ test('Wizard creation keeps Sleep and combat casts it', async ({ page, request }
   const spellStep = page.getByRole('heading', { name: /Cantrips and level-1|Kouzla a magie/i });
   await expect(spellStep).toBeVisible({ timeout: 20_000 });
   const burningHands = page.getByRole('button', { name: /^Burning Hands\b|^Hořící ruce\b/i });
+  const shield = page.getByRole('button', { name: /^Shield\b|^Štít\b/i });
   const sleep = page.getByRole('button', { name: /^Sleep\b/i });
+  const thunderwave = page.getByRole('button', { name: /^Thunderwave\b|^Thunder Wave\b|^Hromová\b/i });
   await expect(burningHands).toHaveClass(/selected/);
+  await expect(shield).toHaveClass(/selected/);
+  // L1 prepared cap is INT mod + level (often 3). Drop Shield so Sleep is prepared,
+  // and refill the spellbook slot with Thunderwave so creation still sends 4 known.
   await burningHands.click();
   await sleep.click();
+  await shield.click();
+  await thunderwave.click();
   await expect(burningHands).not.toHaveClass(/selected/);
+  await expect(shield).not.toHaveClass(/selected/);
   await expect(sleep).toHaveClass(/selected/);
+  await expect(thunderwave).toHaveClass(/selected/);
 
   await page.getByRole('button', { name: WIZARD_CONTINUE_BTN }).click();
   await page.getByLabel(/character name|jméno postavy/i).fill(WIZARD_NAME);
@@ -81,6 +91,11 @@ test('Wizard creation keeps Sleep and combat casts it', async ({ page, request }
   expect(state.name).toBe(WIZARD_NAME);
   expect(state.known_spells ?? []).toContain('Sleep');
   expect(state.known_spells ?? []).not.toContain('Burning Hands');
+  expect(state.known_spells ?? []).not.toContain('Shield');
+  expect(
+    state.prepared_spells ?? [],
+    'Sleep must be prepared — combat deck only lists prepared wizard spells',
+  ).toContain('Sleep');
   const slotsBefore = slotCount(state.spell_slots);
 
   for (let attempt = 0; attempt < 12 && !state.in_combat; attempt += 1) {
@@ -92,15 +107,16 @@ test('Wizard creation keeps Sleep and combat casts it', async ({ page, request }
   expect(state.in_combat, 'Expected a cellar encounter so Sleep can be cast').toBeTruthy();
   await syncPlayScreen(page);
   await dismissTurnMomentIfPresent(page);
+  await waitForPlayerCombatTurn(request, token, characterId!);
 
-  const hub = page.getByRole('button', { name: /^Cast spell\b|^Seslat\b/i });
+  const hub = page.locator('[data-combat-action-id="abilities"]');
   await expect(hub).toBeVisible({ timeout: 15_000 });
   if ((await hub.getAttribute('aria-expanded')) !== 'true') {
     await hub.click();
   }
-  const sleepButton = page.getByRole('button', { name: /^Sleep\b/i });
+  const sleepButton = page.locator('[data-combat-action-id="spell-Sleep"]');
   await expect(sleepButton).toBeEnabled({ timeout: 15_000 });
-  await expect(page.getByRole('button', { name: /^Burning Hands\b|^Hořící ruce\b/i })).toHaveCount(0);
+  await expect(page.locator('[data-combat-action-id="spell-Burning Hands"]')).toHaveCount(0);
   await clickStream(page, sleepButton);
   await syncPlayScreen(page);
   await expect(page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment/i })).toContainText(
@@ -113,10 +129,10 @@ test('Wizard creation keeps Sleep and combat casts it', async ({ page, request }
   expect(cast.known_spells ?? []).not.toContain('Burning Hands');
   expect(slotCount(cast.spell_slots)).toBe(slotsBefore - 1);
 
-  await page.reload();
+  const synced = await reloadAndSyncTelegramToken(page, initData);
   await clickOverviewResume(page);
   await syncPlayScreen(page);
-  const kept = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
+  const kept = await fetchCharacterState(request, synced, characterId!);
   expect(kept.name).toBe(WIZARD_NAME);
   expect(kept.character_class).toBe('wizard');
   expect(kept.known_spells ?? []).toContain('Sleep');

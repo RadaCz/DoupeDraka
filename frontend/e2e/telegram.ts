@@ -56,6 +56,42 @@ function telegramTokenCacheKey(initData: string): string {
   return `${dbDir}:${telegramUserIdFromInitData(initData)}`;
 }
 
+export function cacheTelegramToken(initData: string, token: string): void {
+  telegramTokenByCacheKey.set(telegramTokenCacheKey(initData), token);
+}
+
+/**
+ * Listen for the Mini App's next `/auth/telegram` and cache that Bearer for harness API calls.
+ * Prefer this over minting a second key after `page.reload()` (ApiKey prune keeps only 5).
+ */
+export function beginCaptureTelegramAuth(page: Page, initData: string): Promise<string> {
+  return page
+    .waitForResponse(
+      (candidate) =>
+        candidate.url().includes('/auth/telegram')
+        && candidate.request().method() === 'POST',
+      { timeout: 60_000 },
+    )
+    .then(async (response) => {
+      expect(
+        response.ok(),
+        `Mini App Telegram auth returned HTTP ${response.status()} instead of success`,
+      ).toBeTruthy();
+      const body = await response.json() as { access_token?: string };
+      expect(body.access_token, 'Mini App Telegram auth must return access_token').toBeTruthy();
+      const token = body.access_token!;
+      cacheTelegramToken(initData, token);
+      return token;
+    });
+}
+
+/** Reload the Mini App and adopt its freshly minted Bearer — do not mint a second ApiKey. */
+export async function reloadAndSyncTelegramToken(page: Page, initData: string): Promise<string> {
+  const pending = beginCaptureTelegramAuth(page, initData);
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  return pending;
+}
+
 export async function apiTelegramToken(
   request: APIRequestContext,
   initData: string,
@@ -263,6 +299,8 @@ export type WizardBuildOptions = {
   characterClass?: string;
   background?: string;
   mode?: 'step' | 'quick';
+  /** Fighter only — `defense` or `dueling`. Default wizard UI picks dueling for fighters. */
+  fightingStyle?: 'defense' | 'dueling';
 };
 
 async function wizardContinue(page: Page) {
@@ -369,6 +407,15 @@ export async function completeCharacterWizard(page: Page, options: WizardBuildOp
   const caster = /^(wizard|cleric)$/i.test(characterClass);
   const continueCount = caster ? 4 : 4;
   for (let index = 0; index < continueCount; index += 1) {
+    if (options.fightingStyle && /fighter/i.test(characterClass)) {
+      const styleRe = options.fightingStyle === 'defense'
+        ? /Defense\b|Obrana\b/i
+        : /Dueling\b|Souboj\b/i;
+      const styleBtn = page.getByRole('button', { name: styleRe });
+      if (await styleBtn.isVisible().catch(() => false)) {
+        await styleBtn.click();
+      }
+    }
     await wizardContinue(page);
   }
   if (caster) {

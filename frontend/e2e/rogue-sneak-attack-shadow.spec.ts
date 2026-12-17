@@ -24,8 +24,8 @@ import {
   apiTelegramToken,
   completeCharacterWizard,
   mockTelegramWebApp,
-  mockTelegramWebAppReturning,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -207,9 +207,7 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
     .toBeGreaterThan(0);
   await expect(page.getByText(new RegExp(`HP ${state.combatant?.hp}/16`))).toBeVisible();
 
-  await mockTelegramWebAppReturning(page, initData);
-  await page.reload();
-  token = await apiTelegramToken(request, initData, { forceRefresh: true });
+  token = await reloadAndSyncTelegramToken(page, initData);
   await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   const told = await fetchCharacterState(request, token, characterId!);
@@ -253,9 +251,7 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   await waitForPlayerCombatTurn(request, token, characterId!);
   await expect(sneak).toHaveText('Sneak Attack');
 
-  await mockTelegramWebAppReturning(page, initData);
-  await page.reload();
-  token = await apiTelegramToken(request, initData, { forceRefresh: true });
+  token = await reloadAndSyncTelegramToken(page, initData);
   await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   const restored = await fetchCharacterState(request, token, characterId!);

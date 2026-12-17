@@ -38,8 +38,8 @@ import {
   apiTelegramToken,
   completeWizardCleric,
   mockTelegramWebApp,
-  mockTelegramWebAppReturning,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerReady,
 } from './telegram.ts';
@@ -174,10 +174,8 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     expect(state.channel_divinity_available).toBe(true);
 
     // Fresh Mini App session before the undead proof fight (same pattern as Fighter→Warden).
-    await mockTelegramWebAppReturning(page, initData);
-    await page.reload();
+    token = await reloadAndSyncTelegramToken(page, initData);
     await resumeAdventureAfterReload(page);
-    token = await apiTelegramToken(request, initData, { forceRefresh: true });
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.channel_divinity_available).toBe(true);
 
@@ -252,12 +250,11 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     expect(state.channel_divinity_available).toBe(true);
     expect(state.hp ?? 0, 'fallen heroes cannot fire Channel (App.takeAction no-ops)').toBeGreaterThan(0);
 
-    // Mid-combat reload refreshes Mini App Bearer (401 on class-power POSTs otherwise).
+    // Mid-combat reload: adopt Mini App Bearer (no second ApiKey mint).
     // Do this only once Turn Undead is already enabled so we can click immediately after resume.
-    await page.reload();
-  await tryClickOverviewResume(page);
+    token = await reloadAndSyncTelegramToken(page, initData);
+    await tryClickOverviewResume(page);
     await syncPlayScreen(page);
-    token = await apiTelegramToken(request, initData);
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.in_combat).toBe(true);
     expect(state.channel_divinity_available).toBe(true);
@@ -280,23 +277,19 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
       token = await apiTelegramToken(request, initData);
     }
     await awaitActionReady('turn_undead');
-    // Refresh combat UI before Channel — one-shot session keeps active_character_id.
-    await mockTelegramWebAppReturning(page, initData);
-    await page.reload();
+    // Refresh combat UI before Channel — adopt Mini App Bearer (no second ApiKey).
+    token = await reloadAndSyncTelegramToken(page, initData);
     await tryClickOverviewResume(page);
     await syncPlayScreen(page);
-    token = await apiTelegramToken(request, initData, { forceRefresh: true });
     state = await fetchCharacterState(request, token, characterId!);
     if (!state.in_combat) {
       await submitAdventureAction(page, 'attack the skeleton');
       await syncPlayScreen(page);
       token = await apiTelegramToken(request, initData);
       await awaitActionReady('turn_undead');
-      await mockTelegramWebAppReturning(page, initData);
-      await page.reload();
+      token = await reloadAndSyncTelegramToken(page, initData);
       await tryClickOverviewResume(page);
       await syncPlayScreen(page);
-      token = await apiTelegramToken(request, initData, { forceRefresh: true });
     }
     expect(state.channel_divinity_available ?? (await fetchCharacterState(request, token, characterId!)).channel_divinity_available).toBe(true);
     await expect(page.locator('[data-combat-action-id="turn_undead"]').first()).toBeEnabled({
@@ -325,19 +318,15 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
       'Sacred Flame must appear as an engine combat cast on this playthrough',
     ).toMatch(/Sacred Flame/i);
 
-    // Fresh Mini App session before hub recover / pit — keep character id; refresh harness token.
-    await mockTelegramWebAppReturning(page, initData);
-    await page.reload();
+    // Fresh Mini App session before hub recover / pit — adopt Mini App Bearer.
+    token = await reloadAndSyncTelegramToken(page, initData);
     await resumeAdventureAfterReload(page);
-    token = await apiTelegramToken(request, initData, { forceRefresh: true });
 
     await recoverAtSafeHubViaUi(page, request, token, characterId!);
     token = await apiTelegramToken(request, initData);
 
-    await mockTelegramWebAppReturning(page, initData);
-    await page.reload();
+    token = await reloadAndSyncTelegramToken(page, initData);
     await resumeAdventureAfterReload(page);
-    token = await apiTelegramToken(request, initData, { forceRefresh: true });
 
     const beforeWardenEvents = await fetchCharacterEvents(request, token, characterId!, 100);
     const beforeWardenEventIds = new Set(beforeWardenEvents.map((event) => event.id));

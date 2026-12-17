@@ -29,6 +29,7 @@ import {
   apiTelegramToken,
   completeCharacterWizard,
   mockTelegramWebApp,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerReady,
 } from './telegram.ts';
@@ -191,9 +192,8 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     await expect(journal).toContainText(/chorus|wisdom|vault|Caldus/i, { timeout: 45_000 });
     phase('corridor-chorus');
 
-    await page.reload();
+    token = await reloadAndSyncTelegramToken(page, initData);
     await resumeAdventureAfterReload(page);
-    token = await apiTelegramToken(request, initData);
     const reloaded = await fetchCharacterState(request, token, characterId!);
     expect(reloaded.quest_flags?.bandit_shrine_evidence).toBe(true);
     expect(reloaded.quest_flags?.vault_briefed_bandits).toBe(true);

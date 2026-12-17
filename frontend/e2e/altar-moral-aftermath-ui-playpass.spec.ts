@@ -18,13 +18,14 @@ import {
 } from './chapter-one-e2e-helpers.ts';
 import {
   clickOverviewResumeOrEnter,
-  resumeAdventureAfterReload,
+  reloadResumeSyncToken,
   submitAdventureAction
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   mockTelegramWebApp,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -33,21 +34,6 @@ import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 const ADVENTURE_JOURNAL = /Adventure journal|Deník dobrodružství/i;
-
-/**
- * Mini App reload re-auths Telegram and may prune older API keys (max 5/user).
- * Remint before any further request-fixture API calls.
- */
-async function reloadResumeRemint(
-  page: Page,
-  request: Parameters<typeof fetchCharacterState>[0],
-  initData: string,
-): Promise<string> {
-  await page.reload();
-  await resumeAdventureAfterReload(page);
-  await waitForAdventureComposerReady(page);
-  return apiTelegramToken(request, initData);
-}
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(360_000);
@@ -77,17 +63,22 @@ async function shot(page: Page, name: string) {
   }
 }
 
-async function openPlayWithCharacter(page: Page, initData: string, characterId: string) {
+async function openPlayWithCharacter(
+  page: Page,
+  initData: string,
+  characterId: string,
+): Promise<string> {
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
   await page.evaluate(id => {
     localStorage.setItem('active_character_id', id);
     localStorage.setItem('app_locale', 'en');
   }, characterId);
-  await page.reload();
+  const token = await reloadAndSyncTelegramToken(page, initData);
   await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   await syncPlayScreen(page);
+  return token;
 }
 
 async function expandSceneContext(page: Page) {
@@ -155,9 +146,7 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
   const characterId = await createHero(request, token, 'Altar Respect UI');
 
   await prepShrineEngaged(request, token, characterId);
-  await openPlayWithCharacter(page, initData, characterId);
-  // openPlayWithCharacter reloads once — remint before API polls.
-  token = await apiTelegramToken(request, initData);
+  token = await openPlayWithCharacter(page, initData, characterId);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="shrine.altar_respect"]')).toBeVisible({
@@ -182,7 +171,7 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
     return /Goblin Market|Gobliní/i.test(state.location ?? '');
   }, { timeout: 45_000 }).toBe(true);
 
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="market.claim_pilgrim_favor"]')).toBeVisible({
@@ -202,7 +191,7 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
   const after = await fetchCharacterState(request, token, characterId);
   expect((after.gold ?? 0) - beforeGold).toBeGreaterThanOrEqual(8);
 
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await expandSceneContext(page);
   await expect(page.locator('[data-interaction-id="market.claim_pilgrim_favor"]')).toHaveCount(0);
   await shot(page, 'market-favor-reload');
@@ -214,7 +203,7 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
     return /Shrine|Chrám|Forgotten|Svatyn/i.test(state.location ?? '');
   }, { timeout: 45_000 }).toBe(true);
 
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await expandSceneContext(page);
   const shrineFacts = await page.getByTestId('adventure-scene-context').innerText();
   expect(shrineFacts).toMatch(/Nib|charity|pilgrim|favor|milodar/i);
@@ -229,7 +218,7 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
   await expect(journal).toContainText(/charity|pilgrim|paid|milodar/i, { timeout: 45_000 });
   await shot(page, 'shrine-caldus-after-favor');
 
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   const reloaded = await fetchCharacterState(request, token, characterId);
   expect(reloaded.quest_flags?.mc_altar_favor_claimed).toBe(true);
   expect(reloaded.quest_flags?.mc_respected_altar).toBe(true);
@@ -252,8 +241,7 @@ test('Take branch: shrine → Market wash clears coin heat via UI', async ({ pag
   const characterId = await createHero(request, token, 'Altar Take UI');
 
   await prepShrineEngaged(request, token, characterId);
-  await openPlayWithCharacter(page, initData, characterId);
-  token = await apiTelegramToken(request, initData);
+  token = await openPlayWithCharacter(page, initData, characterId);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="shrine.altar_take"]')).toBeVisible({
@@ -278,7 +266,7 @@ test('Take branch: shrine → Market wash clears coin heat via UI', async ({ pag
     return /Goblin Market|Gobliní/i.test(state.location ?? '');
   }, { timeout: 45_000 }).toBe(true);
 
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="market.wash_pilgrim_coins"]')).toBeVisible({
@@ -294,7 +282,7 @@ test('Take branch: shrine → Market wash clears coin heat via UI', async ({ pag
     return Boolean(state.quest_flags?.mc_altar_coins_washed);
   }, { timeout: 30_000 }).toBe(true);
 
-  token = await reloadResumeRemint(page, request, initData);
+  token = await reloadResumeSyncToken(page, initData);
   await expandSceneContext(page);
   await expect(page.locator('[data-interaction-id="market.wash_pilgrim_coins"]')).toHaveCount(0);
   const reloaded = await fetchCharacterState(request, token, characterId) as SceneState;
