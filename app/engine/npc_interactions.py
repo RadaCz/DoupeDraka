@@ -1073,7 +1073,50 @@ def resolve_npc_talk(
                     + heal_lines
                 )
                 return reply(lines, True, memories=range(len(prefix)))
-            if flags.get("green_hand_adventure_complete"):
+            if flags.get("green_hand_camp_fallout_complete"):
+                if flags.get("green_hand_camp_fallout_deal"):
+                    camp_line = (
+                        "He heard you cut a quiet deal at the Bandit Camp — runners stop hunting Green Hand brass."
+                    )
+                elif flags.get("green_hand_camp_fallout_paid"):
+                    camp_line = (
+                        "He heard coin quieted the Bandit Camp after the pier closed — heat bought, not spilled."
+                    )
+                elif flags.get("green_hand_camp_fallout_fought"):
+                    camp_line = (
+                        "He heard steel settled the Bandit Camp's Green Hand heat — Nib will smell that blood on your purse."
+                    )
+                else:
+                    camp_line = "He knows the Bandit Camp stopped chasing Green Hand brass — for now."
+                follow_up = [
+                    "Caldus tends the quiet shrine. Pier crate and camp heat are settled.",
+                    camp_line,
+                ]
+            elif flags.get("broken_moon_wharf_complete"):
+                if flags.get("broken_moon_sera_exposed"):
+                    wharf_line = (
+                        "He still holds the broken-moon crate seals you copied — the last pier ledger is closed."
+                    )
+                elif flags.get("broken_moon_sera_persuaded"):
+                    wharf_line = (
+                        "Word reached him that Sera released the last crate after your words — he prefers that quiet."
+                    )
+                elif flags.get("broken_moon_sera_bought"):
+                    wharf_line = (
+                        "He heard coin bought Sera's hush at the Broken Moon Wharf — the pier went dark."
+                    )
+                elif flags.get("broken_moon_sera_defeated"):
+                    wharf_line = (
+                        "He heard steel decided the Broken Moon Wharf — the crate is gone, and Nib will remember the heat."
+                    )
+                else:
+                    wharf_line = "He knows the last Green Hand pier crate is settled."
+                follow_up = [
+                    "Caldus tends the quiet shrine. The north brass road broke; the broken-moon pier followed.",
+                    wharf_line,
+                    "Camp runners may still want a cut — the Bandit Camp remembers brass that moved through their tents.",
+                ]
+            elif flags.get("green_hand_adventure_complete"):
                 if flags.get("green_hand_vex_exposed"):
                     path_line = (
                         "He still holds the brass manifests you copied — the shrine coffer already thanked you."
@@ -1095,6 +1138,7 @@ def resolve_npc_talk(
                 follow_up = [
                     "Caldus tends the quiet shrine. The Green Hand's false tolls and north brass road are done.",
                     path_line,
+                    "Soft Ledger scrap still names The Broken Moon Wharf — the last crate under a broken moon.",
                 ]
             elif flags.get("green_hand_quest_complete"):
                 follow_up = [

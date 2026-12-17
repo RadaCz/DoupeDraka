@@ -51,23 +51,42 @@ GREEN_HAND_STEEL_HEAT_GP = 5
 
 
 def green_hand_quiet_market_active(quest_flags: dict) -> bool:
-    """Persuade or hush at Vex — Nib softens potions while the brass road stays quiet."""
-    if not quest_flags.get("green_hand_adventure_complete"):
-        return False
+    """Quiet Vex / pier / camp paths — Nib softens potions while brass heat stays low."""
     if quest_flags.get("green_hand_vex_defeated"):
         return False
-    return bool(
-        quest_flags.get("green_hand_vex_persuaded")
-        or quest_flags.get("green_hand_vex_bought_off")
-        or quest_flags.get("green_hand_vex_exposed")
+    if quest_flags.get("broken_moon_sera_defeated"):
+        return False
+    if quest_flags.get("green_hand_camp_fallout_fought"):
+        return False
+    quiet_vex = bool(
+        quest_flags.get("green_hand_adventure_complete")
+        and (
+            quest_flags.get("green_hand_vex_persuaded")
+            or quest_flags.get("green_hand_vex_bought_off")
+            or quest_flags.get("green_hand_vex_exposed")
+        )
     )
+    quiet_wharf = bool(
+        quest_flags.get("broken_moon_wharf_complete")
+        and (
+            quest_flags.get("broken_moon_sera_persuaded")
+            or quest_flags.get("broken_moon_sera_bought")
+            or quest_flags.get("broken_moon_sera_exposed")
+        )
+    )
+    quiet_camp = bool(
+        quest_flags.get("green_hand_camp_fallout_deal")
+        or quest_flags.get("green_hand_camp_fallout_paid")
+    )
+    return quiet_vex or quiet_wharf or quiet_camp
 
 
 def green_hand_steel_heat_active(quest_flags: dict) -> bool:
-    """Fighting Vex marks the hero as Green Hand trouble — Nib charges heat."""
+    """Steel at Vex, Sera, or the camp second marks Green Hand trouble — Nib charges heat."""
     return bool(
-        quest_flags.get("green_hand_adventure_complete")
-        and quest_flags.get("green_hand_vex_defeated")
+        quest_flags.get("green_hand_vex_defeated")
+        or quest_flags.get("broken_moon_sera_defeated")
+        or quest_flags.get("green_hand_camp_fallout_fought")
     )
 def vault_scribe_mercy_active(quest_flags: dict) -> bool:
     """Quiet free reached the market — Nib softens potions until chapter end."""
