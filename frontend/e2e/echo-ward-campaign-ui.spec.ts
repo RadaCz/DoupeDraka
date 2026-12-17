@@ -7,7 +7,6 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
-  travelTowardForgottenCrypt,
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
@@ -71,10 +70,25 @@ test('Echo Ward: accept → crypt → Detect Magic study via UI', async ({ page,
     return Boolean(s.quest_flags?.echo_ward_quest_accepted);
   }, { timeout: 90_000 }).toBe(true);
 
-  await travelTowardForgottenCrypt(request, token, characterId!);
-  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId!, {
-    expectLocation: /Forgotten Crypt|Zapomenut/i,
-  });
+  // Echo Ward graph hops via scene-package chips (shrine → corridor → river → crypt).
+  await clickSuggestedChip(page, /Set out for the Echo Ward|Echo Ward.*corridor|corridor.*Echo Ward/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
+
+  await clickSuggestedChip(page, /Take the river route toward the Echo Ward|river route.*Echo/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Underground River|Podzem/i);
+
+  await clickSuggestedChip(page, /Cross to the Forgotten Crypt|Forgotten Crypt/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return s.location ?? '';
+  }, { timeout: 90_000 }).toMatch(/Forgotten Crypt|Zapomenut/i);
+  await waitForAdventureComposerReady(page);
 
   const detectChip = page.locator('button.suggested-chip').filter({
     hasText: /Detect Magic|Odhal.*magi|study the Echo|prostuduj.*Echo/i,
