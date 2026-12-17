@@ -121,6 +121,14 @@ def resolve_echo_study_disarm(game: GameEngine, hero):
     assert hero.quest_flags.get("echo_ward_trap_disarmed")
 
 
+def resolve_echo_study_disarm_rogue_tools(game: GameEngine, hero):
+    pin_echo_skill_success(game)
+    play_chip(game, hero, "crypt.study_echo_ward")
+    assert hero.quest_flags.get("echo_ward_studied")
+    play_chip(game, hero, "crypt.pick_echo_glyph_tools")
+    assert hero.quest_flags.get("echo_ward_trap_disarmed")
+
+
 def resolve_echo_bind(game: GameEngine, hero):
     resolve_echo_study_disarm(game, hero)
     play_chip(game, hero, "crypt.bind_echo_ward")
