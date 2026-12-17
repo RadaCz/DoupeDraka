@@ -12,6 +12,7 @@ from app.engine.chapter_one_prep import (
     FLAG_WARDEN_BELL_WEAKNESS,
     FLAG_WARDEN_WEAKNESS_SPENT,
     chorus_prep_active,
+    echo_shard_vault_weakness_eligible,
     knows_detect_magic,
     scribe_chalk_study_eligible,
     vault_approach_prep_facts,
@@ -64,6 +65,10 @@ CHAPTER_ONE_LOCATIONS = frozenset(LOCATIONS.keys())
 CELLAR = "The Whispering Cellar"
 CORRIDOR = "The Sunken Corridor"
 MARKET = "The Goblin Market"
+LANDING = "The Moonbroken Landing"
+SOFT_LEDGER = "The Soft Ledger Cut"
+BRASS_YARD = "The North Brass Yard"
+WHARF = "The Broken Moon Wharf"
 BANDIT_CAMP = "The Bandit Camp"
 RIVER = "The Underground River"
 PIT = "The Bell Warden's Pit"
@@ -564,6 +569,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
+        from .green_hand_catalog import shrine_green_hand_interactions
+
+        out.extend(shrine_green_hand_interactions(character))
         choice = get_moral_choice_for_location(SHRINE)
         if choice and _moral_choice_surface_eligible(character, choice):
             out.extend(
@@ -928,9 +936,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
-        if any(i.casefold() == "echo shard" for i in character.inventory) and not flags.get(
-            FLAG_WARDEN_BELL_WEAKNESS
-        ):
+        if echo_shard_vault_weakness_eligible(character):
             out.append(
                 interaction_to_dict(
                     interaction_id="vault.echo_shard_weakness",
@@ -983,6 +989,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         if (
             knows_detect_magic(character)
+            and int(character.spell_slots.get(1, 0) or 0) > 0
             and not chorus_prep_active(flags)
             and not flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
             and not flags.get("chapter_one_complete")
@@ -1161,6 +1168,131 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.append(_survey_ix(VAULT))
 
     elif loc == CRYPT:
+        if (
+            flags.get("echo_ward_quest_accepted")
+            and not flags.get("echo_ward_complete")
+            and not character.in_combat
+        ):
+            if not flags.get("echo_ward_studied") and not flags.get("echo_ward_study_failed"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.study_echo_ward",
+                        label="Study the Echo Ward",
+                        category="inspect",
+                        suggested_action_text="study the Echo Ward",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "explore"},
+                        outcomes_summary=(
+                            "Investigation or Arcana skill check (proficiency softens DC) — one attempt. "
+                            "Saying Detect Magic is not a cast."
+                        ),
+                    )
+                )
+            from app.engine.echo_ward import echo_detect_magic_eligible
+
+            if echo_detect_magic_eligible(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.detect_magic_echo_ward",
+                        label="Reveal the Echo Ward with Detect Magic",
+                        category="cast",
+                        suggested_action_text="reveal the Echo Ward with Detect Magic",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "cast"},
+                        outcomes_summary=(
+                            "Must know Detect Magic and spend a 1st-level slot — maps the ward without a skill roll."
+                        ),
+                    )
+                )
+            if not flags.get("echo_ward_trap_disarmed"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.disarm_echo_glyph",
+                        label="Disarm the Echo Ward glyph trap",
+                        category="manipulate",
+                        suggested_action_text="disarm the glyph trap",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "explore"},
+                        outcomes_summary=(
+                            "Dexterity trap; thieves' tools or Mage Hand (if known) are safer approaches — "
+                            "failure spawns the brass shadow."
+                        ),
+                    )
+                )
+                from app.engine.cellar_passage import carries_thieves_tools, knows_mage_hand
+
+                if carries_thieves_tools(character):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="crypt.pick_echo_glyph_tools",
+                            label="Pick the glyph with thieves' tools",
+                            category="manipulate",
+                            suggested_action_text="pick the glyph trap with thieves' tools",
+                            preconditions={"not_in_combat": True},
+                            resolution={"type": "engine_intent", "intent_kind": "explore"},
+                            outcomes_summary=(
+                                "Requires thieves' tools and training (Rogue or Sleight of Hand) — "
+                                "Sleight of Hand check."
+                            ),
+                        )
+                    )
+                if knows_mage_hand(character):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="crypt.mage_hand_echo_glyph",
+                            label="Lift the glyph with Mage Hand",
+                            category="cast",
+                            suggested_action_text="lift the glyph trap with Mage Hand",
+                            preconditions={"not_in_combat": True},
+                            resolution={"type": "engine_intent", "intent_kind": "cast"},
+                            outcomes_summary=(
+                                "Cast Mage Hand (cantrip) — next Dexterity manipulate check has advantage."
+                            ),
+                        )
+                    )
+            if flags.get("echo_ward_trap_disarmed") or flags.get("echo_ward_trap_triggered"):
+                from app.engine.cellar_passage import knows_guidance
+
+                bind_action = (
+                    "bind the Echo Ward with Guidance"
+                    if knows_guidance(character)
+                    else "bind the Echo Ward"
+                )
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.bind_echo_ward",
+                        label="Bind the echo (keep the warning)",
+                        category="talk",
+                        suggested_action_text=bind_action,
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "talk"},
+                        outcomes_summary=(
+                            "History/Religion — preserve painful memory as pilgrim warning. "
+                            "Cast Guidance first (concentration d4) — skill_check consumes it."
+                        ),
+                    )
+                )
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.silence_echo_ward",
+                        label="Silence the echo (erase the memory)",
+                        category="talk",
+                        suggested_action_text="silence the Echo Ward",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "engine_intent", "intent_kind": "talk"},
+                        outcomes_summary="Arcana/Intimidation — erase the brass haunt.",
+                    )
+                )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="crypt.fight_echo_ward",
+                    label="Attack the brass echo",
+                    category="combat",
+                    suggested_action_text="attack the Echo Ward",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "attack"},
+                )
+            )
         if not flags.get("crypt_relic_claimed"):
             if not flags.get("crypt_sarcophagus_inspected"):
                 out.append(
@@ -1731,9 +1863,35 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        from .green_hand_catalog import market_green_hand_interactions
+
+        out.extend(market_green_hand_interactions(character))
         out.append(_survey_ix(loc))
 
+    elif loc == LANDING:
+        from .green_hand_catalog import landing_interactions
+
+        out.extend(landing_interactions(character, survey_ix=_survey_ix))
+
+    elif loc == SOFT_LEDGER:
+        from .green_hand_catalog import soft_ledger_interactions
+
+        out.extend(soft_ledger_interactions(character, survey_ix=_survey_ix))
+
+    elif loc == BRASS_YARD:
+        from .green_hand_catalog import brass_yard_interactions
+
+        out.extend(brass_yard_interactions(character, survey_ix=_survey_ix))
+
+    elif loc == WHARF:
+        from .green_hand_catalog import wharf_interactions
+
+        out.extend(wharf_interactions(character, survey_ix=_survey_ix))
+
     elif loc == "The Bandit Camp":
+        from .green_hand_catalog import bandit_camp_fallout_interactions
+
+        out.extend(bandit_camp_fallout_interactions(character))
         if not flags.get("bandit_bounty_read"):
             out.append(
                 interaction_to_dict(
@@ -2542,6 +2700,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.append(_survey_ix(loc))
 
     elif loc == RIVER:
+        from .green_hand_catalog import river_brass_interactions
+
+        out.extend(river_brass_interactions(character, survey_ix=_survey_ix))
         river_slug = location_slug(RIVER)
         clue_key = clue_flag(river_slug)
         if not flags.get(clue_key):
@@ -3020,6 +3181,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
     else:
         out.append(_survey_ix(loc))
 
+    from .green_hand_catalog import echo_residue_scene_interactions
+
+    out.extend(echo_residue_scene_interactions(character))
     return _finalize_location_interactions(out, character)
 
 
@@ -3450,9 +3614,18 @@ def build_description_facts(character: CharacterState) -> list[str]:
         if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
             facts.append("Caldus waits to hear how the Bell Warden fell — and what still stirs below.")
         elif flags.get("caldus_warden_victory_reported"):
-            facts.append(
-                "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
-            )
+            if flags.get("green_hand_quest_complete"):
+                facts.append(
+                    "Caldus already heard your news — and that you silenced the Green Hand's false tolls."
+                )
+            elif flags.get("green_hand_quest_accepted"):
+                facts.append(
+                    "Caldus already heard your news — the Moonbroken Landing still waits beyond the market."
+                )
+            else:
+                facts.append(
+                    "Caldus already heard your news — ask him about the Green Hand tolls at the Moonbroken Landing."
+                )
         if (
             flags.get("bell_market_rumor")
             and not flags.get("bell_quest_accepted")
@@ -3746,10 +3919,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
             )
         if flags.get("chapter_one_complete"):
             if flags.get("caldus_warden_victory_reported"):
-                facts.append(
-                    "Nib already heard that Caldus knows the Bell Warden fell — "
-                    "a deeper rhythm still waits beyond this chapter."
-                )
+                if flags.get("green_hand_quest_complete"):
+                    facts.append(
+                        "Nib already heard that Caldus knows the Warden fell — "
+                        "and that the Moonbroken Landing toll went quiet."
+                    )
+                else:
+                    facts.append(
+                        "Nib already heard that Caldus knows the Bell Warden fell — "
+                        "false Green Hand tolls still ring past his stalls at the Moonbroken Landing."
+                    )
             else:
                 facts.append(
                     "Nib keeps glancing toward the shrine — Caldus still waits to hear how the Bell Warden fell."
@@ -3785,7 +3964,7 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     )
         elif flags.get("caldus_warden_victory_reported"):
             facts.append(
-                "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
+                "Caldus already heard your news — ask him about the Green Hand tolls at the Moonbroken Landing."
             )
     elif character.location == BANDIT_CAMP:
         if flags.get("chapter_one_complete"):
@@ -4510,6 +4689,34 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
     return "talk to Caldus"
 
 
+_CALDUS_PRIORITY_SHRINE_TALK: dict[str, tuple[str, str]] = {
+    "return the shrine bell to Caldus": ("shrine.return_bell", "Return the shrine bell"),
+    "talk to Caldus about the shrine bell": (
+        "shrine.talk_caldus_bell",
+        "Talk to Caldus about the shrine bell",
+    ),
+    "talk to Caldus about the vault of echoes": (
+        "shrine.talk_caldus_vault",
+        "Ask Caldus about the Vault",
+    ),
+}
+
+
+def caldus_priority_talk_suggestion(character: CharacterState) -> UiSuggestion | None:
+    """Quest-progress shrine talk chip aligned with ``talk_action_hint`` (no parallel flag tree)."""
+    hint = _caldus_talk_action_hint(character)
+    row = _CALDUS_PRIORITY_SHRINE_TALK.get(hint)
+    if row is None:
+        return None
+    interaction_id, label_key = row
+    return UiSuggestion(
+        interaction_id=interaction_id,
+        label_key=label_key,
+        action=hint,
+        priority=100,
+    )
+
+
 def _nib_talk_action_hint(character: CharacterState) -> str:
     """Scene Context Talk follows the hottest Market confront / bell chip."""
     flags = character.quest_flags
@@ -4518,11 +4725,14 @@ def _nib_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("bell_acquired")
         and not flags.get("bell_found")
     ):
+        from app.engine.nib_ledger_bargain import nib_ledger_bargain_eligible
+        from app.engine.skill_challenges import preferred_nib_bell_social_action
+
+        if nib_ledger_bargain_eligible(character):
+            return "trade the Shrine goods ledger to Nib for the shrine bell"
         if nib_bell_proof(flags):
             return "ask Nib about the shrine bell"
-        if flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
-            return "talk to Nib"
-        return "ask Nib about the shrine bell"
+        return preferred_nib_bell_social_action(character)
     if (
         flags.get("bandit_shrine_evidence")
         and not flags.get("nib_ledger_bargain_resolved")
@@ -4626,7 +4836,20 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
             if v and k.startswith(("bell_", "vault_", "mc_", "chapter_"))
         ],
     }
+    from app.engine.quests import chapter_one_objective_overlay
+
     context.update(opening_bell_objective(character))
+    overlay = chapter_one_objective_overlay(character)
+    if overlay:
+        context.update(overlay)
+    from app.engine.chapter_one_prep import caldus_ledger_prep_eligible
+    from app.engine.nib_ledger_bargain import nib_ledger_bargain_outcome
+
+    context["nib_ledger_bargain_outcome"] = nib_ledger_bargain_outcome(flags)
+    context["caldus_ledger_prep_eligible"] = caldus_ledger_prep_eligible(flags)
+    from app.engine.locations import chapter_one_travel_gates
+
+    context["chapter_one_travel_gates"] = chapter_one_travel_gates(flags)
     return context
 
 

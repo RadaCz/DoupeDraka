@@ -71,7 +71,8 @@ test.describe('Fantasy Play visual slice', () => {
       fixture: 'market-nib',
       kind: 'market',
       plateSrc: '/locations/goblin-market.webp',
-      czechChip: /Přesvědčit Niba/i,
+      // Preview fixture uses Ask-label interaction; live market uses Persuade Nib (chapter-one-quest E2E).
+      czechChip: /Zeptat se Niba na chrámový zvon/i,
     },
     {
       fixture: 'bandit-scenic',

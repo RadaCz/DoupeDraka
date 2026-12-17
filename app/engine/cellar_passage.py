@@ -220,15 +220,15 @@ def _recall_tokens(folded: str) -> bool:
 
 
 def knows_mage_hand(character: CharacterState) -> bool:
-    spells = {str(s).casefold() for s in (character.known_spells or [])}
-    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
-    return "mage hand" in spells
+    from .spells import spell_is_castable
+
+    return spell_is_castable(character, "Mage Hand")
 
 
 def knows_guidance(character: CharacterState) -> bool:
-    spells = {str(s).casefold() for s in (character.known_spells or [])}
-    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
-    return "guidance" in spells
+    from .spells import spell_is_castable
+
+    return spell_is_castable(character, "Guidance")
 
 
 def _mage_hand_tokens(folded: str) -> bool:

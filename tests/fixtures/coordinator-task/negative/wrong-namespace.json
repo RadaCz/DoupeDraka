@@ -1,0 +1,10 @@
+{
+  "namespace": "not-cursor",
+  "toolName": "Task",
+  "arguments": {
+    "description": "Wrong namespace",
+    "prompt": "ok",
+    "subagent_type": "explore",
+    "model": "composer-2.5"
+  }
+}

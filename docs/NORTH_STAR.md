@@ -32,16 +32,19 @@ Human playtest (**master 27**) may run in parallel with **23–26**; invite gate
 
 ## Queue authority (who wins)
 
+Aligned with [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §6 and [`AGENTS.md`](../AGENTS.md) hierarchy:
+
 ```text
-Product vision & scope     →  design/GDD.md (full bible)
-Teď / pak (execution ladder)→  EXECUTION_SEQUENCE.md (linear SOT)
-MERGED items 1–10           →  index + detail (links EXECUTION_SEQUENCE for order)
-Tip, CI evidence, handoff  →  NIGHTLY_DEVELOPMENT_STATE.md Snapshot + pointer to SEQUENCE head
-Thematic / DoD tables      →  STATE Produktová #1–#6, master 11–30, queue-dod-contracts.json
-Condensed north star       →  this file (NORTH_STAR.md)
+Product vision & scope      →  design/GDD.md
+Agent process & gates       →  AGENT_CONTRACT.md
+Teď / pak (execution ladder) →  EXECUTION_SEQUENCE.md (linear SOT)
+MERGED items 1–10           →  row detail only (subordinate to SEQUENCE)
+Tip, CI evidence, handoff   →  NIGHTLY_DEVELOPMENT_STATE.md (not a second order)
+Condensed pointer           →  this file (NORTH_STAR.md)
+Implementation truth        →  code + CI on exact SHA
 ```
 
-**On conflict:** Execution **order** → [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). Row detail / dependencies → [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). If any doc disagrees with **code + exact-SHA CI**, fix the doc or STATE in the same slice.
+**On conflict:** Execution **order** → [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). Row detail → [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). Process/gates → **AGENT_CONTRACT**. **`MASTER_PLAN_STATUS.md`** and historical backlog prose are **not** current-work authorities. If markdown disagrees with **code + exact-SHA CI**, fix the doc or STATE in the same slice.
 
 **Day-to-day agents:** After GDD, read **this file** + [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) + **GLOSSARY**; then **DOC_TRUTH_MAP** → **STATE** Snapshot → **MERGED** § for the active row only.
 
@@ -49,7 +52,7 @@ Condensed north star       →  this file (NORTH_STAR.md)
 
 ## Billing vs vision (one operational sentence)
 
-GDD states the product vision **does not authorize** open-ended billing experiments ([`design/GDD.md`](../design/GDD.md) — preserve Lite free and the existing Normal narration contract). **MERGED item 6** (*Billing #4*) is **explicitly queued** work to **prove** that contract on Postgres each push — not to expand monetization scope. Structural master **12** stays **PARTIAL** until that proof is continuous; see STATE § Produktová **#4**.
+GDD states the product vision **does not authorize** open-ended billing experiments ([`design/GDD.md`](../design/GDD.md) — preserve Lite free and the existing Normal narration contract). **MERGED item 6** (*Billing #4*) **proved** settlement **37.4** on `backend-postgres` each push (`0fa410b6` / CI **50093389317**) — not monetization expansion. Structural master **12** **DONE** on that evidence; human release (**27–30**) remains open — see STATE § Produktová **#4**.
 
 ---
 
@@ -61,7 +64,7 @@ GDD states the product vision **does not authorize** open-ended billing experime
 
 **Bulk SRD** beyond tranche pattern (319 spells / 334 monsters at once) — **not** the lead; tranches **4–10** follow data → parity test → engine ([`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md)).
 
-**Current execution head (2025-12-12):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — **backbone closeout** (řádek **13**); Ch1 scoped SRD closure **HOTOVO** (řádek **10**); **MERGED 6** Billing **after** backbone closeout. Tip/CI: STATE Snapshot only.
+**Current execution head (2025-12-17):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — MERGED **8** CPE **27–30** (human) + řádek **19** WebView prep; machine MERGED **6–7** closed on tip `73e07ee6`. Tip/CI: STATE Snapshot only.
 
 ---
 
@@ -72,3 +75,5 @@ GDD states the product vision **does not authorize** open-ended billing experime
 | 2025-12-12 | SRD tranches 4–10 before billing; tranche 4 monsters HOTOVO; head = classes tranche 5. |
 | 2025-12-12 | EXECUTION_SEQUENCE as execution ladder; MERGED index subordinate. |
 | 2025-12-12 | Initial NORTH_STAR — GDD condensate, queue authority, billing sentence (owner docs rebuild). |
+| 2025-12-16 | Queue authority aligned with AGENTS router + AGENT_CONTRACT §6; MASTER_PLAN explicitly non-authority. |
+| 2025-12-17 | Billing MERGED **6** done; execution head → CPE skupina **C** + WebView prep. |

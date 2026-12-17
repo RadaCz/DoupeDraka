@@ -22,11 +22,11 @@ The player creates the adventure through decisions. The experience should feel l
 
 This is the product direction and a testable hypothesis, not a claim that the current product already delivers it or that the market has validated it. The promise is: *I understood the situation, chose how to act, saw the real consequence, and when I returned my hero and the world still remembered.*
 
-### First release: Chapter One
+### First adventure and continuing campaign
 
-Chapter One is the first complete adventure in a longer campaign. It needs a clear beginning, growing pressure, meaningful alternatives, a satisfying resolution, and a reason to return. Its ending should complete this adventure while leaving the campaign open. Chapter One is not the whole product, and Chapter Two is not part of this release.
+Chapter One is the first complete adventure in a longer campaign. It needs a clear beginning, growing pressure, meaningful alternatives, a satisfying resolution, and a reason to return. Its ending should complete this adventure while leaving the campaign open. Chapter One is not the whole product.
 
-The product line is the long-term Roll&Die campaign and the shared game systems that make it possible. Chapter One is the current primary delivery and the first complete player experience. It does not create a blanket freeze on shared engine development. A foundational system may be developed alongside Chapter One when its reuse across future adventures is concrete and the work extends the existing architecture rather than creating a parallel system. Avoid speculative breadth without a player need or a clear reduction in future duplication.
+The product line is the long-term Roll&Die campaign and the shared game systems that make it possible. Chapter One may remain the scope of a first public release, but **developing the next real adventure is allowed and expected**. Work on later adventures must reuse the existing hero, world state, SRD 5.1 pin, engine, inventory, economy, NPCs, campaign facts, relationships, and Director — not a parallel engine, campaign generator, or speculative framework. Fix Chapter One when a significant player gap appears; do not treat polishing Chapter One presentation as a permanent precondition for all product work. Shared engine foundations grow when a concrete adventure need or proven reuse demands them.
 
 The adventure must carry forward enough state that a continuation can honor what happened:
 
@@ -118,7 +118,7 @@ Do not promote a claim to a higher evidence level because a nearby test passed. 
 - Lite remains free. Preserve the existing Normal narration and billing contract; this vision does not authorize billing work.
 - Keep the Vault and Bell Warden gates intact. Do not invent loot, spend the Echo shard as a mandatory key, or lower a gate to satisfy a test.
 - Do not confuse a catalog of spells, classes, abilities, or items with a working RPG system. A rule matters when a real scene can use it and the resulting state can be observed.
-- The long-term product line is the persistent Roll&Die campaign. Chapter One on the existing map is the current delivery focus, not a limit on shared engine foundations that meet the criteria above. Chapter Two story content remains outside this release.
+- The long-term product line is the persistent Roll&Die campaign. Chapter One remains the first adventure (and may remain first-release scope), but next-adventure content and shared systems that serve multiple adventures are in active development. Do not invent a parallel engine.
 - Physical WebView and Railway SHA checks remain required before closed invites. Human playtesting is required before calling the experience validated; neither blocks implementation on known gaps.
 
 ---
@@ -262,21 +262,18 @@ Each beat should read as: **you see → you choose → you get a real outcome �
 
 ## In scope and out of scope
 
-**Current delivery focus — Chapter One**
+**In scope — campaign delivery**
 
-- The existing Chapter One map, intent pipeline, resolvers, and persistence.
-- A complete player journey that integrates exploration, social play, and combat on the same character and campaign state.
-- Distinct ways through Chapter One (mercy, refusal, negotiation, craft, abandon) that change later possibilities and remain true at the ending and after reload.
-- Combat readability and resource decisions in the fights the player actually reaches.
-- Scene illustration and mobile presentation alongside gameplay, so the current journey communicates the intended fantasy experience.
-- Czech and English player-facing text and action input.
-- A clear Chapter One ending plus a defined set of facts that can carry into future campaign play.
-- Shared ability, spell, item, or other engine foundations when a concrete Chapter One need or a demonstrated campaign-wide reuse case justifies them. Extend the existing engine and prove the player value; do not create a parallel resolver or speculative catalog.
+- Chapter One as the first complete adventure: map, intent pipeline, resolvers, persistence, and integrated exploration / social / combat on one character.
+- Distinct Chapter One paths (mercy, refusal, negotiation, craft, abandon) that remain true at the ending, after reload, and as inputs to later adventures.
+- **Further adventures** that give the returning hero something real to play — new situations with content, decisions, risks, alternatives, and long-term consequences — using the same engine, campaign facts, NPCs, and Director.
+- Shared ability, spell, item, travel, quest, and social foundations when a concrete adventure need or campaign-wide reuse justifies them. Extend the existing architecture; do not create a parallel resolver or speculative catalog.
+- Combat readability, scene illustration, mobile presentation, and Czech/English player-facing text for every adventure that is in play.
+- Facts and obligations that carry from Chapter One into later play.
 
-**Outside this release**
+**Outside this product line (still forbidden)**
 
-- Chapter Two story content and new campaign locations are not part of the Chapter One release. They remain part of the long-term product and can be prioritized as the campaign develops.
-- Shared engine development is not excluded by the Chapter One focus; use the player-value, reuse, and architecture criteria above.
+- Treating Chapter One presentation polish as the only allowed work, or blocking next-adventure development until Chapter One is “perfect.”
 - A second combat game, hybrid-combat UI, GEN-1, or a parallel memory, action, chapter, or consequence engine.
 - Spell, class, ability, or item catalog expansion whose only proof is that the entry exists. Sanctuary until the pinned data source contains it.
 - Another SRD PDF extract for the seven pinned domains. `/api/2024`.
@@ -381,17 +378,19 @@ This is **not** casting the SRD Magic Weapon spell from a slot. Bless and other 
 
 ## The campaign after Chapter One
 
-Chapter One is the first adventure, not the campaign’s final scope. A continuation should treat the hero, abilities, equipment, inventory, important decisions, NPC relationships, and unresolved obligations as real inputs. No Chapter Two content or implementation is promised by this GDD.
+Chapter One is the first adventure, not the campaign’s final scope. Later adventures must treat the hero, abilities, equipment, inventory, important decisions, NPC relationships, and unresolved obligations as real inputs. **Implementing further adventure content is part of product development**, not a deferred hypothetical.
 
-The reference catalog includes more classes, races, spells, monsters, and items than the Mini App currently plays. A catalog entry is not a player experience. Extend those systems when a reachable situation needs them and the player can use them to change what happens. Blue shards, NFTs, extra equipment slots, and durability remain later-layer concepts in [`equipment-five-layer.md`](equipment-five-layer.md), not requirements for Chapter One’s core loop.
+The player returns because there is something further to *play* — new situations with stakes and consequences — not because a completion screen was polished. Chapter One remains a first-release candidate; that does not freeze the campaign map or quest surface.
+
+The reference catalog includes more classes, races, spells, monsters, and items than the Mini App currently plays. A catalog entry is not a player experience. Extend those systems when a reachable situation needs them and the player can use them to change what happens. Blue shards, NFTs, extra equipment slots, and durability remain later-layer concepts in [`equipment-five-layer.md`](equipment-five-layer.md), not requirements for the core loop.
 
 ---
 
 ## Product direction for current delivery
 
-The product line is the long-term Roll&Die campaign. The current delivery focus is to make the existing Chapter One adventure feel like one coherent, persistent game across exploration, social situations, and combat. Shared engine foundations can progress alongside it when they have concrete reuse across that campaign and stay within the existing architecture. The accepted primary and alternate journeys are foundations to deepen and present well; they are not a declaration that all of Chapter One or the campaign product is finished.
+The product line is the long-term Roll&Die campaign. Delivery work includes deepening Chapter One where significant gaps remain **and** building the next playable adventures on the same engine and campaign state. Shared foundations progress when an adventure needs them or reuse is proven. Primary and alternate Chapter One journeys are foundations to honor and extend, not a claim that the campaign product is finished.
 
-Prioritize gaps where the player cannot understand the scene, express a valid intent, see the engine’s true consequence, recognize an NPC’s memory, or resume the same world. Keep the human playtest running alongside implementation. Use its observations to correct the product hypotheses, without treating untested assumptions as facts.
+Prioritize gaps where the player cannot understand the scene, express a valid intent, see the engine’s true consequence, recognize an NPC’s memory, resume the same world, **or find a next adventure worth returning for**. Keep human playtests running alongside implementation.
 
 ---
 
@@ -412,9 +411,9 @@ What play actually consumes today is narrower than those files. Spell *facts* an
 
 `data/srd/srd51_*.json` plus `srd51_bible_manifest.json`. Vocabulary and CI locks (including conditions). Built as a structured reading of the SRD 5.1 PDF. Do not regenerate it to add a spell, and do not point runtime loaders back at it.
 
-**Chapter One scope versus campaign continuation**
+**Chapter One versus later adventures**
 
-What **you play now** versus what the long campaign can grow into. Shared engine work is allowed when Chapter One or proven reuse needs it — not a ban on foundations.
+What **you play in the first adventure** versus what later adventures add. Shared engine work is allowed when any active adventure or proven reuse needs it — not a ban on foundations, and not a ban on next-adventure content.
 
 | What you play in Chapter One (first release) | What a later adventure can add |
 |---|---|
@@ -502,6 +501,6 @@ The product bet is the complete integration: an illustrated situation that is ea
 1. Read this document in full before making a product decision. Use it for the intended player experience and design constraints.
 2. Use code and tests to establish what is implemented. Use an exact-SHA Actions result for CI, real Telegram devices for WebView evidence, and unguided players for usability and fun evidence.
 3. Use [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) for the current operational handoff, and [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md) for chronology. If a status document lags the checked branch, say so instead of repeating its old claim as current.
-4. Treat Chapter One as the current delivery focus and the persistent campaign as the product line. Preserve engine authority, campaign state, and gates. Develop shared foundations when their player value and campaign reuse are concrete; do not invent a parallel engine or mistake catalog breadth for a finished player experience.
+4. Treat the persistent campaign as the product line. Chapter One is the first adventure (and may remain first-release scope); further adventures are in active development on the same engine. Preserve engine authority, campaign state, and Chapter One gates. Fix significant Chapter One gaps when they appear. Develop shared foundations when player value and reuse are concrete; do not invent a parallel engine or mistake catalog breadth for a finished player experience.
 5. On every scene transition, hide or close the previous combat card, journal, or intro before the next scene becomes active. Verify that the previous screen is no longer visible or active.
 6. When code and this GDD disagree on an implementation claim, update this file and cite the path or symbol. Put intentional SRD deviations in CONTRADICTIONS, not in silent prose.

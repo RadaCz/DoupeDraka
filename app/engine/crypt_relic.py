@@ -6,7 +6,6 @@ import re
 from typing import TYPE_CHECKING, Callable
 
 from .economy_balance import CRYPT_RELIC_GOLD_GP
-from .encounters import build_monster, monster_template_key
 from .models import CharacterState, MonsterState, TurnResult
 from .chapter_one_progression import apply_xp_with_level_ups
 
@@ -191,6 +190,32 @@ def try_crypt_relic_action(
 
     flags = character.quest_flags
     folded = _fold(action)
+    # Live Echo Ward owns Detect Magic / ward-haunt verbs until resolved — do not steal
+    # ``cast Detect Magic`` via the relic skill-step token ``magic``.
+    if (
+        flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and not (flags.get("echo_ward_bound") or flags.get("echo_ward_silenced"))
+    ):
+        relic_furniture = any(
+            token in folded
+            for token in (
+                "sarcophagus",
+                "coffin",
+                "relic",
+                "shard",
+                "claw",
+                "niche",
+                "sarkof",
+                "rakev",
+            )
+        )
+        if not relic_furniture and (
+            "detect magic" in folded
+            or re.search(r"\b(echo\s*ward|glyph|haunt)\b", folded)
+        ):
+            return None
+
     if flags.get(FLAG_CLAIMED):
         if _is_inspect_step(folded) or _is_skill_step(folded):
             return (
@@ -269,8 +294,6 @@ def try_crypt_relic_action(
                 None,
             )
 
-        from .chapter_one_prep import knows_detect_magic, spend_level_one_spell_slot
-
         wants_detect = any(
             token in folded
             for token in (
@@ -282,19 +305,10 @@ def try_crypt_relic_action(
             )
         )
         if wants_detect:
-            if not knows_detect_magic(character):
-                return TurnResult(action, ["You do not know Detect Magic. The wards remain untouched."], False, costs_adventure_mana=False), None
-            ok, slot_line = spend_level_one_spell_slot(character)
-            if not ok:
-                return TurnResult(action, [slot_line], False, costs_adventure_mana=False), None
-            grant = _grant_crypt_relic(character, action, level_up)
-            grant.events = [
-                "Detect Magic: the brittle wards flare as hollow shells — you slip the echo shard free "
-                "without waking the burial shadow.",
-                slot_line,
-                *grant.events,
-            ]
-            return grant, None
+            from .spells import ensure_spellcasting
+
+            ensure_spellcasting(character)
+            return engine._cast_spell(character, "cast Detect Magic", None)
 
         skill = _skill_for_action(folded)
         check, success, lucky = engine.skill_check(character, skill, CRYPT_SKILL_DC)
@@ -315,24 +329,20 @@ def try_crypt_relic_action(
             "The warding magic lashes out — a shadow rises from the niche!",
         ]
         if not flags.get(FLAG_SHADOW_SPAWNED):
-            flags[FLAG_SHADOW_SPAWNED] = True
-            monster = build_monster(character.difficulty, SHADOW_KEY)
-            character.in_combat = True
-            character.combat_turn = "player"
-            character.combat_round = 0
-            character.exploration_cooldown = 1
-            from .class_features import mark_player_turn_start
-            from .combat_positioning import ensure_encounter_distance
+            from .story_beat_common import begin_story_combat
 
-            mark_player_turn_start(character)
-            open_lines = ensure_encounter_distance(character, monster_template_key(monster))
-            events.extend(
-                [
-                    f"An enemy appears: {monster.name} ({monster.hp} HP).",
-                    "The creature has not attacked yet. Choose your next action.",
-                    *open_lines,
-                ]
+            monster, spawn_events = begin_story_combat(
+                character,
+                template=SHADOW_KEY,
+                engaged_flag=FLAG_SHADOW_SPAWNED,
+                lead="The warding magic lashes out — a shadow rises from the niche!",
+                engine=engine,
             )
+            # skill failure line already in events; begin_story_combat also carries lead.
+            events = [
+                f"{skill} check: {check.total} vs DC {CRYPT_SKILL_DC} — failure.{lucky}",
+                *spawn_events,
+            ]
             return (
                 TurnResult(
                     action,
@@ -358,3 +368,44 @@ def try_crypt_relic_action(
         )
 
     return None
+
+
+def _note_crypt_shadow_fled(character: CharacterState) -> list[str]:
+    if not character.quest_flags.get(FLAG_SHADOW_SPAWNED):
+        return []
+    return [
+        "The crypt shadow melts into the niche. "
+        "The warding still blocks the echo shard — study it again when you are ready."
+    ]
+
+
+def _note_crypt_shadow_defeated(character: CharacterState) -> list[str]:
+    if not character.quest_flags.get(FLAG_SHADOW_SPAWNED):
+        return []
+    return [
+        "The warding shadow scatters. Return to the Forgotten Crypt and try the relic study again."
+    ]
+
+
+def _note_crypt_shadow_victory(character: CharacterState, _level_up: Callable) -> list[str]:
+    if character.location != CRYPT_LOCATION or not character.quest_flags.get(FLAG_SHADOW_SPAWNED):
+        return []
+    return ["The crypt shadow is gone. The relic wards still need your skill before the shard is yours."]
+
+
+def _register_crypt_shadow_story_combat_hook() -> None:
+    from .story_beat_common import StoryCombatHook, register_story_combat_hook
+
+    register_story_combat_hook(
+        StoryCombatHook(
+            engaged_flag=FLAG_SHADOW_SPAWNED,
+            location=CRYPT_LOCATION,
+            monster_key=SHADOW_KEY,
+            on_flee=_note_crypt_shadow_fled,
+            on_player_defeat=_note_crypt_shadow_defeated,
+            on_victory=_note_crypt_shadow_victory,
+        )
+    )
+
+
+_register_crypt_shadow_story_combat_hook()

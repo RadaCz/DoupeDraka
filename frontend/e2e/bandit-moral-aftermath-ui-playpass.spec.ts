@@ -28,6 +28,7 @@ import {
   apiTelegramToken,
   mockTelegramWebApp,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -71,17 +72,18 @@ async function openPlayWithCharacter(
   page: Page,
   initData: string,
   characterId: string,
-) {
+): Promise<string> {
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
   await page.evaluate(id => {
     localStorage.setItem('active_character_id', id);
     localStorage.setItem('app_locale', 'en');
   }, characterId);
-  await page.reload();
+  const token = await reloadAndSyncTelegramToken(page, initData);
   await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   await syncPlayScreen(page);
+  return token;
 }
 
 async function expandSceneContext(page: Page) {
@@ -168,11 +170,11 @@ test('Help branch: camp decision → Market fence tip → green-hand lore via UI
 }, testInfo) => {
   const telegramId = E2E_TELEGRAM_ID.banditMoralAftermathUi + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
-  const token = await apiTelegramToken(request, initData);
+  let token = await apiTelegramToken(request, initData);
   const characterId = await createHero(request, token, 'Mercy Aftermath UI');
 
   await prepCampWithPotion(request, token, characterId);
-  await openPlayWithCharacter(page, initData, characterId);
+  token = await openPlayWithCharacter(page, initData, characterId);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="bandit.help_wounded"]')).toBeVisible({
@@ -217,7 +219,7 @@ test('Help branch: camp decision → Market fence tip → green-hand lore via UI
     return Boolean(state.quest_flags?.mc_bandit_slip_pressed && state.quest_flags?.green_hand_lore);
   }, { timeout: 30_000 }).toBe(true);
 
-  await page.reload();
+  token = await reloadAndSyncTelegramToken(page, initData);
   await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   await expandSceneContext(page);
@@ -235,11 +237,11 @@ test('give potion reaches the wounded bandit, and reload keeps the mercy', async
 }, testInfo) => {
   const telegramId = E2E_TELEGRAM_ID.banditMoralAftermathUi + 80 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
-  const token = await apiTelegramToken(request, initData);
+  let token = await apiTelegramToken(request, initData);
   const characterId = await createHero(request, token, 'Potion Phrase UI');
 
   await prepCampWithPotion(request, token, characterId);
-  await openPlayWithCharacter(page, initData, characterId);
+  token = await openPlayWithCharacter(page, initData, characterId);
   await expandSceneContext(page);
   await expect(page.locator('[data-interaction-id="bandit.help_wounded"]')).toBeVisible({
     timeout: 20_000,
@@ -257,7 +259,7 @@ test('give potion reaches the wounded bandit, and reload keeps the mercy', async
   expect(helped.quest_flags?.mc_helped_bandit).toBeTruthy();
   expect((helped.inventory || []).some(item => /potion/i.test(item))).toBeFalsy();
 
-  await page.reload();
+  token = await reloadAndSyncTelegramToken(page, initData);
   await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   const kept = await fetchCharacterState(request, token, characterId);
@@ -271,7 +273,7 @@ test('Refuse branch: camp scrap → Market IOU hush via UI', async ({
 }, testInfo) => {
   const telegramId = E2E_TELEGRAM_ID.banditMoralAftermathUi + 40 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
-  const token = await apiTelegramToken(request, initData);
+  let token = await apiTelegramToken(request, initData);
   const characterId = await createHero(request, token, 'Refuse Aftermath UI');
 
   // Refuse does not need a potion — still place at camp with moral eligibility.
@@ -283,7 +285,7 @@ test('Refuse branch: camp scrap → Market IOU hush via UI', async ({
     await postGameAction(request, token, characterId, 'inspect the bounty notice');
   }
 
-  await openPlayWithCharacter(page, initData, characterId);
+  token = await openPlayWithCharacter(page, initData, characterId);
   await expandSceneContext(page);
   await expect(page.locator('[data-interaction-id="bandit.refuse_wounded"]')).toBeVisible({
     timeout: 20_000,
@@ -341,7 +343,7 @@ test('Refuse branch: camp scrap → Market IOU hush via UI', async ({
   );
   expect(afterRecall.has('bargain:nib:refuse_iou_hush')).toBe(true);
 
-  await page.reload();
+  token = await reloadAndSyncTelegramToken(page, initData);
   await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   const reloaded = await fetchCharacterState(request, token, characterId) as SceneState;

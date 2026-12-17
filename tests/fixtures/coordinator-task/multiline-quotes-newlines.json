@@ -1,0 +1,11 @@
+{
+  "namespace": "cursor",
+  "toolName": "Task",
+  "arguments": {
+    "description": "Multiline prompt probe",
+    "prompt": "Line one\nLine two with \"double quotes\" and 'single'\n`backticks` intact",
+    "subagent_type": "explore",
+    "model": "composer-2.5",
+    "run_in_background": false
+  }
+}

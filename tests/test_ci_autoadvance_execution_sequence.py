@@ -189,8 +189,11 @@ def test_write_payload_race_shape(monkeypatch):
 
     monkeypatch.setattr(Path, "is_file", _is_file)
     payload = mod.write_payload_for_row(5, dry_run=True)
-    assert payload["subagent_type"] == "nightly-game-dev"
-    assert payload["model"] == "composer-2.5"
-    assert payload["description"] == "SRD race tranche 6 layer"
-    assert "extract_srd51_race_layer" in payload["prompt"]
-    assert "races ONLY" in payload["prompt"]
+    assert payload["namespace"] == "cursor"
+    assert payload["toolName"] == "Task"
+    args = payload["arguments"]
+    assert args["subagent_type"] == "nightly-game-dev"
+    assert args["model"] == "composer-2.5"
+    assert args["description"] == "SRD race tranche 6 layer"
+    assert "extract_srd51_race_layer" in args["prompt"]
+    assert "races ONLY" in args["prompt"]

@@ -1,6 +1,6 @@
 ---
 description: On regression, choose revert vs fix forward; do not pile work on red
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Regression response (mandatory)

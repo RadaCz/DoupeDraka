@@ -39,6 +39,8 @@ def api_auth():
 
 
 def hero_for(class_name: str, **scores: int) -> CharacterState:
+    from tests.test_spells import grant_wizard_spell
+
     abilities = {
         "strength": 10,
         "dexterity": 10,
@@ -48,9 +50,12 @@ def hero_for(class_name: str, **scores: int) -> CharacterState:
         "charisma": 10,
     }
     abilities.update(scores)
-    return GameEngine(random.Random(8)).create_character(
+    hero = GameEngine(random.Random(8)).create_character(
         1, "Arin", "human", class_name, abilities
     )
+    if class_name == "wizard":
+        grant_wizard_spell(hero, "Magic Missile", "Shield", "Mage Armor")
+    return hero
 
 
 def test_long_rest_restores_hp_and_all_spell_slots_with_facts():
@@ -178,7 +183,9 @@ def test_scorching_ray_resolves_three_attacks_and_spends_one_level_two_slot():
     game.rng.randint = lambda low, high: high
     hero = hero_for("wizard")
     hero.level = 3
-    hero.known_spells.append("Scorching Ray")
+    from tests.test_spells import grant_wizard_spell
+
+    grant_wizard_spell(hero, "Scorching Ray")
     hero.max_spell_slots = {1: 4, 2: 2}
     hero.spell_slots = {2: 1}
     enemy = MonsterState(hp=1000, max_hp=1000)
@@ -207,7 +214,9 @@ def test_misty_step_teleports_in_combat_without_ending_fight():
     hero.in_combat = True
     hero.combat_turn = "player"
     hero.combat_distance_ft = 5
-    hero.known_spells.append("Misty Step")
+    from tests.test_spells import grant_wizard_spell
+
+    grant_wizard_spell(hero, "Misty Step")
     hero.max_spell_slots = {1: 4, 2: 2}
     hero.spell_slots = {2: 1}
     foe = MonsterState(hp=10, max_hp=10)
@@ -227,7 +236,9 @@ def test_misty_step_outside_combat_spends_slot():
     game = GameEngine(random.Random(8))
     hero = hero_for("wizard")
     hero.level = 3
-    hero.known_spells.append("Misty Step")
+    from tests.test_spells import grant_wizard_spell
+
+    grant_wizard_spell(hero, "Misty Step")
     hero.max_spell_slots = {1: 4, 2: 2}
     hero.spell_slots = {2: 1}
 
@@ -243,7 +254,9 @@ def test_invisibility_sets_condition_and_ends_on_attack():
     game = GameEngine(random.Random(8))
     hero = hero_for("wizard")
     hero.level = 3
-    hero.known_spells.append("Invisibility")
+    from tests.test_spells import grant_wizard_spell
+
+    grant_wizard_spell(hero, "Invisibility")
     hero.max_spell_slots = {1: 4, 2: 2}
     hero.spell_slots = {2: 1}
 

@@ -12,7 +12,9 @@ engine-owned data in `app/engine/locations.py`.
 | The Whispering Cellar | The Sunken Corridor | Kobold, goblin, wolf, bandit | A cold draft curls around the old stone stairs. |
 | The Sunken Corridor | Shrine, cellar, river; **The Vault of Echoes** (after Caldus reveals it) | Kobold, goblin, wolf, ghoul | Mara warns that something follows the waterway. |
 | The Shrine of the Forgotten | The Goblin Market; back to the corridor | Bandit, ghoul, wolf | Caretaker Caldus asks you to return a stolen shrine bell. |
-| The Goblin Market | Shrine; Bandit Camp | Kobold, goblin, bandit | Goblin trader Nib watches from a stall of stolen bells. |
+| The Goblin Market | Shrine; Bandit Camp; **Moonbroken Landing** (after Caldus Warden report) | Kobold, goblin, bandit | Goblin trader Nib watches from a stall of stolen bells. |
+| The Moonbroken Landing | Goblin Market | Bandit, goblin, hobgoblin | False Green Hand toll rope; fence Rell — post–Chapter One beat |
+| The Soft Ledger Cut | Goblin Market (after courier) | Bandit, goblin | Soft ledger page — outcome depends on persuade / pay / fight at Landing |
 | The Vault of Echoes | The Bell Warden's Pit; corridor; Forgotten Crypt | Ghoul, bandit, wolf | Broken bells hang from rusted chains. |
 | The Bell Warden's Pit | Back to the vault | **Bell Warden**, ghoul | The Bell Warden stirs in the pit. |
 

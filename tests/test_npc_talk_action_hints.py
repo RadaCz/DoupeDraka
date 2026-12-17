@@ -51,6 +51,36 @@ def test_caldus_hint_finishes_green_hand_before_bell_accept():
     assert ask["suggested_action_text"] == _npc_hint(pkg, "caldus")
 
 
+def test_nib_hint_follows_bluff_after_persuasion_fails():
+    game = GameEngine()
+    hero = game.create_character(1, "Hint", "human", "rogue")
+    hero.location = "The Goblin Market"
+    hero.quest_flags["bell_quest_accepted"] = True
+    hero.quest_flags["nib_bell_persuasion_failed"] = True
+    hero.skill_proficiencies = ["Deception", "Persuasion"]
+
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    hint = _npc_hint(pkg, "nib")
+    assert hint == "ask Nib about the shrine bell; bluff"
+    chip_ids = {row["interaction_id"] for row in pkg["interactions"]}
+    chip_ids |= {row["interaction_id"] for row in pkg.get("ui_suggestions", [])}
+    assert "market.bluff_nib_bell" in chip_ids
+
+
+def test_nib_hint_offers_ledger_trade_when_eligible():
+    game = GameEngine()
+    hero = game.create_character(1, "Hint", "human", "fighter")
+    hero.location = "The Goblin Market"
+    hero.inventory = ["Shrine goods ledger"]
+    hero.quest_flags["bell_quest_accepted"] = True
+    hero.quest_flags["bandit_shrine_evidence"] = True
+
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    assert _npc_hint(pkg, "nib") == "trade the Shrine goods ledger to Nib for the shrine bell"
+
+
 def test_nib_hint_follows_ledger_confront():
     game = GameEngine()
     hero = game.create_character(1, "Hint", "human", "fighter")

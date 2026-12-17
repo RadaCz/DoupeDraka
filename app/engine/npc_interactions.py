@@ -243,6 +243,42 @@ def _caldus_crypt_shard_line(character: CharacterState, flags: dict[str, bool]) 
     return ""
 
 
+def _caldus_echo_ward_line(character: CharacterState, flags: dict[str, bool]) -> str:
+    """Post–Green Hand Echo Ward — lasting moral residue at the shrine."""
+    if flags.get("echo_ward_bound"):
+        return (
+            "Caldus touches the returned bell and smiles thinly — he heard you bound the Echo Ward. "
+            "Pilgrims will still feel the warning hum; the Echo warning charm in your pack marks that mercy."
+            if any(str(i).casefold() == "echo warning charm" for i in (character.inventory or []))
+            else (
+                "Caldus touches the returned bell and smiles thinly — he heard you bound the Echo Ward. "
+                "Pilgrims will still feel the warning hum."
+            )
+        )
+    if flags.get("echo_ward_silenced"):
+        return (
+            "Caldus's hand pauses on the returned bell — he knows the Echo Ward went dark. "
+            "The shrine is safer, and emptier; he will not pretend the missing warning costs nothing."
+        )
+    if (
+        flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and flags.get("green_hand_campaign_complete")
+    ):
+        return (
+            "Caldus glances toward the crypt road — the Echo Ward still waits where desecrated brass woke memory."
+        )
+    if (
+        flags.get("echo_ward_quest_offered")
+        and not flags.get("echo_ward_quest_accepted")
+        and flags.get("green_hand_campaign_complete")
+    ):
+        return (
+            "Caldus's voice catches on the returned bell's wrong hum — ask him about the Echo Ward when ready."
+        )
+    return ""
+
+
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
     """Cross-location echo: camp mercy/refusal is already known at the shrine (no new flags)."""
     # Chapter-end report weaves these beats via `_caldus_chapter_path_echoes` instead.
@@ -643,6 +679,16 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             "Nib glances toward the shrine road. The Vault's silence reached even this stall — "
             "Caldus still waits to hear how the Bell Warden fell."
         )
+    if flags.get("echo_ward_bound"):
+        lines.append(
+            "He heard you bound a brass haunt — pilgrims talk of a warning charm, not cheaper potions. "
+            "Take shrine business to Caldus if that charm still hums."
+        )
+    elif flags.get("echo_ward_silenced"):
+        lines.append(
+            "He heard the crypt went mute — muted brass dust is for soft steps, not his price chalk. "
+            "Caldus will not thank you for erasing the warning."
+        )
 
     if flags.get("nib_ledger_bargain_gold"):
         lines.append(
@@ -717,6 +763,24 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
                 "Hard justice from the bandit camp still cools his greeting, even with the Warden gone."
             )
 
+    if flags.get("green_hand_adventure_complete"):
+        if flags.get("green_hand_vex_defeated"):
+            lines.append(
+                "He hisses that steel at the North Brass Yard heated every fence — potions cost more while that word sticks."
+            )
+        elif flags.get("green_hand_vex_persuaded") or flags.get("green_hand_vex_bought_off"):
+            lines.append(
+                "He admits the north brass wagons stopped quietly — quieter coin keeps his potions softer for now."
+            )
+        elif flags.get("green_hand_vex_exposed"):
+            lines.append(
+                "He mutters that Caldus holds Vex's manifests now — quieter brass means softer potions at this stall."
+            )
+        else:
+            lines.append(
+                "He knows the Green Hand's north brass road broke — he measures what that means for his prices."
+            )
+
     if flags.get(FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT):
         lines.append(
             "He still measures every traveler who walked away with his enchanted shortsword — "
@@ -753,6 +817,11 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
     if flags.get(FLAG_RIVER_CHAIN_SECURED) or flags.get(FLAG_RIVER_ACROBATICS_CROSSED):
         lines.append(
             "She remembers you opened the Underground River crossing — that ferry still answers you."
+        )
+    if flags.get("soft_ledger_pilgrim_door"):
+        lines.append(
+            "She nods at the Soft Ledger pilgrim-pier mark — a hush-sign from Caldus's warning charm "
+            "still opens a quieter ferry tip when brass rumors run hot."
         )
     elif flags.get(FLAG_RIVER_SHARD_PARTED):
         lines.append(
@@ -997,6 +1066,7 @@ def resolve_npc_talk(
         tag_line = _caldus_vault_shrine_tag_line(flags)
         toll_lore_line = _caldus_pit_toll_lore_line(flags)
         crypt_line = _caldus_crypt_shard_line(character, flags)
+        echo_ward_line = _caldus_echo_ward_line(character, flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
             + ([mercy_line] if mercy_line else [])
@@ -1007,6 +1077,7 @@ def resolve_npc_talk(
             + ([tag_line] if tag_line else [])
             + ([toll_lore_line] if toll_lore_line else [])
             + ([crypt_line] if crypt_line else [])
+            + ([echo_ward_line] if echo_ward_line else [])
         )
 
         from .discoveries import (
@@ -1047,18 +1118,96 @@ def resolve_npc_talk(
                     + [lead]
                     + path_echoes
                     + [
-                        "He says the shrine can finally breathe — yet a deeper rhythm still travels through the stone, "
-                        "older than the Warden and not yet named.",
-                        "Rest in the Whispering Cellar when you need refuge. When the next chapter opens, "
-                        "that buried pulse will be waiting for someone who already silenced one echo.",
+                        "He says the shrine can finally breathe — yet false Green Hand tolls still ring "
+                        "at the Moonbroken Landing beyond the Goblin Market.",
+                        "Ask him about those tolls when you are ready — that road continues your campaign "
+                        "with the same hero and the same debts.",
                     ]
                     + heal_lines
                 )
                 return reply(lines, True, memories=range(len(prefix)))
-            follow_up = [
-                "Caldus tends the quiet shrine. He already knows the Warden fell — "
-                "and that something deeper still stirs beyond this chapter.",
-            ]
+            if flags.get("green_hand_camp_fallout_complete"):
+                if flags.get("green_hand_camp_fallout_deal"):
+                    camp_line = (
+                        "He heard you cut a quiet deal at the Bandit Camp — runners stop hunting Green Hand brass."
+                    )
+                elif flags.get("green_hand_camp_fallout_paid"):
+                    camp_line = (
+                        "He heard coin quieted the Bandit Camp after the pier closed — heat bought, not spilled."
+                    )
+                elif flags.get("green_hand_camp_fallout_fought"):
+                    camp_line = (
+                        "He heard steel settled the Bandit Camp's Green Hand heat — Nib will smell that blood on your purse."
+                    )
+                else:
+                    camp_line = "He knows the Bandit Camp stopped chasing Green Hand brass — for now."
+                follow_up = [
+                    "Caldus tends the quiet shrine. Pier crate and camp heat are settled.",
+                    camp_line,
+                ]
+            elif flags.get("broken_moon_wharf_complete"):
+                if flags.get("broken_moon_sera_exposed"):
+                    wharf_line = (
+                        "He still holds the broken-moon crate seals you copied — the last pier ledger is closed."
+                    )
+                elif flags.get("broken_moon_sera_persuaded"):
+                    wharf_line = (
+                        "Word reached him that Sera released the last crate after your words — he prefers that quiet."
+                    )
+                elif flags.get("broken_moon_sera_bought"):
+                    wharf_line = (
+                        "He heard coin bought Sera's hush at the Broken Moon Wharf — the pier went dark."
+                    )
+                elif flags.get("broken_moon_sera_defeated"):
+                    wharf_line = (
+                        "He heard steel decided the Broken Moon Wharf — the crate is gone, and Nib will remember the heat."
+                    )
+                else:
+                    wharf_line = "He knows the last Green Hand pier crate is settled."
+                follow_up = [
+                    "Caldus tends the quiet shrine. The north brass road broke; the broken-moon pier followed.",
+                    wharf_line,
+                    "Camp runners may still want a cut — the Bandit Camp remembers brass that moved through their tents.",
+                ]
+            elif flags.get("green_hand_adventure_complete"):
+                if flags.get("green_hand_vex_exposed"):
+                    path_line = (
+                        "He still holds the brass manifests you copied — the shrine coffer already thanked you."
+                    )
+                elif flags.get("green_hand_vex_persuaded"):
+                    path_line = (
+                        "Word reached him that Vex stepped back after your words — quieter than steel, and he prefers it."
+                    )
+                elif flags.get("green_hand_vex_bought_off"):
+                    path_line = (
+                        "He heard coin bought Vex's hush — the wagons stopped; he does not ask how much."
+                    )
+                elif flags.get("green_hand_vex_defeated"):
+                    path_line = (
+                        "He heard steel decided the North Brass Yard — the racket ended, and Nib will remember the heat."
+                    )
+                else:
+                    path_line = "He knows the north brass road is broken — the shrine breathes easier for it."
+                follow_up = [
+                    "Caldus tends the quiet shrine. The Green Hand's false tolls and north brass road are done.",
+                    path_line,
+                    "Soft Ledger scrap still names The Broken Moon Wharf — the last crate under a broken moon.",
+                ]
+            elif flags.get("green_hand_quest_complete"):
+                follow_up = [
+                    "Caldus tends the quiet shrine. He already knows you silenced the Green Hand's false tolls "
+                    "at the Moonbroken Landing — seek the courier and Soft Ledger if the north brass still stirs.",
+                ]
+            elif flags.get("green_hand_quest_accepted"):
+                follow_up = [
+                    "Caldus tends the quiet shrine. The Moonbroken Landing still waits beyond the Goblin Market — "
+                    "persuade Rell, pay the toll, or cut the rope.",
+                ]
+            else:
+                follow_up = [
+                    "Caldus tends the quiet shrine. He already knows the Warden fell — "
+                    "ask him about the Green Hand tolls if you have not yet taken that road.",
+                ]
             if path_echoes:
                 follow_up.append(
                     "He still measures your path — the choices that shaped how you reached the Pit."
@@ -1073,8 +1222,10 @@ def resolve_npc_talk(
         ):
             if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
                 lines = prefix + [
-                    "Caldus taps the rhythm he already taught from the Warden's toll lore — "
-                    "hold to it when the Bell Chorus rings; your first Wisdom save stays DC 11.",
+                    "Caldus taps the rhythm he already taught from the Warden's toll lore — " +
+                    ("you already used that coaching; it will not ease another save."
+                     if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT) else
+                     "hold to it when the Bell Chorus rings; your first Wisdom save stays DC 11."),
                 ] + heal_lines
                 return reply(lines, healed, memories=range(len(prefix)))
             flags[FLAG_VAULT_BRIEFED_BANDITS] = True
@@ -1422,8 +1573,10 @@ def resolve_npc_talk(
                 "footprint",
                 "track",
                 "wet",
-                "stop",
                 "stopy",
+                "stopách",
+                "stopach",
+                "stopu",
                 "stoup",
             )
         ) and any(
@@ -1484,6 +1637,18 @@ def resolve_npc_talk(
             topical_lines.append(
                 "Mara nods at the wet trail you already logged — it climbs under the shrine doors "
                 "while the waterway still pulls toward the river."
+            )
+        elif asking_answering:
+            topical_lines.append(
+                "Mara holds her lantern still. Listen to the answering scrapes before deciding what makes them."
+            )
+        elif asking_brass:
+            topical_lines.append(
+                "Mara points to the silt. Look for a brass token before asking me what its stamp means."
+            )
+        elif asking_tracks:
+            topical_lines.append(
+                "Mara lifts her lantern toward the wet footprints. Study them first; do not follow a trail you cannot read."
             )
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
             # Keep Mara's established campaign echoes alongside the new

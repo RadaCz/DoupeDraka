@@ -18,16 +18,14 @@ from app.engine.intent import (
 )
 
 from .aliases import match_interaction_ids
-from .bandit_open_intent import bandit_open_intent_proposal
-from .cellar_open_intent import cellar_open_intent_proposal
-from .corridor_open_intent import corridor_open_intent_proposal
-from .crypt_open_intent import crypt_open_intent_proposal
 from .impossible import is_clearly_impossible
-from .market_open_intent import market_open_intent_proposal
 from .models import StructuredActionProposal
-from .npc_open_intent import npc_open_intent_proposal
-from .river_open_intent import river_open_intent_proposal
-from .vault_open_intent import vault_open_intent_proposal
+from .open_intent import (
+    dispatch_open_intent_after_engine_intent,
+    dispatch_open_intent_before_engine_intent,
+    npc_open_intent_early,
+    npc_open_intent_late,
+)
 
 _CLARIFY_MULTI_EN = "Which do you mean: {labels}?"
 _CLARIFY_MULTI_CS = "Které z toho myslíš: {labels}?"
@@ -183,30 +181,18 @@ def lite_interpret(
     if exact:
         return exact
 
-    # Resolve explicit NPC ambiguity and corridor dialogue before scene keyword rules.
-    npc_open = npc_open_intent_proposal(text, package, language=language)
-    if npc_open and (npc_open.needs_clarification or package.get("location_id") == "The Sunken Corridor"):
-        return npc_open
+    early_npc = npc_open_intent_early(text, package, language=language)
+    if early_npc:
+        return early_npc
 
-    # Cellar open-intent before broad aliases so pry ≠ force and listen ≠ survey.
-    cellar = cellar_open_intent_proposal(
+    before_shop = dispatch_open_intent_before_engine_intent(
         text,
         package,
         language=language,
         inventory=inventory,
     )
-    if cellar:
-        return cellar
-
-    # Bandit Camp open-intent: natural stealth/social → existing skill challenges.
-    bandit = bandit_open_intent_proposal(text, package, language=language)
-    if bandit:
-        return bandit
-
-    # Sunken Corridor open-intent: tracks / water / stalker / waterway travel.
-    corridor = corridor_open_intent_proposal(text, package, language=language)
-    if corridor:
-        return corridor
+    if before_shop:
+        return before_shop
 
     intent_early = parse_action_intent(text)
     if intent_early.kind in (SHOP, USE_ITEM, EQUIP, CRAFT, IMBUE) and not intent_early.needs_clarification:
@@ -217,29 +203,18 @@ def lite_interpret(
             confidence=intent_early.confidence,
         )
 
-    # Goblin Market open-intent: bell ask / stall inspect / ledger bargains.
-    market = market_open_intent_proposal(text, package, language=language)
-    if market:
-        return market
+    after_shop = dispatch_open_intent_after_engine_intent(
+        text,
+        package,
+        language=language,
+        inventory=inventory,
+    )
+    if after_shop:
+        return after_shop
 
-    # Forgotten Crypt open-intent: sarcophagus inspect / echo relic study.
-    crypt = crypt_open_intent_proposal(text, package, language=language)
-    if crypt:
-        return crypt
-
-    # Underground River open-intent: ferry chain / crossing / crypt travel.
-    river = river_open_intent_proposal(text, package, language=language)
-    if river:
-        return river
-
-    # Vault of Echoes open-intent: prisoner mercy / echo shard on bells.
-    vault = vault_open_intent_proposal(text, package, language=language)
-    if vault:
-        return vault
-
-    # NPC open-intent: topical ask/warn + absent-NPC honesty before broad aliases.
-    if npc_open:
-        return npc_open
+    late_npc = npc_open_intent_late(text, package, language=language)
+    if late_npc:
+        return late_npc
 
     # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
     # never reaches contextual matching when speak_caldus is intentionally hidden.

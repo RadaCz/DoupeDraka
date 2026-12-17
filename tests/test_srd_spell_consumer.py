@@ -56,8 +56,9 @@ def test_detect_magic_stays_honest_and_cites_the_extract():
     game = GameEngine(random.Random(1))
     hero = create_hero("wizard")
     before = dict(hero.spell_slots)
-    if "Detect Magic" not in hero.known_spells:
-        hero.known_spells.append("Detect Magic")
+    from tests.test_spells import grant_wizard_spell
+
+    grant_wizard_spell(hero, "Detect Magic")
     result, _ = game.resolve_action(hero, "cast Detect Magic", None)
     assert not result.state_changed
     assert hero.spell_slots == before

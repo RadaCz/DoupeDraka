@@ -1,3 +1,4 @@
+from app.engine.locations import travel_lock_reason
 from app.engine.service import GameEngine
 
 
@@ -8,8 +9,11 @@ def test_vault_route_locked_until_caldus_hint():
     hero.quest_flags = {}
     result, monster = game._travel(hero, "travel to The Vault of Echoes")
     assert monster is None
+    assert hero.location == "The Sunken Corridor"
     assert not result.state_changed
-    assert "sealed" in result.events[0].casefold() or "caldus" in result.events[0].casefold()
+    expected = travel_lock_reason("The Vault of Echoes", hero.quest_flags)
+    assert expected == "Locked — complete the shrine bell quest first."
+    assert result.events[0] == expected
 
 
 def test_vault_opens_after_vault_unlocked():

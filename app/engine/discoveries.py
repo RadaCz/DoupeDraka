@@ -195,10 +195,39 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
             if loc == "The Shrine of the Forgotten":
                 return base + " Caldus is here — tell him how the Bell Warden fell."
             return base + " The bells are silent. Return to Caldus at the shrine to tell him how the Warden fell."
+        if flags.get("caldus_warden_victory_reported") and not flags.get(
+            "green_hand_quest_complete"
+        ):
+            if not flags.get("green_hand_quest_accepted"):
+                if loc == "The Shrine of the Forgotten":
+                    return (
+                        base
+                        + " Caldus still has more to say — ask him about the Green Hand tolls "
+                        "and the Moonbroken Landing beyond the market."
+                    )
+                return (
+                    base
+                    + " A deeper road waits: return to Caldus for the Green Hand toll quest, "
+                    "then the Moonbroken Landing past the Goblin Market."
+                )
+            if loc == "The Moonbroken Landing":
+                return (
+                    base
+                    + " The false toll rope still waits — persuade Rell, pay gold, or cut it in a fight."
+                )
+            return (
+                base
+                + " Travel to the Moonbroken Landing past the Goblin Market to silence the false tolls."
+            )
         aftermath = {
             "The Vault of Echoes": " The bells hang silent above the corridor; the road back to the shrine remains open.",
             "The Bell Warden's Pit": " The chapter's toll is paid; the vault corridor remains open behind you.",
-            "The Shrine of the Forgotten": " Caldus knows of your victory. Rest at the cellar or revisit the roads you opened.",
+            "The Shrine of the Forgotten": (
+                " Caldus knows of your victory. The Green Hand toll is settled — "
+                "rest at the cellar or revisit the roads you opened."
+                if flags.get("green_hand_quest_complete")
+                else " Caldus knows of your victory. Rest at the cellar or revisit the roads you opened."
+            ),
         }
         return base + aftermath[loc]
     hint = ""

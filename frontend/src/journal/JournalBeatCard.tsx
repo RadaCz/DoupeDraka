@@ -1,4 +1,5 @@
 import type { Character, JournalEvent } from '../types';
+import { parseExplorationRollFromText } from '../game/exploreDice';
 import { useI18n } from '../i18n';
 import { JournalResultBody } from '../components/journalBlocks';
 import { ShareButton } from '../components/ShareButton';
@@ -45,11 +46,13 @@ export function JournalBeatCard({
   const key = action.charAt(0).toUpperCase() + action.slice(1);
   const translated = locale === 'cs' && action === event.action ? t(key) : key;
   const turnActionLabel = translated === key ? action : translated;
+  const exploreRoll = parseExplorationRollFromText(event.result);
   return (
     <article
       id={anchorId}
       className={`journal-beat journal-beat-${category} ${levelUp ? 'level-up-entry' : ''}${playFeedCompact ? ' journal-beat-play-feed' : ''}`}
       data-turn-boundary={showTurnBoundary ? 'true' : undefined}
+      data-explore-roll={playFeedCompact && isLatestPlayBeat && exploreRoll !== null ? String(exploreRoll) : undefined}
     >
       {showTurnBoundary && (
         <div className="journal-turn-boundary" role="separator" aria-label={turnActionLabel}>

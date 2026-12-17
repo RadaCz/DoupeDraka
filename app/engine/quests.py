@@ -10,7 +10,7 @@ from .economy_balance import QUEST_BELL_RETURN_GOLD_GP, bell_return_gold_gp
 from .equipment import add_carried_item, caldus_notices_worn_craft, nib_notices_worn_craft
 from .models import CharacterState, RollResult, TurnResult
 from .ruleset_v1 import MAX_MVP_LEVEL
-from .skill_challenges import social_skill_from_intent
+from .skill_challenges import preferred_nib_bell_social_action, social_skill_from_intent
 from .srd_chapter_one_facts import (
     FLAG_NIB_BELL_DECEPTION_USED,
     FLAG_NIB_BELL_INTIMIDATION_USED,
@@ -126,8 +126,375 @@ CHAPTER_ONE_STEPS: tuple[QuestStepPublic, ...] = (
     ),
 )
 
+# Post–Chapter One continuation (same hero / campaign — not a second engine).
+CONTINUATION_STEPS: tuple[QuestStepPublic, ...] = (
+    QuestStepPublic(
+        "green_hand_quest_accepted",
+        "Take the Green Hand toll quest",
+        "After reporting the Warden, ask Caldus what still stirs — he names false tolls at the Moonbroken Landing.",
+        "The Shrine of the Forgotten",
+    ),
+    QuestStepPublic(
+        "green_hand_quest_complete",
+        "Silence the false tolls",
+        "Travel past the Goblin Market to the Moonbroken Landing. Persuade Rell, pay the toll, or cut the rope in a fight.",
+        "The Moonbroken Landing",
+    ),
+    QuestStepPublic(
+        "green_hand_courier_met",
+        "Find the Green Hand courier",
+        "After the toll, seek the Green Hand courier at the Goblin Market — the Soft Ledger Cut opens from their tip.",
+        "The Goblin Market",
+    ),
+    QuestStepPublic(
+        "green_hand_north_yard_known",
+        "Read the Soft Ledger Cut",
+        "Press the Soft Ledger for the north brass route. How you silenced Rell changes what the pages give you.",
+        "The Soft Ledger Cut",
+    ),
+    QuestStepPublic(
+        "green_hand_adventure_complete",
+        "End Vex's brass racket",
+        "Travel to The North Brass Yard. Negotiate, buy hush, investigate for Caldus, or fight — Chapter One debts change the yard.",
+        "The North Brass Yard",
+    ),
+    QuestStepPublic(
+        "broken_moon_wharf_known",
+        "Find the Broken Moon Wharf",
+        "After Vex, Soft Ledger scrap names The Broken Moon Wharf — the last shrine-brass crate under a broken moon.",
+        "The Broken Moon Wharf",
+    ),
+    QuestStepPublic(
+        "broken_moon_wharf_complete",
+        "Close the last Green Hand crate",
+        "At the Broken Moon Wharf negotiate with Sera, buy hush, investigate seals for Caldus, or fight — your Vex path changes the pier.",
+        "The Broken Moon Wharf",
+    ),
+    QuestStepPublic(
+        "green_hand_camp_fallout_known",
+        "Face the Bandit Camp fallout",
+        "After the pier goes quiet, camp runners want a cut of the Green Hand brass that used to move through their tents.",
+        "The Bandit Camp",
+    ),
+    QuestStepPublic(
+        "green_hand_camp_fallout_complete",
+        "Settle the Bandit Camp brass heat",
+        "At the Bandit Camp cut a deal, pay camp heat, or fight the captain's second — Ch1 mercy and pier steel change the tents.",
+        "The Bandit Camp",
+    ),
+    QuestStepPublic(
+        "river_brass_scavenge_known",
+        "Find river brass scavengers",
+        "After the camp settles, scrap names Green Hand brass still washing The Underground River.",
+        "The Underground River",
+    ),
+    QuestStepPublic(
+        "river_brass_scavenge_complete",
+        "Clear the river brass silt",
+        "At the Underground River bargain, buy scavengers off, recover seals for Caldus, or fight — ferry chain and steel paths change the bank.",
+        "The Underground River",
+    ),
+    QuestStepPublic(
+        "green_hand_coda_ready",
+        "Close the Green Hand war with Caldus",
+        "Return to the shrine. Caldus settles lasting consequences from how you walked the brass road — then names a different conflict.",
+        "The Shrine of the Forgotten",
+    ),
+    QuestStepPublic(
+        "green_hand_campaign_complete",
+        "End the Green Hand campaign",
+        "Caldus closes the brass war with bounty, standing, and a pilgrim draught — not another smuggler ledger.",
+        "The Shrine of the Forgotten",
+    ),
+    QuestStepPublic(
+        "echo_ward_quest_accepted",
+        "Ask Caldus about the Echo Ward",
+        "After the Green Hand war closes, the returned bell hums wrong — accept the Echo Ward charge.",
+        "The Shrine of the Forgotten",
+    ),
+    QuestStepPublic(
+        "echo_ward_complete",
+        "Face the Echo Ward",
+        "In the Forgotten Crypt study the ward, disarm its glyph, then bind or silence the echo — magic and morals, not hush gold.",
+        "The Forgotten Crypt",
+    ),
+)
+
 _CELLAR = "The Whispering Cellar"
 _SHRINE = "The Shrine of the Forgotten"
+
+
+_MARKET = "The Goblin Market"
+
+
+def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
+    """Player-facing quest_context hints for active steps (after Caldus accepts)."""
+    from .nib_ledger_bargain import nib_ledger_bargain_eligible
+
+    flags = character.quest_flags or {}
+    if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+        if character.location == _SHRINE:
+            return {
+                "objective_label": "Tell Caldus the Warden fell",
+                "objective_hint": (
+                    "Caldus waits to hear how the Bell Warden fell — and what still stirs beneath the quiet."
+                ),
+                "objective_location": _SHRINE,
+            }
+        return {
+            "objective_label": "Tell Caldus the Warden fell",
+            "objective_hint": "Chapter One is done. Travel to the shrine and tell Caldus the Warden fell.",
+            "objective_location": _SHRINE,
+        }
+    if flags.get("caldus_warden_victory_reported") and not (
+        flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete")
+    ):
+        return {
+            "objective_label": "Take the Green Hand toll quest",
+            "objective_hint": (
+                "Ask Caldus what still stirs — he names false Green Hand tolls at the Moonbroken Landing "
+                "beyond the Goblin Market."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete"):
+        return {
+            "objective_label": "Silence the false tolls",
+            "objective_hint": (
+                "Travel to the Moonbroken Landing past the Goblin Market. "
+                "Persuade Rell, pay the toll gold, or cut the rope in a fight — "
+                "Chapter One choices change how hard Rell is to move."
+            ),
+            "objective_location": "The Moonbroken Landing",
+        }
+    if flags.get("green_hand_quest_complete") and not (
+        flags.get("green_hand_courier_met") or flags.get("green_hand_north_yard_known")
+    ):
+        return {
+            "objective_label": "Find the Green Hand courier",
+            "objective_hint": (
+                "Return to the Goblin Market and seek the Green Hand courier — "
+                "how you silenced Rell changes whether you meet a contact, a customer tip, or heat."
+            ),
+            "objective_location": _MARKET,
+        }
+    if flags.get("green_hand_courier_met") and not flags.get("green_hand_north_yard_known"):
+        return {
+            "objective_label": "Read the Soft Ledger Cut",
+            "objective_hint": (
+                "Travel to the Soft Ledger Cut under the market. The pages name the North Brass Yard — "
+                "persuade/pay/fight at the landing change what intel and standing you gain."
+            ),
+            "objective_location": "The Soft Ledger Cut",
+        }
+    if flags.get("green_hand_north_yard_known") and not flags.get("green_hand_adventure_complete"):
+        if flags.get("green_hand_vex_exposed") and not flags.get("green_hand_adventure_complete"):
+            return {
+                "objective_label": "Bring brass proof to Caldus",
+                "objective_hint": (
+                    "You copied Vex's manifests — return to the Shrine of the Forgotten and report to Caldus."
+                ),
+                "objective_location": _SHRINE,
+            }
+        return {
+            "objective_label": "End Vex's brass racket",
+            "objective_hint": (
+                "Travel to The North Brass Yard. Negotiate with Vex, buy hush, investigate for Caldus, "
+                "or fight — bandit mercy, altar heat, and toll path change DCs, prices, and ambush risk."
+            ),
+            "objective_location": "The North Brass Yard",
+        }
+    if flags.get("green_hand_adventure_complete") and not (
+        flags.get("broken_moon_wharf_known") or flags.get("broken_moon_wharf_complete")
+    ):
+        # Safety: older saves that finished Vex before the wharf tip existed.
+        return {
+            "objective_label": "Ask about remaining Green Hand brass",
+            "objective_hint": (
+                "Vex's yard is quiet — return to Caldus or the Soft Ledger for the Broken Moon Wharf tip."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if flags.get("broken_moon_wharf_known") and not flags.get("broken_moon_wharf_complete"):
+        if flags.get("broken_moon_sera_exposed") and not flags.get("broken_moon_wharf_complete"):
+            return {
+                "objective_label": "Bring crate seals to Caldus",
+                "objective_hint": (
+                    "You copied the broken-moon crate seals — report to Caldus at the Shrine of the Forgotten."
+                ),
+                "objective_location": _SHRINE,
+            }
+        return {
+            "objective_label": "Close the last Green Hand crate",
+            "objective_hint": (
+                "Travel to The Broken Moon Wharf. Negotiate with Sera, buy hush, investigate seals, "
+                "or fight — how you ended Vex changes DCs, prices, and ambush risk."
+            ),
+            "objective_location": "The Broken Moon Wharf",
+        }
+    if flags.get("broken_moon_wharf_complete") and not (
+        flags.get("green_hand_camp_fallout_known") or flags.get("green_hand_camp_fallout_complete")
+    ):
+        return {
+            "objective_label": "Ask about Bandit Camp Green Hand heat",
+            "objective_hint": (
+                "The pier is quiet — return to the market or Bandit Camp; runners already whisper about missing brass."
+            ),
+            "objective_location": "The Bandit Camp",
+        }
+    if flags.get("green_hand_camp_fallout_known") and not flags.get(
+        "green_hand_camp_fallout_complete"
+    ):
+        return {
+            "objective_label": "Settle the Bandit Camp brass heat",
+            "objective_hint": (
+                "Travel to The Bandit Camp. Cut a deal, pay camp heat, or fight the captain's second — "
+                "camp mercy and pier steel change DCs, prices, and ambush risk."
+            ),
+            "objective_location": "The Bandit Camp",
+        }
+    if flags.get("green_hand_camp_fallout_complete") and not (
+        flags.get("river_brass_scavenge_known") or flags.get("river_brass_scavenge_complete")
+    ):
+        return {
+            "objective_label": "Ask about river Green Hand brass",
+            "objective_hint": (
+                "Camp heat is settled — scrap still names brass washing The Underground River."
+            ),
+            "objective_location": "The Underground River",
+        }
+    if flags.get("river_brass_scavenge_known") and not flags.get("river_brass_scavenge_complete"):
+        if flags.get("river_brass_scavenge_recovered") and not flags.get(
+            "river_brass_scavenge_complete"
+        ):
+            return {
+                "objective_label": "Bring river seals to Caldus",
+                "objective_hint": (
+                    "You recovered silt-stained seals — report to Caldus at the Shrine of the Forgotten."
+                ),
+                "objective_location": _SHRINE,
+            }
+        return {
+            "objective_label": "Clear the river brass silt",
+            "objective_hint": (
+                "Travel to The Underground River. Bargain, buy scavengers off, recover seals for Caldus, "
+                "or fight — ferry chain and pier steel change DCs, prices, and ambush risk."
+            ),
+            "objective_location": "The Underground River",
+        }
+    if flags.get("green_hand_coda_ready") and not flags.get("green_hand_campaign_complete"):
+        return {
+            "objective_label": "Close the Green Hand war with Caldus",
+            "objective_hint": (
+                "Return to the Shrine of the Forgotten. Caldus settles lasting market and shrine "
+                "consequences from quiet vs steel — then names the Echo Ward, not another brass ledger."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if (
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_quest_offered")
+        and not flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+    ):
+        return {
+            "objective_label": "Ask Caldus about the Echo Ward",
+            "objective_hint": (
+                "The returned bell hums wrong — an Echo Ward stirs in the Forgotten Crypt. "
+                "Ask Caldus; this is magic and memory, not Green Hand coin."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+        return {
+            "objective_label": "Face the Echo Ward",
+            "objective_hint": (
+                "Travel to the Forgotten Crypt. Study the ward, disarm its trap, bind or silence the echo — "
+                "class magic and moral choice matter here."
+            ),
+            "objective_location": "The Forgotten Crypt",
+        }
+    if flags.get("chapter_one_complete") and flags.get("green_hand_campaign_complete"):
+        return {}
+    if flags.get("chapter_one_complete") and flags.get("river_brass_scavenge_complete"):
+        return {}
+    if flags.get("chapter_one_complete") and flags.get("green_hand_camp_fallout_complete"):
+        return {}
+    if flags.get("chapter_one_complete") and flags.get("broken_moon_wharf_complete"):
+        return {}
+    if flags.get("chapter_one_complete") and flags.get("green_hand_adventure_complete"):
+        return {}
+    if flags.get("chapter_one_complete") and flags.get("green_hand_quest_complete"):
+        return {}
+    if flags.get("chapter_one_complete"):
+        return {}
+    if (
+        flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL)
+        and not flags.get("vault_briefed_bandits")
+        and flags.get("vault_unlocked")
+        and not flags.get("chapter_one_complete")
+    ):
+        return {
+            "objective_label": "Prepare for the Bell Warden",
+            "objective_hint": (
+                "You traded the ledger to Nib — Caldus has no pages to study. "
+                "Optional vault prep still waits in the Vault of Echoes."
+            ),
+            "objective_location": character.location or _SHRINE,
+        }
+    step = main_quest_step_id(flags)
+    if step == "bell_acquired" and not (flags.get("bell_acquired") or flags.get("bell_found")):
+        if nib_ledger_bargain_eligible(character):
+            return {
+                "objective_label": "Obtain the bell from Nib",
+                "objective_hint": (
+                    "At the Goblin Market, trade the Shrine goods ledger for the bell (no roll), "
+                    "or try Persuasion, Deception, or Intimidation — bluff and threat forfeit the ledger bargain."
+                ),
+                "objective_location": _MARKET,
+            }
+        if flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+            parts: list[str] = []
+            if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                parts.append("bluff Nib")
+            if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                parts.append("threaten Nib")
+            if nib_bell_proof(flags) or flags.get("disc_clue_sunken_corridor"):
+                parts.append("show proof from the corridor, shrine, or Bandit Camp")
+            tail = ", ".join(parts) if parts else "show proof from the corridor, shrine, or Bandit Camp"
+            return {
+                "objective_label": "Obtain the bell from Nib",
+                "objective_hint": f"Persuasion failed — {tail}.",
+                "objective_location": _MARKET,
+            }
+        if character.location != _MARKET:
+            return {
+                "objective_label": "Obtain the bell from Nib",
+                "objective_hint": "Travel to the Goblin Market and press Nib for the stolen shrine bell.",
+                "objective_location": _MARKET,
+            }
+    if (
+        step == "bell_quest_complete"
+        and not flags.get("vault_hint_given")
+        and not flags.get("vault_unlocked")
+    ):
+        return {
+            "objective_label": "Learn about the Vault of Echoes",
+            "objective_hint": (
+                "Caldus is ready to name the thief's escape route — ask him about the Vault of Echoes."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if step == "vault_first_descent" and flags.get("vault_unlocked") and character.level < 3:
+        return {
+            "objective_label": "Reach level 3 before the Bell Warden",
+            "objective_hint": (
+                "Brave the Vault of Echoes, the Forgotten Crypt relic, or the Bandit Camp — "
+                "Caldus warned the Bell Warden needs experience before the pit."
+            ),
+            "objective_location": character.location or _SHRINE,
+        }
+    return {}
 
 
 def opening_bell_objective(character: CharacterState) -> dict[str, str]:
@@ -184,6 +551,7 @@ SIDE_QUESTS: tuple[SideQuestPublic, ...] = (
 
 
 def quest_catalog() -> dict:
+    spine_steps = CHAPTER_ONE.steps + CONTINUATION_STEPS
     return {
         "campaigns": [
             {
@@ -192,7 +560,7 @@ def quest_catalog() -> dict:
                 "category": CHAPTER_ONE.category,
                 "steps": [
                     {"id": s.id, "label": s.label, "hint": s.hint, "location": s.location}
-                    for s in CHAPTER_ONE.steps
+                    for s in spine_steps
                 ],
             }
         ],
@@ -210,10 +578,61 @@ def quest_catalog() -> dict:
 
 
 def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
-    """Whether a chapter-one step is done — canonical for API, director, and UI contract tests."""
+    """Whether a chapter-one or continuation step is done — API / director / UI contract."""
     if step_id == "caldus_warden_victory_reported":
         return bool(flags.get("caldus_warden_victory_reported"))
-    if flags.get("chapter_one_complete"):
+    if step_id == "green_hand_quest_accepted":
+        return bool(flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete"))
+    if step_id == "green_hand_quest_complete":
+        return bool(flags.get("green_hand_quest_complete"))
+    if step_id == "green_hand_courier_met":
+        return bool(flags.get("green_hand_courier_met") or flags.get("green_hand_north_yard_known"))
+    if step_id == "green_hand_north_yard_known":
+        return bool(flags.get("green_hand_north_yard_known"))
+    if step_id == "green_hand_adventure_complete":
+        return bool(flags.get("green_hand_adventure_complete"))
+    if step_id == "broken_moon_wharf_known":
+        return bool(flags.get("broken_moon_wharf_known") or flags.get("broken_moon_wharf_complete"))
+    if step_id == "broken_moon_wharf_complete":
+        return bool(flags.get("broken_moon_wharf_complete"))
+    if step_id == "green_hand_camp_fallout_known":
+        return bool(
+            flags.get("green_hand_camp_fallout_known")
+            or flags.get("green_hand_camp_fallout_complete")
+        )
+    if step_id == "green_hand_camp_fallout_complete":
+        return bool(flags.get("green_hand_camp_fallout_complete"))
+    if step_id == "river_brass_scavenge_known":
+        return bool(
+            flags.get("river_brass_scavenge_known") or flags.get("river_brass_scavenge_complete")
+        )
+    if step_id == "river_brass_scavenge_complete":
+        return bool(flags.get("river_brass_scavenge_complete"))
+    if step_id == "green_hand_coda_ready":
+        return bool(flags.get("green_hand_coda_ready") or flags.get("green_hand_campaign_complete"))
+    if step_id == "green_hand_campaign_complete":
+        return bool(flags.get("green_hand_campaign_complete"))
+    if step_id == "echo_ward_quest_accepted":
+        return bool(flags.get("echo_ward_quest_accepted") or flags.get("echo_ward_complete"))
+    if step_id == "echo_ward_complete":
+        return bool(flags.get("echo_ward_complete"))
+    if flags.get("chapter_one_complete") and step_id not in {
+        "green_hand_quest_accepted",
+        "green_hand_quest_complete",
+        "green_hand_courier_met",
+        "green_hand_north_yard_known",
+        "green_hand_adventure_complete",
+        "broken_moon_wharf_known",
+        "broken_moon_wharf_complete",
+        "green_hand_camp_fallout_known",
+        "green_hand_camp_fallout_complete",
+        "river_brass_scavenge_known",
+        "river_brass_scavenge_complete",
+        "green_hand_coda_ready",
+        "green_hand_campaign_complete",
+        "echo_ward_quest_accepted",
+        "echo_ward_complete",
+    }:
         return True
     if step_id == "bell_acquired":
         return bool(flags.get("bell_acquired") or flags.get("bell_found"))
@@ -231,10 +650,90 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
 
 
 def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
-    """Whether this step is the engine's next unresolved chapter-one objective."""
+    """Whether this step is the engine's next unresolved objective."""
     if step_id == "caldus_warden_victory_reported":
         return bool(
             flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported")
+        )
+    if step_id == "green_hand_quest_accepted":
+        return bool(
+            flags.get("caldus_warden_victory_reported")
+            and not flags.get("green_hand_quest_accepted")
+            and not flags.get("green_hand_quest_complete")
+        )
+    if step_id == "green_hand_quest_complete":
+        return bool(
+            flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete")
+        )
+    if step_id == "green_hand_courier_met":
+        return bool(
+            flags.get("green_hand_quest_complete")
+            and not flags.get("green_hand_courier_met")
+            and not flags.get("green_hand_north_yard_known")
+        )
+    if step_id == "green_hand_north_yard_known":
+        return bool(
+            flags.get("green_hand_courier_met")
+            and not flags.get("green_hand_north_yard_known")
+        )
+    if step_id == "green_hand_adventure_complete":
+        return bool(
+            flags.get("green_hand_north_yard_known")
+            and not flags.get("green_hand_adventure_complete")
+        )
+    if step_id == "broken_moon_wharf_known":
+        return bool(
+            flags.get("green_hand_adventure_complete")
+            and not flags.get("broken_moon_wharf_known")
+            and not flags.get("broken_moon_wharf_complete")
+        )
+    if step_id == "broken_moon_wharf_complete":
+        return bool(
+            flags.get("broken_moon_wharf_known")
+            and not flags.get("broken_moon_wharf_complete")
+        )
+    if step_id == "green_hand_camp_fallout_known":
+        return bool(
+            flags.get("broken_moon_wharf_complete")
+            and not flags.get("green_hand_camp_fallout_known")
+            and not flags.get("green_hand_camp_fallout_complete")
+        )
+    if step_id == "green_hand_camp_fallout_complete":
+        return bool(
+            flags.get("green_hand_camp_fallout_known")
+            and not flags.get("green_hand_camp_fallout_complete")
+        )
+    if step_id == "river_brass_scavenge_known":
+        return bool(
+            flags.get("green_hand_camp_fallout_complete")
+            and not flags.get("river_brass_scavenge_known")
+            and not flags.get("river_brass_scavenge_complete")
+        )
+    if step_id == "river_brass_scavenge_complete":
+        return bool(
+            flags.get("river_brass_scavenge_known")
+            and not flags.get("river_brass_scavenge_complete")
+        )
+    if step_id == "green_hand_coda_ready":
+        return bool(
+            flags.get("river_brass_scavenge_complete")
+            and not flags.get("green_hand_coda_ready")
+            and not flags.get("green_hand_campaign_complete")
+        )
+    if step_id == "green_hand_campaign_complete":
+        return bool(
+            flags.get("green_hand_coda_ready") and not flags.get("green_hand_campaign_complete")
+        )
+    if step_id == "echo_ward_quest_accepted":
+        return bool(
+            flags.get("green_hand_campaign_complete")
+            and flags.get("echo_ward_quest_offered")
+            and not flags.get("echo_ward_quest_accepted")
+            and not flags.get("echo_ward_complete")
+        )
+    if step_id == "echo_ward_complete":
+        return bool(
+            flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete")
         )
     if flags.get("chapter_one_complete"):
         return False
@@ -251,11 +750,16 @@ def main_quest_step_id(flags: dict[str, bool]) -> str | None:
     for step in CHAPTER_ONE_STEPS:
         if quest_step_is_open(step.id, flags):
             return step.id
+    for step in CONTINUATION_STEPS:
+        if quest_step_is_open(step.id, flags):
+            return step.id
     return None
 
 
 def completed_chapter_one_step_ids(flags: dict[str, bool]) -> list[str]:
-    return [step.id for step in CHAPTER_ONE_STEPS if quest_step_is_complete(step.id, flags)]
+    """Completed main-spine steps (Chapter One + Green Hand + Echo Ward) for Quest UI."""
+    spine = CHAPTER_ONE_STEPS + CONTINUATION_STEPS
+    return [step.id for step in spine if quest_step_is_complete(step.id, flags)]
 
 
 def resolve_main_quest_step(

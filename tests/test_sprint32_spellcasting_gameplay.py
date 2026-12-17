@@ -48,8 +48,9 @@ def test_shield_of_faith_raises_ac():
 def test_mage_armor_sets_thirteen_plus_dex():
     game = GameEngine(random.Random(1))
     hero = create_hero("wizard", dexterity=14)
-    if "Mage Armor" not in hero.known_spells:
-        hero.known_spells.append("Mage Armor")
+    from tests.test_spells import grant_wizard_spell
+
+    grant_wizard_spell(hero, "Mage Armor")
     result, _ = game.resolve_action(hero, "cast Mage Armor", None)
     assert result.state_changed
     assert hero.mage_armor_active

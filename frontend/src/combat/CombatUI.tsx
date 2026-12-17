@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TurnPhase } from '../pendingTurn';
-import type { Character, JournalEvent, Spell } from '../types';
+import type { Character, Economy, JournalEvent, Spell } from '../types';
+import { isLiteOnlyNarration } from '../economy/narratorAvailability';
 import { useI18n } from '../i18n';
 import { SpellSlots } from '../components/characterVitals';
 import { splitJournalResult, splitNarrationAndFacts } from '../components/journalBlocks';
@@ -138,11 +139,13 @@ export function CombatActionEconomyStrip({ character }: { character: Character }
 
 export function CombatArena({
   character,
+  narrationEconomy,
   busy,
   spells,
   turnPhase = 'idle',
 }: {
   character: Character;
+  narrationEconomy?: Economy | null;
   busy: boolean;
   spells: Spell[];
   turnPhase?: TurnPhase;
@@ -152,7 +155,8 @@ export function CombatArena({
   const bellWarden = isBellWardenCombatant(enemy);
   const wardenPhase = enemy?.boss_phase ?? 1;
   const playerTurn = isPlayerCombatTurn(character);
-  const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase });
+  const liteNarratorOnly = isLiteOnlyNarration(narrationEconomy);
+  const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase, liteNarratorOnly });
   const [turnEdge, setTurnEdge] = useState(false);
   useEffect(() => {
     setTurnEdge(true);
@@ -242,6 +246,17 @@ export function CombatArena({
 
 export function CombatHeroStrip({ character }: { character: Character }) {
   const { t, locale } = useI18n();
+  const prevHpRef = useRef(character.hp);
+  const [hpPulse, setHpPulse] = useState<'damage' | 'heal' | null>(null);
+  useEffect(() => {
+    const prev = prevHpRef.current;
+    if (character.hp < prev) setHpPulse('damage');
+    else if (character.hp > prev) setHpPulse('heal');
+    prevHpRef.current = character.hp;
+    if (character.hp === prev) return;
+    const timer = globalThis.setTimeout(() => setHpPulse(null), 720);
+    return () => globalThis.clearTimeout(timer);
+  }, [character.hp]);
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
@@ -269,7 +284,13 @@ export function CombatHeroStrip({ character }: { character: Character }) {
         </div>
       </div>
       <div className="combat-hero-primary-stats">
-        <span className="combat-stat combat-stat-hp">
+        <span
+          className={[
+            'combat-stat',
+            'combat-stat-hp',
+            hpPulse ? `combat-stat-hp-${hpPulse}` : '',
+          ].filter(Boolean).join(' ')}
+        >
           <small>{t('HP')}</small>
           <strong className="tabular-nums" data-testid="combat-hero-hp">
             {character.hp}/{character.max_hp}
@@ -505,16 +526,21 @@ function CombatActionButton({
 
 export function CombatActionDeck({
   character,
+  narrationEconomy,
   spells,
   busy,
+  turnPhase = 'idle',
   onAction,
 }: {
   character: Character;
+  narrationEconomy?: Economy | null;
   spells: Spell[];
   busy: boolean;
+  turnPhase?: TurnPhase;
   onAction: (action: string) => void;
 }) {
   const { t, locale } = useI18n();
+  const liteNarratorOnly = isLiteOnlyNarration(narrationEconomy);
   const [pendingId, setPendingId] = useState('');
   const [openPanel, setOpenPanel] = useState<'abilities' | 'items' | null>(null);
   const defaultTarget = character.combatant?.name ?? '';
@@ -581,6 +607,7 @@ export function CombatActionDeck({
     && isPlayerCombatTurn(character);
 
   const renderDeck = reactionActions.length > 0;
+  const enemyActing = character.in_combat && !renderDeck && !isPlayerCombatTurn(character);
 
   if (deck.paralyzedTurn) {
     const cont = deck.paralyzedTurn.continue;
@@ -625,6 +652,45 @@ export function CombatActionDeck({
         >
           {cont.label}
         </button>
+      </div>
+    );
+  }
+
+  if (enemyActing) {
+    const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase, liteNarratorOnly });
+    return (
+      <div
+        className="combat-action-deck combat-action-deck-enemy-wait"
+        role="group"
+        aria-label={t('Combat actions')}
+        data-busy={busy || undefined}
+        data-testid="combat-action-deck"
+      >
+        {activeTarget && (
+          <div className="combat-decision-context" data-testid="combat-decision-context">
+            <p
+              className="combat-action-target-context"
+              role="status"
+              aria-label={t('Target')}
+              data-testid="combat-action-target-context"
+            >
+              <strong className="combat-action-target-name">
+                {t('Target')}: {displayCreature(activeTarget.name, locale)}
+              </strong>
+              {activeTargetDistanceLabel != null && (
+                <span>{t('Distance')}: {activeTargetDistanceLabel}</span>
+              )}
+            </p>
+          </div>
+        )}
+        <p
+          className="combat-enemy-wait-status"
+          role="status"
+          aria-live="polite"
+          data-testid="combat-enemy-wait"
+        >
+          {turnLine}
+        </p>
       </div>
     );
   }

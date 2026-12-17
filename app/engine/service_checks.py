@@ -132,5 +132,8 @@ class EngineChecks:
         if skill_key in {"dexterity", "sleight of hand"} and character.quest_flags.pop("mage_hand_ready", None):
             advantage = True
             extra += " (Mage Hand — advantage)"
+        if skill_key == "stealth" and character.quest_flags.pop("muted_brass_stealth_ready", None):
+            advantage = True
+            extra += " (Muted brass dust — advantage)"
         result, note = self.d20_check_with_advantage(character, modifier, advantage)
         return result, result.total >= dc, note + extra + guidance_note

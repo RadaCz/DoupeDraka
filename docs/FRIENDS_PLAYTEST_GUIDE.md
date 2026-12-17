@@ -14,6 +14,7 @@
 | `origin/main` Chapter One / RC merge | `7a57620` — Ch1 coding tip merge |
 | Railway deploy branch = **`main` only** | Confirm in Railway dashboard |
 | Railway **runtime SHA** recorded | **NOT VERIFIED** — fill here: `________` |
+| Railway SHA vs invite tip (machine check) | Owner: `python tools/verify_railway_invite_sha.py --base-url https://<host> --expected <green main tip>` — see [`tools/verify_railway_invite_sha.py`](../tools/verify_railway_invite_sha.py); `GET /health` → `git_sha` when deploy env is set |
 | BotFather Mini App URL → that Railway host | Confirm |
 | Android Telegram WebView smoke (W1–W11) | **NOT TESTED** → [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) |
 | iOS Telegram WebView smoke (W1–W11) | **NOT TESTED** → same |

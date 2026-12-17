@@ -1,6 +1,6 @@
 ---
 description: Mandatory CI/job blast radius reference for predictions
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Blast radius map (mandatory reference)

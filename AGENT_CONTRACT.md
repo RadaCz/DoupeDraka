@@ -1,7 +1,7 @@
 # AGENT_CONTRACT.md — Canonical agent & operator contract
 
 **Status:** Single merged reference for all coding agents (Cursor, Cloud, `nightly-game-dev`).  
-**Supersedes (content-wise, not deleted yet):** scattered copies in `AGENTS.md`, `.cursor/rules/*.mdc`, and `docs/agent-skills/*` — see [§ Source inventory](#source-inventory-pending-owner-dedup).
+**Supersedes (content-wise):** long duplicate prose formerly in `AGENTS.md` and thick `.cursor/rules` mirrors — see [§19](#19-source-inventory-owner-dedup-complete). [`AGENTS.md`](AGENTS.md) is a **short router** only.
 
 **Operational live state** (tip SHA, CI run #, queue) stays in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md). **Product truth** stays in [`design/GDD.md`](design/GDD.md). **This file** is process, gates, and conventions only.
 
@@ -27,7 +27,7 @@
 16. [Forbidden shortcuts](#16-forbidden-shortcuts)
 17. [Subagent models](#17-subagent-models)
 18. [Resolved contradictions](#18-resolved-contradictions)
-19. [Source inventory (pending owner dedup)](#19-source-inventory-pending-owner-dedup)
+19. [Source inventory (owner dedup complete)](#19-source-inventory-owner-dedup-complete)
 20. [CI, queue, and push foundation](#20-ci-queue-and-push-foundation)
 
 ---
@@ -115,11 +115,30 @@ Do not search for or expose owner credentials; sign-in is via `gh auth login` or
 
 ## 6. Startup reading order
 
+### Authority hierarchy (2025-12 owner consolidation)
+
+On conflict, higher rows win for **their scope** only:
+
+| # | Source | Scope |
+|---|--------|--------|
+| 1 | [`AGENTS.md`](AGENTS.md) | Entry router — no duplicate process prose |
+| 2 | [`design/GDD.md`](design/GDD.md) | Product vision, scope, CPE |
+| 3 | **This contract** | Process, skills, gates, AUTONOMIE |
+| 4 | [`docs/RULESET_AUTHORITY.md`](docs/RULESET_AUTHORITY.md) | Ruleset / SRD pins / deviations |
+| 5 | [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) | Handoff snapshot — tip, CI, blockers (**not** execution order) |
+| 6 | Code, config, Git HEAD, CI on exact SHA | Implementation truth |
+| 7 | Scoped SOT docs | Layout, gameplay contracts, journey harness, etc. |
+| 8 | Historical / archives | Non-binding reference |
+
+**Execution order:** [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) only. MERGED row detail when needed. Historical master queues and backlog prose **must not** set current work against GDD.
+
+### Read sequence (every run)
+
 1. **[`design/GDD.md`](design/GDD.md)** — full read before product/engine work (mandatory).  
-2. **[`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md)** — tip, CI, queue, blockers.  
-3. **[`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md)** — living vs historical docs.  
-4. **This contract** — process and gates; apply **§1 Self-audit & capability honesty** before telling the owner what you cannot do.
-5. **Prior handoff** — Latest **seven-section** block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md) (**Assumptions made** through **Single next step recommended**, including **Why**; parent/voice root transcript, Task prompt, or buffer) plus STATE; correct any capability misstatement proactively this session. **Parent / Grok Build voice coordinators** emit the same block before ending substantive turns — not only Task subagents ([`.cursor/rules/coordinator-handoff.mdc`](.cursor/rules/coordinator-handoff.mdc)).
+2. **[`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md)** + **EXECUTION_SEQUENCE** §4 (*aktuální krok*).  
+3. **[`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md)** — when editing or classifying docs.  
+4. **This contract** — process and gates; apply **§1 Self-audit & capability honesty** before telling the owner what you cannot do.  
+5. **Prior handoff** — Latest **seven-section** block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md) (**Assumptions made** through **Single next step recommended**, including **Why**); **Parent / Grok Build voice coordinators** emit the same block before ending substantive turns — not only Task subagents ([`.cursor/rules/coordinator-handoff.mdc`](.cursor/rules/coordinator-handoff.mdc)).
 
 Code + CI + STATE beat stale markdown. Do not duplicate product order into this file.
 
@@ -191,7 +210,7 @@ Detail: [`docs/agent-skills/layer-source-of-truth.md`](docs/agent-skills/layer-s
 
 ## 10. Sixteen mandatory skills
 
-Every run uses all sixteen. **Procedure depth** remains in linked files until dedup is complete.
+Every run uses all sixteen. **Procedure depth** stays in linked skill files; `.cursor/rules` mirrors are thin triggers (see §19).
 
 | # | Skill | When | Detail |
 |---|--------|------|--------|
@@ -243,12 +262,19 @@ Full table: [`docs/agent-skills/hard-gates.md`](docs/agent-skills/hard-gates.md)
 
 **Branch:** `agent/nightly-development` only for agent commits.
 
+**Roll&Die — autonomous product delivery (owner Dec 2025, non-duplicative):**
+
+- **Agent owns verification** — run gates, reproduce CI, update living docs; do not defer routine doc/CI hygiene to the owner.  
+- **Autonomous execution beats historical queues** — follow EXECUTION_SEQUENCE + STATE handoff; do not idle for permission on queued or approved slices.  
+- **Missing WebView / human playtest feedback** does not block other safe engineering work; keep proof-type distinctions (Playwright ≠ WebView; CI ≠ fun).  
+- **Owner brings ideas; agent triages** — implement integrated player stages across layers; report decisions, not yes/no permission loops.
+
 On **slice or queue-item completion** (commit pushed or explicit no-commit handoff):
 
-- Take the **next actionable** row from STATE (**Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued) **without** owner ping and **without** waiting for prior CI green.  
-- Do **not** idle after push because CI is pending/red; continue queue or regression repair.  
-- **Max two** fix-forward commits per failure class; then stop and report.  
-- **Stability gate** still HALT unrelated product edits on red tip.  
+- Take the **next actionable** step from **EXECUTION_SEQUENCE** / STATE (**Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued) **without** owner ping and **without** waiting for prior CI green to **start** the next stage.  
+- Do **not** idle after push because CI is pending/red; continue queue progression or regression repair.  
+- On CI failure: diagnose and repair or revert from cause and evidence — **no arbitrary repair-commit cap**.  
+- **Stability gate** still HALT unrelated product/engine edits on red tip (`ci-fix-only` / harness / STATE repair allowed).  
 - **Owner pause** only §2 (a)–(c).  
 - **Owner green override:** when owner declares green for the session, do not block **claims** on re-fetching CI until STATE is updated.  
 - **Single-writer:** one active agent on `agent/nightly-development` at a time (STATE § Single-writer limit).
@@ -264,7 +290,7 @@ Parent **Task** workers: model **`composer-2.5`**; pass AUTONOMIE block in promp
 - One logical change per commit; separate `ci-fix-only` / `harness-ci` / `product-ui` / `engine-backend` / `docs-rules`.  
 - **Never** stage `frontend/src/**` with `frontend/e2e/**` harness fixes in one commit.  
 - **Never** merge to `main` or deploy production from agent runs.  
-- Retries: max 2 repair iterations per CI failure class.  
+- Repair until cause resolved (paired with §12 — no arbitrary commit-count stop).  
 - Tests ≠ game quality; green CI ≠ acceptance; API/E2E ≠ Mini App WebView.
 
 **Push → gate → verify → queue (canonical):** [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) — decision flow, one-push discipline, docs-only vs full matrix, autoadvance, SRD tranches, Ch1 design gates. Do not restate that chain in chat or STATE prose.
@@ -326,7 +352,7 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 | Commit autonomy vs Cursor user rule | Nightly “commit+push” vs “commit only when user asks” | **Interactive Cursor sessions:** follow explicit owner commit instruction. **Nightly/cloud workers:** AUTONOMIE + clean-commit unless owner says otherwise in chat. |
 | Verification vs data-path rule | Separate skills | **Merged here** as §1 + §3–§4; same obligation as skills #4, #8, #14 recurrence. |
 | CI claims vs owner override | ci-as-truth vs proceed | Owner may declare green for **claims** in session; still update STATE; do not fabricate run #. |
-| `AGENTS.md` vs this file | Duplicate operating contract | **This file** is merged canonical prose; `AGENTS.md` becomes short index until owner retires duplicates. |
+| `AGENTS.md` vs this file | Duplicate operating contract | **This file** is canonical prose; **`AGENTS.md`** is router + hierarchy only (dedup 2025-12-16). |
 | Docs-only CI vs autoadvance | “Exit 2 = docs-only” in cursor mirrors | **docs-only** tips may autoadvance when `last_full_matrix_green` ancestor verifies — see CI foundation §4. |
 | One commit vs slice+docs | Nightly “one commit” vs two-commit tranche landings | **One push unit:** 1 commit, or sanctioned product + `docs-rules:` pair (`one_push_policy.py`). |
 | STATE tip vs buffer | Session handoff updates STATE vs daytime pushes | **Buffer** tip/CI/handoff until daily flush or `docs-rules:` **second** after slice — §11 CI foundation; no tip-chase commits. |
@@ -334,67 +360,55 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 
 ---
 
-## 19. Source inventory (pending owner dedup)
+## 19. Source inventory (owner dedup complete)
 
-**Do not delete** until owner confirms. After dedup: keep one mechanical mirror (`.cursor/rules` and/or skills) plus this contract.
+**Owner approved 2025-12-16** (`agent/nightly-development`). Canonical process prose lives in **this file** + skill procedures; [`AGENTS.md`](AGENTS.md) is a router; `.agent/docs-buffer/` no longer mirrors full living doc trees.
 
-### Root & docs
+### Deduplicated / removed
 
-| Path | Role today |
-|------|------------|
-| [`AGENTS.md`](AGENTS.md) | Historical full copy; index → this contract |
-| [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) | **This canonical merge** |
-| [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) | **CI gate, one-push, autoadvance, SRD chain, Ch1 design gates** |
-| [`docs/agent-skills/README.md`](docs/agent-skills/README.md) | Skill index |
-| [`docs/agent-skills/*.md`](docs/agent-skills/) | Sixteen skill procedures (18 files incl. hard-gates, layer SOT) |
-| [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) | Live tip/CI/queue (not process duplicate) |
-| [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md) | Doc taxonomy |
-| [`docs/frontend-layout-stacking.md`](docs/frontend-layout-stacking.md) | UI layer SOT |
-| [`docs/agent-skills/layer-source-of-truth.md`](docs/agent-skills/layer-source-of-truth.md) | Layer skill detail |
+| Action | Paths |
+|--------|--------|
+| **Trimmed** | [`AGENTS.md`](AGENTS.md) — router + hierarchy only (was full operating-contract duplicate) |
+| **Removed from buffer** | Exact copies under `.agent/docs-buffer/` of `AGENT_CONTRACT.md`, `docs/CI_AND_QUEUE_FOUNDATION.md`, ruleset/gameplay contract docs, HANDOFF template, and three `.cursor/rules` mirrors — buffer keeps **README** + optional **active drafts** only |
+| **Tiered** | `.cursor/rules/*.mdc` — six **alwaysApply** (below); remaining rules **on relevance** (thin mirrors → skills + this contract) |
 
-### Cursor rules (alwaysApply mirrors)
+### Cursor rules — load tier
 
-| Path |
-|------|
-| `.cursor/rules/agent-hard-gates.mdc` |
-| `.cursor/rules/auto-diagnose-on-red.mdc` |
-| `.cursor/rules/autonomous-backlog.mdc` |
-| `.cursor/rules/autonomy.mdc` |
-| `.cursor/rules/blast-radius-map.mdc` |
-| `.cursor/rules/ci-as-truth.mdc` |
-| `.cursor/rules/clean-commits.mdc` |
-| `.cursor/rules/config-dual-end-validation.mdc` |
-| `.cursor/rules/context-preservation.mdc` |
-| `.cursor/rules/coordinator-handoff.mdc` |
-| `.cursor/rules/cost-awareness.mdc` |
-| `.cursor/rules/definition-of-done.mdc` |
-| `.cursor/rules/documentation-coherence.mdc` |
-| `.cursor/rules/layer-source-of-truth.mdc` |
-| `.cursor/rules/post-action-verification.mdc` |
-| `.cursor/rules/pre-action-reflection.mdc` |
-| `.cursor/rules/regression-response.mdc` |
-| `.cursor/rules/stability-gate.mdc` |
-| `.cursor/rules/subagent-model.mdc` |
-| `.cursor/rules/verification-before-claim.mdc` |
-| `.cursor/rules/verify-data-path-first.mdc` |
-| `.cursor/rules/player-experience-continuous.mdc` |
-| `.cursor/rules/queue-auto-advance.mdc` |
-| `.cursor/rules/task-spawn-require-prompt.mdc` |
-| `.cursor/rules/coordinator-workflow.mdc` |
-| `.cursor/rules/prevent-redundant-rework.mdc` |
+| alwaysApply | Rule file | Role |
+|-------------|-----------|------|
+| **true** | `agent-contract-router.mdc` | Hierarchy + AGENT_CONTRACT entry |
+| **true** | `agent-hard-gates.mdc` | `agent_gates.py` HALT table |
+| **true** | `autonomy.mdc` | Extended AUTONOMIE / pause vs proceed |
+| **true** | `subagent-model.mdc` | Task model slugs + worker AUTONOMIE block |
+| **true** | `verify-data-path-first.mdc` | Owner standing: try first / trace data path |
+| **true** | `coordinator-handoff.mdc` | Seven-section parent capstone |
+| **false** | All other `.cursor/rules/*.mdc` | Skill/path triggers; detail in `docs/agent-skills/` + §10 here |
 
-### Agents & tooling
+### Living doc roles (no second queue order)
+
+| Path | Role |
+|------|------|
+| [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) | **Binding ops contract** |
+| [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) | CI gate, one-push, buffer §11, autoadvance scope |
+| [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) | Sole **teď / pak** execution order |
+| [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) | Tip, CI evidence, handoff — maintain with ci-as-truth |
+| [`docs/MERGED_WORK_QUEUE.md`](docs/MERGED_WORK_QUEUE.md) | Active row detail (subordinate to SEQUENCE) |
+| [`docs/NORTH_STAR.md`](docs/NORTH_STAR.md) | Condensed product/release pointer |
+| [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md) | Living vs historical taxonomy |
+| [`docs/NIGHTLY_AGENT_PROMPT.md`](docs/NIGHTLY_AGENT_PROMPT.md) | Cloud automation prompt (trigger checklist) |
+| [`docs/agent-skills/README.md`](docs/agent-skills/README.md) + `*.md` | Sixteen skill procedures |
+| [`docs/MASTER_PLAN_STATUS.md`](docs/MASTER_PLAN_STATUS.md) | **Historical** — not current work authority |
+
+### Agents & tooling (unchanged consumers)
 
 | Path |
 |------|
 | `.cursor/agents/nightly-game-dev.md` |
 | [`tools/agent_gates.py`](tools/agent_gates.py) |
+| [`tools/docs_buffer_policy.py`](tools/docs_buffer_policy.py) |
 | [`.githooks/pre-commit`](.githooks/pre-commit) |
-| [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) |
 
-### External session rules
-
-Owner **Cursor user rules** (e.g. commit/PR workflow, communication) apply in addition when present; see [§18](#18-resolved-contradictions) for commit scope.
+Owner **Cursor user rules** (commit/PR workflow) apply in addition; see [§18](#18-resolved-contradictions) for commit scope vs nightly AUTONOMIE.
 
 ---
 
@@ -406,4 +420,4 @@ Full framework (diagrams, tables, tool paths): **[`docs/CI_AND_QUEUE_FOUNDATION.
 
 ---
 
-*Last consolidated: 2025-12-12 — CI/queue foundation doc; owner voice directives in §1.*
+*Last consolidated: 2025-12-16 — §19 owner dedup; AGENTS router; cursor rule tiering; AUTONOMIE alignment (no repair-commit cap).*

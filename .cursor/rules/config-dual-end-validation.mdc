@@ -1,6 +1,6 @@
 ---
 description: Validate config at source and derived consumer together
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Config dual-end validation (mandatory)

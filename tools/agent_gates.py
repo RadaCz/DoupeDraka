@@ -3,6 +3,8 @@
 
 Invoked by the agent before commits/pushes and by .githooks/pre-commit.
 Canonical skill text: docs/agent-skills/*.md
+
+Gate rev 2025-12-16: reject docs-rules-only staging (parity with docs-state-only; tip ef9afa6).
 """
 
 from __future__ import annotations
@@ -45,6 +47,7 @@ DOD_META_PATHS = frozenset(
         ".cursor/rules/definition-of-done.mdc",
         "tools/agent_gates.py",
         "tools/validate_coordinator_task.py",
+        "tools/coordinator_task_spawn.py",
         "tests/test_agent_gates.py",
         "tests/test_validate_coordinator_task.py",
         "tests/test_quality_gate_16_spine.py",
@@ -53,12 +56,19 @@ DOD_META_PATHS = frozenset(
         "docs/friend-player-assertion-intent-audit.json",
         "docs/friend-player-scene-first-ux-contract.json",
         "tests/test_friend_player_scene_first_ux_contract.py",
+        "docs/friend-player-location-plates-inventory.json",
+        "tests/test_friend_player_location_plates_inventory.py",
+        "docs/cpe-item-23-scene-first-play-evidence.json",
+        "tests/test_cpe_scene_first_play_item23_evidence.py",
+        "tests/test_chapter_one_english_critical_paths.py",
     }
 )
 
 FRIEND_PLAYER_BEATS_PATH = REPO / "docs" / "friend-player-journey-beats.json"
 FRIEND_PLAYER_ASSERTION_INTENT_PATH = REPO / "docs" / "friend-player-assertion-intent-audit.json"
 FRIEND_PLAYER_SCENE_FIRST_UX_PATH = REPO / "docs" / "friend-player-scene-first-ux-contract.json"
+FRIEND_PLAYER_LOCATION_PLATES_PATH = REPO / "docs" / "friend-player-location-plates-inventory.json"
+CPE_ITEM_23_SCENE_FIRST_PLAY_PATH = REPO / "docs" / "cpe-item-23-scene-first-play-evidence.json"
 
 PRODUCT_IMPLEMENTATION_PREFIXES = (
     "frontend/src/",
@@ -113,6 +123,7 @@ def _run(cmd: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProc
 
 
 CONTRACT_TEST_PATH_PREFIXES = (
+    "tests/test_open_intent_architecture.py",
     "tests/test_agent_gates.py",
     "tests/test_ci_autoadvance_execution_sequence.py",
     "tests/test_ci_workflow_run_chain.py",
@@ -139,8 +150,11 @@ def primary_commit_class(path: str) -> str:
     if normalized in (
         "tools/agent_gates.py",
         "tools/ci_autoadvance_execution_sequence.py",
+        "tools/coordinator_task_spawn.py",
+        "tools/validate_coordinator_task.py",
         "tools/docs_buffer_policy.py",
         "tools/docs_flush.py",
+        "coordinator-task-payload.json",
         # Retain classes for deleted-path diffs while the policy removal lands.
         "tools/one_push_policy.py",
         "tools/assert-project-runtime.mjs",
@@ -201,6 +215,87 @@ def working_tree_paths() -> list[str]:
 
 def _normalized(path: str) -> str:
     return path.replace("\\", "/")
+
+
+NIGHTLY_STATE_DOC = "docs/NIGHTLY_DEVELOPMENT_STATE.md"
+
+DOCS_STATE_ONLY_GATE_MSG = (
+    "clean-commit GATE: docs-state-only commits are forbidden (owner directive).\n"
+    "  Do not commit staged files that are only NIGHTLY_DEVELOPMENT_STATE / snapshot tip-CI lines.\n"
+    "  Update STATE in the same commit as product, engine, or harness-ci paths "
+    "(see SHARED rules in tools/agent_gates.py)."
+)
+
+
+def is_nightly_state_path(path: str) -> bool:
+    return _normalized(path) == NIGHTLY_STATE_DOC
+
+
+def is_state_carry_along_path(path: str) -> bool:
+    """STATE (and buffer mirror) may ride with a substantive commit without forcing docs-rules."""
+    n = _normalized(path)
+    if n == NIGHTLY_STATE_DOC:
+        return True
+    if n.startswith(".agent/docs-buffer/") and "NIGHTLY_DEVELOPMENT_STATE" in n:
+        return True
+    return False
+
+
+def is_substantive_commit_path(path: str) -> bool:
+    cls = primary_commit_class(path)
+    return cls in (PRODUCT_UI, "engine-backend", "harness-ci")
+
+
+def reject_docs_state_only_staging(paths: list[str]) -> None:
+    if not paths:
+        return
+    if not any(is_nightly_state_path(p) for p in paths):
+        return
+    if any(is_substantive_commit_path(p) for p in paths):
+        return
+    _die(f"{DOCS_STATE_ONLY_GATE_MSG}\n  Staged: {paths}")
+
+
+DOCS_RULES_ONLY_GATE_MSG = (
+    "clean-commit GATE: docs-rules-only commits are forbidden (owner directive).\n"
+    "  Do not commit staged files that are only .cursor/rules, AGENT_CONTRACT.md, docs/*.md, "
+    "or other docs-rules paths without product, engine, harness-ci, or test/CI changes.\n"
+    "  Land docs-rules edits in the same commit as at least one substantive path "
+    "(product-ui, engine-backend, or harness-ci — e.g. app/, tests/, frontend/src/, "
+    ".github/workflows/, Dockerfile)."
+)
+
+
+def reject_docs_rules_only_staging(paths: list[str]) -> None:
+    """Fail when staged paths are docs-rules only (no substantive code/CI/test paths)."""
+    if not paths:
+        return
+    if any(is_substantive_commit_path(p) for p in paths):
+        return
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return
+    if all(primary_commit_class(p) == "docs-rules" for p in non_carry):
+        _die(f"{DOCS_RULES_ONLY_GATE_MSG}\n  Staged: {paths}")
+
+
+def staged_commit_classes(paths: list[str]) -> dict[str, list[str]]:
+    """Group staged paths by commit class.
+
+    When any substantive path is staged, ``docs-rules`` paths (GDD, CONTENT, cursor
+    rules) ride along without forcing a second class — same idea as STATE carry-along.
+    Standalone docs-rules remains blocked by ``reject_docs_rules_only_staging``.
+    """
+    by_class: dict[str, list[str]] = {}
+    has_substantive = any(is_substantive_commit_path(p) for p in paths)
+    for path in paths:
+        if is_state_carry_along_path(path):
+            continue
+        cls = primary_commit_class(path)
+        if has_substantive and cls == "docs-rules":
+            continue
+        by_class.setdefault(cls, []).append(path)
+    return by_class
 
 
 def stages_backend_surface(paths: list[str]) -> bool:
@@ -312,6 +407,62 @@ def run_backend_surface_checks() -> list[str]:
     errors = verify_alembic_revision_uniqueness()
     errors.extend(verify_api_monkeypatch_mock_signatures())
     return errors
+
+
+OPEN_INTENT_ENGINE_PATH = REPO / "app" / "director" / "open_intent_engine.py"
+OPEN_INTENT_HOOK_GLOB = "*_open_intent.py"
+
+
+def _open_intent_allowlist_from_source() -> frozenset[str]:
+    if not OPEN_INTENT_ENGINE_PATH.is_file():
+        raise ValueError(f"missing {OPEN_INTENT_ENGINE_PATH.relative_to(REPO)}")
+    src = OPEN_INTENT_ENGINE_PATH.read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    for node in tree.body:
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            if isinstance(target, ast.Name) and target.id == "OPEN_INTENT_HOOK_ALLOWLIST":
+                val = node.value
+                if (
+                    isinstance(val, ast.Call)
+                    and isinstance(val.func, ast.Name)
+                    and val.func.id == "frozenset"
+                    and val.args
+                    and isinstance(val.args[0], ast.Set)
+                ):
+                    return frozenset(ast.literal_eval(val.args[0]))
+    raise ValueError("OPEN_INTENT_HOOK_ALLOWLIST frozenset({...}) not found in open_intent_engine.py")
+
+
+def verify_open_intent_hook_allowlist() -> list[str]:
+    """Ensure app/director/*_open_intent.py matches OPEN_INTENT_HOOK_ALLOWLIST."""
+    try:
+        allow = _open_intent_allowlist_from_source()
+    except ValueError as exc:
+        return [str(exc)]
+    director = REPO / "app" / "director"
+    on_disk = {p.name for p in director.glob(OPEN_INTENT_HOOK_GLOB) if p.is_file()}
+    errors: list[str] = []
+    for name in sorted(on_disk - set(allow)):
+        errors.append(
+            f"undocumented hook {name}: add to OPEN_INTENT_HOOK_ALLOWLIST "
+            "in app/director/open_intent_engine.py and register in open_intent.py"
+        )
+    for name in sorted(set(allow) - on_disk):
+        errors.append(f"allowlist entry {name} has no matching file under app/director/")
+    return errors
+
+
+def cmd_open_intent_architecture(_: argparse.Namespace) -> int:
+    errors = verify_open_intent_hook_allowlist()
+    if errors:
+        _die(
+            "open-intent-architecture GATE (owner directive — no parser proliferation):\n"
+            + "\n".join(f"  - {e}" for e in errors)
+            + "\n  See docs/agent-skills/open-intent-architecture.md"
+        )
+    return 0
 
 
 def cmd_backend_surface(ns: argparse.Namespace) -> int:
@@ -616,6 +767,68 @@ def cmd_friend_player_scene_first_ux_contract(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_friend_player_location_plates_inventory(_: argparse.Namespace) -> int:
+    if not FRIEND_PLAYER_LOCATION_PLATES_PATH.is_file():
+        _die(f"location-plates GATE: missing {FRIEND_PLAYER_LOCATION_PLATES_PATH}")
+    try:
+        payload = json.loads(FRIEND_PLAYER_LOCATION_PLATES_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"location-plates GATE: unreadable registry: {exc}")
+    if payload.get("master_queue_item") != 24:
+        _die("location-plates GATE: master_queue_item must be 24")
+    locations = payload.get("locations") or []
+    if len(locations) != 9:
+        _die(f"location-plates GATE: expected 9 friend-path locations, got {len(locations)}")
+    paths = []
+    public_root = REPO / "frontend" / "public"
+    for row in locations:
+        asset = row.get("orient_asset") or {}
+        rel = str(asset.get("public_path") or "").lstrip("/")
+        if not rel:
+            _die(f"location-plates GATE: missing public_path for {row.get('canonical_name_en')!r}")
+        disk = public_root / rel
+        if not disk.is_file():
+            _die(f"location-plates GATE: plate file missing on disk: {rel}")
+        paths.append(asset.get("public_path"))
+    if len(set(paths)) != 9:
+        _die("location-plates GATE: plate public_path values must be unique")
+    for rel in payload.get("machine_proofs") or []:
+        if not _path_on_disk(rel):
+            _die(f"location-plates GATE: machine_proofs missing: {rel}")
+    print(
+        f"location-plates inventory OK (status={payload.get('status')}, locations={len(locations)})"
+    )
+    return 0
+
+
+def cmd_cpe_scene_first_play_item23_evidence(_: argparse.Namespace) -> int:
+    if not CPE_ITEM_23_SCENE_FIRST_PLAY_PATH.is_file():
+        _die(f"item-23 GATE: missing {CPE_ITEM_23_SCENE_FIRST_PLAY_PATH}")
+    try:
+        payload = json.loads(CPE_ITEM_23_SCENE_FIRST_PLAY_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"item-23 GATE: unreadable registry: {exc}")
+    if payload.get("master_queue_item") != 23:
+        _die("item-23 GATE: master_queue_item must be 23")
+    if payload.get("width_gate_px") != [320, 430]:
+        _die("item-23 GATE: width_gate_px must be [320, 430]")
+    missing: list[str] = []
+    for shot in payload.get("screenshot_evidence") or []:
+        rel = shot.get("path")
+        if rel and not _path_on_disk(rel):
+            missing.append(f"screenshot: {rel}")
+    for rel in payload.get("machine_proofs") or []:
+        if not _path_on_disk(rel):
+            missing.append(f"machine_proofs: {rel}")
+    if missing:
+        _die(
+            "item-23 GATE: proof paths missing on disk:\n"
+            + "\n".join(f"  {line}" for line in missing)
+        )
+    print(f"item-23 scene-first Play evidence OK (status={payload.get('status')})")
+    return 0
+
+
 def cmd_queue_dod_contracts(_: argparse.Namespace) -> int:
     _load_queue_dod_contracts()
     print(f"queue-dod contracts OK ({len(QUEUE_DOD_ITEM_IDS)} items, digest {queue_dod_contracts_digest()})")
@@ -687,10 +900,11 @@ def cmd_clean_commit(ns: argparse.Namespace) -> int:
     paths = staged_paths()
     if not paths:
         return 0
-    by_class: dict[str, list[str]] = {}
-    for path in paths:
-        cls = primary_commit_class(path)
-        by_class.setdefault(cls, []).append(path)
+    reject_docs_state_only_staging(paths)
+    reject_docs_rules_only_staging(paths)
+    by_class = staged_commit_classes(paths)
+    if not by_class:
+        _die(f"{DOCS_STATE_ONLY_GATE_MSG}\n  Staged: {paths}")
     if len(by_class) > 1:
         _die(
             "clean-commit GATE: one commit class per commit (docs/agent-skills/clean-commits.md).\n"
@@ -1126,8 +1340,63 @@ def cmd_docs_buffer_ci(ns: argparse.Namespace) -> int:
     return 0
 
 
+def _unpushed_frontend_src_touched() -> bool:
+    """True when commits ahead of origin/{BRANCH} may include frontend TypeScript."""
+    tip = _origin_tip_sha()
+    if not tip:
+        return True
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    if tip == head:
+        return False
+    names = _run(["git", "diff", "--name-only", f"{tip}..HEAD"])
+    if names.returncode != 0:
+        return True
+    prefixes = ("frontend/src/", "frontend/e2e/")
+    return any(
+        line.startswith(prefixes)
+        for line in names.stdout.splitlines()
+        if line.strip()
+    )
+
+
+def _run_frontend_tsc(*, project: str | None = None) -> int:
+    frontend = REPO / "frontend"
+    tsc_bin = frontend / "node_modules" / "typescript" / "bin" / "tsc"
+    if not tsc_bin.is_file():
+        _die(
+            "post-action-verification GATE: frontend/typescript missing.\n"
+            "  Run: cd frontend && npm ci"
+        )
+    node = os.environ.get("NODE", "node")
+    cmd = [node, str(tsc_bin), "--noEmit"]
+    if project:
+        cmd.extend(["-p", project])
+    return subprocess.run(cmd, cwd=frontend, check=False).returncode
+
+
+def _frontend_typecheck_before_push() -> int:
+    if not _unpushed_frontend_src_touched():
+        return 0
+    if _run_frontend_tsc() != 0:
+        _die(
+            "post-action-verification GATE: frontend typecheck failed on unpushed commits.\n"
+            "  Run: cd frontend && npx tsc --noEmit\n"
+            "  Fix TypeScript errors before push (matches CI frontend job)."
+        )
+    if _run_frontend_tsc(project="e2e/tsconfig.json") != 0:
+        _die(
+            "post-action-verification GATE: frontend e2e typecheck failed on unpushed commits.\n"
+            "  Run: cd frontend && npm run typecheck:e2e\n"
+            "  Fix TypeScript errors before push (matches CI frontend job)."
+        )
+    return 0
+
+
 def cmd_cost_push(ns: argparse.Namespace) -> int:
     code = cmd_docs_buffer_local(ns)
+    if code != 0:
+        return code
+    code = _frontend_typecheck_before_push()
     if code != 0:
         return code
     if not LOCAL_REPRO_PATH.is_file():
@@ -1159,6 +1428,9 @@ def cmd_cost_push(ns: argparse.Namespace) -> int:
 
 def cmd_pre_commit(_: argparse.Namespace) -> int:
     """Validate the commit itself; integration checks belong to pre-push."""
+    code = cmd_open_intent_architecture(_)
+    if code != 0:
+        return code
     return cmd_clean_commit(_)
 
 
@@ -1212,6 +1484,10 @@ def main() -> int:
     )
     p_coord.add_argument("path", nargs="?", help='JSON file or omit with --stdin')
     p_coord.add_argument("--stdin", action="store_true", help="Read JSON from stdin")
+    sub.add_parser(
+        "open-intent-architecture",
+        help="Block new app/director/*_open_intent.py without allowlist update",
+    )
     p_backend_surface = sub.add_parser(
         "backend-surface",
         help="Alembic uniqueness + API mock signatures when alembic/db/api staged",
@@ -1238,18 +1514,29 @@ def main() -> int:
         "friend-player-scene-first-ux-contract",
         help="Validate master queue item 20 scene-first UX build contract",
     )
+    sub.add_parser(
+        "friend-player-location-plates-inventory",
+        help="Validate master queue item 24 friend-path location plates inventory",
+    )
+    sub.add_parser(
+        "cpe-scene-first-play-item23-evidence",
+        help="Validate master queue item 23 scene-first Play UI evidence registry",
+    )
     p_dod = sub.add_parser("dod-stamp", help="Stamp active queue items after DoD contract posted")
     p_dod.add_argument("--items", nargs="+", required=True)
 
     ns = parser.parse_args()
     handlers = {
         "clean-commit": cmd_clean_commit,
+        "open-intent-architecture": cmd_open_intent_architecture,
         "backend-surface": cmd_backend_surface,
         "queue-dod-contracts": cmd_queue_dod_contracts,
         "quality-gate-16-contracts": cmd_quality_gate_16_contracts,
         "friend-player-journey-beats-contracts": cmd_friend_player_journey_beats_contracts,
         "friend-player-assertion-intent-audit": cmd_friend_player_assertion_intent_audit,
         "friend-player-scene-first-ux-contract": cmd_friend_player_scene_first_ux_contract,
+        "friend-player-location-plates-inventory": cmd_friend_player_location_plates_inventory,
+        "cpe-scene-first-play-item23-evidence": cmd_cpe_scene_first_play_item23_evidence,
         "dod-stamp": cmd_dod_stamp,
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,

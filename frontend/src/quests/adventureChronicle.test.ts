@@ -8,14 +8,38 @@ import {
 } from './adventureChronicle';
 
 function hero(overrides: Partial<Character> = {}): Character {
-  return {
+  const quest_flags = { ...(overrides.quest_flags ?? {}) };
+  const { scene_package: scenePackageOverride, quest_flags: _ignored, ...rest } = overrides;
+  const base = {
     id: '1',
     name: 'Hero',
     level: 2,
     location: 'The Goblin Market',
     inventory: [],
-    quest_flags: {},
-    ...overrides,
+    ...rest,
+    quest_flags,
+  };
+  const flags = base.quest_flags ?? {};
+  const quest_context = {
+    nib_ledger_bargain_outcome: nibBargainOutcome(flags),
+    caldus_ledger_prep_eligible: Boolean(
+      flags.bandit_shrine_evidence
+        && flags.bell_quest_complete
+        && (flags.vault_hint_given || flags.vault_unlocked),
+    ),
+    ...(scenePackageOverride?.quest_context ?? {}),
+  };
+  return {
+    ...base,
+    scene_package: {
+      schema_version: 1,
+      content_version: 'test',
+      scene_id: 'test',
+      location_id: base.location ?? '',
+      ui_suggestions: [],
+      ...scenePackageOverride,
+      quest_context,
+    },
   } as Character;
 }
 
@@ -45,6 +69,23 @@ describe('adventureChronicle optional leads', () => {
     );
     const lead = leads.find(l => l.id === 'lead.bandit_evidence');
     expect(lead?.status).toBe('complete');
+  });
+
+  it('records ledger trade payoff without implying the ledger remains', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          bandit_shrine_evidence: true,
+          nib_ledger_traded_for_bell: true,
+          nib_ledger_bargain_resolved: true,
+        },
+        inventory: ['Shrine bell'],
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.bandit_evidence');
+    expect(lead?.status).toBe('story');
+    expect(lead?.bodyKey).toMatch(/traded the ledger/i);
+    expect(lead?.bodyKey).not.toMatch(/potion discount/i);
   });
 
   it('hides crypt relic until sarcophagus inspected', () => {
@@ -78,6 +119,21 @@ describe('adventureChronicle preparations', () => {
       }),
     );
     expect(prep.find(p => p.id === 'prep.caldus_ledger')?.status).toBe('consumed');
+  });
+
+  it('forecloses Caldus ledger prep after trading the ledger for the bell', () => {
+    const prep = bellWardenPreparations(
+      hero({
+        quest_flags: {
+          bell_quest_complete: true,
+          vault_unlocked: true,
+          nib_ledger_traded_for_bell: true,
+        },
+      }),
+    );
+    const card = prep.find(p => p.id === 'prep.caldus_ledger');
+    expect(card?.status).toBe('story');
+    expect(card?.bodyKey).toMatch(/traded the ledger/i);
   });
 
   it('echo shard states stay accurate', () => {
@@ -115,6 +171,15 @@ describe('adventureChronicle preparations', () => {
 });
 
 describe('nibBargainOutcome', () => {
+  it('distinguishes ledger trade for bell from potion discount', () => {
+    expect(
+      nibBargainOutcome({
+        nib_ledger_traded_for_bell: true,
+        nib_ledger_bargain_resolved: true,
+      }),
+    ).toBe('traded_for_bell');
+  });
+
   it('tracks gold, available discount, and consumed discount', () => {
     expect(nibBargainOutcome({ nib_ledger_bargain_gold: true })).toBe('gold');
     expect(

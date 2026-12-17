@@ -186,6 +186,27 @@ def test_e2e_white_shard_pack_stops_at_five_and_spares_echo(client, monkeypatch)
     _clear_settings_cache()
 
 
+def test_e2e_green_hand_post_coda_seeds_shrine_ready(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    path = f"/characters/{char_id}/__e2e/green-hand-post-coda"
+    first = client.post(path, headers=headers)
+    assert first.status_code == 200
+    body = first.json()
+    flags = body.get("quest_flags") or body["character"]["quest_flags"]
+    assert flags.get("chapter_one_complete")
+    assert flags.get("caldus_warden_victory_reported")
+    assert flags.get("mc_helped_bandit")
+    location = body.get("location") or body["character"]["location"]
+    assert location == "The Shrine of the Forgotten"
+    again = client.post(path, headers=headers)
+    assert again.status_code == 409
+    _clear_settings_cache()
+
+
 def test_e2e_green_crafted_longsword_is_one_row_and_one_green(client, monkeypatch):
     monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
     monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)

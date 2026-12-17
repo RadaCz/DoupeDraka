@@ -245,13 +245,22 @@ describe('AC15 scene intro and quest toast helpers', () => {
     expect(screen.getByText(/chrámovým zvonem|shrine bell/i)).toBeInTheDocument();
   });
 
-  it('emits completion line when a quest flag flips', () => {
+  it('does not duplicate turn-delta when the bell quest is only accepted', () => {
     const line = questStepCompletionLine(
       {},
       { bell_quest_accepted: true },
       (s: string) => s,
     );
-    expect(line).toMatch(/Completed:|bell/i);
+    expect(line).toBeNull();
+  });
+
+  it('emits completion when a milestone step finishes', () => {
+    const line = questStepCompletionLine(
+      { bell_quest_accepted: true },
+      { bell_quest_accepted: true, bell_acquired: true },
+      (s: string) => s,
+    );
+    expect(line).toMatch(/Completed:|Nib/i);
   });
 
   it('uses the Designer-approved Czech label for the Caldus vault topic', () => {
@@ -271,6 +280,22 @@ describe('AC15 scene intro and quest toast helpers', () => {
         character_class: 'fighter',
         location: 'The Shrine of the Forgotten',
         quest_flags: {},
+        scene_package: {
+          schema_version: 1,
+          content_version: 'chapter_one_v1',
+          scene_id: 'shrine.talk',
+          location_id: 'The Shrine of the Forgotten',
+          ui_suggestions: [],
+          interactions: [
+            {
+              interaction_id: 'shrine.talk_caldus_bell',
+              label: 'Talk to Caldus about the shrine bell',
+              category: 'quest',
+              suggested_action_text: 'talk to Caldus about the shrine bell',
+              outcomes_summary: 'At the Shrine of the Forgotten, talk to Caldus about the bell.',
+            },
+          ],
+        },
       }),
       (s: string) => s,
     );

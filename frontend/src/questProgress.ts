@@ -36,16 +36,68 @@ function resolveStepSource(stepSource?: QuestStep[]): QuestStep[] {
   return stepSource?.length ? stepSource : ENGINE_CHAPTER_ONE_QUEST_STEPS;
 }
 
+const CHAPTER_ONE_CORE_LAST = 'caldus_warden_victory_reported';
+
+/** Mirrors ``quest_step_is_complete`` for post–Chapter One continuation steps. */
+function continuationStepDone(id: string, flags: Record<string, boolean>): boolean {
+  switch (id) {
+    case 'green_hand_quest_accepted':
+      return Boolean(flags.green_hand_quest_accepted || flags.green_hand_quest_complete);
+    case 'green_hand_quest_complete':
+      return Boolean(flags.green_hand_quest_complete);
+    case 'green_hand_courier_met':
+      return Boolean(flags.green_hand_courier_met || flags.green_hand_north_yard_known);
+    case 'green_hand_north_yard_known':
+      return Boolean(flags.green_hand_north_yard_known);
+    case 'green_hand_adventure_complete':
+      return Boolean(flags.green_hand_adventure_complete);
+    case 'broken_moon_wharf_known':
+      return Boolean(flags.broken_moon_wharf_known || flags.broken_moon_wharf_complete);
+    case 'broken_moon_wharf_complete':
+      return Boolean(flags.broken_moon_wharf_complete);
+    case 'green_hand_camp_fallout_known':
+      return Boolean(flags.green_hand_camp_fallout_known || flags.green_hand_camp_fallout_complete);
+    case 'green_hand_camp_fallout_complete':
+      return Boolean(flags.green_hand_camp_fallout_complete);
+    case 'river_brass_scavenge_known':
+      return Boolean(flags.river_brass_scavenge_known || flags.river_brass_scavenge_complete);
+    case 'river_brass_scavenge_complete':
+      return Boolean(flags.river_brass_scavenge_complete);
+    case 'green_hand_coda_ready':
+      return Boolean(flags.green_hand_coda_ready || flags.green_hand_campaign_complete);
+    case 'green_hand_campaign_complete':
+      return Boolean(flags.green_hand_campaign_complete);
+    case 'echo_ward_quest_accepted':
+      return Boolean(flags.echo_ward_quest_accepted || flags.echo_ward_complete);
+    case 'echo_ward_complete':
+      return Boolean(flags.echo_ward_complete);
+    default:
+      return Boolean(flags[id]);
+  }
+}
+
+function isContinuationStep(id: string, steps: QuestStep[]): boolean {
+  const caldusIndex = steps.findIndex(step => step.id === CHAPTER_ONE_CORE_LAST);
+  const selfIndex = steps.findIndex(step => step.id === id);
+  return caldusIndex >= 0 && selfIndex > caldusIndex;
+}
+
 function stepDone(
   id: QuestStepId | string,
   flags: Record<string, boolean>,
   completedStepIds?: string[] | null,
+  steps?: QuestStep[],
 ) {
   if (completedStepIds?.includes(id)) return true;
   if (id === 'caldus_warden_victory_reported') {
     return Boolean(flags.caldus_warden_victory_reported);
   }
-  if (flags.chapter_one_complete) return true;
+  if (steps && isContinuationStep(id, steps)) {
+    return continuationStepDone(id, flags);
+  }
+  if (flags.chapter_one_complete && id !== 'caldus_warden_victory_reported') {
+    return true;
+  }
   if (id === 'bell_acquired') return Boolean(flags.bell_acquired || flags.bell_found);
   if (id === 'vault_hint_given') {
     return Boolean(flags.vault_hint_given || flags.vault_unlocked || flags.chapter_one_complete);
@@ -56,13 +108,16 @@ function stepDone(
   return Boolean(flags[id]);
 }
 
-function findEngineNextStepId(flags: Record<string, boolean>, steps: QuestStep[]): QuestStep | null {
+function findEngineNextStepId(
+  flags: Record<string, boolean>,
+  steps: QuestStep[],
+  completedStepIds?: string[] | null,
+): QuestStep | null {
   if (flags.chapter_one_complete && !flags.caldus_warden_victory_reported) {
     return steps.find(step => step.id === 'caldus_warden_victory_reported') ?? null;
   }
-  if (flags.chapter_one_complete) return null;
   for (const step of steps) {
-    if (!stepDone(step.id, flags)) return step;
+    if (!stepDone(step.id, flags, completedStepIds, steps)) return step;
   }
   return null;
 }
@@ -75,9 +130,9 @@ export function chapterOneQuestProgress(
   const source = resolveStepSource(stepSource);
   const steps = source.map(step => ({
     ...step,
-    status: stepDone(step.id, flags, completedStepIds) ? 'done' as const : 'open' as const,
+    status: stepDone(step.id, flags, completedStepIds, source) ? 'done' as const : 'open' as const,
   }));
-  const next = findEngineNextStepId(flags, source);
+  const next = findEngineNextStepId(flags, source, completedStepIds);
   return { steps, next };
 }
 
@@ -93,6 +148,23 @@ export interface QuestObjectiveSource {
   objective_location?: string | null;
   main_quest_step_id?: string | null;
   completed_step_ids?: string[] | null;
+  nib_ledger_bargain_outcome?: string | null;
+  caldus_ledger_prep_eligible?: boolean | null;
+  chapter_one_travel_gates?: Record<string, { allowed?: boolean; lock_reason?: string | null }> | null;
+}
+
+export type ChapterOneTravelGate = { allowed: boolean; lockReason: string | null };
+
+export function chapterOneTravelGate(
+  character: QuestTimelineCharacter,
+  destination: string,
+): ChapterOneTravelGate | null {
+  const row = character.scene_package?.quest_context?.chapter_one_travel_gates?.[destination];
+  if (row?.allowed === undefined) return null;
+  return {
+    allowed: Boolean(row.allowed),
+    lockReason: row.lock_reason?.trim() || null,
+  };
 }
 
 export interface QuestTimelineCharacter {
@@ -113,6 +185,9 @@ export function questObjectiveSource(character: QuestTimelineCharacter): QuestOb
     objective_location: quest?.objective_location,
     main_quest_step_id: quest?.main_quest_step_id,
     completed_step_ids: quest?.completed_step_ids,
+    nib_ledger_bargain_outcome: quest?.nib_ledger_bargain_outcome,
+    caldus_ledger_prep_eligible: quest?.caldus_ledger_prep_eligible,
+    chapter_one_travel_gates: quest?.chapter_one_travel_gates,
   };
 }
 
@@ -158,7 +233,7 @@ export function visibleQuestTimeline(
   const resolvedSteps = resolveStepSource(stepSource);
   const { steps } = chapterOneQuestProgress(flags, resolvedSteps, completedStepIds);
   const engineStepId = objectiveSource?.main_quest_step_id;
-  const scannedNext = findEngineNextStepId(flags, resolvedSteps);
+  const scannedNext = findEngineNextStepId(flags, resolvedSteps, completedStepIds);
   const nextId = engineStepId ?? scannedNext?.id ?? null;
   const next = nextId ? steps.find(step => step.id === nextId) ?? scannedNext : null;
   const done = steps.filter(step => step.status === 'done');

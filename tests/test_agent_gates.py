@@ -37,22 +37,100 @@ def test_clean_commit_logic_flags_mixed_classes():
     assert len(classes) > 1
 
 
-def test_clean_commit_rejects_docs_and_engine_in_one_commit(monkeypatch, capsys):
+def test_clean_commit_rejects_state_only_staging(monkeypatch, capsys):
     import argparse
 
     g = _load_gates()
     monkeypatch.setattr(
         g,
         "staged_paths",
-        lambda: ["docs/CI_AND_QUEUE_FOUNDATION.md", "app/engine/service.py"],
+        lambda: ["docs/NIGHTLY_DEVELOPMENT_STATE.md"],
     )
     with pytest.raises(SystemExit) as exc_info:
         g.cmd_clean_commit(argparse.Namespace())
     assert exc_info.value.code == 1
     error = capsys.readouterr().err
-    assert "one commit class per commit" in error
-    assert "docs-rules" in error
-    assert "engine-backend" in error
+    assert "docs-state-only" in error
+    assert "owner directive" in error
+
+
+def test_clean_commit_rejects_state_with_docs_rules_only(monkeypatch, capsys):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["docs/NIGHTLY_DEVELOPMENT_STATE.md", "docs/CI_AND_QUEUE_FOUNDATION.md"],
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_clean_commit(argparse.Namespace())
+    assert exc_info.value.code == 1
+    assert "docs-state-only" in capsys.readouterr().err
+
+
+def test_reject_docs_rules_only_staging_blocks_rules_alone():
+    g = _load_gates()
+    with pytest.raises(SystemExit) as exc_info:
+        g.reject_docs_rules_only_staging([".cursor/rules/clean-commits.mdc"])
+    assert exc_info.value.code == 1
+
+
+def test_clean_commit_rejects_docs_rules_only_staging(monkeypatch, capsys):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["AGENT_CONTRACT.md", "docs/HANDOFF_TEMPLATE.md"],
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_clean_commit(argparse.Namespace())
+    assert exc_info.value.code == 1
+    error = capsys.readouterr().err
+    assert "docs-rules-only" in error
+    assert "owner directive" in error
+
+
+def test_reject_docs_rules_only_allows_with_product_ui():
+    g = _load_gates()
+    g.reject_docs_rules_only_staging(
+        [".cursor/rules/clean-commits.mdc", "frontend/src/App.tsx"]
+    )
+
+
+def test_clean_commit_allows_state_with_product_ui(monkeypatch):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["docs/NIGHTLY_DEVELOPMENT_STATE.md", "frontend/src/App.tsx"],
+    )
+    monkeypatch.setattr(g, "cmd_queue_dod_require", lambda _ns: 0)
+    monkeypatch.setattr(g, "cmd_backend_surface", lambda _ns: 0)
+    assert g.cmd_clean_commit(argparse.Namespace()) == 0
+
+
+def test_clean_commit_allows_docs_rules_carry_with_engine(monkeypatch):
+    """Product GDD / CONTENT may ride with engine — docs-rules-only stays blocked."""
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["design/GDD.md", "app/engine/service.py"],
+    )
+    monkeypatch.setattr(g, "cmd_queue_dod_require", lambda _ns: 0)
+    monkeypatch.setattr(g, "cmd_backend_surface", lambda _ns: 0)
+    assert g.cmd_clean_commit(argparse.Namespace()) == 0
+    classes = g.staged_commit_classes(
+        ["design/GDD.md", "docs/CONTENT.md", "app/engine/service.py"]
+    )
+    assert list(classes.keys()) == ["engine-backend"]
 
 
 def test_stages_backend_surface_detects_alembic_and_api():
@@ -241,11 +319,12 @@ def test_cost_push_blocks_local_repro_after_head_changes_and_stage_is_empty(monk
     )
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
+    monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
     monkeypatch.setattr(g, "staged_paths", lambda: [])
     monkeypatch.setattr(
         g,
         "_run",
-        lambda _cmd: __import__("subprocess").CompletedProcess(_cmd, 0, stdout=current_sha),
+        lambda _cmd, **_: __import__("subprocess").CompletedProcess(_cmd, 0, stdout=current_sha),
     )
 
     with pytest.raises(SystemExit) as exc_info:
@@ -262,6 +341,7 @@ def test_cost_push_fails_closed_for_unreadable_local_repro_marker(monkeypatch, t
     marker.write_text("{broken", encoding="utf-8")
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
+    monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
 
     with pytest.raises(SystemExit) as exc_info:
         g.cmd_cost_push(argparse.Namespace())
@@ -273,9 +353,24 @@ def test_pre_commit_does_not_run_push_gates(monkeypatch):
     import argparse
 
     g = _load_gates()
+    monkeypatch.setattr(g, "cmd_open_intent_architecture", lambda _ns: 0)
     monkeypatch.setattr(g, "cmd_clean_commit", lambda _ns: 0)
     monkeypatch.setattr(g, "cmd_cost_push", lambda _ns: pytest.fail("push gate ran during commit"))
     assert g.cmd_pre_commit(argparse.Namespace()) == 0
+
+
+def test_open_intent_architecture_gate_passes_on_tip():
+    g = _load_gates()
+    import argparse
+
+    assert g.verify_open_intent_hook_allowlist() == []
+    assert g.cmd_open_intent_architecture(argparse.Namespace()) == 0
+
+
+def test_unpushed_frontend_fail_closed_when_origin_tip_missing(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: None)
+    assert g._unpushed_frontend_src_touched() is True
 
 
 def test_cost_push_allows_integration_after_verified_marker_is_removed(monkeypatch, tmp_path):
@@ -287,4 +382,24 @@ def test_cost_push_allows_integration_after_verified_marker_is_removed(monkeypat
     marker.unlink()
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
+    monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
     assert g.cmd_cost_push(argparse.Namespace()) == 0
+
+
+def test_coordinator_task_validate_gate_rejects_bad_payload():
+    import json
+    import subprocess
+    import sys
+
+    bad = json.dumps(
+        {"namespace": "cursor", "toolName": "Task", "arguments": {"description": "x"}}
+    )
+    proc = subprocess.run(
+        [sys.executable, str(REPO / "tools" / "agent_gates.py"), "coordinator-task-validate", "-"],
+        input=bad,
+        capture_output=True,
+        text=True,
+        cwd=REPO,
+    )
+    assert proc.returncode != 0
+    assert proc.stderr

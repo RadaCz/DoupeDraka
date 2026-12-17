@@ -4,6 +4,7 @@ from app.engine.crypt_relic import try_crypt_relic_action
 from app.engine.models import CharacterState
 from app.engine.quests import (
     CHAPTER_ONE,
+    CONTINUATION_STEPS,
     resolve_main_quest_step,
     quest_catalog,
 )
@@ -14,7 +15,8 @@ def test_quest_catalog_matches_chapter_one_steps():
     payload = quest_catalog()
     steps = payload["campaigns"][0]["steps"]
     assert payload["campaigns"][0]["id"] == CHAPTER_ONE.id
-    assert [step["id"] for step in steps] == [step.id for step in CHAPTER_ONE.steps]
+    spine = CHAPTER_ONE.steps + CONTINUATION_STEPS
+    assert [step["id"] for step in steps] == [step.id for step in spine]
     assert payload["side_quests"][0]["id"] == "crypt_echo_relic"
     vault_step = next(step for step in CHAPTER_ONE.steps if step.id == "vault_hint_given")
     assert "Caldus" in vault_step.hint

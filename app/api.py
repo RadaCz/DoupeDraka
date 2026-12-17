@@ -2157,6 +2157,125 @@ async def e2e_place_green_crafted_longsword(
         return character_api_payload(character)
 
 
+@app.post("/characters/{character_id}/__e2e/green-hand-post-coda")
+async def e2e_seed_green_hand_post_coda(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E: Chapter One coda done at shrine — ready for Green Hand UI playpass."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        # Idempotent: already seeded (or concurrent winner) must 409 — not a second 200.
+        if character.quest_flags.get("caldus_warden_victory_reported") and character.quest_flags.get(
+            "chapter_one_complete"
+        ):
+            raise HTTPException(409, "Character changed while updating; retry")
+        character.level = max(int(character.level or 1), 3)
+        character.hp = max(int(character.hp or 1), 20)
+        character.max_hp = max(int(character.max_hp or 1), character.hp)
+        character.gold = max(int(character.gold or 0), 50)
+        character.location = "The Shrine of the Forgotten"
+        character.in_combat = False
+        character.combatant = None
+        character.quest_flags["chapter_one_complete"] = True
+        character.quest_flags["caldus_warden_victory_reported"] = True
+        character.quest_flags["vault_unlocked"] = True
+        character.quest_flags["bell_quest_complete"] = True
+        character.quest_flags[FLAG_MC_HELPED_BANDIT] = True
+        if "The Shrine of the Forgotten" not in character.visited_locations:
+            character.visited_locations.append("The Shrine of the Forgotten")
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/echo-ward-offered")
+async def e2e_seed_echo_ward_offered(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E: Green Hand closed; Echo Ward offered at shrine for UI playpass."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        if character.quest_flags.get("echo_ward_quest_offered") and character.quest_flags.get(
+            "green_hand_campaign_complete"
+        ):
+            raise HTTPException(409, "Character changed while updating; retry")
+        character.level = max(int(character.level or 1), 3)
+        character.hp = max(int(character.hp or 1), 20)
+        character.max_hp = max(int(character.max_hp or 1), character.hp)
+        character.gold = max(int(character.gold or 0), 40)
+        character.location = "The Shrine of the Forgotten"
+        character.in_combat = False
+        character.combatant = None
+        character.quest_flags["chapter_one_complete"] = True
+        character.quest_flags["caldus_warden_victory_reported"] = True
+        character.quest_flags["bell_quest_complete"] = True
+        character.quest_flags["green_hand_campaign_complete"] = True
+        character.quest_flags["echo_ward_quest_offered"] = True
+        character.quest_flags.pop("echo_ward_quest_accepted", None)
+        character.quest_flags.pop("echo_ward_complete", None)
+        # Wizard Detect Magic must be prepared (SRD spellbook) for the study chip.
+        if character.character_class == "wizard":
+            book = list(character.known_spells or [])
+            prepared = list(character.prepared_spells or [])
+            if "Detect Magic" not in book:
+                book.append("Detect Magic")
+            if "Detect Magic" not in prepared:
+                prepared.append("Detect Magic")
+            character.known_spells = book
+            character.prepared_spells = prepared
+            slots = dict(character.spell_slots or {})
+            slots[1] = max(1, int(slots.get(1, 0) or 0))
+            character.spell_slots = slots
+        if "The Shrine of the Forgotten" not in character.visited_locations:
+            character.visited_locations.append("The Shrine of the Forgotten")
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
 @app.post("/characters/{character_id}/revive")
 async def revive_character(character_id: str, user: User = Depends(get_user_by_token)) -> dict:
     """Recover a fallen hero at the cost of 10% of carried gold (minimum 1)."""

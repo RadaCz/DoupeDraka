@@ -26,10 +26,10 @@ def test_quest_context_keeps_caldus_report_after_warden():
     assert ctx.get("main_quest_step_id") == "caldus_warden_victory_reported"
 
 
-def test_quest_context_clears_after_report():
+def test_quest_context_opens_green_hand_after_report():
     _game, hero = _hero_after_warden(caldus_warden_victory_reported=True)
     ctx = build_quest_context(hero)
-    assert ctx.get("main_quest_step_id") is None
+    assert ctx.get("main_quest_step_id") == "green_hand_quest_accepted"
 
 
 def test_non_shrine_offers_coda_travel_chip():

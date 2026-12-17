@@ -40,12 +40,12 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 11 | **(a)** `service.py` push řezy **3–8** | Po řádku **10** | MERGED **2** / master **26** — enemy turn, spellcasting, inventory, progression, exploration, roll_facts | **HOTOVO** origin (`9f2b06e` … `a140b63`) |
 | 12 | **(b)** `service.py` push **9+** — shop, movement, router, checks, player combat, player text | Po řádku **11** | Dokončit extrakci routing/combat surfaces bez druhého action enginu | **HOTOVO** origin (`65fced4`) |
 | 13 | **(b′)** Backbone **closeout** — zbytek monolitu + master **26** DoD | Po řádku **12** | MERGED **2** uzavření; `service.py` **559** LOC bez změny chování | **HOTOVO** (`23a0af1`, CI **#911**) |
-| 14 | **(f)** Bell Warden + Fighter **Second Wind** | Po řádku **13** | P0 gameplay bugy; ne snižovat vault/Warden gate | **PAK** |
-| 15 | **(g)** Narrator | Po řádku **14** | Normal/Lite narrace vs Action Outcome; `log_offline_builtin` dedupe; billing hranice | **PAK** |
-| 16 | **(e)** Assembly — dlouhé E2E (`critical` + `journeys`) | Po řádku **15** | Friend journey maraton na **zeleném tip CI** (ne jen lokální batch) | **PAK** |
-| 17 | **(c)** Mobilní layout Kapitola 1 — **320–430 px** | Po řádku **16** | Scene-first Ch1 na úzkých šířkách; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md) | **PAK** |
-| 18 | **(h)** Billing — CPE **23–30** | Po řádku **17** | MERGED **6–8**; settlement **37.4** v `backend-postgres` na pushi | **PAK** |
-| 19 | **(i)** Telegram WebView acceptance | Po řádku **18** | MERGED **9**; Railway SHA + W1–W11; blokuje owner merge `main`, ne kódování **18** | **PAK** |
+| 14 | **(f)** Bell Warden + Fighter **Second Wind** | Po řádku **13** | Play UI loop + persist + kapitola — **ne** znovu otevírat bez nového enginového bugu | **HOTOVO (E2E)** — `fighter-dueling-finish.spec.ts` na zeleném tipu |
+| 15 | **(g)** Narrator | Po řádku **14** | Normal/Lite narrace vs Action Outcome; `log_offline_builtin` dedupe; billing hranice | **HOTOVO** (`31744649`) |
+| 16 | **(e)** Assembly — dlouhé E2E (`critical` + `journeys`) | Po řádku **15** | Friend journey maraton na **zeleném tip CI** (ne jen lokální batch) | **HOTOVO** (tip `baff556d`, CI **50088359137**) |
+| 17 | **(c)** Mobilní layout Kapitola 1 — **320–430 px** | Po řádku **16** | Scene-first Ch1 na úzkých šířkách; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md) | **HOTOVO** — regression verified on `baff556d` (lokální `test:e2e:responsive` + combat/play visual slices exit **0**; bez nového CSS diff) |
+| 18 | **(h)** Billing — CPE **23–30** | Po řádku **17** | MERGED **6–8**; settlement **37.4** v `backend-postgres` na pushi | **ČÁSTEČNĚ HOTOVO** — machine MERGED **6–7** (`0fa410b6` / **50093389317** … `73e07ee6` / **50108849834**); human **27–30** otevřeno |
+| 19 | **(i)** Telegram WebView acceptance | Po řádku **18** | MERGED **9**; Railway SHA + W1–W11; blokuje owner merge `main`, ne kódování **18** | **TEĎ (prep)** — owner WebView + Railway SHA |
 | 20 | Architektura fáze **2–5** | Po řádku **19** | MERGED **10**; journal SSOT | **PAK** |
 
 **Vzor SRD řádků 1–9:** (1) SRD record / manifest → (2) generated parity pytest → (3) engine `app/engine/srd_*` **až po** zelené parity.
@@ -67,33 +67,18 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
-### Owner binding — player-first spine (post-backbone řádek **14** **odloženo**)
-
-**Autorita:** Owner voice **2025-12-13** — combat feel, Telegram UX a explore d6 před dalším engine/backend spine. § **2** řádky **14–20** beze změny čísel; **exekuce** běží interim player blok, dokud není splněn.
-
-#### 0 — TEĎ — P0 Guidance CI (blokuje vše)
+### TEĎ — § **2** řádek **18** / MERGED **8** — CPE **27–30** (human prep) + řádek **19** WebView (owner)
 
 | Co | Detail |
 |----|--------|
-| **Lineage** | `6442b38` — CI **#994** / **#995** **`failure`**; fix-forward `37a74ae` (`ci-fix-only: restore legacy quiet vault free without engine`) |
-| **Důkaz** | Workflow CI na tipu — **#996** / `49075264425` nebo novější — **`success`** na přesném `head_sha` `37a74ae…` |
-| **Pravidlo** | Dokud tip není zelený: jen `ci-fix-only` / harness / STATE — **žádné** nové `engine-backend` ani feature engine edits |
+| **Tip (verified green)** | `73e07ee65cf9b5db2d14f597b3dfc3d096f51e1b` — Actions run **50108849834** **`success`** (`head_sha` match) |
+| **Machine closed** | MERGED **6** settlement **37.4** (`0fa410b6` / **50093389317**); MERGED **7** CPE **23–25** (`852edb65`…`424e8368`); invite-gate SHA tooling (`6d442b17`, `73e07ee6`) + playtest doc contracts |
+| **Human open** | **27–30** — WebView sessions, triage, Railway runtime SHA fill-in, owner **30**; **ne** claim PASS bez owner |
+| **Scope** | **Ne** reopen billing / layout / Second Wind bez nové regrese |
 
-#### 1–3 — PAK (po zeleném tipu) — player-facing pouze
+### PAK — po owner WebView — § **2** řádek **19** Telegram WebView acceptance (MERGED **9**)
 
-| Pořadí | Slice | Scope |
-|--------|-------|--------|
-| **1** | **Combat loop tightness** | Feel, pacing, UI↔engine feedback — **ne** nové mechaniky |
-| **2** | **Telegram feed pacing** | Narration/chronicle density; mobil **320–430 px** |
-| **3** | **Explore die polish** | Pinned d6 chip UX (`8354cd1` / `8c2d9bf`); spin → beat; existující exploration resolvery |
-
-**HALT:** Po kroku **0** zeleném **nespouštět** nové backend/engine feature řezy (řádek **14** Bell Warden, další SRD, backbone) dokud **1–3** nejsou uzavřené (commit + lokální proof každý).
-
-#### Resume § **2**
-
-Po interim **1–3** → řádek **14** **(f)** Bell Warden + Fighter Second Wind (neznižovat vault/Warden gate).
-
-**Backbone:** řádek **13** **HOTOVO** (`23a0af1`, CI **#911** / `48974942701`, master **26** DoD).
+**Uzavřeno (machine):** interim player **1–3**; řádky **15–17**; billing MERGED **6–7** na tipu výše. **Backbone:** řádek **13** **HOTOVO** (`23a0af1`, CI **#911**).
 
 ---
 
@@ -104,7 +89,7 @@ Po interim **1–3** → řádek **14** **(f)** Bell Warden + Fighter Second Win
 | **Číslování** | **2** damage, **3** equipment, **4** monsters, **5** classes, **6** races, **7** skills, **8** boj, **9** spellcasting, **10** kouzla. |
 | **Pořadí vs billing** | Řádky **1–17** před **(h)** billing (**18**); master **12** **PARTIAL** až po billing důkazu. |
 | **Kouzla** | Řádek **9** jen vertikální dávky — ne bulk **319**. |
-| **Backbone** | **(a)(b)(b′)** **HOTOVO** (`23a0af1`) — řádek **14** **(f)** Bell Warden / Second Wind. |
+| **Backbone** | **(a)(b)(b′)** **HOTOVO** (`23a0af1`); **(f)** Warden + Second Wind **E2E** — řádek **14** neotvírat. |
 | **Game design CI gates** | Hook FK graph + Ch1 encounter budget 2024 + mechanical registry — [`agent-skills/game-design-contract-gates.md`](agent-skills/game-design-contract-gates.md) (research `695f7ab0-2c98-486e-b828-e4d28a99a3b0`). |
 
 ---
@@ -132,3 +117,4 @@ Po interim **1–3** → řádek **14** **(f)** Bell Warden + Fighter Second Win
 | 2025-12-12 | Owner binding **závázná fronta** § **2** řádky **1–20**; SRD **2–4** HOTOVO; **TEĎ** řádek **4** classes; post-SRD **(d)(a)(b)(f)(g)(e)(c)(h)(i)**; tip `a587311` green. |
 | 2025-12-12 | Gap expansion §5 řádky 1–29 + backbone audit (superseded tabulkou §2). |
 | 2025-12-12 | Initial EXECUTION_SEQUENCE — SRD před billing; MERGED subordinate. |
+| 2025-12-17 | Řádek **18** machine half (MERGED **6–7**) **HOTOVO**; § **4** → MERGED **8** human **27–30** + řádek **19** WebView prep; tip `73e07ee6` / CI **50108849834**. |

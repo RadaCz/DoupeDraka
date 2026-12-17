@@ -2,9 +2,10 @@ import type { Locale } from '../i18n';
 import { backgroundFeatureAvailable, backgroundFeatureFor } from '../character/backgroundFeatures';
 import { latestStoryBeatForOverview } from '../journal/journalPresentation';
 import type { Character, JournalEvent, LocationReference, NibShopOffer } from '../types';
+import { npcTalkActionHintFromScene, npcTalkChipFromSceneHint } from './npcTalkFromScene';
 import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
-import { chapterOneQuestProgress, visibleQuestTimelineForCharacter } from '../questProgress';
+import { chapterOneQuestProgress, questObjectiveSource, visibleQuestTimelineForCharacter } from '../questProgress';
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
 
@@ -121,46 +122,10 @@ export function resolveNpcTalkAction(
   character: Character,
   t: (value: string) => string,
 ): SuggestedAction | null {
-  const quests = character.quest_flags ?? {};
-  if (
-    character.location === 'The Shrine of the Forgotten'
-    && (quests.bell_found || quests.bell_acquired)
-    && !quests.bell_quest_complete
-  ) {
-    return { label: t('Return the shrine bell'), action: 'return the shrine bell to Caldus' };
-  }
-  if (
-    character.location === 'The Shrine of the Forgotten'
-    && !quests.bell_quest_accepted
-    && !quests.bell_quest_complete
-  ) {
-    return {
-      label: t('Talk to Caldus about the shrine bell'),
-      action: 'talk to Caldus about the shrine bell',
-    };
-  }
-  if (
-    character.location === 'The Goblin Market'
-    && quests.bell_quest_accepted
-    && !quests.bell_found
-    && !quests.bell_acquired
-    && !quests.nib_bell_persuasion_failed
-    && !quests.bell_quest_complete
-  ) {
-    return { label: t('Persuade Nib'), action: 'ask Nib about the shrine bell' };
-  }
-  if (
-    character.location === 'The Shrine of the Forgotten'
-    && quests.bell_quest_complete
-    && !quests.vault_hint_given
-    && !quests.vault_unlocked
-  ) {
-    return {
-      label: t('Ask Caldus about the Vault'),
-      action: 'talk to Caldus about the vault of echoes',
-    };
-  }
-  return null;
+  const hint = npcTalkActionHintFromScene(character);
+  if (!hint) return null;
+  const chip = npcTalkChipFromSceneHint(character, hint, t);
+  return { label: chip.label, action: chip.action };
 }
 
 export { BELL_WARDEN_MIN_LEVEL };
@@ -220,25 +185,6 @@ export function resolveCryptRelicChips(
     });
   }
   return chips;
-}
-
-/** Vault preparation — echo shard weakness (engine `chapter_one_prep.py`). */
-export function resolveVaultPrepChips(
-  character: Character,
-  t: (value: string) => string,
-): SuggestedAction[] {
-  const quests = character.quest_flags ?? {};
-  if (character.location !== 'The Vault of Echoes' || character.in_combat) {
-    return [];
-  }
-  const hasShard = (character.inventory ?? []).some(item => /echo shard/i.test(item));
-  if (!hasShard || quests.warden_bell_weakness) {
-    return [];
-  }
-  return [{
-    label: t('Use echo shard on the bells'),
-    action: 'use echo shard on the bells',
-  }];
 }
 
 /** Prefer a proficient camp social skill when Deception is untrained. */
@@ -572,10 +518,6 @@ export function playActionChips(
       push(crypt.action, crypt.label, crypt.action);
     }
 
-    for (const vault of resolveVaultPrepChips(character, t)) {
-      push(vault.action, vault.label, vault.action);
-    }
-
     for (const shop of resolveMarketShopChips(character, t)) {
       push(shop.action, shop.label, shop.action);
     }
@@ -651,9 +593,11 @@ export function playActionChips(
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key));
   const contextualCap = useScenePackage ? 4 : 3;
-  const moral = scored.filter(entry => isMoralAftermathPlayChip(entry.chip));
+  const moral = scored.filter(
+    entry => isMoralAftermathPlayChip(entry.chip) || isGreenHandPlayChip(entry.chip),
+  );
   const capped = scored
-    .filter(entry => !isMoralAftermathPlayChip(entry.chip))
+    .filter(entry => !isMoralAftermathPlayChip(entry.chip) && !isGreenHandPlayChip(entry.chip))
     .slice(0, contextualCap);
   const selected = [...moral, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
@@ -675,6 +619,20 @@ function isMoralAftermathPlayChip(chip: { key: string }): boolean {
     default:
       return false;
   }
+}
+
+function isGreenHandPlayChip(chip: { key: string }): boolean {
+  const key = chip.key.toLowerCase();
+  return (
+    key.startsWith('landing.')
+    || key.startsWith('soft_ledger.')
+    || key.startsWith('brass_yard.')
+    || key === 'shrine.accept_green_hand_toll'
+    || key === 'shrine.report_brass_manifests'
+    || key === 'market.green_hand_courier'
+    || key === 'market.travel_moonbroken_landing'
+    || key === 'market.travel_soft_ledger_cut'
+  );
 }
 
 /** Generic graph exits use "Travel to …"; labeled aftermath routes use consequence copy. */
@@ -748,6 +706,10 @@ export function scorePlayChip(
   // The row also keeps these chips outside the contextual cap (see playActionChips).
   if (isMoralAftermathPlayChip(chip)) {
     return 925;
+  }
+  // Green Hand adventure verbs — Landing toll / Soft Ledger / Brass Yard climax.
+  if (isGreenHandPlayChip(chip)) {
+    return 935;
   }
   if (
     (/talk to caldus about the (shrine )?bell|ask caldus about the (shrine )?bell/.test(action)
@@ -906,10 +868,6 @@ export function bellWardenLevelGateNotice(
 export function scenePrompt(character: Character, events: JournalEvent[], t: (value: string) => string) {
   if (character.hp <= 0) return t('You have fallen. The cellar falls quiet around you.');
   if (character.in_combat) return t('A hostile creature is in front of you. Fight or make a run for it.');
-  const { active } = visibleQuestTimelineForCharacter(character);
-  if (active && !character.quest_flags?.bell_quest_accepted && character.location === 'The Whispering Cellar') {
-    return t('A stolen shrine bell is missing somewhere below. Use Travel or the current objective to head toward the shrine.');
-  }
   if (character.hp < character.max_hp) {
     if (shortRestChipAllowed(character)) {
       return t('You are hurt — take a short rest here, or a long rest at a safe refuge.');
@@ -938,18 +896,18 @@ export function scenePrompt(character: Character, events: JournalEvent[], t: (va
       : t('You find a few coins here. There may be more to uncover.');
   }
   if (latest.includes('defeated') || latest.includes('escape')) return t('For now, the passage is quiet. You have a moment to choose your next move.');
-  if (
-    character.quest_flags?.chapter_one_complete
-    && !character.quest_flags?.caldus_warden_victory_reported
-    && character.location === 'The Shrine of the Forgotten'
-  ) {
-    return t('Caldus waits to hear how the Bell Warden fell — and what still stirs beneath the quiet.');
+  const objective = questObjectiveSource(character);
+  const objectiveHint = objective.objective_hint?.trim();
+  if (objectiveHint) {
+    const atObjective = !objective.objective_location
+      || character.location === objective.objective_location;
+    if (atObjective) {
+      return t(objectiveHint);
+    }
   }
-  if (
-    character.quest_flags?.chapter_one_complete
-    && !character.quest_flags?.caldus_warden_victory_reported
-  ) {
-    return t('Chapter One is done. Travel to the shrine and tell Caldus the Warden fell.');
+  const { active } = visibleQuestTimelineForCharacter(character);
+  if (active?.hint && active.location && character.location !== active.location) {
+    return t(active.hint);
   }
   return character.location === 'The Whispering Cellar'
     ? t('The cellar is quiet for now. Search, listen, or inspect what catches your eye.')
@@ -977,48 +935,37 @@ export function resolveNpcTopicChips(
   character: Character,
   t: (value: string) => string,
 ): NpcTopicChip[] {
-  const quests = character.quest_flags ?? {};
-  const topics: NpcTopicChip[] = [];
-  const push = (key: string, label: string, blurb: string, action: string) => {
-    topics.push({ key, label, blurb, action });
-  };
-  if (character.location === 'The Shrine of the Forgotten') {
-    if (!quests.bell_quest_accepted && !quests.bell_quest_complete) {
-      push('caldus-intro', t('Talk to Caldus'), t('At the Shrine of the Forgotten, talk to Caldus about the bell.'), 'talk to Caldus about the shrine bell');
-    }
-    if ((quests.bell_found || quests.bell_acquired) && !quests.bell_quest_complete) {
-      push('caldus-return', t('Return the shrine bell'), t('Return to the shrine and give the bell back to Caldus.'), 'return the shrine bell to Caldus');
-    }
-    if (quests.bell_quest_complete && !quests.vault_unlocked) {
-      push('caldus-vault', t('Ask Caldus about the Vault'), t('Learn about the Vault of Echoes'), 'talk to Caldus about the vault of echoes');
-    }
-    if (quests.disc_clue_shrine_of_the_forgotten && !quests.green_hand_lore) {
-      push(
-        'caldus-green-hand',
-        t('Ask Caldus about the green hand'),
-        t('Learn what the green hand brand on the map fragment means.'),
-        'ask Caldus about the green hand',
-      );
-    }
-    if (quests.chapter_one_complete && !quests.caldus_warden_victory_reported) {
-      push(
-        'caldus-warden-report',
-        t('Tell Caldus the Warden fell'),
-        t('Report the Bell Warden’s defeat and hear what still stirs below.'),
-        'talk to Caldus about the Bell Warden',
-      );
-    }
-  }
-  if (
-    character.location === 'The Goblin Market'
-    && quests.bell_quest_accepted
-    && !quests.bell_found
-    && !quests.bell_acquired
-    && !quests.nib_bell_persuasion_failed
-  ) {
-    push('nib-bell', t('Persuade Nib'), t('Travel to the Goblin Market and persuade Nib to return the shrine bell.'), 'ask Nib about the shrine bell');
-  }
-  return topics.slice(0, 3);
+  const pkg = scenePackageForCharacter(character);
+  const talkTopics = (pkg?.interactions ?? [])
+    .filter(ix => ix.category === 'talk' || ix.category === 'quest')
+    .map(ix => {
+      const action = (ix.suggested_action_text ?? '').trim();
+      if (!action) return null;
+      const blurb = ix.outcomes_summary?.trim() ? t(ix.outcomes_summary.trim()) : t(ix.label);
+      return {
+        key: ix.interaction_id,
+        label: t(ix.label),
+        blurb,
+        action,
+      };
+    })
+    .filter((row): row is NpcTopicChip => Boolean(row));
+  if (talkTopics.length) return talkTopics.slice(0, 3);
+
+  const hint = npcTalkActionHintFromScene(character);
+  if (!hint) return [];
+  const chip = npcTalkChipFromSceneHint(character, hint, t);
+  const blurb = chip.blurb ?? chip.label;
+  const key = chip.action.includes('; bluff')
+    ? 'nib-bluff'
+    : chip.action.includes('; threaten')
+      ? 'nib-threat'
+      : chip.action.startsWith('trade the Shrine')
+        ? 'nib-ledger'
+        : chip.action.startsWith('confront Nib')
+          ? 'nib-proof'
+          : 'npc-talk';
+  return [{ key, label: chip.label, blurb, action: chip.action }];
 }
 
 export interface ActionRejectionCoach {
@@ -1057,6 +1004,9 @@ export function actionRejectionCoach(
   return { reasonKey, alternative: alt ?? null };
 }
 
+/** Steps that flip a gate flag — formatTurnDelta already surfaces these as "Quest: …". */
+const QUEST_ACCEPTANCE_STEP_IDS = new Set(['bell_quest_accepted']);
+
 export function questStepCompletionLine(
   before: Record<string, boolean>,
   after: Record<string, boolean>,
@@ -1066,6 +1016,7 @@ export function questStepCompletionLine(
   const next = chapterOneQuestProgress(after);
   for (const step of next.steps) {
     if (step.status !== 'done') continue;
+    if (QUEST_ACCEPTANCE_STEP_IDS.has(step.id)) continue;
     const was = prev.steps.find(row => row.id === step.id);
     if (was?.status === 'open') {
       return t('Completed: {label}').replace('{label}', t(step.label));

@@ -1,6 +1,6 @@
 ---
 description: Run proof before stating pass, fail, or fixed
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Verification before claim (mandatory)

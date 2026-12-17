@@ -2505,6 +2505,20 @@
   opacity: 0.68;
 }
 
+.adventure-screen.text-first .journal-beat[data-explore-roll] .journal-mechanics-fold {
+  animation: explore-chronicle-nudge 0.65s ease-out 1;
+}
+
+.adventure-screen.text-first .journal-mechanic-exploration {
+  color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 55%, #e8e4dc);
+}
+
+@keyframes explore-chronicle-nudge {
+  0% { box-shadow: inset 0 0 0 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 0%, transparent); }
+  40% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 55%, transparent); }
+  100% { box-shadow: inset 0 0 0 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 0%, transparent); }
+}
+
 /* Travel stays available but must not dominate the composer. */
 .action-composer-immersive .suggested-actions-row button[data-interaction-id='travel'] {
   opacity: 0.72;
@@ -3784,6 +3798,73 @@
   padding-top: 4px;
 }
 
+.combat-action-deck-enemy-wait {
+  min-height: 5.5rem;
+}
+
+.combat-enemy-wait-status {
+  margin: 0;
+  padding: 12px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, #8b4a30 42%, transparent);
+  background: color-mix(in srgb, #8b4a30 14%, var(--tg-bg, #0d120e));
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.combat-action-deck-enemy-wait[data-busy='true'] .combat-enemy-wait-status {
+  border-color: color-mix(in srgb, var(--gold) 48%, transparent);
+  background: color-mix(in srgb, var(--gold) 12%, var(--tg-bg, #0d120e));
+  animation: combat-enemy-wait-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes combat-enemy-wait-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+.combat-stat-hp-damage {
+  animation: combat-hp-damage-pulse 0.72s ease-out;
+}
+
+.combat-stat-hp-heal {
+  animation: combat-hp-heal-pulse 0.72s ease-out;
+}
+
+@keyframes combat-hp-damage-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #c44 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@keyframes combat-hp-heal-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #4a9 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-action-deck-enemy-wait[data-busy='true'] .combat-enemy-wait-status,
+  .combat-stat-hp-damage,
+  .combat-stat-hp-heal {
+    animation: none;
+  }
+}
+
 .combat-action-deck-paralyzed {
   display: flex;
   flex-direction: column;
@@ -4647,6 +4728,21 @@
   border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 70%, #fff);
 }
 
+.explore-dice-chip--landed {
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 80%, #fff);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 35%, transparent),
+    0 2px 10px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 22%, #000);
+}
+
+.explore-dice-chip--landed .explore-dice-label {
+  color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 75%, #f4e8c8);
+}
+
+.explore-dice-chip--active .explore-dice-label {
+  opacity: 0.92;
+}
+
 .explore-dice-label {
   flex: 1 1 auto;
   text-align: left;
@@ -4668,6 +4764,10 @@
 @media (prefers-reduced-motion: reduce) {
   .explore-dice-chip--active .explore-dice-face,
   .explore-dice-chip--landed .explore-dice-face {
+    animation: none;
+  }
+
+  .adventure-screen.text-first .journal-beat[data-explore-roll] .journal-mechanics-fold {
     animation: none;
   }
 }
@@ -5247,6 +5347,7 @@
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior-y: contain;
+    scroll-padding-bottom: calc(var(--app-safe-bottom, var(--tg-safe-bottom, 0px)) + 120px);
   }
 
   .adventure-screen.play-chapter-one-layout .play-world-stage {
@@ -5272,6 +5373,67 @@
     flex: 0 0 auto;
     max-height: none !important;
     overflow: visible !important;
+  }
+
+  /* Mobile feed: full chronicle in play-chapter-main scroll — not peek-only last beat. */
+  .adventure-screen.play-chapter-one-layout .game-play-story.game-play-story-peek {
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .adventure-screen.play-chapter-one-layout .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
+    display: block;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat-play-feed {
+    margin-bottom: 8px;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat:not(:last-child) {
+    opacity: 0.72;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat:not(:last-child) .journal-narration-prose {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.82rem;
+    line-height: 1.38;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat:last-child .journal-narration-prose {
+    font-size: 0.94rem;
+    line-height: 1.48;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-turn-boundary {
+    margin: 10px 0 4px;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-mechanics-fold summary {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+  }
+
+  .adventure-screen.play-chapter-one-layout .journal-beat[data-explore-roll] .journal-mechanics-fold {
+    animation: explore-chronicle-nudge 0.65s ease-out 1;
+  }
+
+  .adventure-screen.play-chapter-one-layout .game-play-journal .play-feed-thinking {
+    margin-top: 4px;
+    padding: 6px 8px;
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-turn-boundary-label {
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

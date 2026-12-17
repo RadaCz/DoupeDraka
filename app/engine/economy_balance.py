@@ -45,6 +45,64 @@ VAULT_ABANDON_HEAT_SURCHARGE_GP = 5
 WATERWAY_SAFE_ROUTE_DISCOUNT_GP = 5
 # Unsanctioned market brass rumor (stall inspect / bounty) — Nib heats potions until Caldus trusts you.
 MARKET_BRASS_RUMOR_SURCHARGE_GP = 5
+# Green Hand climax: quiet end cools Nib; steel at Vex heats the stall.
+GREEN_HAND_QUIET_DISCOUNT_GP = 5
+GREEN_HAND_STEEL_HEAT_GP = 5
+
+def green_hand_quiet_market_active(quest_flags: dict) -> bool:
+    """Quiet path residue — lasting coda favor wins; else transient quiet beats while heat is low."""
+    if quest_flags.get("green_hand_lasting_steel_heat"):
+        return False
+    if quest_flags.get("green_hand_lasting_quiet_favor"):
+        return True
+    if quest_flags.get("green_hand_vex_defeated"):
+        return False
+    if quest_flags.get("broken_moon_sera_defeated"):
+        return False
+    if quest_flags.get("green_hand_camp_fallout_fought"):
+        return False
+    if quest_flags.get("river_brass_scavenge_fought"):
+        return False
+    quiet_vex = bool(
+        quest_flags.get("green_hand_adventure_complete")
+        and (
+            quest_flags.get("green_hand_vex_persuaded")
+            or quest_flags.get("green_hand_vex_bought_off")
+            or quest_flags.get("green_hand_vex_exposed")
+        )
+    )
+    quiet_wharf = bool(
+        quest_flags.get("broken_moon_wharf_complete")
+        and (
+            quest_flags.get("broken_moon_sera_persuaded")
+            or quest_flags.get("broken_moon_sera_bought")
+            or quest_flags.get("broken_moon_sera_exposed")
+        )
+    )
+    quiet_camp = bool(
+        quest_flags.get("green_hand_camp_fallout_deal")
+        or quest_flags.get("green_hand_camp_fallout_paid")
+    )
+    quiet_river = bool(
+        quest_flags.get("river_brass_scavenge_deal")
+        or quest_flags.get("river_brass_scavenge_paid")
+        or quest_flags.get("river_brass_scavenge_recovered")
+    )
+    return quiet_vex or quiet_wharf or quiet_camp or quiet_river
+
+
+def green_hand_steel_heat_active(quest_flags: dict) -> bool:
+    """Steel residue — lasting coda heat wins; else transient steel beats."""
+    if quest_flags.get("green_hand_lasting_quiet_favor"):
+        return False
+    if quest_flags.get("green_hand_lasting_steel_heat"):
+        return True
+    return bool(
+        quest_flags.get("green_hand_vex_defeated")
+        or quest_flags.get("broken_moon_sera_defeated")
+        or quest_flags.get("green_hand_camp_fallout_fought")
+        or quest_flags.get("river_brass_scavenge_fought")
+    )
 def vault_scribe_mercy_active(quest_flags: dict) -> bool:
     """Quiet free reached the market — Nib softens potions until chapter end."""
     return bool(
@@ -120,6 +178,8 @@ def nib_market_heat_surcharge_gp(quest_flags: dict) -> int:
         extra += VAULT_ABANDON_HEAT_SURCHARGE_GP
     if market_unsanctioned_rumor_heat_active(quest_flags):
         extra += MARKET_BRASS_RUMOR_SURCHARGE_GP
+    if green_hand_steel_heat_active(quest_flags):
+        extra += GREEN_HAND_STEEL_HEAT_GP
     return extra
 
 
@@ -139,6 +199,8 @@ def healing_potion_price_gp(quest_flags: dict) -> int:
         price = max(0, price - VAULT_SCRIBE_MERCY_DISCOUNT_GP)
     if waterway_safe_route_active(quest_flags):
         price = max(0, price - WATERWAY_SAFE_ROUTE_DISCOUNT_GP)
+    if green_hand_quiet_market_active(quest_flags):
+        price = max(0, price - GREEN_HAND_QUIET_DISCOUNT_GP)
     return price
 
 

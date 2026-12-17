@@ -1,6 +1,6 @@
 ---
 description: Mandatory single-logical-change commits; never mix UI with harness/CI
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Clean commits (mandatory — HARD GATE)
@@ -12,3 +12,5 @@ alwaysApply: true
 - Before commit: `git status` and `git diff --cached --name-only`. **Do not commit** if the gate fails.
 
 Canonical: `AGENTS.md` § Operating contract #3 and `docs/agent-skills/clean-commits.md`.
+
+**No docs-state-only commits (owner directive, mechanical gate):** Do not open a commit whose staged files are only `docs/NIGHTLY_DEVELOPMENT_STATE.md` or other snapshot-only tip/CI churn. `python tools/agent_gates.py clean-commit` rejects that class fail-closed. Land STATE diffs in the **same** commit as the related product, engine, or harness-ci change they describe — not as a follow-up STATE-only push and not as a `docs-rules:` commit by itself.

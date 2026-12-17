@@ -125,7 +125,9 @@ export function MapScreen({
   const selectedState = selected ? mapNodeState(selected, character, locations) : null;
   const selectedTravel = selected ? travelEligibility(selected, character, locations) : null;
   const questAtSelected = selected ? isQuestDestination(selected, active) : false;
-  const selectedLock = selected && selectedState === 'locked' ? mapLockReason(selected, quests) : null;
+  const selectedLock = selected && selectedState === 'locked'
+    ? mapLockReason(selected, quests, character)
+    : null;
   const firstStop = selected && !fight && !selectedLock && !selectedTravel?.canTravel
     ? nextReachableStepToward(character, selected, locations)
     : null;
@@ -182,7 +184,8 @@ export function MapScreen({
             const aY = mapNodeY.get(edge.from);
             const bY = mapNodeY.get(edge.to);
             if (!a || !b || aY === undefined || bY === undefined) return null;
-            const locked = !travelAllowedDestination(edge.to, quests) || !travelAllowedDestination(edge.from, quests);
+            const locked = !travelAllowedDestination(edge.to, quests, character)
+              || !travelAllowedDestination(edge.from, quests, character);
             const fromHere = (edge.from === character.location && routesHere.includes(edge.to))
               || (edge.to === character.location && routesHere.includes(edge.from));
             const questNextStepRoute = Boolean(

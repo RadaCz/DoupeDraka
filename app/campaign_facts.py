@@ -212,6 +212,415 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_quest_accepted",
+        CampaignFact(
+            fact_id="story:caldus:green_hand_toll_quest",
+            kind="story_obligation",
+            subject_id="caldus",
+            predicate="asked_hero_to_silence_false_tolls",
+            object_value="moonbroken_landing",
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+                "The Moonbroken Landing",
+            ),
+        ),
+    ),
+    (
+        "green_hand_quest_complete",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_silenced",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="silenced_green_hand_false_tolls",
+            object_value="moonbroken_landing",
+            scene_locations=(
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "green_hand_toll_persuaded",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_persuaded",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="persuaded_rell_false_toll",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing", "The Goblin Market", "The Soft Ledger Cut"),
+        ),
+    ),
+    (
+        "green_hand_toll_paid",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_paid",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="paid_rell_false_toll",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing", "The Goblin Market", "The Soft Ledger Cut"),
+        ),
+    ),
+    (
+        "green_hand_toll_fought",
+        CampaignFact(
+            fact_id="story:hero:green_hand_toll_fought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="defeated_rell_hired_blade",
+            object_value="moonbroken_landing",
+            scene_locations=("The Moonbroken Landing", "The Goblin Market", "The Soft Ledger Cut"),
+        ),
+    ),
+    (
+        "green_hand_courier_met",
+        CampaignFact(
+            fact_id="story:hero:green_hand_courier_met",
+            kind="story_obligation",
+            subject_id="hero",
+            predicate="met_green_hand_courier",
+            object_value="soft_ledger_cut",
+            scene_locations=("The Goblin Market", "The Soft Ledger Cut"),
+        ),
+    ),
+    (
+        "soft_ledger_cut_read",
+        CampaignFact(
+            fact_id="story:hero:soft_ledger_read",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="read_soft_ledger_cut",
+            object_value="soft_ledger_cut",
+            scene_locations=("The Soft Ledger Cut", "The Goblin Market"),
+        ),
+    ),
+    (
+        "green_hand_adventure_complete",
+        CampaignFact(
+            fact_id="story:hero:green_hand_adventure_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="ended_green_hand_brass_racket",
+            object_value="north_brass_yard",
+            scene_locations=(
+                "The North Brass Yard",
+                "The Soft Ledger Cut",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "green_hand_coda_ready",
+        CampaignFact(
+            fact_id="story:hero:green_hand_coda_ready",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="ready_to_close_green_hand_war",
+            object_value="shrine",
+            scene_locations=("The Shrine of the Forgotten", "The Underground River"),
+        ),
+    ),
+    (
+        "green_hand_campaign_complete",
+        CampaignFact(
+            fact_id="story:hero:green_hand_campaign_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="closed_green_hand_campaign",
+            object_value="shrine",
+            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
+        ),
+    ),
+    (
+        "echo_ward_quest_accepted",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_quest_accepted",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="accepted_echo_ward_quest",
+            object_value="forgotten_crypt",
+            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "echo_ward_complete",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="resolved_echo_ward",
+            object_value="forgotten_crypt",
+            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "echo_ward_bound",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_bound",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bound_echo_ward",
+            object_value="forgotten_crypt",
+            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "echo_ward_silenced",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_silenced",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="silenced_echo_ward",
+            object_value="forgotten_crypt",
+            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_known",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_river_brass_scavenge",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Bandit Camp", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_complete",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="cleared_river_brass_scavenge",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_deal",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_deal",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="dealt_river_brass_scavengers",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Goblin Market"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_paid",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_paid",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="paid_river_brass_scavengers",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Goblin Market"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_fought",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_fought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="fought_river_brass_scavengers",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Goblin Market"),
+        ),
+    ),
+    (
+        "river_brass_scavenge_recovered",
+        CampaignFact(
+            fact_id="story:hero:river_brass_scavenge_recovered",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="recovered_river_brass_seals",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "green_hand_camp_fallout_known",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_bandit_camp_green_hand_heat",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market", "The Broken Moon Wharf"),
+        ),
+    ),
+    (
+        "green_hand_camp_fallout_complete",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="settled_bandit_camp_green_hand_heat",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
+        "green_hand_camp_fallout_deal",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_deal",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="dealt_bandit_camp_green_hand_brass",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
+        "green_hand_camp_fallout_paid",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_paid",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="paid_bandit_camp_green_hand_heat",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
+        "green_hand_camp_fallout_fought",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_fought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="fought_bandit_camp_green_hand_second",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
+        "broken_moon_wharf_known",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_wharf_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_broken_moon_wharf",
+            object_value="broken_moon_wharf",
+            scene_locations=(
+                "The Broken Moon Wharf",
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Soft Ledger Cut",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "broken_moon_wharf_complete",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_wharf_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="closed_broken_moon_wharf_crate",
+            object_value="broken_moon_wharf",
+            scene_locations=(
+                "The Broken Moon Wharf",
+                "The Moonbroken Landing",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "broken_moon_sera_persuaded",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_sera_persuaded",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="persuaded_sera_release_crate",
+            object_value="broken_moon_wharf",
+            scene_locations=("The Broken Moon Wharf", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "broken_moon_sera_bought",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_sera_bought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bought_sera_crate_hush",
+            object_value="broken_moon_wharf",
+            scene_locations=("The Broken Moon Wharf", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "broken_moon_sera_defeated",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_sera_defeated",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="defeated_sera_at_wharf",
+            object_value="broken_moon_wharf",
+            scene_locations=("The Broken Moon Wharf", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "broken_moon_sera_exposed",
+        CampaignFact(
+            fact_id="story:hero:broken_moon_sera_exposed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="copied_broken_moon_crate_seals",
+            object_value="broken_moon_wharf",
+            scene_locations=("The Broken Moon Wharf", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "green_hand_vex_persuaded",
+        CampaignFact(
+            fact_id="story:hero:green_hand_vex_persuaded",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="persuaded_vex_stop_brass_wagons",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "green_hand_vex_bought_off",
+        CampaignFact(
+            fact_id="story:hero:green_hand_vex_bought_off",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="bought_vex_hush_for_brass",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "green_hand_vex_defeated",
+        CampaignFact(
+            fact_id="story:hero:green_hand_vex_defeated",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="defeated_vex_enforcers",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "green_hand_vex_exposed",
+        CampaignFact(
+            fact_id="story:hero:green_hand_vex_exposed",
+            kind="evidence",
+            subject_id="hero",
+            predicate="copied_vex_brass_manifests",
+            object_value="north_brass_yard",
+            scene_locations=("The North Brass Yard", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
         "green_hand_lore",
         CampaignFact(
             fact_id="evidence:hero:green_hand_fence_brand",
@@ -873,6 +1282,92 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
+    ),
+    "story:hero:green_hand_coda_ready": (
+        "The brass road from landing to river is broken — Caldus waits to close the Green Hand war."
+    ),
+    "story:hero:green_hand_campaign_complete": (
+        "Caldus closed the Green Hand campaign with lasting standing and a pilgrim draught."
+    ),
+    "story:hero:echo_ward_quest_accepted": (
+        "You accepted Caldus's charge to face the Echo Ward in the Forgotten Crypt."
+    ),
+    "story:hero:echo_ward_complete": (
+        "You resolved the Echo Ward — brass-fed haunt answered by bind, silence, or steel."
+    ),
+    "story:hero:echo_ward_bound": (
+        "You bound the Echo Ward so pilgrims still hear a warning in the brass hum — "
+        "an Echo warning charm marks that mercy at shrine and market."
+    ),
+    "story:hero:echo_ward_silenced": (
+        "You silenced the Echo Ward — the memory of desecrated brass went dark; "
+        "Caldus mourns the missing warning while Nib smells opportunity."
+    ),
+    "story:hero:river_brass_scavenge_known": (
+        "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."
+    ),
+    "story:hero:river_brass_scavenge_complete": (
+        "You settled the river brass scavengers and cleared the silt crate."
+    ),
+    "story:hero:river_brass_scavenge_deal": (
+        "You bargained river scavengers off the Green Hand silt crate."
+    ),
+    "story:hero:river_brass_scavenge_paid": (
+        "You bought river scavengers off the Green Hand silt crate with gold."
+    ),
+    "story:hero:river_brass_scavenge_fought": (
+        "You defeated river scavengers over the Green Hand silt crate."
+    ),
+    "story:hero:river_brass_scavenge_recovered": (
+        "You recovered silt-stained seals from the river brass crate for Caldus."
+    ),
+    "story:hero:green_hand_camp_fallout_known": (
+        "You learned the Bandit Camp wants a cut after the Green Hand pier went quiet."
+    ),
+    "story:hero:green_hand_camp_fallout_complete": (
+        "You settled the Bandit Camp's Green Hand brass heat."
+    ),
+    "story:hero:green_hand_camp_fallout_deal": (
+        "You cut a quiet deal with the Bandit Camp over leftover Green Hand brass."
+    ),
+    "story:hero:green_hand_camp_fallout_paid": (
+        "You paid camp heat gold to quiet the Bandit Camp after the pier closed."
+    ),
+    "story:hero:green_hand_camp_fallout_fought": (
+        "You defeated the captain's second in the Bandit Camp Green Hand fallout."
+    ),
+    "story:hero:broken_moon_wharf_known": (
+        "You learned Soft Ledger scrap still names The Broken Moon Wharf — the last shrine-brass crate."
+    ),
+    "story:hero:broken_moon_wharf_complete": (
+        "You closed the last Green Hand crate at the Broken Moon Wharf."
+    ),
+    "story:hero:broken_moon_sera_persuaded": (
+        "You persuaded Sera to release the broken-moon crate without a fight."
+    ),
+    "story:hero:broken_moon_sera_bought": (
+        "You bought Sera's hush and unlocked the broken-moon crate with gold."
+    ),
+    "story:hero:broken_moon_sera_defeated": (
+        "You defeated Sera's dock toughs and took the pier cache."
+    ),
+    "story:hero:broken_moon_sera_exposed": (
+        "You copied the broken-moon crate seals for Caldus."
+    ),
+    "story:hero:green_hand_adventure_complete": (
+        "You ended the Green Hand's north brass racket at the North Brass Yard."
+    ),
+    "story:hero:green_hand_vex_persuaded": (
+        "You persuaded Vex to stop the shrine-brass wagons — Nib's stall cools for quieter coin."
+    ),
+    "story:hero:green_hand_vex_bought_off": (
+        "You bought Vex's hush for the north brass road — Nib softens potions while the wagons stay quiet."
+    ),
+    "story:hero:green_hand_vex_defeated": (
+        "You cut down Vex's enforcers at the brass yard — Nib heats prices; word of steel travels."
+    ),
+    "story:hero:green_hand_vex_exposed": (
+        "You copied Vex's brass manifests and brought proof to Caldus — the shrine coffer answered."
     ),
     "moral:vault:freed_chained_scribe": (
         "You freed the chained vault scribe — chalk arrows, Mara's lantern, and Nib's softer potions "

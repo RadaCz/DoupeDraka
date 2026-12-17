@@ -1,6 +1,6 @@
 ---
 description: Mandatory autonomous backlog from NIGHTLY_DEVELOPMENT_STATE queue
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Autonomous backlog (mandatory)

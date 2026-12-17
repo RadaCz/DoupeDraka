@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "master_queue_item": 23,
+  "produktova_fronta": "#6 B",
+  "status": "DONE",
+  "signed_off": "2025-12-17",
+  "title": "Scene-first Play UI (320–430 px)",
+  "playwright_is_not": "Telegram WebView",
+  "inherits_contract": "docs/friend-player-scene-first-ux-contract.json (master 20)",
+  "execution_sequence_row_17": "Mobile Ch1 layout regression verified — npm run test:e2e:responsive + play/combat visual slices on tip baff556d; no new layout diff required for item 23 closeout.",
+  "done_one_liner": "Play shows illustration, situation, chips, and composer per item-20 shell_regions at 320–430 px with screenshot paths below.",
+  "width_gate_px": [320, 430],
+  "screenshot_evidence": [
+    {
+      "path": "docs/product-reality-check-screenshots/02-adventure-explore.png",
+      "note": "Scene-first shell — plate, situation, chips, composer"
+    },
+    {
+      "path": "docs/pr-screenshots/feel-overhaul/play-320px.png",
+      "note": "Play at 320px width"
+    },
+    {
+      "path": "docs/pr-screenshots/play-fantasy-visual/play-cellar-fantasy-320px.png",
+      "note": "Cellar ORIENT plate at 320px"
+    },
+    {
+      "path": "docs/pr-screenshots/rc-responsive/play-rc-320px.png",
+      "note": "Responsive regression capture"
+    }
+  ],
+  "machine_proofs": [
+    "frontend/e2e/mobile-text-first.spec.ts",
+    "frontend/e2e/play-layout.spec.ts",
+    "frontend/e2e/play-fantasy-visual-slice.spec.ts",
+    "frontend/e2e/telegram-webview-resume.spec.ts",
+    "frontend/e2e/fantasy-hub-feel.spec.ts"
+  ],
+  "design_mirrors": [
+    "design/FANTASY_PLAY_VISUAL_SYSTEM.md",
+    "docs/frontend-layout-stacking.md"
+  ]
+}

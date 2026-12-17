@@ -2,7 +2,7 @@
 
 Canonical instructions for Cursor Cloud / Automations and for `.cursor/agents/nightly-game-dev`.  
 **Step 0, before this prompt and before the trigger steps below:** read `design/GDD.md` in full. Skipping it is a process failure.  
-Obey `AGENTS.md`. Do not maintain a second conflicting rulebook — extend this file when product standards change.
+Follow [`AGENTS.md`](../AGENTS.md) (router) and [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) (binding process). Do not maintain a second conflicting rulebook — extend AGENT_CONTRACT when process standards change; this file stays the automation trigger checklist.
 
 ---
 
@@ -75,17 +75,18 @@ player intent → interpretation → validation → engine → real outcome
 
 **Operational (in order):**
 
-1. `AGENTS.md`
-2. `docs/NORTH_STAR.md` (brief north-star pointer)
-3. `docs/EXECUTION_SEQUENCE.md` — **sole authority** for teď / pak execution order
-4. `docs/NIGHTLY_DEVELOPMENT_STATE.md` — tip SHA, CI run #, handoff only (one-line pointer to *Aktuální krok* in EXECUTION_SEQUENCE)
-5. `docs/MERGED_WORK_QUEUE.md` — detail for the **active** MERGED id / row referenced from EXECUTION_SEQUENCE (not a competing order)
-6. `docs/REPO_STATUS_CURRENT.md` (verify vs code)
-7. `docs/DOC_TRUTH_MAP.md` (living vs historical + **mandatory screenshot gates**)
-8. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` (architecture contract; room expansion **FROZEN**)
-9. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` (run modes §4.2)
-10. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg`
-11. `.cursor/agents/nightly-game-dev.md`
+1. `AGENTS.md` — router + authority hierarchy
+2. `AGENT_CONTRACT.md` — skills, gates, AUTONOMIE
+3. `docs/NORTH_STAR.md` (brief north-star pointer)
+4. `docs/EXECUTION_SEQUENCE.md` — **sole authority** for teď / pak execution order
+5. `docs/NIGHTLY_DEVELOPMENT_STATE.md` — tip SHA, CI run #, handoff only (pointer to *Aktuální krok* in EXECUTION_SEQUENCE)
+6. `docs/MERGED_WORK_QUEUE.md` — detail for the **active** MERGED id / row referenced from EXECUTION_SEQUENCE (not a competing order)
+7. `docs/REPO_STATUS_CURRENT.md` (verify vs code)
+8. `docs/DOC_TRUTH_MAP.md` (living vs historical + **mandatory screenshot gates**)
+9. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` (architecture contract; room expansion **FROZEN**)
+10. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` (run modes §4.2)
+11. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg`
+12. `.cursor/agents/nightly-game-dev.md`
 
 Historical backlog prose: `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md` — amend only when material; it does **not** override EXECUTION_SEQUENCE.
 

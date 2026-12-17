@@ -1,6 +1,6 @@
 ---
 description: Pre-push harness/typecheck gates after each slice
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Post-action verification (mandatory)

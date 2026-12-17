@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import {
   apiTelegramToken,
+  beginCaptureTelegramAuth,
   playStreamResponse,
   waitForAdventureComposerReady,
   waitForGameScreenIdle,
@@ -898,6 +899,79 @@ async function finishCryptRelicClaim(
   return fetchCharacterState(request, token, characterId);
 }
 
+function isCryptEchoShadowEncounter(state: CharacterSnapshot): boolean {
+  if (state.quest_flags?.crypt_relic_claimed) {
+    return false;
+  }
+  if (/shadow/i.test(state.combatant?.name ?? '')) {
+    return true;
+  }
+  return Boolean(state.in_combat && state.quest_flags?.crypt_echo_shadow_spawned);
+}
+
+/** Legal chapter-one hops toward the Forgotten Crypt (no single-hop from Shrine/Cellar). */
+export async function travelTowardForgottenCrypt(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
+    return;
+  }
+  await leaveCombatIfNeeded(request, token, characterId, 40);
+  state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
+    return;
+  }
+  if (LOCATION_WAIT['The Whispering Cellar']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  } else if (LOCATION_WAIT['The Goblin Market']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+  } else if (LOCATION_WAIT['The Bandit Camp']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Goblin Market');
+    await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
+    return;
+  }
+  if (LOCATION_WAIT['The Shrine of the Forgotten']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
+    return;
+  }
+  if (LOCATION_WAIT['The Vault of Echoes']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+    return;
+  }
+  if (LOCATION_WAIT['The Sunken Corridor']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Underground River');
+    await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+    return;
+  }
+  if (LOCATION_WAIT['The Underground River']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+    return;
+  }
+  await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+}
+
+async function ensureForgottenCryptForRelic(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<CharacterSnapshot> {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
+    return state;
+  }
+  await travelTowardForgottenCrypt(request, token, characterId);
+  return fetchCharacterState(request, token, characterId);
+}
+
 /** Inspect → skill → optional single shadow → 10 XP, 15 gp, one Echo shard (`CRYPT_RELIC_GOLD_GP`). */
 export async function claimCryptRelicViaEngine(
   request: APIRequestContext,
@@ -958,6 +1032,11 @@ export async function claimCryptRelicViaEngine(
       return finishCryptRelicClaim(request, token, characterId, baseline);
     }
     if (mid.in_combat) {
+      if (!isCryptEchoShadowEncounter(mid)) {
+        await leaveCombatIfNeeded(request, token, characterId, 40);
+        await ensureForgottenCryptForRelic(request, token, characterId);
+        continue;
+      }
       shadowFights += 1;
       expect(
         shadowFights,
@@ -971,6 +1050,7 @@ export async function claimCryptRelicViaEngine(
         post = await fetchCharacterState(request, token, characterId);
       }
       expect(post.in_combat, 'Shadow encounter should resolve').toBeFalsy();
+      await ensureForgottenCryptForRelic(request, token, characterId);
       continue;
     }
     baseline.xpBeforeRelic = { level: mid.level ?? 1, xp: mid.xp ?? 0 };
@@ -1498,12 +1578,7 @@ export async function clickCombatDeckButtonAwaitState(
   }
   const button = deck.getByRole('button', { name }).first();
   await expect(button).toBeEnabled({ timeout: 8_000 });
-  const streamDone = page.waitForResponse(
-    response => response.url().includes('/actions/stream')
-      && response.request().method() === 'POST'
-      && response.status() === 200,
-    { timeout: 25_000 },
-  );
+  const streamDone = playStreamResponse(page);
   await button.click();
   await streamDone;
   if (await continueAdventure.isVisible().catch(() => false)) {
@@ -1546,12 +1621,7 @@ async function clickCombatActionIdAwaitState(
   await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
   const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
   await expect(button).toBeEnabled({ timeout: 8_000 });
-  const streamDone = page.waitForResponse(
-    response => response.url().includes('/actions/stream')
-      && response.request().method() === 'POST'
-      && response.status() === 200,
-    { timeout: 25_000 },
-  );
+  const streamDone = playStreamResponse(page);
   await button.click();
   await streamDone;
   if (await continueAdventure.isVisible().catch(() => false)) {
@@ -1598,6 +1668,10 @@ export async function endCombatTurnViaUiIfSpent(
   const state = await fetchCharacterState(request, token, characterId);
   if (!state.in_combat || state.combat_turn !== 'player') return false;
   if (!state.combat_flags?.action_used && !state.combat_flags?.bonus_action_used) return false;
+  if (await combatActionIdEnabled(page, 'end_turn')) {
+    await clickCombatActionIdAwaitState(page, 'end_turn');
+    return true;
+  }
   const end = page.getByRole('group', { name: COMBAT_DECK }).getByRole('button', { name: END_TURN_BTN });
   if (await end.count() === 0 || !await end.first().isEnabled()) return false;
   await clickCombatDeckButtonAwaitState(page, request, token, characterId, END_TURN_BTN, 'end_turn');
@@ -1734,10 +1808,14 @@ export async function completeBellWardenBossViaUI(
 
   const reengageAfterFixture = async () => {
     await prepareBellWardenUiFight(request, activeToken, characterId);
+    const tokenRef = { current: activeToken };
     await refreshAdventureUiAfterFixtureMutation(page, request, activeToken, characterId, {
       expectLocation: /Bell Warden|Pit|Jáma/i,
       expectChip: BELL_WARDEN_ENGAGE_CHIP,
+      initData,
+      tokenRef,
     });
+    activeToken = tokenRef.current;
     await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
     await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
   };
@@ -1964,38 +2042,79 @@ export async function completeBellWardenBossViaUI(
       }
     }
 
-    // Cleric: Bless for Bell Chorus concentration, then damage cantrips/spells — never Turn Undead
-    // on the living Warden (immune); mirrors resolveOpenCombatViaUi in complete-ui-helpers.
+    // Cleric: one Bless for Chorus, heal only with slots, then damage — never Turn Undead
+    // on the living Warden (immune). Healing Word is bonus — do not end the turn after it.
     if (state.character_class === 'cleric' && !combatFlags.action_used) {
       await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+      const slotsLeft = spellSlotsRemaining(state);
       if (criticalHp) {
         if (await combatActionIdEnabled(page, 'preserve_life')) {
           await logAfterClick(await clickCombatActionIdAwaitState(page, 'preserve_life'));
-          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
           continue;
         }
-        const healSpell = await firstEnabledCombatActionId(page, [
-          'spell-Healing Word',
-          'spell-Cure Wounds',
-        ]);
-        if (healSpell) {
-          await logAfterClick(await clickCombatActionIdAwaitState(page, healSpell));
-          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-          continue;
+        if (slotsLeft > 0 && !combatFlags.bonus_action_used) {
+          const healSpell = await firstEnabledCombatActionId(page, [
+            'spell-Healing Word',
+            'spell-Cure Wounds',
+          ]);
+          if (healSpell) {
+            const hpBeforeHeal = state.hp ?? 0;
+            await logAfterClick(await clickCombatActionIdAwaitState(page, healSpell));
+            const afterHeal = await fetchCharacterState(request, activeToken, characterId);
+            if (healSpell === 'spell-Healing Word') {
+              // Bonus heal leaves the Action free for Sacred Flame on the next loop poll.
+              if (
+                (afterHeal.hp ?? 0) <= hpBeforeHeal
+                && !afterHeal.combat_flags?.bonus_action_used
+              ) {
+                // Resolver rejected (e.g. stale enabled button) — fall through to damage.
+              } else {
+                continue;
+              }
+            } else {
+              await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+              continue;
+            }
+          }
         }
       }
-      const needsBless = !(state.concentration_spell || '').trim()
-        && spellSlotsRemaining(state) > 0
-        && await combatActionIdEnabled(page, 'spell-Bless');
-      if (needsBless && !criticalHp) {
+      // Bless before a Guiding Bolt can cross the Chorus threshold (≤50% foe HP).
+      // Early re-Bless every turn burns slots; wait until the next hit could trigger Chorus.
+      const foeMax = Math.max(1, state.combatant?.max_hp ?? state.combatant?.hp ?? 1);
+      const foeHpNow = state.combatant?.hp ?? foeMax;
+      const halfHp = Math.floor(foeMax / 2);
+      const guidingBoltReach = 14;
+      const chorusWindow = foeHpNow > halfHp && foeHpNow <= halfHp + guidingBoltReach;
+      const concentrating = Boolean((state.concentration_spell || '').trim());
+      if (
+        chorusWindow
+        && !concentrating
+        && slotsLeft > 0
+        && !criticalHp
+        && await combatActionIdEnabled(page, 'spell-Bless')
+      ) {
         await logAfterClick(await clickCombatActionIdAwaitState(page, 'spell-Bless'));
         await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
+      // Holding Bless in the Chorus window — do not replace it; spend the Action on damage.
+      if (chorusWindow && concentrating) {
+        const finishSpell = await firstEnabledCombatActionId(page, [
+          'spell-Guiding Bolt',
+          'spell-Inflict Wounds',
+          'spell-Sacred Flame',
+        ]);
+        if (finishSpell) {
+          await logAfterClick(await clickCombatActionIdAwaitState(page, finishSpell));
+          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+          continue;
+        }
+      }
+      // Prefer attack-roll damage on the Warden — Sacred Flame DEX saves often deal 0.
       const clericSpell = await firstEnabledCombatActionId(page, [
-        'spell-Sacred Flame',
         'spell-Guiding Bolt',
         'spell-Inflict Wounds',
+        'spell-Sacred Flame',
       ]);
       if (clericSpell) {
         await logAfterClick(await clickCombatActionIdAwaitState(page, clericSpell));
@@ -2057,14 +2176,28 @@ export async function completeBellWardenBossViaUI(
     }
 
     if (combatFlags.action_used) {
-      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
-      const surgeBtn = deck.getByRole('button', { name: /Action Surge|Příval akce|Prival akce/i });
-      if (await attackBtn.isEnabled().catch(() => false)) {
-        await logAfterClick(await clickBoss(ATTACK_BTN, 'attack'));
+      // Bonus heal after the Action — then End turn. Prefer data-action-id over role names.
+      if (
+        state.character_class === 'cleric'
+        && criticalHp
+        && !combatFlags.bonus_action_used
+        && spellSlotsRemaining(state) > 0
+        && await combatActionIdEnabled(page, 'spell-Healing Word')
+      ) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'spell-Healing Word'));
         continue;
       }
-      if (await surgeBtn.isEnabled().catch(() => false)) {
-        await logAfterClick(await clickBoss(/Action Surge|Příval akce|Prival akce/i, 'action_surge', ABILITIES_HUB));
+      if (await combatActionIdEnabled(page, 'action_surge')) {
+        await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'action_surge'));
+        continue;
+      }
+      if (await combatActionIdEnabled(page, 'attack')) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'attack'));
+        continue;
+      }
+      if (await combatActionIdEnabled(page, 'end_turn')) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'end_turn'));
         continue;
       }
       if (await endBtn.isEnabled().catch(() => false)) {
@@ -2200,7 +2333,9 @@ export async function completeBellWardenBossViaUI(
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, { timeout: 60_000 });
 
   if (!hooks?.skipPostFightReload) {
-    await page.reload();
+    const pendingAuth = beginCaptureTelegramAuth(page, initData);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+    activeToken = await pendingAuth;
     await resolveAbilityChoiceIfPresent(page);
     const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
     if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
@@ -2211,7 +2346,6 @@ export async function completeBellWardenBossViaUI(
     }
     await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
     await waitForGameScreenIdle(page);
-    activeToken = await apiTelegramToken(request, initData);
     const reloaded = await fetchCharacterState(request, activeToken, characterId);
     expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
     expect(reloaded.gold).toBe(final.gold);
@@ -2346,15 +2480,27 @@ export async function refreshAdventureUiAfterFixtureMutation(
   options?: {
     expectLocation?: RegExp;
     expectChip?: RegExp;
+    /** When set, adopt the Mini App Bearer after reload (no second ApiKey mint). */
+    initData?: string;
+    /** Updated with the synced Bearer when `initData` is set. */
+    tokenRef?: { current: string };
   },
 ): Promise<CharacterSnapshot> {
-  const auth = await fetchCharacterState(request, token, characterId);
+  let activeToken = token;
+  const auth = await fetchCharacterState(request, activeToken, characterId);
   expect(
     auth.in_combat,
     `Fixture UI refresh refused while in_combat. ${bossLoopSnapshot(auth, 0, 'fixture_refresh')}`,
   ).toBeFalsy();
 
+  const pendingAuth = options?.initData
+    ? beginCaptureTelegramAuth(page, options.initData)
+    : null;
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  if (pendingAuth) {
+    activeToken = await pendingAuth;
+    if (options?.tokenRef) options.tokenRef.current = activeToken;
+  }
   await resolveAbilityChoiceIfPresent(page);
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
@@ -2384,7 +2530,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
     try {
       await expect(chip.first()).toBeVisible({ timeout: 20_000 });
     } catch (error) {
-      const fresh = await fetchCharacterState(request, token, characterId);
+      const fresh = await fetchCharacterState(request, activeToken, characterId);
       const chipLabels = await page.locator('.suggested-actions-row button').allTextContents().catch(() => []);
       const headingText = (
         (await page.getByRole('heading').first().textContent().catch(() => '')) || ''
@@ -2402,7 +2548,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
     }
   }
 
-  return fetchCharacterState(request, token, characterId);
+  return fetchCharacterState(request, activeToken, characterId);
 }
 
 /**

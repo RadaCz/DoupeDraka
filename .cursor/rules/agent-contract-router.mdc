@@ -1,0 +1,25 @@
+---
+description: Authority hierarchy and AGENT_CONTRACT entry — read before contradicting other docs
+alwaysApply: true
+---
+
+# Agent contract router (mandatory)
+
+**Canonical operations:** [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md). **Product:** [`design/GDD.md`](../../design/GDD.md). **This chat file:** [`AGENTS.md`](../../AGENTS.md) (router only).
+
+## Authority (high → low on conflict)
+
+1. `AGENTS.md` — router  
+2. `design/GDD.md` — product vision  
+3. `AGENT_CONTRACT.md` — process, skills, gates, AUTONOMIE  
+4. `docs/RULESET_AUTHORITY.md` — ruleset pins  
+5. `docs/NIGHTLY_DEVELOPMENT_STATE.md` — handoff snapshot (tip/CI/blockers), **not** queue order  
+6. Code + HEAD + CI on exact SHA  
+7. Scoped SOT docs (layout, gameplay contracts, journey JSON)  
+8. Historical / archive docs  
+
+**Queue order:** `docs/EXECUTION_SEQUENCE.md` only. **Green/fixed claims:** ci-as-truth (run # + `head_sha`). Other `.cursor/rules/*.mdc` files are **skill mirrors** — load on relevance; do not treat them as competing rulebooks.
+
+## Proof types (do not conflate)
+
+Playwright ≠ Telegram WebView. Green CI ≠ player acceptance. API/pytest ≠ Mini App playpass.

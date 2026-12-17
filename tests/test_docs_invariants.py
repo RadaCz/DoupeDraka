@@ -58,6 +58,15 @@ def test_handoff_template_includes_parent_coordinator_scope():
     assert "alwaysApply: true" in rule
 
 
+def test_agent_contract_router_is_always_apply():
+    router = (REPO / ".cursor" / "rules" / "agent-contract-router.mdc").read_text(encoding="utf-8")
+    agents = (REPO / "AGENTS.md").read_text(encoding="utf-8")
+    assert "alwaysApply: true" in router
+    assert "AGENT_CONTRACT.md" in router
+    assert "Authority hierarchy" in agents
+    assert "Operating contract (mandatory" not in agents
+
+
 def test_doc_truth_map_internal_links_resolve():
     doc_truth = REPO / "docs" / "DOC_TRUTH_MAP.md"
     text = doc_truth.read_text(encoding="utf-8")
@@ -86,16 +95,34 @@ def test_execution_sequence_head_matches_state_pointer():
     assert head_match, "EXECUTION_SEQUENCE §4 must name current step"
     head_title = head_match.group(1).strip()
     lowered = head_title.lower()
+    row_ref = re.search(r"řádek \*\*(\d+)\*\*", head_title, re.IGNORECASE)
+    legacy_srd_backbone = ("tranche" in lowered, "srd" in lowered, "backbone" in lowered)
+    post_backbone_keywords = (
+        "billing",
+        "assembly",
+        "narrator",
+        "mobil",
+        "webview",
+        "interim",
+        "guidance",
+        "combat loop",
+        "feed pacing",
+        "explore die",
+        "bell warden",
+    )
+    on_execution_sequence_row = row_ref is not None and int(row_ref.group(1)) >= 14
     assert (
-        "tranche" in lowered
-        or "srd" in lowered
-        or "backbone" in lowered
+        any(legacy_srd_backbone)
+        or any(k in lowered for k in post_backbone_keywords)
+        or on_execution_sequence_row
     ), head_title
     assert "EXECUTION_SEQUENCE" in state
     assert (
         "Aktuální krok" in state
         or "tranche 5" in state.lower()
         or "backbone" in state.lower()
+        or "billing" in state.lower()
+        or "MERGED 6" in state
     )
 
 

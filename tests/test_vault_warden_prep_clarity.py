@@ -158,3 +158,54 @@ def test_completed_vault_no_longer_spends_preparation_resources():
     assert hero.quest_flags == flags_before
     assert "has fallen" in " ".join(vault_approach_prep_facts(hero))
     assert "has fallen" in vault_pit_risk_summary(hero)
+
+
+def test_active_new_chorus_source_overrides_spent_sources():
+    _, hero = _hero(vault_briefed_bandits=True, vault_briefed_bandits_spent=True,
+                    vault_scribe_chorus_tip=True, vault_scribe_chorus_tip_spent=True,
+                    bandit_captain_chorus_tip=True)
+    assert "DC 11 instead of 13" in " ".join(vault_approach_prep_facts(hero))
+    assert "DC 11 once" in vault_pit_risk_summary(hero)
+
+
+def test_detect_magic_not_suggested_without_slot():
+    _, hero = _hero()
+    hero.known_spells = ["Detect Magic"]
+    hero.spell_slots = {}
+    assert "Detect Magic on vault bells" not in vault_pit_risk_summary(hero)
+    assert not any(i['interaction_id'] == 'vault.detect_magic_bells' for i in build_scene_package(hero)['interactions'])
+    hero.spell_slots = {1: 1}
+    assert "Detect Magic on vault bells" in vault_pit_risk_summary(hero)
+    assert any(i['interaction_id'] == 'vault.detect_magic_bells' for i in build_scene_package(hero)['interactions'])
+
+
+def test_caldus_does_not_promise_spent_coaching_again():
+    game, hero = _hero(SHRINE, pit_toll_carving_studied=True, sage_vault_toll_lore=True,
+                       vault_briefed_bandits=True, vault_briefed_bandits_spent=True,
+                       bell_quest_complete=True)
+    result, _ = game.resolve_action(hero, "ask Caldus about the Warden's tolls", None)
+    assert "already used that coaching" in " ".join(result.events)
+    assert hero.quest_flags['vault_briefed_bandits_spent']
+
+
+def test_spent_scribe_repeat_does_not_promise_future_advantage():
+    from app.engine.chapter_one_prep import try_study_scribe_chalk
+    game, hero = _hero(mc_freed_prisoner=True, vault_scribe_chorus_tip=True, vault_scribe_chorus_tip_spent=True)
+    before = dict(hero.quest_flags)
+    result = try_study_scribe_chalk(game, hero, "study the chalk")
+    assert "already been spent" in " ".join(result.events)
+    assert not result.state_changed and not result.costs_adventure_mana
+    assert hero.quest_flags == before
+
+
+def test_pit_summary_distinguishes_resolved_preparation_and_hazard():
+    from app.engine.combat_effects import VAULT_GUILT_HAZARD_FLAG
+    _, hero = _hero(PIT, mc_abandoned_prisoner=True, warden_bell_weakness=True,
+                    warden_bell_weakness_spent=True, vault_detect_magic_chorus_tip=True,
+                    vault_detect_magic_chorus_tip_spent=True, **{VAULT_GUILT_HAZARD_FLAG: True})
+    summary = vault_pit_risk_summary(hero)
+    assert "Already resolved" in summary
+    assert "abandonment guilt tremor" in summary
+    assert "vault hazards DC +2" not in summary
+    assert "No active preparation remains" in summary
+    assert "No special preparation recorded" not in summary

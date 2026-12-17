@@ -40,5 +40,95 @@
     "label": "Tell Caldus the Warden fell",
     "hint": "Return to the Shrine of the Forgotten and report the Bell Warden's fall — the chapter coda waits there.",
     "location": "The Shrine of the Forgotten"
+  },
+  {
+    "id": "green_hand_quest_accepted",
+    "label": "Take the Green Hand toll quest",
+    "hint": "After reporting the Warden, ask Caldus what still stirs — he names false tolls at the Moonbroken Landing.",
+    "location": "The Shrine of the Forgotten"
+  },
+  {
+    "id": "green_hand_quest_complete",
+    "label": "Silence the false tolls",
+    "hint": "Travel past the Goblin Market to the Moonbroken Landing. Persuade Rell, pay the toll, or cut the rope in a fight.",
+    "location": "The Moonbroken Landing"
+  },
+  {
+    "id": "green_hand_courier_met",
+    "label": "Find the Green Hand courier",
+    "hint": "After the toll, seek the Green Hand courier at the Goblin Market — the Soft Ledger Cut opens from their tip.",
+    "location": "The Goblin Market"
+  },
+  {
+    "id": "green_hand_north_yard_known",
+    "label": "Read the Soft Ledger Cut",
+    "hint": "Press the Soft Ledger for the north brass route. How you silenced Rell changes what the pages give you.",
+    "location": "The Soft Ledger Cut"
+  },
+  {
+    "id": "green_hand_adventure_complete",
+    "label": "End Vex's brass racket",
+    "hint": "Travel to The North Brass Yard. Negotiate, buy hush, investigate for Caldus, or fight — Chapter One debts change the yard.",
+    "location": "The North Brass Yard"
+  },
+  {
+    "id": "broken_moon_wharf_known",
+    "label": "Find the Broken Moon Wharf",
+    "hint": "After Vex, Soft Ledger scrap names The Broken Moon Wharf — the last shrine-brass crate under a broken moon.",
+    "location": "The Broken Moon Wharf"
+  },
+  {
+    "id": "broken_moon_wharf_complete",
+    "label": "Close the last Green Hand crate",
+    "hint": "At the Broken Moon Wharf negotiate with Sera, buy hush, investigate seals for Caldus, or fight — your Vex path changes the pier.",
+    "location": "The Broken Moon Wharf"
+  },
+  {
+    "id": "green_hand_camp_fallout_known",
+    "label": "Face the Bandit Camp fallout",
+    "hint": "After the pier goes quiet, camp runners want a cut of the Green Hand brass that used to move through their tents.",
+    "location": "The Bandit Camp"
+  },
+  {
+    "id": "green_hand_camp_fallout_complete",
+    "label": "Settle the Bandit Camp brass heat",
+    "hint": "At the Bandit Camp cut a deal, pay camp heat, or fight the captain's second — Ch1 mercy and pier steel change the tents.",
+    "location": "The Bandit Camp"
+  },
+  {
+    "id": "river_brass_scavenge_known",
+    "label": "Find river brass scavengers",
+    "hint": "After the camp settles, scrap names Green Hand brass still washing The Underground River.",
+    "location": "The Underground River"
+  },
+  {
+    "id": "river_brass_scavenge_complete",
+    "label": "Clear the river brass silt",
+    "hint": "At the Underground River bargain, buy scavengers off, recover seals for Caldus, or fight — ferry chain and steel paths change the bank.",
+    "location": "The Underground River"
+  },
+  {
+    "id": "green_hand_coda_ready",
+    "label": "Close the Green Hand war with Caldus",
+    "hint": "Return to the shrine. Caldus settles lasting consequences from how you walked the brass road — then names a different conflict.",
+    "location": "The Shrine of the Forgotten"
+  },
+  {
+    "id": "green_hand_campaign_complete",
+    "label": "End the Green Hand campaign",
+    "hint": "Caldus closes the brass war with bounty, standing, and a pilgrim draught — not another smuggler ledger.",
+    "location": "The Shrine of the Forgotten"
+  },
+  {
+    "id": "echo_ward_quest_accepted",
+    "label": "Ask Caldus about the Echo Ward",
+    "hint": "After the Green Hand war closes, the returned bell hums wrong — accept the Echo Ward charge.",
+    "location": "The Shrine of the Forgotten"
+  },
+  {
+    "id": "echo_ward_complete",
+    "label": "Face the Echo Ward",
+    "hint": "In the Forgotten Crypt study the ward, disarm its glyph, then bind or silence the echo — magic and morals, not hush gold.",
+    "location": "The Forgotten Crypt"
   }
 ]

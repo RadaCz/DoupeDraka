@@ -30,6 +30,7 @@ import {
 } from '../game/playerOnboarding';
 import {
   EXPLORE_DICE_SPIN_MS,
+  exploreDiceLandDelayMs,
   firstExplorationRollAfterIndex,
   isExploreDiceChip,
   latestExplorationRollFromEvents,
@@ -352,10 +353,10 @@ export function PlaySceneChrome({
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const combatTurnLine = combat
-    ? combatTurnStatusLine(character, t, { busy, turnPhase })
-    : null;
   const liteNarratorOnly = isLiteOnlyNarration(economy);
+  const combatTurnLine = combat
+    ? combatTurnStatusLine(character, t, { busy, turnPhase, liteNarratorOnly })
+    : null;
   const showHudCredits = economy && !liteNarratorOnly;
   const manaLabel = economy ? economy.balance.toFixed(1) : '—';
   const questObjective = !combat
@@ -616,6 +617,7 @@ export function PlayJournal({
   busy,
   turnPhase,
   narrationStatus,
+  actionFeedback,
   locations,
   onAction,
   onOpenQuests,
@@ -623,7 +625,7 @@ export function PlayJournal({
   onCancelTurn,
   preferPersistentScene = false,
   suppressNpcTopics = false,
-}: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
+}: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'actionFeedback' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
   /** When ScenePackage drives AdventureSceneContext, skip duplicate intro cards. */
   preferPersistentScene?: boolean;
   /** Scene-dominant Play: NPC topic verbs live in composer chips only. */
@@ -682,7 +684,7 @@ export function PlayJournal({
           </div>
         </div>
       )}
-      {busy && (
+      {busy && !actionFeedback?.message && (
         <div className="thinking play-feed-thinking" data-lite-wait={liteNarratorWait ? 'true' : 'false'} role="status">
           <div key={thinkingSeconds >= 12 ? 'long' : thinkingSeconds >= 5 ? 'mid' : 'short'}>
             <span className="thinking-die" aria-hidden="true">◆</span>
@@ -798,6 +800,7 @@ function ExploreDiceChipButton({
   t: (value: string) => string;
 }) {
   const eventsAtClickRef = useRef(0);
+  const spinStartedAtRef = useRef(0);
   const [pendingExplore, setPendingExplore] = useState(false);
   const [spinFace, setSpinFace] = useState(1);
   const [landedRoll, setLandedRoll] = useState<number | null>(null);
@@ -807,19 +810,25 @@ function ExploreDiceChipButton({
     : null;
 
   useEffect(() => {
-    if (rollFromThisAction !== null) {
+    if (rollFromThisAction === null) return;
+    const delay = exploreDiceLandDelayMs(spinStartedAtRef.current);
+    const id = window.setTimeout(() => {
       setLandedRoll(rollFromThisAction);
       playExploreDiceLand();
-    }
+    }, delay);
+    return () => window.clearTimeout(id);
   }, [rollFromThisAction]);
 
   useEffect(() => {
     if (busy) return;
-    setPendingExplore(false);
-    // Keep this action's settled face through request completion so the roll
-    // animation lands with its new journal beat. A stale/failed roll clears.
-    if (rollFromThisAction === null) setLandedRoll(null);
-  }, [busy]);
+    setPendingExplore(wasPending => {
+      if (wasPending) {
+        const roll = firstExplorationRollAfterIndex(events, eventsAtClickRef.current);
+        if (roll === null) setLandedRoll(null);
+      }
+      return false;
+    });
+  }, [busy, events]);
 
   const spinning = pendingExplore && landedRoll === null;
   useEffect(() => {
@@ -834,6 +843,7 @@ function ExploreDiceChipButton({
     if (busy || pendingExplore || !chip.action) return;
     dismissExploreDiceCoach(characterId);
     eventsAtClickRef.current = events.length;
+    spinStartedAtRef.current = Date.now();
     setLandedRoll(null);
     setSpinFace((Math.floor(Math.random() * 6) + 1));
     setPendingExplore(true);
@@ -850,12 +860,18 @@ function ExploreDiceChipButton({
       ? landedRoll
       : idleRoll;
   const faceDisplay = faceValue === null ? 'd6' : String(faceValue);
-  const shortLabel = spinning ? t('Rolling explore…') : t('Roll explore d6');
+  const explorePhase = spinning ? 'spinning' : settled ? 'landed' : 'idle';
+  const shortLabel = spinning
+    ? t('Rolling explore…')
+    : settled && landedRoll !== null
+      ? t('Explore roll: {n}').replace('{n}', String(landedRoll))
+      : t('Roll explore d6');
 
   return (
     <button
       type="button"
       data-testid="explore-dice-chip"
+      data-explore-phase={explorePhase}
       data-interaction-id={chip.key}
       data-action={chip.action ?? ''}
       title={`${t(chip.label)} — ${t('Roll a six-sided die to explore')}${chip.action ? ` (${t(chip.action)})` : ''}`}
@@ -1230,6 +1246,7 @@ export function ActionComposer(props: PlayScreenProps) {
             <p>{t('Tap a suggested action, or describe what you try in your own words — Czech or English. The game rules resolve the outcome; unclear intent asks a short clarifying question.')}</p>
             <p>{t('The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.')}</p>
             <p>{t('Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).')}</p>
+            <p>{t('In combat, tap Attack or a spell, then End turn when your main action is spent. Lite narration is always free; narrator credits apply only when you use extended AI narration.')}</p>
           </div>
         </>
       )}

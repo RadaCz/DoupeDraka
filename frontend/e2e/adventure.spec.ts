@@ -38,13 +38,18 @@ test('creates a hero, completes a real game turn, and restores its journal after
   expect(actionStatuses, actionErrors.join('\n')).toEqual([200]);
   const journal = page.getByRole('log', { name: 'Adventure journal' });
   await expect(journal.locator('.journal-action')).toContainText('look around');
-  await expect(journal.getByText(/Exploration roll/i)).toBeVisible();
+  // Play feed folds mechanics under Rolls and outcomes — chip is the primary surface;
+  // open the fold to assert the journal still carries the Exploration roll line.
   const exploreChip = page.getByTestId('explore-dice-chip');
   const explorationFace = exploreChip.locator('.explore-dice-face');
   await expect(explorationFace).toHaveAttribute('data-face', /^[1-6]$/);
   const persistedFace = await explorationFace.getAttribute('data-face');
   expect(persistedFace).toMatch(/^[1-6]$/);
-  await expect(exploreChip).toHaveAccessibleName(/Last exploration roll/i);
+  await expect(exploreChip).toHaveAccessibleName(/Last exploration roll|Explore roll/i);
+  const rollsFold = journal.locator('details.journal-mechanics-fold');
+  await expect(rollsFold.locator('summary')).toContainText(/Rolls and outcomes|Hody a výsledky/i);
+  await rollsFold.locator('summary').click();
+  await expect(rollsFold.getByText(/Exploration roll|Průzkumný hod|Průzkum/i)).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('active_character_id'))).not.toBeNull();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('api_token'))).toBeNull();
 
@@ -55,7 +60,9 @@ test('creates a hero, completes a real game turn, and restores its journal after
     .toHaveAttribute('data-face', persistedFace!);
   const restoredJournal = page.getByRole('log', { name: 'Adventure journal' });
   await expect(restoredJournal.locator('.journal-action')).toContainText('look around');
-  await expect(restoredJournal.getByText(/Exploration roll/i)).toBeVisible();
+  const restoredFold = restoredJournal.locator('details.journal-mechanics-fold');
+  await restoredFold.locator('summary').click();
+  await expect(restoredFold.getByText(/Exploration roll|Průzkumný hod|Průzkum/i)).toBeVisible();
 
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await expect(nav.getByRole('button')).toHaveCount(4);

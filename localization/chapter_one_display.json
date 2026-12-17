@@ -98,6 +98,50 @@
       "in_cs": "v Táboře loupežníků",
       "to_cs": "do Tábora loupežníků",
       "gen_cs": "Tábora loupežníků"
+    },
+    "The Moonbroken Landing": {
+      "nom": "Přístaviště zlomeného měsíce",
+      "gen": "přístaviště zlomeného měsíce",
+      "dat": "přístavišti zlomeného měsíce",
+      "acc": "přístaviště zlomeného měsíce",
+      "loc": "přístavišti zlomeného měsíce",
+      "ins": "přístavištěm zlomeného měsíce",
+      "in_cs": "v Přístavišti zlomeného měsíce",
+      "to_cs": "do Přístaviště zlomeného měsíce",
+      "gen_cs": "Přístaviště zlomeného měsíce"
+    },
+    "The Soft Ledger Cut": {
+      "nom": "Výřez měkké účetní knihy",
+      "gen": "výřezu měkké účetní knihy",
+      "dat": "výřezu měkké účetní knihy",
+      "acc": "výřez měkké účetní knihy",
+      "loc": "výřezu měkké účetní knihy",
+      "ins": "výřezem měkké účetní knihy",
+      "in_cs": "ve Výřezu měkké účetní knihy",
+      "to_cs": "do Výřezu měkké účetní knihy",
+      "gen_cs": "Výřezu měkké účetní knihy"
+    },
+    "The North Brass Yard": {
+      "nom": "Severní mosazný dvůr",
+      "gen": "severního mosazného dvora",
+      "dat": "severnímu mosaznému dvoru",
+      "acc": "severní mosazný dvůr",
+      "loc": "severním mosazném dvoře",
+      "ins": "severním mosazným dvorem",
+      "in_cs": "na Severním mosazném dvoře",
+      "to_cs": "na Severní mosazný dvůr",
+      "gen_cs": "Severního mosazného dvora"
+    },
+    "The Broken Moon Wharf": {
+      "nom": "Molo zlomeného měsíce",
+      "gen": "mola zlomeného měsíce",
+      "dat": "molu zlomeného měsíce",
+      "acc": "molo zlomeného měsíce",
+      "loc": "molu zlomeného měsíce",
+      "ins": "molem zlomeného měsíce",
+      "in_cs": "na Mole zlomeného měsíce",
+      "to_cs": "na Molo zlomeného měsíce",
+      "gen_cs": "Mola zlomeného měsíce"
     }
   },
   "quest_hints_cs": {
@@ -108,6 +152,8 @@
     "vault_first_descent": "Sestup do Komnaty ozvěn, Caldus varoval před nebezpečím. Přežij první sestup a než se postavíš Strážci zvonu, dosáhni alespoň 3. úrovně.",
     "chapter_one_complete": "Až budeš mít alespoň 3. úroveň, vstup do Jámy strážce zvonu a postav se Strážci.",
     "caldus_warden_victory_reported": "Vrať se do Svatyně zapomenutých a oznam Caldovi pád Strážce zvonu — tam čeká závěr kapitoly.",
+    "green_hand_quest_accepted": "Po zprávě o Strážci se zeptej Calda na mýtné Zelené ruky — otevře Přístaviště zlomeného měsíce.",
+    "green_hand_quest_complete": "Za Gobliním trhem utiš falešné mýto: přesvědč Rella, zaplať, nebo přeřízni lano v boji.",
     "crypt_echo_relic": "Prohledej Zapomenutou kryptu. Za puklým sarkofágem je ukrytá relikvie."
   },
   "arrival_beats_cs": {
@@ -117,6 +163,9 @@
     "A cold draft curls around the old stone stairs.": "Studený průvan se vine kolem starých kamenných schodů.",
     "Mara, a lantern-bearing scavenger, warns that something follows the waterway.": "Mara s lucernou varuje, že po kanálu něco kráčí.",
     "A quiet caretaker named Caldus asks you to return a stolen shrine bell.": "Tichý správce Caldus tě prosí o návrat ukradeného chrámového zvonu.",
+    "Broken moon tokens glitter in the silt; a fence named Rell watches the toll rope.": "V bahně se lesknou žetony zlomeného měsíce; překupník Rell hlídá mýtní lano.",
+    "Damp culvert air; Green Hand chalk frames a narrow cut under the market.": "Vlhky vzduch kanálu; křída Zelené ruky lemuje úzký výřez pod trhem.",
+    "Stacked shrine brass, chalk alarms, and a hobgoblin fence named Vex.": "Nahromaděná chrámová mosaz, křídové alarmy a hobgobliní překupník Vex.",
     "Goblin trader Nib watches from a stall of mismatched charms and stolen bells.": "Gobliní obchodník Nib pozoruje zpoza pultu s levnými amulety a ukradenými zvony.",
     "Damp stone amplifies every footstep; broken bells hang from rusted chains.": "Vlhký kámen zesiluje každý krok; z rezavých řetězů visí rozbité zvony.",
     "A hulking Bell Warden stirs, shackled bells rattling on its rusted armor.": "Mohutný Strážce zvonu se probouzí, řetězy a zvony cinkají na zrezivělé zbroji.",

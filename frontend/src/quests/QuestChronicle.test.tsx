@@ -29,6 +29,23 @@ function renderQuest(ui: ReactElement) {
   return render(<LocaleProvider>{ui}</LocaleProvider>);
 }
 
+function withQuestContext(
+  character: Character,
+  quest_context: NonNullable<Character['scene_package']>['quest_context'],
+): Character {
+  return {
+    ...character,
+    scene_package: {
+      schema_version: 1,
+      content_version: 'test',
+      scene_id: 'test',
+      location_id: character.location ?? '',
+      ui_suggestions: [],
+      quest_context,
+    },
+  };
+}
+
 describe('QuestChronicle Bell Warden objective', () => {
   it('shows the level-prep goal and level gate for a level-2 hero', () => {
     renderQuest(<QuestChronicle character={hero(2)} />);
@@ -108,14 +125,17 @@ describe('QuestChronicle Bell Warden objective', () => {
 
 describe('QuestChronicle adventure sections', () => {
   it('shows optional leads and preparations without spoiling early main quest', () => {
-    const character = {
-      ...hero(3),
-      inventory: ['Shrine goods ledger'],
-      quest_flags: {
-        ...pitReadyFlags,
-        bandit_shrine_evidence: true,
-      },
-    } as Character;
+    const character = withQuestContext(
+      {
+        ...hero(3),
+        inventory: ['Shrine goods ledger'],
+        quest_flags: {
+          ...pitReadyFlags,
+          bandit_shrine_evidence: true,
+        },
+      } as Character,
+      { caldus_ledger_prep_eligible: true },
+    );
     renderQuest(<QuestChronicle character={character} />);
     expect(screen.getByRole('heading', { name: /Optional leads|Volitelné stopy/i })).toBeInTheDocument();
     expect(
@@ -125,18 +145,21 @@ describe('QuestChronicle adventure sections', () => {
   });
 
   it('shows consumed discount state in chronicle copy', () => {
-    const character = {
-      ...hero(2),
-      inventory: ['Shrine goods ledger'],
-      quest_flags: {
-        bandit_shrine_evidence: true,
-        bell_quest_complete: true,
-        vault_hint_given: true,
-        nib_ledger_bargain_resolved: true,
-        nib_ledger_bargain_discount: true,
-        nib_ledger_discount_consumed: true,
-      },
-    } as Character;
+    const character = withQuestContext(
+      {
+        ...hero(2),
+        inventory: ['Shrine goods ledger'],
+        quest_flags: {
+          bandit_shrine_evidence: true,
+          bell_quest_complete: true,
+          vault_hint_given: true,
+          nib_ledger_bargain_resolved: true,
+          nib_ledger_bargain_discount: true,
+          nib_ledger_discount_consumed: true,
+        },
+      } as Character,
+      { nib_ledger_bargain_outcome: 'discount_consumed' },
+    );
     renderQuest(<QuestChronicle character={character} />);
     expect(screen.getByText(/honored your potion discount|slevu na lektvar/i)).toBeInTheDocument();
     expect(screen.queryByText(/discount is still available|stále dluží.*slevu/i)).not.toBeInTheDocument();

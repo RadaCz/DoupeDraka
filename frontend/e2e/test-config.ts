@@ -54,8 +54,12 @@ export const E2E_TELEGRAM_ID = {
   rogueHideShadow: 780_820_003,
   /** Human rogue Hide, then Sneak Attack, vs the crypt shadow. Name must stay Nyx. */
   rogueSneakAttackShadow: 780_840_006,
-  /** Human fighter Second Wind vs the crypt shadow. Name must stay Bram. */
-  fighterSecondWind: 780_830_003,
+  /**
+   * Human fighter Second Wind vs the crypt shadow. Name must stay Bram.
+   * Identity chosen so E2E_RNG_SEED=27 + Disengage/step-back/End turn yields a
+   * non-lethal Strength Drain (not a miss and not a 12+ HP drop to the cellar).
+   */
+  fighterSecondWind: 780_830_016,
   /**
    * Phase 2 Fighter Vertical Finish primary. Human fighter Gareth:
    * Dueling + Second Wind + Action Surge through `chapter_one_complete`.
@@ -136,4 +140,11 @@ export const E2E_TELEGRAM_ID = {
    * Human fighter Edda. Name must stay Edda.
    */
   echoShardWardenAdvantage: 781_110_001,
+  /** Green Hand post-coda UI playpass through Soft Ledger → North Brass Yard. */
+  greenHandAdventure: 781_130_001,
+  /**
+   * Echo Ward campaign UI: accept at shrine → Forgotten Crypt → Detect Magic study.
+   * Elf wizard. Name must stay Echo Ward UI.
+   */
+  echoWardCampaign: 781_140_001,
 } as const;

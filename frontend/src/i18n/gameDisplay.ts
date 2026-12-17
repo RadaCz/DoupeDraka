@@ -25,6 +25,10 @@ const LOCATION_SHORT: Record<string, { en: string; cs: string }> = {
   'The Forgotten Crypt': { en: 'Crypt', cs: 'Krypta' },
   'The Underground River': { en: 'River', cs: 'Řeka' },
   "The Bell Warden's Pit": { en: 'Pit', cs: 'Jáma' },
+  'The Moonbroken Landing': { en: 'Landing', cs: 'Přístaviště' },
+  'The Soft Ledger Cut': { en: 'Ledger Cut', cs: 'Měkký výřez' },
+  'The North Brass Yard': { en: 'Brass Yard', cs: 'Mosazný dvůr' },
+  'The Broken Moon Wharf': { en: 'Broken Moon Wharf', cs: 'Molo zlomeného měsíce' },
 };
 
 /** Canonical engine creature id → Czech display label. Synced with localization/chapter_one_display.json */
@@ -775,6 +779,26 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  "The scribe's chalk tip has already been spent.": "Radu z písařových poznámek už jsi využil.",
+  "Caldus taps the rhythm he already taught from the Warden's toll lore — you already used that coaching; it will not ease another save.": "Caldus vyťuká známý rytmus Strážcových zvonů. Jeho radu už jsi využil, další záchranný hod ti neusnadní.",
+  "Level 3+ boss fight.": "Souboj se strážcem pro 3. a vyšší úroveň.",
+  "Ready: ": "Připraveno — ",
+  "Still optional before you strike: ": "Před útokem ještě můžeš využít — ",
+  "Already resolved: ": "Už vyhodnoceno — ",
+  "earlier Bell Chorus preparation": "dřívější příprava na Sbor zvonů",
+  "Echo shard first-strike advantage": "výhoda při prvním úderu ze střepu ozvěny",
+  "abandonment guilt tremor": "otřes způsobený výčitkami za opuštění vězně",
+  "No active preparation remains — you can still fight.": "Žádná příprava už nepůsobí. Přesto můžeš bojovat.",
+  "No special preparation recorded — you can still fight.": "Zatím nemáš zvláštní přípravu. Přesto můžeš bojovat.",
+  "Bell Chorus DC 11 once": "jednorázová záchrana proti Sboru zvonů se SO 11",
+  "Caldus ledger briefing": "Caldusova rada k účetní knize",
+  "study scribe chalk for Chorus tip": "prostudovat písařovy poznámky ke Sboru zvonů",
+  "Detect Magic on vault bells": "Odhalení magie na zvony v komnatě",
+  "Echo shard on vault bells": "střep ozvěny na zvony v komnatě",
+  "first-strike advantage": "výhoda při prvním úderu",
+  "scribe freed (noisy — Warden keeps round-1 reaction)": "písař osvobozen hlučně, Strážce si v prvním kole ponechá reakci",
+  "no Warden reaction in round 1": "Strážce nemá v prvním kole reakci",
+  "vault hazards DC +2": "SO nebezpečí v komnatě zvýšené o 2",
   "She already watched you study the wet footprints toward the shrine doors — that trail still matters more than idle talk.":
     'Mara tě viděla zkoumat mokré stopy. Podle ní mají větší cenu než všechny pověsti. Vedou ke dveřím svatyně.',
   "She adds that bandits have been hauling fenced shrine goods through these tunnels.":
@@ -871,6 +895,12 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Mara odpoví na zaznamenané škrábance — vrať se k trezoru dřív než do Jámy, nebo počítej s Nibovým příplatkem za opuštěného vězně, dokud řetězy stále odpovídají.',
   'Mara turns the broken-moon brass token in her palm — Goblin Market fence stamp. Press Nib with it before the mark cools.':
     'Mara obrací v dlani mosazný žeton s rozlomeným měsícem — značka překupníka z Gobliního trhu. Ukaž ho Nibovi, než stopa vychladne.',
+  'Mara holds her lantern still. Listen to the answering scrapes before deciding what makes them.':
+    'Mara znehybní lucernu. Nejdřív naslouchej odpovídajícímu škrábání, než se rozhodneš, co ho způsobuje.',
+  'Mara points to the silt. Look for a brass token before asking me what its stamp means.':
+    'Mara ukáže na bahno. Nejdřív najdi mosazný žeton, pak se mě zeptej, co znamená jeho značka.',
+  'Mara lifts her lantern toward the wet footprints. Study them first; do not follow a trail you cannot read.':
+    'Mara pozvedne lucernu k mokrým stopám. Nejdřív je prozkoumej. Nesleduj stopu, které nerozumíš.',
   'Mara lowers her voice. She fears whatever tracks the current — keep the lantern between you and the water.':
     'Mara ztiší hlas. Bojí se toho, co sleduje proud — drž lucernu mezi sebou a vodou.',
   'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.':

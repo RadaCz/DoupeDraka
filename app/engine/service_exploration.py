@@ -8,7 +8,13 @@ from typing import TYPE_CHECKING
 from .character_creation import EXPLORE_SKILL_CUES
 from .combat_effects import try_vault_hazard
 from .encounters import build_monster, filter_encounter_pool, monster_template_key
-from .locations import LOCATIONS, travel_allowed, travel_destination, visible_connections
+from .locations import (
+    LOCATIONS,
+    travel_allowed,
+    travel_destination,
+    travel_lock_reason,
+    visible_connections,
+)
 from .models import CharacterState, MonsterState, TurnResult
 
 if TYPE_CHECKING:
@@ -42,9 +48,10 @@ class ExplorationSurface:
                 message = f"That route is not open. Nearby destinations: {', '.join(open_routes)}."
             return TurnResult(action, [message], False), None
         if not travel_allowed(destination, character.quest_flags):
+            reason = travel_lock_reason(destination, character.quest_flags)
             return TurnResult(
                 action,
-                ["That path is still sealed. Caldus must reveal the vault route before you can enter."],
+                [reason or "That path is still sealed."],
                 False,
             ), None
 
@@ -63,8 +70,9 @@ class ExplorationSurface:
 
         from .chapter_one_progression import begin_vault_first_descent
 
+        game = self._engine
         descent_events, descent_monster = begin_vault_first_descent(
-            character, difficulty=character.difficulty,
+            character, difficulty=character.difficulty, engine=game,
         )
         if descent_events:
             events.extend(descent_events)
@@ -74,6 +82,38 @@ class ExplorationSurface:
             notice = pit_arrival_names_worn_craft(character)
             if notice:
                 events.append(notice)
+        if destination == "The North Brass Yard":
+            from .green_hand_brass_yard import try_arrive_brass_yard_ambush
+
+            ambush = try_arrive_brass_yard_ambush(character, engine=game)
+            if ambush is not None:
+                ambush_result, ambush_monster = ambush
+                events.extend(ambush_result.events)
+                return TurnResult(action, events, True), ambush_monster
+        if destination == "The Broken Moon Wharf":
+            from .broken_moon_wharf import try_arrive_wharf_ambush
+
+            ambush = try_arrive_wharf_ambush(character, engine=game)
+            if ambush is not None:
+                ambush_result, ambush_monster = ambush
+                events.extend(ambush_result.events)
+                return TurnResult(action, events, True), ambush_monster
+        if destination == "The Bandit Camp":
+            from .bandit_camp_fallout import try_arrive_camp_fallout_ambush
+
+            ambush = try_arrive_camp_fallout_ambush(character, engine=game)
+            if ambush is not None:
+                ambush_result, ambush_monster = ambush
+                events.extend(ambush_result.events)
+                return TurnResult(action, events, True), ambush_monster
+        if destination == "The Underground River":
+            from .river_brass_scavenge import try_arrive_river_ambush
+
+            ambush = try_arrive_river_ambush(character, engine=game)
+            if ambush is not None:
+                ambush_result, ambush_monster = ambush
+                events.extend(ambush_result.events)
+                return TurnResult(action, events, True), ambush_monster
         return TurnResult(action, events, True), descent_monster
 
     def explore(
@@ -94,11 +134,36 @@ class ExplorationSurface:
             if notice:
                 lines.append(notice)
 
+        from .broken_moon_wharf import try_investigate_wharf
+        from .echo_ward import try_disarm_echo_trap, try_study_echo_ward
+        from .green_hand_brass_yard import try_investigate_brass_yard
+        from .river_brass_scavenge import try_recover_river_seals
+
+        # Echo Ward before crypt relic gate — study/disarm must not be swallowed by sarcophagus prompts.
+        echo_study = try_study_echo_ward(game, character, action)
+        if echo_study is not None:
+            return echo_study, None
+        echo_disarm = try_disarm_echo_trap(game, character, action)
+        if echo_disarm is not None:
+            if isinstance(echo_disarm, tuple):
+                return echo_disarm
+            return echo_disarm, None
+
         from .crypt_relic import try_crypt_relic_action
 
         crypt = try_crypt_relic_action(game, character, action, game._level_up)
         if crypt is not None:
             return crypt
+
+        brass_inv = try_investigate_brass_yard(game, character, action)
+        if brass_inv is not None:
+            return brass_inv, None
+        wharf_inv = try_investigate_wharf(game, character, action)
+        if wharf_inv is not None:
+            return wharf_inv, None
+        river_inv = try_recover_river_seals(game, character, action)
+        if river_inv is not None:
+            return river_inv, None
 
         hazard = try_vault_hazard(game, character, action)
         if hazard is not None:

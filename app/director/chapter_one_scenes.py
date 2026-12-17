@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.engine.chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS, FLAG_WARDEN_BELL_WEAKNESS
+from app.engine.chapter_one_prep import (
+    FLAG_VAULT_BRIEFED_BANDITS,
+    echo_shard_vault_weakness_eligible,
+)
 from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.discoveries import clue_flag, location_slug, track_flag
 from app.engine.moral_choices import MoralChoice, get_moral_choice_for_location
@@ -44,8 +47,6 @@ def _survey_suggestion(location: str) -> UiSuggestion:
     )
 
 
-def _has_echo_shard(character: CharacterState) -> bool:
-    return any(item.casefold() == "echo shard" for item in character.inventory)
 
 
 def _moral_choice_surface_eligible(character: CharacterState, choice: MoralChoice) -> bool:
@@ -97,34 +98,10 @@ def _shrine_bandit_ledger_chip(character: CharacterState) -> UiSuggestion | None
 
 
 def _shrine_npc_talk(character: CharacterState) -> UiSuggestion | None:
-    """Mirror ``resolveNpcTalkAction`` / quest progression (frontend)."""
-    flags = character.quest_flags
-    if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get("bell_quest_complete"):
-        return UiSuggestion(
-            interaction_id="shrine.return_bell",
-            label_key="Return the shrine bell",
-            action="return the shrine bell to Caldus",
-            priority=100,
-        )
-    if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
-        return UiSuggestion(
-            interaction_id="shrine.talk_caldus_bell",
-            label_key="Talk to Caldus about the shrine bell",
-            action="talk to Caldus about the shrine bell",
-            priority=100,
-        )
-    if (
-        flags.get("bell_quest_complete")
-        and not flags.get("vault_hint_given")
-        and not flags.get("vault_unlocked")
-    ):
-        return UiSuggestion(
-            interaction_id="shrine.talk_caldus_vault",
-            label_key="Ask Caldus about the Vault",
-            action="talk to Caldus about the vault of echoes",
-            priority=100,
-        )
-    return None
+    """Primary shrine quest talk chip — follows ``_caldus_talk_action_hint`` (catalog SOT)."""
+    from app.director.chapter_one_catalog import caldus_priority_talk_suggestion
+
+    return caldus_priority_talk_suggestion(character)
 
 
 def suggestions_for_vault(character: CharacterState) -> list[UiSuggestion]:
@@ -150,7 +127,7 @@ def suggestions_for_vault(character: CharacterState) -> list[UiSuggestion]:
                 priority=85,
             )
         )
-    if _has_echo_shard(character) and not flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+    if echo_shard_vault_weakness_eligible(character):
         out.append(
             UiSuggestion(
                 interaction_id="vault.echo_shard_weakness",

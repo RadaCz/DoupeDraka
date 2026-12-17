@@ -120,6 +120,9 @@ const cs: Record<string, string> = {
     'Hoď d6 a prozkoumej okolí. Můžeš najít stopy, zlato i nebezpečí.',
   'Got it': 'Rozumím',
   'Explore tip': 'Průzkum kostkou',
+  'Combat tip': 'Tip k boji',
+  'Tap Attack or a spell to act. When your main action is spent, tap End turn — the foe strikes back. Bonus actions like Second Wind use their own button.':
+    'Klepnutím na Útok nebo kouzlo provedeš akci. Po utracení hlavní akce klepni na Ukončit tah — protivník odpoví. Bonusové akce jako Second Wind mají vlastní tlačítko.',
   'The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.':
     'Čip s kostkou d6 prozkoumává okolí — každý hod může přinést stopy, kořist nebo boj. Scénové čipy řeší cestování, NPC a úkoly.',
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
@@ -1161,6 +1164,22 @@ const cs: Record<string, string> = {
     'Tohle se tady udělat nedá. Zkus jinou akci nebo klepni na nabídku.',
   'A stolen shrine bell is missing somewhere below. Use Travel or the current objective to head toward the shrine.':
     'Někde pod zemí zmizel chrámový zvon. Vydej se ke svatyni přes Cesta nebo aktuální úkol.',
+  'Nib at the Goblin Market holds the stolen shrine bell — travel there when you are ready.':
+    'U Gobliního trhu drží ukradený chrámový zvon Nib — až budeš připraven, vydej se tam.',
+  'The shrine bell is in your pack — return to the Shrine of the Forgotten and hand it to Caldus.':
+    'Chrámový zvon máš u sebe — vrať se ke Svatyni zapomenutých a odevzdej ho Caldusovi.',
+  'Caldus is ready to name the vault path — ask him about the Vault of Echoes.':
+    'Caldus je připraven prozradit cestu ke kryptě — zeptej se ho na Komnatu ozvěn.',
+  'Honest Persuasion — one attempt; failure leaves bluff, threat, or proof.':
+    'Upřímné přesvědčování — jeden pokus; po neúspěchu zůstávají lež, hrozba nebo důkaz.',
+  'Try Deception — a failed bluff ends any later ledger bargain with Nib.':
+    'Zkus lstivost — neúspěšná lež ukončí jakoukoli pozdější smlouvu o knize s Nibem.',
+  'Try Intimidation — a threat closes any later ledger bargain with Nib.':
+    'Zkus zastrašení — hrozba ukončí jakoukoli pozdější smlouvu o knize s Nibem.',
+  'Hand the bandit ledger to Nib for the bell with no roll; Caldus cannot study it for Bell Chorus prep.':
+    'Předej Nibovi banditskou knihu za zvon bez hodu; Caldus z ní pak nepřipraví Sbor zvonů.',
+  'Press the corridor brass proof so Nib hands over the bell without another appeal.':
+    'Předlož mosazný důkaz z chodby, aby Nib vydal zvon bez dalšího přemlouvání.',
   'Ask Nib about the shrine bell': 'Zeptat se Niba na chrámový zvon',
   'Persuade Nib': 'Přesvědčit Niba',
   'Show Nib the broken-moon token': 'Ukaž Nibovi žeton s rozlomeným měsícem',
@@ -1376,6 +1395,8 @@ const cs: Record<string, string> = {
     'Klepni na navrhovanou akci, nebo vlastními slovy popiš, co zkusíš — česky i anglicky. Herní pravidla rozhodnou výsledek; nejasný záměr se jen doptá.',
   'Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).':
     'Odmítnuté nebo upřesňující tahy nestojí kredity vypravěče, předměty ani štěstí. Slova v akci stále pomáhají u hodů: síla, plížení (obratnost), výdrž (odolnost), prohlížení (inteligence), všímání (moudrost), přesvědčování (charisma).',
+  'In combat, tap Attack or a spell, then End turn when your main action is spent. Lite narration is always free; narrator credits apply only when you use extended AI narration.':
+    'V boji klepni na Útok nebo kouzlo a po utracení hlavní akce na Ukončit tah. Lite vyprávění je vždy zdarma; kredity vypravěče platí jen při rozšířené AI narraci.',
   Map: 'Mapa',
   Journal: 'Deník',
   'You are here': 'Jsi tady',
@@ -1403,6 +1424,7 @@ const cs: Record<string, string> = {
   'The dice have spoken. The narrator continues…': 'Kostky padly. Vypravěč pokračuje…',
   'Roll a six-sided die to explore': 'Hod šestistrannou kostkou pro průzkum',
   'Roll explore d6': 'Hod průzkum 1d6',
+  'Explore roll: {n}': 'Průzkum: {n}',
   'Rolling explore…': 'Hodí kostkou…',
   'Last exploration roll': 'Poslední hod průzkumu',
   'Restoring the saved result…': 'Obnovuji uložený výsledek…',
@@ -1865,8 +1887,20 @@ const cs: Record<string, string> = {
     'Zapečetěná cesta do Komnaty ozvěn je otevřená.',
   'You defeated the Bell Warden and ended the echo-threat for now.':
     'Porazil jsi Strážce zvonu a načas utišil hrozbu ozvěn.',
-  'Caldus heard how the Warden fell — and warned that a deeper rhythm still waits.':
-    'Caldus slyšel, jak Strážce padl — a varoval, že hlubší rytmus stále čeká.',
+  'Caldus heard how the Warden fell — and named the Green Hand tolls at the Moonbroken Landing.':
+    'Caldus slyšel, jak Strážce padl — a pojmenoval mýtné Zelené ruky u Přístaviště zlomeného měsíce.',
+  'You took Caldus\'s charge to silence the false Green Hand tolls.':
+    'Přijal jsi od Calda úkol utišit falešné mýto Zelené ruky.',
+  'The Moonbroken Landing no longer rings for the Green Hand.':
+    'Přístaviště zlomeného měsíce už nezvoní pro Zelenou ruku.',
+  'The false toll is quiet — the campaign road beyond the market remains open.':
+    'Falešné mýto ztichlo — cesta kampaně za trhem zůstává otevřená.',
+  'False Green Hand tolls still ring at the Moonbroken Landing — persuade, pay, or cut the rope.':
+    'Falešné mýto Zelené ruky stále zní u Přístaviště — přesvědč, zaplať, nebo přeřízni lano.',
+  'Caldus named the next road — ask him about the Green Hand tolls, then travel past the Goblin Market.':
+    'Caldus pojmenoval další cestu — zeptej se na mýtné Zelené ruky a jdi za Gobliní trh.',
+  'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.':
+    'Sklep může znovu dýchat — řekni Caldovi o pádu Strážce, pak kampaň pokračuje.',
   'Tell Caldus the Warden fell': 'Řekni Caldusovi, že Strážce padl',
   'Report the Bell Warden’s defeat and hear what still stirs below.':
     'Ohlas porážku Strážce zvonu a vyslechni, co ještě víří v hlubinách.',

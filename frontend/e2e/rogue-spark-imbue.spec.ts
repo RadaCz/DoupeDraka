@@ -30,6 +30,7 @@ import {
   completeCharacterWizard,
   mockTelegramWebApp,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -193,7 +194,8 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await expect(journal).toContainText(/imbue shortsword with magic weapon/i);
 
   await submitAdventureAction(page, 'take a short rest');
-  await expect(journal).toContainText(/short rest and recover/i);
+  await expect(journal).toContainText(/short rest/i);
+  await expect(journal).toContainText(/short rest and recover|already at full health/i);
   await submitAdventureAction(page, 'attack the skeleton');
   await expect(page.locator('.combat-result-chip', { hasText: /weapon \+1|zbraň \+1/i })).toBeVisible({
     timeout: 15_000,
@@ -431,11 +433,10 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(state.quest_flags?.chapter_one_complete).toBeFalsy();
 
   // Mid-path reload: craft + captive still true before the Warden.
-  await page.reload();
+  let activeToken = await reloadAndSyncTelegramToken(page, initData);
   await resumeAdventureAfterReload(page);
   await waitForAdventureComposerReady(page);
   await expect(page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i })).toBeHidden();
-  let activeToken = await apiTelegramToken(request, initData);
   let kept = await fetchCharacterState(request, activeToken, characterId!);
   expect(kept.name).toBe(ROGUE_NAME);
   expect(countItem(kept.inventory, 'Green shard')).toBe(0);
@@ -580,10 +581,9 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   // Final reload: chapter complete + craft + moral fork still true.
   const beforeHp = kept.hp;
   const beforeLevel = kept.level;
-  await page.reload();
+  activeToken = await reloadAndSyncTelegramToken(page, initData);
   await resumeAdventureAfterReload(page);
   await waitForAdventureComposerReady(page);
-  activeToken = await apiTelegramToken(request, initData);
   const finished = await fetchCharacterState(request, activeToken, characterId!);
   expect(finished.name).toBe(ROGUE_NAME);
   expect(finished.quest_flags?.chapter_one_complete).toBe(true);

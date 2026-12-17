@@ -48,11 +48,50 @@ LOCATIONS = {
         ),
         Location(
             name="The Goblin Market",
-            connections=("The Shrine of the Forgotten", "The Bandit Camp"),
+            connections=(
+                "The Shrine of the Forgotten",
+                "The Bandit Camp",
+                "The Moonbroken Landing",
+                "The Soft Ledger Cut",
+                "The North Brass Yard",
+                "The Broken Moon Wharf",
+            ),
             encounter_pool=("kobold", "goblin", "bandit", "hobgoblin", "dire_wolf"),
             track_discovery="A trail of copper scales vanishes behind the market's shuttered stalls.",
             clue_discovery="Nib, a goblin trader, claims the stolen shrine bell changed hands at this market.",
             arrival_beat="Goblin trader Nib watches from a stall of mismatched charms and stolen bells.",
+        ),
+        Location(
+            name="The Moonbroken Landing",
+            connections=("The Goblin Market", "The Broken Moon Wharf"),
+            encounter_pool=("bandit", "goblin", "hobgoblin", "wolf"),
+            track_discovery="Wet boot prints and green-hand chalk lead along the crooked pier.",
+            clue_discovery="A rope of cracked shrine bells bars the pier — a false toll for the Green Hand.",
+            arrival_beat="Broken moon tokens glitter in the silt; a fence named Rell watches the toll rope.",
+        ),
+        Location(
+            name="The Broken Moon Wharf",
+            connections=("The Moonbroken Landing", "The Goblin Market"),
+            encounter_pool=("bandit", "hobgoblin", "goblin"),
+            track_discovery="Broken-moon chalk marks a warehouse door above the black water.",
+            clue_discovery="Wax seals on a shrine-brass crate match Soft Ledger scrap under a broken moon.",
+            arrival_beat="A pier warehouse under a broken-moon mark; Sera guards the last Green Hand crate.",
+        ),
+        Location(
+            name="The Soft Ledger Cut",
+            connections=("The Goblin Market", "The North Brass Yard"),
+            encounter_pool=("bandit", "goblin", "hobgoblin"),
+            track_discovery="Chalk arrows mark a dry culvert under the market stalls.",
+            clue_discovery="A soft-bound ledger lists shrine brass moving without bells.",
+            arrival_beat="Damp culvert air; Green Hand chalk frames a narrow cut under the market.",
+        ),
+        Location(
+            name="The North Brass Yard",
+            connections=("The Soft Ledger Cut", "The Goblin Market"),
+            encounter_pool=("hobgoblin", "bandit", "orc"),
+            track_discovery="Wagon ruts packed with green-hand chalk lead into stacked shrine brass.",
+            clue_discovery="A fence named Vex keeps manifests for brass that never rings a shrine bell.",
+            arrival_beat="Stacked shrine brass, chalk alarms, and a hobgoblin fence named Vex.",
         ),
         Location(
             name="The Vault of Echoes",
@@ -103,11 +142,83 @@ LOCATIONS = {
 }
 
 
+CHAPTER_ONE_GATED_DESTINATIONS = ("The Vault of Echoes", "The Bell Warden's Pit")
+CAMPAIGN_GATED_DESTINATIONS = (
+    *CHAPTER_ONE_GATED_DESTINATIONS,
+    "The Moonbroken Landing",
+    "The Soft Ledger Cut",
+    "The North Brass Yard",
+    "The Broken Moon Wharf",
+)
+
+
 def travel_allowed(destination: str, quest_flags: dict) -> bool:
-    """Campaign gates for chapter one routes."""
-    if destination in ("The Vault of Echoes", "The Bell Warden's Pit"):
+    """Campaign gates for Chapter One vault routes and post-chapter Green Hand roads."""
+    if destination in CHAPTER_ONE_GATED_DESTINATIONS:
         return bool(quest_flags.get("vault_unlocked"))
+    if destination == "The Moonbroken Landing":
+        return bool(quest_flags.get("caldus_warden_victory_reported"))
+    if destination == "The Soft Ledger Cut":
+        return bool(quest_flags.get("green_hand_courier_met"))
+    if destination == "The North Brass Yard":
+        return bool(quest_flags.get("green_hand_north_yard_known"))
+    if destination == "The Broken Moon Wharf":
+        return bool(quest_flags.get("broken_moon_wharf_known"))
     return True
+
+
+def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
+    """Player-facing map lock copy when ``travel_allowed`` is false."""
+    if destination == "The Moonbroken Landing":
+        if travel_allowed(destination, quest_flags):
+            return None
+        return (
+            "Locked — report the Bell Warden's fall to Caldus at the shrine, "
+            "then the Moonbroken Landing opens beyond the Goblin Market."
+        )
+    if destination == "The Soft Ledger Cut":
+        if travel_allowed(destination, quest_flags):
+            return None
+        return (
+            "Locked — silence the Moonbroken Landing toll, then seek the Green Hand courier "
+            "at the Goblin Market for the Soft Ledger Cut."
+        )
+    if destination == "The North Brass Yard":
+        if travel_allowed(destination, quest_flags):
+            return None
+        return (
+            "Locked — press the Soft Ledger Cut for the north brass route, "
+            "then the North Brass Yard opens."
+        )
+    if destination == "The Broken Moon Wharf":
+        if travel_allowed(destination, quest_flags):
+            return None
+        return (
+            "Locked — end Vex's brass racket first; Soft Ledger scrap then names "
+            "the Broken Moon Wharf and the last crate."
+        )
+    if destination not in CHAPTER_ONE_GATED_DESTINATIONS:
+        return "This path is not open yet."
+    if travel_allowed(destination, quest_flags):
+        return None
+    if quest_flags.get("bell_quest_complete"):
+        return (
+            "Return to the Shrine of the Forgotten and speak with Caldus again "
+            "to learn the way to the Vault of Echoes."
+        )
+    return "Locked — complete the shrine bell quest first."
+
+
+def chapter_one_travel_gates(quest_flags: dict) -> dict[str, dict[str, object]]:
+    """Serialized gates for ScenePackage quest_context (frontend map SOT)."""
+    gates: dict[str, dict[str, object]] = {}
+    for dest in CAMPAIGN_GATED_DESTINATIONS:
+        allowed = travel_allowed(dest, quest_flags)
+        gates[dest] = {
+            "allowed": allowed,
+            "lock_reason": None if allowed else travel_lock_reason(dest, quest_flags),
+        }
+    return gates
 
 
 def visible_connections(current_location: str, quest_flags: dict) -> tuple[str, ...]:

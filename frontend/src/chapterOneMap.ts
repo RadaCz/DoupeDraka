@@ -1,3 +1,4 @@
+import { chapterOneTravelGate, type QuestTimelineCharacter } from './questProgress';
 import type { Character, LocationReference } from './types';
 
 export const BELL_WARDEN_MIN_LEVEL = 3;
@@ -12,6 +13,10 @@ export const CHAPTER_ONE_LAYOUT: Record<string, { x: number; y: number }> = {
   'The Shrine of the Forgotten': { x: 64, y: 46 },
   'The Goblin Market': { x: 90, y: 42 },
   'The Bandit Camp': { x: 90, y: 18 },
+  'The Moonbroken Landing': { x: 90, y: 68 },
+  'The Broken Moon Wharf': { x: 82, y: 82 },
+  'The Soft Ledger Cut': { x: 72, y: 58 },
+  'The North Brass Yard': { x: 58, y: 72 },
   'The Vault of Echoes': { x: 38, y: 65 },
   'The Forgotten Crypt': { x: 12, y: 81 },
   'The Underground River': { x: 12, y: 57 },
@@ -31,7 +36,18 @@ export const CHAPTER_ONE_CONNECTIONS: Record<string, readonly string[]> = {
     'The Underground River',
   ],
   'The Shrine of the Forgotten': ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'],
-  'The Goblin Market': ['The Shrine of the Forgotten', 'The Bandit Camp'],
+  'The Goblin Market': [
+    'The Shrine of the Forgotten',
+    'The Bandit Camp',
+    'The Moonbroken Landing',
+    'The Soft Ledger Cut',
+    'The North Brass Yard',
+    'The Broken Moon Wharf',
+  ],
+  'The Moonbroken Landing': ['The Goblin Market', 'The Broken Moon Wharf'],
+  'The Broken Moon Wharf': ['The Moonbroken Landing', 'The Goblin Market'],
+  'The Soft Ledger Cut': ['The Goblin Market', 'The North Brass Yard'],
+  'The North Brass Yard': ['The Soft Ledger Cut', 'The Goblin Market'],
   'The Vault of Echoes': [
     'The Sunken Corridor',
     BELL_WARDEN_PIT,
@@ -189,29 +205,93 @@ export function pitBlockedByLevel(level: number, quests: Record<string, boolean>
   return Boolean(quests.vault_unlocked) && level < BELL_WARDEN_MIN_LEVEL;
 }
 
-/** Mirrors `app.engine.locations.travel_allowed` — keep in sync with backend tests. */
-export function travelAllowedDestination(route: string, quests: Record<string, boolean>): boolean {
+type TravelGateReader = QuestTimelineCharacter | null | undefined;
+
+function travelGateFromPackage(
+  character: TravelGateReader,
+  route: string,
+): ReturnType<typeof chapterOneTravelGate> {
+  return character ? chapterOneTravelGate(character, route) : null;
+}
+
+/** Prefer ScenePackage `chapter_one_travel_gates`; legacy flag fallback for tests without a package. */
+export function travelAllowedDestination(
+  route: string,
+  quests: Record<string, boolean>,
+  character?: TravelGateReader,
+): boolean {
+  const fromPackage = travelGateFromPackage(character, route);
+  if (fromPackage) return fromPackage.allowed;
   if (route === 'The Vault of Echoes' || route === BELL_WARDEN_PIT) {
     return Boolean(quests.vault_unlocked);
+  }
+  if (route === 'The Moonbroken Landing') {
+    return Boolean(quests.caldus_warden_victory_reported);
+  }
+  if (route === 'The Soft Ledger Cut') {
+    return Boolean(quests.green_hand_courier_met);
+  }
+  if (route === 'The North Brass Yard') {
+    return Boolean(quests.green_hand_north_yard_known);
+  }
+  if (route === 'The Broken Moon Wharf') {
+    return Boolean(quests.broken_moon_wharf_known);
   }
   return true;
 }
 
 /** @deprecated Use travelAllowedDestination — same contract as engine `travel_allowed`. */
-export function routeOpen(route: string, quests: Record<string, boolean>) {
-  return travelAllowedDestination(route, quests);
+export function routeOpen(
+  route: string,
+  quests: Record<string, boolean>,
+  character?: TravelGateReader,
+) {
+  return travelAllowedDestination(route, quests, character);
 }
 
 export function mapLockReason(
   route: string,
   quests: Record<string, boolean>,
+  character?: TravelGateReader,
 ): string | null {
+  const fromPackage = travelGateFromPackage(character, route);
+  if (fromPackage) {
+    return fromPackage.lockReason;
+  }
   if (route === 'The Vault of Echoes' || route === BELL_WARDEN_PIT) {
     if (quests.vault_unlocked) return null;
     if (quests.bell_quest_complete) {
       return 'Return to the Shrine of the Forgotten and speak with Caldus again to learn the way to the Vault of Echoes.';
     }
     return 'Locked — complete the shrine bell quest first.';
+  }
+  if (route === 'The Moonbroken Landing') {
+    if (quests.caldus_warden_victory_reported) return null;
+    return (
+      "Locked — report the Bell Warden's fall to Caldus at the shrine, " +
+      'then the Moonbroken Landing opens beyond the Goblin Market.'
+    );
+  }
+  if (route === 'The Soft Ledger Cut') {
+    if (quests.green_hand_courier_met) return null;
+    return (
+      'Locked — silence the Moonbroken Landing toll, then seek the Green Hand courier ' +
+      'at the Goblin Market for the Soft Ledger Cut.'
+    );
+  }
+  if (route === 'The North Brass Yard') {
+    if (quests.green_hand_north_yard_known) return null;
+    return (
+      'Locked — press the Soft Ledger Cut for the north brass route, ' +
+      'then the North Brass Yard opens.'
+    );
+  }
+  if (route === 'The Broken Moon Wharf') {
+    if (quests.broken_moon_wharf_known) return null;
+    return (
+      "Locked — end Vex's brass racket first; Soft Ledger scrap then names " +
+      'the Broken Moon Wharf and the last crate.'
+    );
   }
   return 'This path is not open yet.';
 }
@@ -232,17 +312,17 @@ export function mapNodeState(
   if (!CHAPTER_ONE_LAYOUT[place]) return 'hidden';
 
   const isVaultRoute = place === 'The Vault of Echoes' || place === BELL_WARDEN_PIT;
-  if (isVaultRoute && !routeOpen(place, quests)) {
+  if (isVaultRoute && !routeOpen(place, quests, character)) {
     return visited.has(current) || visited.has('The Sunken Corridor') ? 'locked' : 'hidden';
   }
 
   if (visited.has(place)) return 'visited';
 
   const neighborOfCurrent = node?.connections.includes(place) ?? false;
-  if (neighborOfCurrent && routeOpen(place, quests)) return 'adjacent';
+  if (neighborOfCurrent && routeOpen(place, quests, character)) return 'adjacent';
 
   const anyVisitedConnects = locations.some(
-    loc => visited.has(loc.name) && loc.connections.includes(place) && routeOpen(place, quests),
+    loc => visited.has(loc.name) && loc.connections.includes(place) && routeOpen(place, quests, character),
   );
   if (anyVisitedConnects) return 'known';
 

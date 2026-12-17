@@ -1,7 +1,8 @@
 ---
 description: Player experience / nightly dev — complete and verify an integrated stage, then batch push
-alwaysApply: true
+alwaysApply: false
 ---
+> **Mirror:** skill detail in [AGENT_CONTRACT.md](../../AGENT_CONTRACT.md) and linked docs/agent-skills/ file. Router: [AGENTS.md](../../AGENTS.md).
 
 # Player experience — continuous execution (owner directive)
 

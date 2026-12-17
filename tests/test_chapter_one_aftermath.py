@@ -28,12 +28,15 @@ def test_caldus_no_longer_claims_warden_still_waits_after_victory():
     joined = " ".join(result.events).casefold()
     assert "still waits" not in joined
     assert hero.quest_flags[FLAG_CALDUS_WARDEN_REPORT]
-    assert "deeper rhythm" in joined
+    assert "green hand" in joined or "moonbroken" in joined
     assert result.state_changed
 
     again, _ = game.resolve_action(hero, "talk to Caldus about the Bell Warden", None)
     assert not again.state_changed
     assert "already knows" in " ".join(again.events).casefold()
+    assert "green hand" in " ".join(again.events).casefold() or "moonbroken" in " ".join(
+        again.events
+    ).casefold()
 
 
 def test_caldus_ending_echoes_refuse_bandit_and_freed_prisoner():
@@ -53,7 +56,7 @@ def test_caldus_ending_echoes_refuse_bandit_and_freed_prisoner():
     facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
     assert "hard justice" in facts
     assert "scribe" in facts or "prisoner" in facts
-    assert "deeper rhythm" in facts
+    assert "green hand" in facts or "moonbroken" in facts or "false toll" in facts
 
     again, _ = game.resolve_action(hero, "talk to Caldus", None)
     again_joined = " ".join(again.events).casefold()

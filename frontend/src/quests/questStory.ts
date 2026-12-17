@@ -10,7 +10,14 @@ const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'vault_hint_given', messageKey: 'Caldus revealed the path to the Vault of Echoes beneath the cellar.' },
   { flag: 'vault_unlocked', messageKey: 'The sealed route to the Vault of Echoes is open.' },
   { flag: 'chapter_one_complete', messageKey: 'You defeated the Bell Warden and ended the echo-threat for now.' },
-  { flag: 'caldus_warden_victory_reported', messageKey: 'Caldus heard how the Warden fell — and warned that a deeper rhythm still waits.' },
+  { flag: 'caldus_warden_victory_reported', messageKey: 'Caldus heard how the Warden fell — and named the Green Hand tolls at the Moonbroken Landing.' },
+  { flag: 'green_hand_quest_accepted', messageKey: 'You took Caldus\'s charge to silence the false Green Hand tolls.' },
+  { flag: 'green_hand_quest_complete', messageKey: 'The Moonbroken Landing no longer rings for the Green Hand.' },
+  { flag: 'green_hand_adventure_complete', messageKey: 'Vex\'s north brass yard went quiet — the ledger scrap named the Broken Moon Wharf.' },
+  { flag: 'broken_moon_wharf_complete', messageKey: 'Sera\'s last Green Hand crate at the pier is settled.' },
+  { flag: 'green_hand_campaign_complete', messageKey: 'Caldus closed the Green Hand brass war — the shrine names a different threat in the crypt.' },
+  { flag: 'echo_ward_quest_accepted', messageKey: 'You swore to face the Echo Ward beneath the Forgotten Crypt.' },
+  { flag: 'echo_ward_complete', messageKey: 'The Echo Ward no longer hunts the returned bell\'s resonance.' },
 ];
 
 export function questLearnedFromFlags(flags: Record<string, boolean> = {}): string[] {
@@ -18,8 +25,44 @@ export function questLearnedFromFlags(flags: Record<string, boolean> = {}): stri
 }
 
 export function questStakesMessage(flags: Record<string, boolean> = {}): string {
+  if (flags.echo_ward_complete) {
+    return 'The crypt ward is settled — whatever hums in the bell\'s echo has been bound or silenced.';
+  }
+  if (flags.echo_ward_quest_accepted) {
+    return 'The Echo Ward waits in the Forgotten Crypt — study it, disarm the glyph, then choose bind or silence.';
+  }
+  if (flags.green_hand_campaign_complete && flags.echo_ward_quest_offered && !flags.echo_ward_quest_accepted) {
+    return 'Caldus names the Echo Ward — ask him at the shrine, then descend to the Forgotten Crypt.';
+  }
+  if (flags.green_hand_coda_ready && !flags.green_hand_campaign_complete) {
+    return 'The brass road ends at the river — Caldus at the shrine will judge how you walked it.';
+  }
+  if (flags.river_brass_scavenge_known && !flags.river_brass_scavenge_complete) {
+    return 'Green Hand brass still washes the Underground River — bargain, pay, or fight the scavengers.';
+  }
+  if (flags.green_hand_camp_fallout_known && !flags.green_hand_camp_fallout_complete) {
+    return 'Bandit runners want their cut of the Green Hand brass that used to cross their camp.';
+  }
+  if (flags.broken_moon_wharf_known && !flags.broken_moon_wharf_complete) {
+    return 'The Broken Moon Wharf holds the last shrine-brass crate — negotiate with Sera or cut the pier fight short.';
+  }
+  if (flags.green_hand_adventure_complete && !flags.broken_moon_wharf_complete) {
+    return 'Soft Ledger scrap names the Broken Moon Wharf — the pier is the next brass knot.';
+  }
+  if (flags.green_hand_quest_complete && !flags.green_hand_adventure_complete) {
+    return 'The toll is quiet but the courier and north yard still move stolen shrine metal.';
+  }
+  if (flags.green_hand_quest_complete) {
+    return 'The false toll is quiet — follow the courier, ledger, and yard before the wharf.';
+  }
+  if (flags.green_hand_quest_accepted) {
+    return 'False Green Hand tolls still ring at the Moonbroken Landing — persuade, pay, or cut the rope.';
+  }
+  if (flags.caldus_warden_victory_reported) {
+    return 'Caldus named the next road — ask him about the Green Hand tolls, then travel past the Goblin Market.';
+  }
   if (flags.chapter_one_complete) {
-    return 'The cellar can breathe again — but deeper halls still whisper.';
+    return 'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.';
   }
   if (!flags.bell_quest_accepted) {
     return 'Someone below the shrine needs answers before the echoes spill into the village.';

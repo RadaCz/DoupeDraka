@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CHAPTER_ONE_SCENE_LOCATIONS } from './scenePackage';
 
 /**
  * ScenePackage label_keys must be English source strings (cs map keys).
@@ -25,5 +26,14 @@ describe('scene package i18n keys', () => {
       expect(key).not.toMatch(/^[a-z]+(\.[a-z_]+)+$/);
       expect(key.length).toBeGreaterThan(3);
     }
+  });
+});
+
+describe('CHAPTER_ONE_SCENE_LOCATIONS', () => {
+  it('includes Green Hand adventure sites so ScenePackage chips resolve', () => {
+    expect(CHAPTER_ONE_SCENE_LOCATIONS.has('The Moonbroken Landing')).toBe(true);
+    expect(CHAPTER_ONE_SCENE_LOCATIONS.has('The Soft Ledger Cut')).toBe(true);
+    expect(CHAPTER_ONE_SCENE_LOCATIONS.has('The North Brass Yard')).toBe(true);
+    expect(CHAPTER_ONE_SCENE_LOCATIONS.has('The Broken Moon Wharf')).toBe(true);
   });
 });

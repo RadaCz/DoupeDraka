@@ -166,6 +166,12 @@ export interface ScenePackageQuestContext {
   objective_label?: string | null;
   objective_hint?: string | null;
   objective_location?: string | null;
+  /** Engine `nib_ledger_bargain_outcome` — chronicle must not re-derive from raw flags. */
+  nib_ledger_bargain_outcome?: string | null;
+  /** Engine `caldus_ledger_prep_eligible` — Bell Chorus briefing from ledger pages. */
+  caldus_ledger_prep_eligible?: boolean | null;
+  /** Engine `locations.chapter_one_travel_gates` — map travel SOT (Vault / Pit). */
+  chapter_one_travel_gates?: Record<string, { allowed?: boolean; lock_reason?: string | null }>;
 }
 
 export interface ScenePackageCampaignRecallFact {

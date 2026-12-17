@@ -64,6 +64,51 @@ def resolve_detect_magic_scene(
     flags = character.quest_flags
 
     if character.location == CRYPT_LOCATION:
+        # Echo Ward Detect Magic (accepted quest) before sarcophagus relic claim.
+        from .echo_ward import (
+            FLAG_ACCEPTED as ECHO_ACCEPTED,
+            FLAG_STUDIED as ECHO_STUDIED,
+            apply_echo_detect_magic_effect,
+            echo_resolved,
+        )
+
+        if (
+            flags.get(ECHO_ACCEPTED)
+            and not flags.get(ECHO_STUDIED)
+            and not echo_resolved(flags)
+        ):
+            if consume_slot_inline:
+                ok, slot_line = spend_level_one_spell_slot(character)
+                if not ok:
+                    return DetectMagicSceneResult(
+                        state_changed=False,
+                        events=[slot_line],
+                        effect_facts={"utility_effect": "detect_magic", "scene": "no_slot"},
+                        skip_slot_consumption=True,
+                    )
+            else:
+                slot_line = ""
+            lines = list(apply_echo_detect_magic_effect(character))
+            if not lines:
+                return DetectMagicSceneResult(
+                    state_changed=False,
+                    events=["The Echo Ward no longer answers Detect Magic."],
+                    effect_facts={"utility_effect": "detect_magic", "scene": "echo_ward_gone"},
+                    skip_slot_consumption=True,
+                )
+            if slot_line:
+                lines.append(slot_line)
+            return DetectMagicSceneResult(
+                state_changed=True,
+                events=lines,
+                effect_facts={
+                    "utility_effect": "detect_magic",
+                    "scene": "echo_ward",
+                    "echo_studied": True,
+                },
+                skip_slot_consumption=consume_slot_inline,
+            )
+
         if flags.get(FLAG_CLAIMED):
             return None
         if not flags.get(FLAG_SARCOPHAGUS_INSPECTED):

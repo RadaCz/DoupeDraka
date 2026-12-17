@@ -24,10 +24,10 @@ def _wizard():
     game = GameEngine(random.Random(77))
     hero = game.create_character(1, "Aura", "human", "wizard")
     # Ensure Detect Magic + a usable L1 slot.
-    if "Detect Magic" not in (hero.known_spells or []) and "Detect Magic" not in (
-        hero.prepared_spells or []
-    ):
+    if "Detect Magic" not in (hero.known_spells or []):
         hero.known_spells = list(hero.known_spells or []) + ["Detect Magic"]
+    if "Detect Magic" not in (hero.prepared_spells or []):
+        hero.prepared_spells = list(hero.prepared_spells or []) + ["Detect Magic"]
     hero.spell_slots = {1: max(1, int((hero.spell_slots or {}).get(1, 0) or 0))}
     if hero.spell_slots.get(1, 0) < 1:
         hero.spell_slots[1] = 1

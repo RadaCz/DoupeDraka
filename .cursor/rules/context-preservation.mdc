@@ -1,7 +1,8 @@
 ---
 description: Session handoff via NIGHTLY_DEVELOPMENT_STATE snapshot
-alwaysApply: true
+alwaysApply: false
 ---
+> **Mirror:** skill detail in [AGENT_CONTRACT.md](../../AGENT_CONTRACT.md) and linked docs/agent-skills/ file. Router: [AGENTS.md](../../AGENTS.md).
 
 # Context preservation (mandatory)
 

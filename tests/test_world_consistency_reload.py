@@ -48,7 +48,8 @@ def test_bell_quest_chain_survives_reload_and_informs_dossier(monkeypatch):
     inventory_before = [item.casefold() for item in hero.inventory]
     again, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
     assert [item.casefold() for item in hero.inventory].count("shrine bell") == 1
-    assert inventory_before == [item.casefold() for item in hero.inventory] or again.action_rejected or not again.state_changed
+    assert inventory_before == [item.casefold() for item in hero.inventory]
+    assert not again.state_changed or again.action_rejected
 
     hero.location = "The Shrine of the Forgotten"
     ret, _ = game.resolve_action(hero, "return the shrine bell to Caldus", None)
@@ -59,8 +60,10 @@ def test_bell_quest_chain_survives_reload_and_informs_dossier(monkeypatch):
     hero = _round_trip(hero)
     assert hero.quest_flags.get("bell_quest_complete")
     dossier = scene_dossier_for_character(hero)
-    blob = str(dossier).lower()
-    assert "bell" in blob or "caldus" in blob or "quest" in blob
+    quests = dossier.get("quests") or {}
+    completed = quests.get("completed_step_ids") or []
+    assert "bell_quest_complete" in completed
+    assert (dossier.get("location") or {}).get("name") == "The Shrine of the Forgotten"
 
 
 def test_mara_warning_survives_reload_for_next_scene():
@@ -70,12 +73,13 @@ def test_mara_warning_survives_reload_for_next_scene():
 
     talk, _ = game.resolve_action(hero, "talk to Mara", None)
     assert talk is not None
+    assert talk.state_changed
+    assert hero.quest_flags.get("mara_warned")
     hero = _round_trip(hero)
-    assert hero.quest_flags.get("mara_warned") or any(
-        "mara" in str(row.get("fact_id", "")).lower() for row in hero.campaign_facts
-    )
+    assert hero.quest_flags.get("mara_warned")
     recall = recall_campaign_facts(hero, location="The Sunken Corridor", npc_id="mara")
-    assert bool(recall) or hero.quest_flags.get("mara_warned") or "mara" in " ".join(talk.events).lower()
+    assert recall
+    assert any("mara" in str(row.get("fact_id", "")).lower() for row in recall)
 
 
 def test_bandit_refusal_survives_reload_without_flipping_to_consent():

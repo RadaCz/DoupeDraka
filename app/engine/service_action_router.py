@@ -172,6 +172,13 @@ class ActionRouter:
             if spare_find is not None:
                 return spare_find, None
 
+            from .echo_ward import try_echo_ward_arc
+
+            # Full Echo Ward arc before crypt relic prompts swallow bind/silence/study.
+            echo = try_echo_ward_arc(self._engine, character, action, monster)
+            if echo is not None:
+                return echo
+
             from .crypt_relic import try_crypt_relic_action
 
             crypt = try_crypt_relic_action(self._engine, character, action, self._engine._level_up)
@@ -343,11 +350,14 @@ class ActionRouter:
 
                         cantrip_notes = clear_resting_cantrip_benefits(character)
                         drain_notes = restore_ability_drain(character)
-                        lines = (
-                            ["You finish a short rest. " + " ".join(feature_notes)]
-                            if feature_notes
-                            else ["You finish a short rest."]
+                        rest_core = (
+                            f"You take a short rest and recover {restored} HP. "
+                            f"Your HP: {character.hp}/{character.max_hp}."
                         )
+                        if feature_notes:
+                            lines = [rest_core + " " + " ".join(feature_notes)]
+                        else:
+                            lines = [rest_core]
                         lines.extend(hit_die_journal(character, hit_die))
                         lines.extend(drain_notes)
                         lines.extend(cantrip_notes)
@@ -548,6 +558,16 @@ class ActionRouter:
             flee_events = [
                 f"Dexterity check: {check.total} vs DC {FLEE_DC} — you break away and escape the fight.{lucky}"
             ]
+            from .story_beat_common import note_all_story_fight_fled
+
+            from . import bandit_camp_fallout as _bandit_camp_fallout  # noqa: F401
+            from . import broken_moon_wharf as _broken_moon_wharf  # noqa: F401
+            from . import echo_ward as _echo_ward  # noqa: F401
+            from . import green_hand_arc as _green_hand_arc  # noqa: F401
+            from . import green_hand_brass_yard as _green_hand_brass_yard  # noqa: F401
+            from . import river_brass_scavenge as _river_brass_scavenge  # noqa: F401
+
+            flee_events.extend(note_all_story_fight_fled(character))
             flee_events.extend(self._engine._post_combat_recovery_hint(character))
             return TurnResult(action, flee_events, True, True), None
 
@@ -558,6 +578,13 @@ class ActionRouter:
                 travel_result, travel_monster = self._engine._travel(character, action)
                 return travel_result, travel_monster if travel_monster is not None else monster
             return self._engine._explore(character, action)
+
+        from .green_hand_arc import try_green_hand_arc
+
+        # Post–Chapter One Green Hand beat before generic Caldus/Nib talk templates.
+        green_hand_early = try_green_hand_arc(self._engine, character, action, monster)
+        if green_hand_early is not None:
+            return green_hand_early
 
         if intent.kind == TALK:
             from .npc_interactions import npc_id_from_action, resolve_npc_talk

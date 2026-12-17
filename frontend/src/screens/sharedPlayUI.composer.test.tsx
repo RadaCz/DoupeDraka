@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
 import { ActionComposer, PlayCharacterStatusRail } from './sharedPlayUI';
@@ -112,7 +112,15 @@ describe('ActionComposer mobile UX', () => {
 
   it('explains exhausted slots while leaving known cantrips selectable', () => {
     const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0 };
-    renderComposer({ ...hero, known_spells: ['Magic Missile', 'Fire Bolt'] }, [...spells, cantrip]);
+    renderComposer(
+      {
+        ...hero,
+        known_spells: ['Magic Missile', 'Fire Bolt'],
+        prepared_spells: ['Magic Missile', 'Fire Bolt'],
+        spell_slots: {},
+      },
+      [...spells, cantrip],
+    );
     fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
     fireEvent.click(screen.getByRole('button', { name: /Cast spell/i }));
     const sheet = screen.getByRole('dialog', { name: /Pick a spell/i });
@@ -201,6 +209,7 @@ describe('ActionComposer mobile UX', () => {
   });
 
   it('lands the d6 face when a new Exploration roll journal line arrives', () => {
+    vi.useFakeTimers();
     const actions: string[] = [];
     const heroWithSurvey: Character = {
       ...hero,
@@ -254,9 +263,15 @@ describe('ActionComposer mobile UX', () => {
         />
       </LocaleProvider>,
     );
+    expect(screen.getByTestId('explore-dice-chip')).toHaveAttribute('data-explore-phase', 'spinning');
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
     const explore = screen.getByTestId('explore-dice-chip');
     expect(explore.querySelector('.explore-dice-face')?.getAttribute('data-face')).toBe('4');
     expect(explore).toHaveClass('explore-dice-chip--landed');
+    expect(explore).toHaveAttribute('data-explore-phase', 'landed');
+    expect(explore).toHaveTextContent(/Explore roll: 4|Průzkum: 4/i);
     rerender(
       <LocaleProvider>
         <ActionComposer

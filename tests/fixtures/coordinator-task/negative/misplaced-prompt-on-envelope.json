@@ -1,0 +1,9 @@
+{
+  "namespace": "cursor",
+  "toolName": "Task",
+  "description": "Bad nesting",
+  "prompt": "This prompt is on the envelope, not inside arguments",
+  "subagent_type": "explore",
+  "model": "composer-2.5",
+  "arguments": {}
+}

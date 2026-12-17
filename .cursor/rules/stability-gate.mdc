@@ -1,6 +1,6 @@
 ---
 description: No new feature work while CI red without approval
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Stability gate (mandatory — HARD GATE)

@@ -34,6 +34,7 @@ import {
 } from './chapter-one-e2e-helpers.ts';
 import {
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
   waitForGameScreenIdle,
@@ -55,6 +56,17 @@ export {
   OVERVIEW_RESUME_NAME,
   OVERVIEW_RESUME_OR_ENTER_NAME,
 } from './lib/labels.ts';
+
+/**
+ * Reload Mini App, adopt the browser's Telegram Bearer (no second ApiKey mint), resume adventure.
+ * Replaces duplicated `reloadResumeRemint` helpers that returned a stale cached token.
+ */
+export async function reloadResumeSyncToken(page: Page, initData: string): Promise<string> {
+  const token = await reloadAndSyncTelegramToken(page, initData);
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  return token;
+}
 
 /** Player-visible journal prose — only after persisted beats or quest flags prove the turn. */
 export async function expectAdventureJournalProse(page: Page, pattern: RegExp, timeoutMs = 20_000) {
@@ -81,13 +93,15 @@ export async function assertWardenDefeatEchoAfterBellChorusBeat(
   request: APIRequestContext,
   token: string,
   characterId: string,
-) {
-  await waitForJournalResolutionBeat(request, token, characterId, BELL_CHORUS_BEAT_MATCH);
+  options?: { initData?: string },
+): Promise<string> {
+  let activeToken = token;
+  await waitForJournalResolutionBeat(request, activeToken, characterId, BELL_CHORUS_BEAT_MATCH);
 
   // The Chorus beat may be persisted several rounds before the Warden falls. Do not let
   // that earlier beat stand in for the actual victory record or for its screen refresh.
   await expect.poll(async () => {
-    const events = await fetchCharacterEvents(request, token, characterId, 200);
+    const events = await fetchCharacterEvents(request, activeToken, characterId, 200);
     return events.some(event => BELL_WARDEN_DEFEAT_JOURNAL_ECHO.test(event.result));
   }, { timeout: 30_000, intervals: [250, 500, 1000] }).toBe(true);
 
@@ -96,7 +110,11 @@ export async function assertWardenDefeatEchoAfterBellChorusBeat(
   if (!BELL_WARDEN_DEFEAT_JOURNAL_ECHO.test(visibleText ?? '')) {
     // The engine has committed the victory record; reload the player surface so the
     // Chronicle proves the persisted result rather than a stale in-memory feed.
-    await page.reload();
+    if (options?.initData) {
+      activeToken = await reloadAndSyncTelegramToken(page, options.initData);
+    } else {
+      await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+    }
     await resumeAdventureAfterReload(page);
   }
 
@@ -116,6 +134,7 @@ export async function assertWardenDefeatEchoAfterBellChorusBeat(
   await page.getByTestId('journal-continue-adventure').click();
   await expect(journalScreen).toBeHidden();
   await expect(page.getByTestId('play-world-location')).toBeVisible();
+  return activeToken;
 }
 
 /** Caldus Warden report — flag is authoritative; journal prose is player-visible residue. */
@@ -129,7 +148,7 @@ export async function assertCaldusWardenReportJournalEcho(
   const state = await fetchCharacterState(request, token, characterId);
   await expectAdventureJournalProse(
     page,
-    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|quiet mercy|osvobo|Caldus listens.*Bell Warden|how the Bell Warden fell|shrine can finally breathe|deeper rhythm still travels/i,
+    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|quiet mercy|osvobo|Caldus listens.*Bell Warden|how the Bell Warden fell|shrine can finally breathe|Green Hand|Moonbroken|false toll|mýtn/i,
   );
   if (state.quest_flags?.mc_refused_bandit) {
     await expectAdventureJournalProse(
@@ -1049,20 +1068,22 @@ export async function resolveOpenCombatViaUi(
           continue;
         }
       }
-      // Cleric: heal before the Warden lands another swing.
+      // Cleric: heal before the Warden lands another swing (slots required; HW is bonus).
       if (state.character_class === 'cleric' && !flags.action_used) {
         await ensureCombatHub(page, 'abilities', true);
         if (await actionIdEnabled(page, 'preserve_life')) {
           await clickCombatActionId(page, 'preserve_life', { ...meta, choice: 'preserve_life' });
           continue;
         }
-        const healSpell = await firstEnabledCombatAction(page, [
-          'spell-Healing Word',
-          'spell-Cure Wounds',
-        ]);
-        if (healSpell) {
-          await clickCombatActionId(page, healSpell, { ...meta, choice: healSpell });
-          continue;
+        if (spellSlotsRemaining(state) > 0) {
+          const healSpell = await firstEnabledCombatAction(page, [
+            'spell-Healing Word',
+            'spell-Cure Wounds',
+          ]);
+          if (healSpell) {
+            await clickCombatActionId(page, healSpell, { ...meta, choice: healSpell });
+            continue;
+          }
         }
       }
       await ensureCombatHub(page, 'abilities', false);
@@ -1922,10 +1943,22 @@ export async function claimCryptRelicViaUi(
 ) {
   await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
   let state = await fetchCharacterState(request, token, characterId);
-  for (let attempt = 0; attempt < 10 && !state.quest_flags?.crypt_relic_claimed; attempt += 1) {
+  const isCryptShadowFight = (snap: typeof state) => {
+    if (snap.quest_flags?.crypt_relic_claimed) return false;
+    if (/shadow/i.test(snap.combatant?.name ?? '')) return true;
+    return Boolean(snap.in_combat && snap.quest_flags?.crypt_echo_shadow_spawned);
+  };
+  for (let attempt = 0; attempt < 18 && !state.quest_flags?.crypt_relic_claimed; attempt += 1) {
     if (state.in_combat) {
       await resolveOpenCombatViaUi(page, request, token, characterId, 64);
       state = await fetchCharacterState(request, token, characterId);
+      if (!/Forgotten Crypt|Zapomenut/i.test(state.location ?? '')) {
+        await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
+        state = await fetchCharacterState(request, token, characterId);
+      }
+      if (state.in_combat && !isCryptShadowFight(state)) {
+        continue;
+      }
       continue;
     }
     if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
@@ -2992,13 +3025,11 @@ export async function reloadMidAdventureAndContinueToMarket(
   const newestBefore = beforeEvents[beforeEvents.length - 1];
   expect(newestBefore, 'Journal must already contain events before mid-reload').toBeTruthy();
 
-  await page.reload();
-  // Telegram initData is injected via addInitScript — reload must restore the same character.
+  token = await reloadAndSyncTelegramToken(page, initData);
   await resumeAdventureAfterReload(page);
   const activeAfterReload = await page.evaluate(() => localStorage.getItem('active_character_id'));
   expect(activeAfterReload).toBe(characterId);
 
-  token = await apiTelegramToken(request, initData);
   const afterReload = await fetchCharacterState(request, token, characterId);
   expect(afterReload.location).toBe(beforeLocation);
   expect(afterReload.hp).toBe(beforeHp);
@@ -3065,9 +3096,8 @@ export async function reloadMidAdventureAndContinueToMarket(
   await expect(journal).toContainText(/Goblin Market|Gobliní|travel|cest/i, { timeout: 45_000 });
 
   // Refresh must not replay the post-reload action.
-  await page.reload();
+  token = await reloadAndSyncTelegramToken(page, initData);
   await resumeAdventureAfterReload(page);
-  token = await apiTelegramToken(request, initData);
   const afterSecondReload = await fetchCharacterState(request, token, characterId);
   expect(/Goblin Market|Gobliní trh/i.test(afterSecondReload.location ?? '')).toBeTruthy();
   const eventsAfterSecondReload = await fetchCharacterEvents(request, token, characterId, 40);
@@ -3096,7 +3126,7 @@ export async function reloadAndAssertChapterComplete(
   const beforeHp = before.hp;
   const beforeLevel = before.level;
 
-  await page.reload();
+  const token = await reloadAndSyncTelegramToken(page, initData);
   await resumeAdventureAfterReload(page);
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   // UI must still surface completion — not only the API payload.
@@ -3107,7 +3137,6 @@ export async function reloadAndAssertChapterComplete(
     await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
   }
 
-  const token = await apiTelegramToken(request, initData);
   const reloaded = await fetchCharacterState(request, token, characterId);
   expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
   expect(reloaded.quest_flags?.bell_quest_complete).toBe(true);

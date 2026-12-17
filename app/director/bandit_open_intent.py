@@ -12,9 +12,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from app.engine.skill_challenges import social_skill_from_intent
-
 from .models import StructuredActionProposal
+from .open_intent_engine import classify_social_skill
 
 BANDIT_CAMP = "The Bandit Camp"
 
@@ -116,17 +115,6 @@ def classify_bandit_approach(text: str) -> str | None:
     if _AMBIGUOUS_CAMP_RE.search(folded):
         return "ambiguous"
     return None
-
-
-def classify_social_skill(text: str, package: dict[str, Any] | None = None) -> str | None:
-    """Return Persuasion / Deception / Intimidation only when the wording is explicit.
-
-    Generic talk-past without a clear approach returns ``None`` so Open Intent asks
-    a clarification instead of silently rewriting the player's intent from proficiency.
-    ``package`` is accepted for call-site compatibility; skills are not inferred from it.
-    """
-    del package  # capabilities constrain engine rolls; they must not rewrite intent
-    return social_skill_from_intent(text)
 
 
 def _social_action_for_skill(skill: str) -> str:

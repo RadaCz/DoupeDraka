@@ -144,7 +144,9 @@ class SpellcastingPipeline:
                 },
             ), monster
     
-        accessible = character.known_spells + character.prepared_spells
+        from .spells import castable_spell_pool
+
+        accessible = castable_spell_pool(character)
         normalized_name = re.sub(r"\s+", " ", spell_name).casefold()
         selected = next(
             (known for known in accessible if re.sub(r"\s+", " ", known).casefold() == normalized_name),
@@ -172,6 +174,47 @@ class SpellcastingPipeline:
         if level is None:
             return TurnResult(action, [f"{selected} is not in the SRD spell catalog. No spell slot was spent."], False), monster
         modeled = resolve_modeled_spell_effect(selected, character.level)
+        if modeled is None and selected.casefold() == "detect magic" and not character.in_combat:
+            # Scene-modeled utility: Echo Ward / crypt relic / vault bells — spend inside scene.
+            from .detect_magic_chapter_one import resolve_detect_magic_scene
+            from .srd_catalog import srd_spell_facts
+
+            scene = resolve_detect_magic_scene(
+                self._engine,
+                character,
+                action,
+                level_up=self._engine._level_up,
+                consume_slot_inline=True,
+            )
+            if scene is not None:
+                srd = srd_spell_facts(selected)
+                spent = bool(scene.state_changed)
+                facts = {
+                    "spell_name": selected,
+                    "spell_level": level,
+                    "slot_level": 1 if spent else None,
+                    "slot_consumed": spent,
+                    "effect": {"type": "utility", **scene.effect_facts},
+                    "target_hp_after": None,
+                    "save_result": None,
+                }
+                if srd:
+                    facts["srd"] = srd
+                if scene.state_changed:
+                    self._engine._commit_spell_effect(
+                        character, monster, selected, dict(scene.effect_facts)
+                    )
+                return (
+                    TurnResult(
+                        action,
+                        list(scene.events),
+                        scene.state_changed,
+                        spell_facts=facts,
+                        level_up_facts=scene.level_up_facts,
+                        costs_adventure_mana=False,
+                    ),
+                    scene.monster if scene.monster is not None else monster,
+                )
         if modeled is None:
             from .srd_catalog import srd_spell_facts
     

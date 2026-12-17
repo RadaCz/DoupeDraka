@@ -105,6 +105,10 @@ export const DEDICATED_SPECS = {
   chapterOneAlternatePath: 'e2e/chapter-one-alternate-path.spec.ts',
   /** Optional Echo-shard vault spend → first Warden attack advantage in beats/chips. */
   echoShardWardenAdvantage: 'e2e/echo-shard-warden-advantage.spec.ts',
+  /** Green Hand post-coda: Soft Ledger → North Brass Yard hush via UI chips. */
+  greenHandAdventure: 'e2e/green-hand-adventure-ui.spec.ts',
+  /** Echo Ward campaign: accept → crypt → Detect Magic study via UI. */
+  echoWardCampaign: 'e2e/echo-ward-campaign-ui.spec.ts',
   /** Human cleric creation: Inflict Wounds instead of Healing Word, then a cellar cast. */
   clericInflictWounds: 'e2e/cleric-inflict-wounds.spec.ts',
   /** Elf wizard creation: Sleep instead of Burning Hands, then a cellar cast. */
@@ -231,6 +235,8 @@ export const PHASE_TIMEOUT_MS = {
     // Natural social misses may restart the mercy→social journey (no forced rolls / no captain fight).
     600_000,
   [DEDICATED_SPECS.echoShardWardenAdvantage]: CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS,
+  [DEDICATED_SPECS.greenHandAdventure]: 480_000,
+  [DEDICATED_SPECS.echoWardCampaign]: 420_000,
   [DEDICATED_SPECS.clericInflictWounds]: 240_000,
   [DEDICATED_SPECS.wizardSleep]: 240_000,
   [DEDICATED_SPECS.clericBless]: 240_000,
@@ -332,6 +338,8 @@ export const JOURNEY_WIZARD_PHASES = [
 export const JOURNEY_ALT_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.chapterOneAlternatePath, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.echoShardWardenAdvantage, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.greenHandAdventure, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.echoWardCampaign, '--retries=0'),
 ];
 export const JOURNEY_PHASES = [
   ...JOURNEY_SPINE_PHASES,
@@ -428,11 +436,12 @@ export const REGRESSION_PHASES = [
   ...REGRESSION_COUPLING_SMOKE_BODY,
 ];
 
-/** Job C — Responsive layout usability 320–430 (+ Continue resume visual proof). */
+/** Job C — Responsive layout usability 320–430 (+ combat deck tap authority on narrow widths). */
 export const RESPONSIVE_PHASES = [
   ['--project=e2e-smoke', 'e2e/play-layout.spec.ts'],
   ['--project=e2e-smoke', 'e2e/mobile-text-first.spec.ts'],
   ['--project=e2e-smoke', 'e2e/ac15-screenshots.spec.ts'],
+  ['--project=e2e-dedicated', DEDICATED_SPECS.fantasyCombatCharacterVisualSlice],
 ];
 
 /**

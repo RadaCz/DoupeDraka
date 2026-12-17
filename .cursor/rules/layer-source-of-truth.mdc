@@ -1,7 +1,8 @@
 ---
 description: Validate UI, engine, and E2E changes against each layer SOT; fix at source same pass
-alwaysApply: true
+alwaysApply: false
 ---
+> **Mirror:** skill detail in [AGENT_CONTRACT.md](../../AGENT_CONTRACT.md) and linked docs/agent-skills/ file. Router: [AGENTS.md](../../AGENTS.md).
 
 # Layer source of truth (mandatory — full game)
 

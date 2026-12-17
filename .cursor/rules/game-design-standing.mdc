@@ -1,6 +1,6 @@
 ---
 description: Standing game-design CI gates (SRD hook graph, encounter budget, mechanical registry)
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Game design contract gates (owner standing)

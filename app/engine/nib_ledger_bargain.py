@@ -35,6 +35,21 @@ def _carries_ledger(character: CharacterState) -> bool:
     return any(LEDGER_ITEM_LABEL.casefold() in item.casefold() for item in character.inventory)
 
 
+def nib_ledger_bargain_outcome(flags: dict[str, bool]) -> str:
+    """Canonical ledger confrontation outcome for UI chronicle — mirrors adventureChronicle contract."""
+    if flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL):
+        return "traded_for_bell"
+    if flags.get(FLAG_NIB_LEDGER_BARGAIN_GOLD):
+        return "gold"
+    if flags.get(FLAG_NIB_LEDGER_BARGAIN_DISCOUNT):
+        if flags.get(FLAG_NIB_LEDGER_DISCOUNT_CONSUMED) or not flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE):
+            return "discount_consumed"
+        return "discount_available"
+    if flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED) and not flags.get(FLAG_NIB_LEDGER_BARGAIN_GOLD):
+        return "discount_consumed"
+    return "none"
+
+
 def nib_ledger_bargain_eligible(character: CharacterState) -> bool:
     if character.in_combat or character.location != MARKET:
         return False

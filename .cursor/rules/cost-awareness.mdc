@@ -1,6 +1,6 @@
 ---
 description: Local repro first; track CI runs/minutes per session
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Cost awareness (mandatory — HARD GATE)

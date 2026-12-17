@@ -1,0 +1,11 @@
+{
+  "namespace": "cursor",
+  "toolName": "Task",
+  "arguments": {
+    "description": "Bad run_in_background",
+    "prompt": "ok",
+    "subagent_type": "explore",
+    "model": "composer-2.5",
+    "run_in_background": "false"
+  }
+}

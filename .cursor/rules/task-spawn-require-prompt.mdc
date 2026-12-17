@@ -1,7 +1,8 @@
 ---
 description: Parent coordinators must pass non-empty Task prompt + model + subagent_type
-alwaysApply: true
+alwaysApply: false
 ---
+> **Mirror:** skill detail in [AGENT_CONTRACT.md](../../AGENT_CONTRACT.md) and linked docs/agent-skills/ file. Router: [AGENTS.md](../../AGENTS.md).
 
 # Task spawn — required prompt (parent coordinator)
 
@@ -21,9 +22,27 @@ python tools/validate_coordinator_task.py payload.json
 type payload.json | python tools/validate_coordinator_task.py -
 ```
 
-Exit **non-zero** → **do not** call Task; fix `description`, `prompt`, `subagent_type`, and `model` first.
+Exit **non-zero** → **do not** call Task; fix `description`, `prompt`, `subagent_type`, and `model` first. **Do not** retry the same invalid payload in a loop — read stderr field list, edit JSON, re-run validate until exit **0**, then invoke once.
 
 ## Mandatory invocation shape
+
+`CallDynamicTool` passes **only** the `arguments` object through to `Task`. Task fields on the envelope (sibling to `arguments`) are **ignored** by the platform and produce **`prompt undefined`**.
+
+```json
+{
+  "namespace": "cursor",
+  "toolName": "Task",
+  "arguments": {
+    "description": "Short title",
+    "prompt": "Line one\nLine two with \"quotes\" and `backticks`",
+    "subagent_type": "explore",
+    "model": "composer-2.5",
+    "run_in_background": false
+  }
+}
+```
+
+Writers (`tools/ci_autoadvance_execution_sequence.py`, [`tools/coordinator_task_spawn.py`](../../tools/coordinator_task_spawn.py)) emit the envelope via `build_call_dynamic_tool_payload` / `make_call_dynamic_tool_envelope`. **`coordinator-task-payload.json` must match what you pass to `CallDynamicTool`** (envelope, not bare `arguments` only). Large prompts: `prompt` = `$file:/path` (validator checks file; platform inlines at invoke).
 
 Every spawn **MUST** pass a non-empty `arguments` object including:
 

@@ -1,0 +1,17 @@
+---
+description: Block new director *_open_intent.py without allowlist; single dispatcher
+alwaysApply: false
+---
+
+# Open Intent architecture (mandatory — owner directive)
+
+**HALT** before adding `app/director/*_open_intent.py` or growing phrase-regex routers.
+
+- **No** standalone parser per location phrase — use engine resolvers + one dispatcher (`app/director/open_intent.py`).
+- New hooks: extend `OPEN_INTENT_HOOK_ALLOWLIST` in `app/director/open_intent_engine.py`, register order in `open_intent.py`, then run:
+
+```bash
+python tools/agent_gates.py open-intent-architecture
+```
+
+Canonical: `docs/agent-skills/open-intent-architecture.md`.

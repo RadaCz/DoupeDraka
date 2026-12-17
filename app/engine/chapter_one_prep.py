@@ -44,9 +44,10 @@ def _has_echo_shard(character: CharacterState) -> bool:
 
 
 def knows_detect_magic(character: CharacterState) -> bool:
-    spells = {str(s).casefold() for s in (character.known_spells or [])}
-    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
-    return "detect magic" in spells
+    """True when Detect Magic is legally castable now (prepared vs known by class)."""
+    from .spells import spell_is_castable
+
+    return spell_is_castable(character, "Detect Magic")
 
 
 def spend_level_one_spell_slot(character: CharacterState) -> tuple[bool, str]:
@@ -60,6 +61,23 @@ def spend_level_one_spell_slot(character: CharacterState) -> tuple[bool, str]:
     else:
         character.spell_slots = {**{int(k): int(v) for k, v in slots.items()}, 1: remaining}
     return True, f"Spell slot level 1 spent; remaining slots: {character.spell_slots}."
+
+
+def echo_shard_vault_weakness_eligible(character: CharacterState) -> bool:
+    """Whether the vault echo-shard weakness chip belongs on the play surface."""
+    if character.in_combat or character.location != VAULT_LOCATION:
+        return False
+    flags = character.quest_flags or {}
+    return _has_echo_shard(character) and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+
+
+def caldus_ledger_prep_eligible(flags: dict[str, bool]) -> bool:
+    """Whether Caldus can still brief Bell Chorus from the bandit ledger pages."""
+    return bool(
+        flags.get(BANDIT_SHRINE_EVIDENCE_FLAG)
+        and flags.get("bell_quest_complete")
+        and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+    )
 
 
 def chorus_prep_active(flags: dict) -> bool:
@@ -175,6 +193,8 @@ def try_study_scribe_chalk(
         return TurnResult(
             action,
             [
+                "The scribe's chalk tip has already been spent."
+                if flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT) else
                 "You already learned the Bell Chorus rhythm from the scribe's chalk — "
                 "it will steady your first Wisdom save in the pit."
             ],
@@ -428,7 +448,7 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
         return ["The Bell Warden has fallen. The silent bells mark your victory."]
     lines: list[str] = []
 
-    if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT) and flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
+    if not chorus_prep_active(flags) and flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT) and flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
         lines.append(
             "Bell Chorus coaching is spent — the first Wisdom save already used the easier DC."
         )
@@ -550,6 +570,11 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
         return "The Bell Warden has fallen. The pit is quiet."
     ready: list[str] = []
     open_opts: list[str] = []
+    spent: list[str] = []
+    if any(flags.get(key) for key in (FLAG_VAULT_BRIEFED_BANDITS_SPENT, FLAG_SCRIBE_CHORUS_TIP_SPENT, FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT, FLAG_CAMP_CHORUS_TIP_SPENT)):
+        spent.append("earlier Bell Chorus preparation")
+    if flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
+        spent.append("Echo shard first-strike advantage")
     if chorus_prep_active(flags):
         ready.append("Bell Chorus DC 11 once")
     else:
@@ -570,6 +595,7 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
             open_opts.append("study scribe chalk for Chorus tip")
         if (
             knows_detect_magic(character)
+            and int(character.spell_slots.get(1, 0) or 0) > 0
             and not flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
             and not flags.get("chapter_one_complete")
         ):
@@ -584,12 +610,19 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
         else:
             ready.append("no Warden reaction in round 1")
     elif flags.get(PRISONER_ABANDONED_FLAG):
-        ready.append("vault hazards DC +2")
+        from .combat_effects import VAULT_GUILT_HAZARD_FLAG
+
+        if flags.get(VAULT_GUILT_HAZARD_FLAG):
+            spent.append("abandonment guilt tremor")
+        else:
+            ready.append("vault hazards DC +2")
     parts: list[str] = ["Level 3+ boss fight."]
     if ready:
         parts.append("Ready: " + "; ".join(ready) + ".")
     if open_opts:
         parts.append("Still optional before you strike: " + "; ".join(open_opts) + ".")
+    if spent:
+        parts.append("Already resolved: " + "; ".join(spent) + ".")
     if not ready and not open_opts:
-        parts.append("No special preparation recorded — you can still fight.")
+        parts.append("No active preparation remains — you can still fight." if spent else "No special preparation recorded — you can still fight.")
     return " ".join(parts)

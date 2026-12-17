@@ -24,6 +24,8 @@ def test_backend_postgres_job_runs_fast_layer_including_billing_settlement():
     assert 'DOUPE_LIVE_HTTP: "1"' in job
     assert 'pytest -q -m "not slow"' in job
     assert "alembic upgrade head" in job
+    assert "Billing settlement 37.4 (Postgres)" in job
+    assert "test_sprint37_4_billing_settlement.py" in job
 
     billing = BILLING_TEST.read_text(encoding="utf-8")
     assert "pytest.mark.slow" not in billing

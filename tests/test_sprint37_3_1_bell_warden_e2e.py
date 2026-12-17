@@ -1,4 +1,8 @@
-"""Sprint 37.3.1 — Bell Warden defeat, chapter flag, and post-defeat state."""
+"""Sprint 37.3.1 — Bell Warden defeat, chapter flag, and post-defeat state.
+
+Engine combat simulation with fixture HP resets — not Mini App E2E.
+UI coverage: frontend/e2e/bell-warden-ui.spec.ts.
+"""
 
 from __future__ import annotations
 
@@ -83,6 +87,9 @@ def test_low_hp_at_pit_still_opens_bell_warden_encounter():
     hero = _pit_fighter(game, hp=1)
     assert hero.hp == 1
     result, _ = game.resolve_action(hero, "attack the Bell Warden", None)
-    assert hero.in_combat or result.state_changed
-    if hero.combatant:
+    assert result.state_changed
+    # Initiative-backed open: enemy may act first and drop a 1 HP hero before the turn returns.
+    assert any("Initiative:" in line for line in result.events)
+    assert any("Bell Warden" in line for line in result.events)
+    if hero.in_combat and hero.combatant:
         assert monster_template_key(MonsterState(**hero.combatant)) == "bell_warden"
