@@ -149,6 +149,10 @@ export const E2E_TELEGRAM_ID = {
   echoWardCampaign: 781_140_001,
   /** Echo charm pilgrim chain: echo-charm-payoff seed only (no GH marathon). */
   echoCharmConsequence: 781_140_006,
+  /** Echo fight chronicle: echo-fight-payoff seed only. */
+  echoFightConsequence: 781_140_007,
+  /** Echo silence chronicle: echo-silence-payoff seed only. */
+  echoSilenceConsequence: 781_140_008,
   /** Echo Ward silence UI: crypt study → silence → muted brass dust pack visibility. */
   echoWardSilence: 781_140_002,
   /** Echo Ward fight UI: crypt attack → combat deck → muted brass dust pack visibility. */
