@@ -1922,10 +1922,22 @@ export async function claimCryptRelicViaUi(
 ) {
   await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
   let state = await fetchCharacterState(request, token, characterId);
-  for (let attempt = 0; attempt < 10 && !state.quest_flags?.crypt_relic_claimed; attempt += 1) {
+  const isCryptShadowFight = (snap: typeof state) => {
+    if (snap.quest_flags?.crypt_relic_claimed) return false;
+    if (/shadow/i.test(snap.combatant?.name ?? '')) return true;
+    return Boolean(snap.in_combat && snap.quest_flags?.crypt_echo_shadow_spawned);
+  };
+  for (let attempt = 0; attempt < 18 && !state.quest_flags?.crypt_relic_claimed; attempt += 1) {
     if (state.in_combat) {
       await resolveOpenCombatViaUi(page, request, token, characterId, 64);
       state = await fetchCharacterState(request, token, characterId);
+      if (!/Forgotten Crypt|Zapomenut/i.test(state.location ?? '')) {
+        await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
+        state = await fetchCharacterState(request, token, characterId);
+      }
+      if (state.in_combat && !isCryptShadowFight(state)) {
+        continue;
+      }
       continue;
     }
     if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {

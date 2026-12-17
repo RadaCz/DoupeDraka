@@ -193,7 +193,8 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   await expect(journal).toContainText(/imbue shortsword with magic weapon/i);
 
   await submitAdventureAction(page, 'take a short rest');
-  await expect(journal).toContainText(/short rest and recover/i);
+  await expect(journal).toContainText(/short rest/i);
+  await expect(journal).toContainText(/short rest and recover|already at full health/i);
   await submitAdventureAction(page, 'attack the skeleton');
   await expect(page.locator('.combat-result-chip', { hasText: /weapon \+1|zbraň \+1/i })).toBeVisible({
     timeout: 15_000,

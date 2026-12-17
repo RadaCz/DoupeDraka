@@ -287,6 +287,33 @@ def test_wizard_cannot_cast_unprepared_spellbook_spell():
     assert "not learned or prepared" in result.events[0].lower()
 
 
+def test_wizard_int15_prepares_class_identity_spells():
+    """INT 15 L1 can prepare 3 leveled spells — Mage Armor stays prepared when in the book."""
+    from app.engine.spells import spell_is_castable, wizard_prepared_limit
+
+    hero = GameEngine(random.Random(1)).create_character(
+        1,
+        "Lyra",
+        "elf",
+        "wizard",
+        {
+            "strength": 8,
+            "dexterity": 14,
+            "constitution": 13,
+            "intelligence": 15,
+            "wisdom": 12,
+            "charisma": 10,
+        },
+    )
+    assert wizard_prepared_limit(hero) == 3
+    leveled_prepared = [s for s in hero.prepared_spells if spell_level_safe(s) > 0]
+    assert leveled_prepared == ["Magic Missile", "Mage Armor", "Shield"]
+    assert spell_is_castable(hero, "Mage Armor")
+    assert spell_is_castable(hero, "Magic Missile")
+    assert not spell_is_castable(hero, "Burning Hands")
+    assert "Burning Hands" in hero.known_spells
+
+
 def test_wizard_creation_prepares_from_spellbook():
     """SRD 5.1: known_spells is the spellbook; prepared is cantrips + (level+INT) leveled."""
     from app.engine.spells import spell_is_castable, wizard_prepared_limit

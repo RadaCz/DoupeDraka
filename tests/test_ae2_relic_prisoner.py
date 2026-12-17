@@ -101,7 +101,8 @@ def test_cleric_relic_chip_rolls_history_not_investigation():
 
 
 def test_crypt_fail_spawns_shadow_once(monkeypatch):
-    game = GameEngine()
+    """One shadow spawn per save; after defeat or relocation player can retry skill at the crypt."""
+    game = GameEngine(random.Random(28))
     hero = game.create_character(1, "F", "human", "fighter")
     hero.location = "The Forgotten Crypt"
     hero.quest_flags[FLAG_SARCOPHAGUS_INSPECTED] = True
@@ -119,9 +120,13 @@ def test_crypt_fail_spawns_shadow_once(monkeypatch):
     assert hero.quest_flags.get(FLAG_SHADOW_SPAWNED)
     assert not hero.quest_flags.get(FLAG_CLAIMED)
 
+    # Initiative-backed open can wound or relocate before the player clears combat.
     hero.in_combat = False
     hero.combatant = None
+    if hero.location != "The Forgotten Crypt":
+        hero.location = "The Forgotten Crypt"
     result2, monster2 = try_crypt_relic_action(game, hero, "investigate the relic", game._level_up)
+    assert result2 is not None
     assert monster2 is None
     assert "try the skill challenge again" in result2.events[1].casefold()
 

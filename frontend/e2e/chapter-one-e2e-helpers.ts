@@ -898,6 +898,29 @@ async function finishCryptRelicClaim(
   return fetchCharacterState(request, token, characterId);
 }
 
+function isCryptEchoShadowEncounter(state: CharacterSnapshot): boolean {
+  if (state.quest_flags?.crypt_relic_claimed) {
+    return false;
+  }
+  if (/shadow/i.test(state.combatant?.name ?? '')) {
+    return true;
+  }
+  return Boolean(state.in_combat && state.quest_flags?.crypt_echo_shadow_spawned);
+}
+
+async function ensureForgottenCryptForRelic(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<CharacterSnapshot> {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Forgotten Crypt']!.test(state.location ?? '')) {
+    return state;
+  }
+  await travelToLocation(request, token, characterId, 'The Forgotten Crypt');
+  return fetchCharacterState(request, token, characterId);
+}
+
 /** Inspect → skill → optional single shadow → 10 XP, 15 gp, one Echo shard (`CRYPT_RELIC_GOLD_GP`). */
 export async function claimCryptRelicViaEngine(
   request: APIRequestContext,
@@ -958,6 +981,11 @@ export async function claimCryptRelicViaEngine(
       return finishCryptRelicClaim(request, token, characterId, baseline);
     }
     if (mid.in_combat) {
+      if (!isCryptEchoShadowEncounter(mid)) {
+        await leaveCombatIfNeeded(request, token, characterId, 40);
+        await ensureForgottenCryptForRelic(request, token, characterId);
+        continue;
+      }
       shadowFights += 1;
       expect(
         shadowFights,
@@ -971,6 +999,7 @@ export async function claimCryptRelicViaEngine(
         post = await fetchCharacterState(request, token, characterId);
       }
       expect(post.in_combat, 'Shadow encounter should resolve').toBeFalsy();
+      await ensureForgottenCryptForRelic(request, token, characterId);
       continue;
     }
     baseline.xpBeforeRelic = { level: mid.level ?? 1, xp: mid.xp ?? 0 };
