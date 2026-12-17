@@ -2345,6 +2345,7 @@ async def e2e_seed_echo_charm_payoff(
         character.quest_flags["bell_quest_complete"] = True
         character.quest_flags["green_hand_campaign_complete"] = True
         character.quest_flags["green_hand_lasting_quiet_favor"] = True
+        character.quest_flags["green_hand_courier_met"] = True
         character.quest_flags["echo_ward_quest_accepted"] = True
         character.quest_flags[FLAG_COMPLETE] = True
         character.quest_flags["echo_ward_bound"] = True

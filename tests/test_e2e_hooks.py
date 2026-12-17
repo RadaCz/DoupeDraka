@@ -269,6 +269,7 @@ def test_e2e_echo_charm_payoff_seeds_bind_charm(client, monkeypatch):
     inventory = body.get("inventory") or body["character"]["inventory"]
     assert flags.get("echo_ward_bound")
     assert flags.get("green_hand_campaign_complete")
+    assert flags.get("green_hand_courier_met")
     assert "Echo warning charm" in inventory
     assert not flags.get("echo_charm_shrine_blessing")
     again = client.post(path, headers=headers)
