@@ -53,6 +53,7 @@ LOCATIONS = {
                 "The Bandit Camp",
                 "The Moonbroken Landing",
                 "The Soft Ledger Cut",
+                "The North Brass Yard",
             ),
             encounter_pool=("kobold", "goblin", "bandit", "hobgoblin", "dire_wolf"),
             track_discovery="A trail of copper scales vanishes behind the market's shuttered stalls.",
@@ -69,11 +70,19 @@ LOCATIONS = {
         ),
         Location(
             name="The Soft Ledger Cut",
-            connections=("The Goblin Market",),
+            connections=("The Goblin Market", "The North Brass Yard"),
             encounter_pool=("bandit", "goblin", "hobgoblin"),
             track_discovery="Chalk arrows mark a dry culvert under the market stalls.",
             clue_discovery="A soft-bound ledger lists shrine brass moving without bells.",
             arrival_beat="Damp culvert air; Green Hand chalk frames a narrow cut under the market.",
+        ),
+        Location(
+            name="The North Brass Yard",
+            connections=("The Soft Ledger Cut", "The Goblin Market"),
+            encounter_pool=("hobgoblin", "bandit", "orc"),
+            track_discovery="Wagon ruts packed with green-hand chalk lead into stacked shrine brass.",
+            clue_discovery="A fence named Vex keeps manifests for brass that never rings a shrine bell.",
+            arrival_beat="Stacked shrine brass, chalk alarms, and a hobgoblin fence named Vex.",
         ),
         Location(
             name="The Vault of Echoes",
@@ -129,6 +138,7 @@ CAMPAIGN_GATED_DESTINATIONS = (
     *CHAPTER_ONE_GATED_DESTINATIONS,
     "The Moonbroken Landing",
     "The Soft Ledger Cut",
+    "The North Brass Yard",
 )
 
 
@@ -140,6 +150,8 @@ def travel_allowed(destination: str, quest_flags: dict) -> bool:
         return bool(quest_flags.get("caldus_warden_victory_reported"))
     if destination == "The Soft Ledger Cut":
         return bool(quest_flags.get("green_hand_courier_met"))
+    if destination == "The North Brass Yard":
+        return bool(quest_flags.get("green_hand_north_yard_known"))
     return True
 
 
@@ -158,6 +170,13 @@ def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
         return (
             "Locked — silence the Moonbroken Landing toll, then seek the Green Hand courier "
             "at the Goblin Market for the Soft Ledger Cut."
+        )
+    if destination == "The North Brass Yard":
+        if travel_allowed(destination, quest_flags):
+            return None
+        return (
+            "Locked — press the Soft Ledger Cut for the north brass route, "
+            "then the North Brass Yard opens."
         )
     if destination not in CHAPTER_ONE_GATED_DESTINATIONS:
         return "This path is not open yet."

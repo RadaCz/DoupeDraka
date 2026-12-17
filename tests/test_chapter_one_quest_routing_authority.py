@@ -55,6 +55,17 @@ def test_frontend_chapter_one_quest_steps_match_catalog():
                 "caldus_warden_victory_reported": True,
                 "green_hand_quest_complete": True,
             },
+            "green_hand_courier_met",
+        ),
+        (
+            {
+                "chapter_one_complete": True,
+                "caldus_warden_victory_reported": True,
+                "green_hand_quest_complete": True,
+                "green_hand_courier_met": True,
+                "green_hand_north_yard_known": True,
+                "green_hand_adventure_complete": True,
+            },
             None,
         ),
     ],

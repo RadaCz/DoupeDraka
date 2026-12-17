@@ -21,6 +21,7 @@ def test_location_graph_is_connected():
         "The Goblin Market",
         "The Moonbroken Landing",
         "The Soft Ledger Cut",
+        "The North Brass Yard",
         "The Vault of Echoes",
         "The Bell Warden's Pit",
         "The Forgotten Crypt",

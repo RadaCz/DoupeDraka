@@ -549,8 +549,10 @@ class ActionRouter:
                 f"Dexterity check: {check.total} vs DC {FLEE_DC} — you break away and escape the fight.{lucky}"
             ]
             from .green_hand_arc import note_green_hand_toll_fight_fled
+            from .green_hand_brass_yard import note_vex_fight_fled
 
             flee_events.extend(note_green_hand_toll_fight_fled(character))
+            flee_events.extend(note_vex_fight_fled(character))
             flee_events.extend(self._engine._post_combat_recovery_hint(character))
             return TurnResult(action, flee_events, True, True), None
 

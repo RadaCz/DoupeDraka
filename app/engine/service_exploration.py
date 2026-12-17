@@ -8,7 +8,13 @@ from typing import TYPE_CHECKING
 from .character_creation import EXPLORE_SKILL_CUES
 from .combat_effects import try_vault_hazard
 from .encounters import build_monster, filter_encounter_pool, monster_template_key
-from .locations import LOCATIONS, travel_allowed, travel_destination, visible_connections
+from .locations import (
+    LOCATIONS,
+    travel_allowed,
+    travel_destination,
+    travel_lock_reason,
+    visible_connections,
+)
 from .models import CharacterState, MonsterState, TurnResult
 
 if TYPE_CHECKING:
@@ -42,9 +48,10 @@ class ExplorationSurface:
                 message = f"That route is not open. Nearby destinations: {', '.join(open_routes)}."
             return TurnResult(action, [message], False), None
         if not travel_allowed(destination, character.quest_flags):
+            reason = travel_lock_reason(destination, character.quest_flags)
             return TurnResult(
                 action,
-                ["That path is still sealed. Caldus must reveal the vault route before you can enter."],
+                [reason or "That path is still sealed."],
                 False,
             ), None
 
@@ -74,6 +81,14 @@ class ExplorationSurface:
             notice = pit_arrival_names_worn_craft(character)
             if notice:
                 events.append(notice)
+        if destination == "The North Brass Yard":
+            from .green_hand_brass_yard import try_arrive_brass_yard_ambush
+
+            ambush = try_arrive_brass_yard_ambush(character)
+            if ambush is not None:
+                ambush_result, ambush_monster = ambush
+                events.extend(ambush_result.events)
+                return TurnResult(action, events, True), ambush_monster
         return TurnResult(action, events, True), descent_monster
 
     def explore(

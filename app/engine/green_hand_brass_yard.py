@@ -1,0 +1,489 @@
+"""North Brass Yard — Green Hand adventure climax.
+
+Path residues from Moonbroken Landing / Soft Ledger / Chapter One change
+DCs, gold costs, combat engagement, and rewards — not narrator text alone.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import TYPE_CHECKING
+
+from .chapter_one_progression import grant_idempotent_story_xp
+from .encounters import build_monster, monster_template_key
+from .models import CharacterState, TurnResult
+from .srd_chapter_one_facts import FLAG_MC_HELPED_BANDIT
+
+if TYPE_CHECKING:
+    from .service import GameEngine
+
+BRASS_YARD = "The North Brass Yard"
+SOFT_LEDGER = "The Soft Ledger Cut"
+MARKET = "The Goblin Market"
+SHRINE = "The Shrine of the Forgotten"
+
+FLAG_NORTH_YARD_KNOWN = "green_hand_north_yard_known"
+FLAG_NAMED_FENCE = "green_hand_named_fence"
+FLAG_CUSTOMER_RATE = "green_hand_customer_rate"
+FLAG_SAFE_PASSAGE = "green_hand_safe_passage"
+FLAG_PARTIAL_INTEL = "green_hand_partial_intel"
+FLAG_YARD_ARRIVED = "green_hand_brass_yard_arrived"
+FLAG_YARD_AMBUSH_DONE = "green_hand_brass_yard_ambush_done"
+FLAG_YARD_FIGHT_ENGAGED = "green_hand_vex_fight_engaged"
+FLAG_VEX_DEFEATED = "green_hand_vex_defeated"
+FLAG_VEX_BOUGHT_OFF = "green_hand_vex_bought_off"
+FLAG_VEX_PERSUADED = "green_hand_vex_persuaded"
+FLAG_VEX_EXPOSED = "green_hand_vex_exposed"  # investigation → report path
+FLAG_ADVENTURE_COMPLETE = "green_hand_adventure_complete"
+FLAG_STORY_XP = "story_xp_green_hand_adventure_awarded"
+FLAG_ALARM_DISABLED = "green_hand_yard_alarm_disabled"
+
+VEX_TEMPLATE = "hobgoblin"
+VEX_HUSH_GP_BASE = 20
+VEX_HUSH_GP_CUSTOMER = 12
+VEX_HUSH_GP_ALTAR_HEAT = 28
+GREEN_HAND_ADVENTURE_XP = 75
+BRASS_CACHE_GP = 18
+CALDUS_BRASS_REWARD_GP = 15
+
+PERSUADE_DC_BASE = 15
+INVESTIGATE_DC_BASE = 13
+
+
+def _folded(action: str) -> str:
+    return re.sub(r"\s+", " ", (action or "").casefold()).strip()
+
+
+def green_hand_adventure_complete(flags: dict) -> bool:
+    return bool(flags.get(FLAG_ADVENTURE_COMPLETE))
+
+
+def vex_resolved(flags: dict) -> bool:
+    return bool(
+        flags.get(FLAG_VEX_DEFEATED)
+        or flags.get(FLAG_VEX_BOUGHT_OFF)
+        or flags.get(FLAG_VEX_PERSUADED)
+        or flags.get(FLAG_VEX_EXPOSED)
+    )
+
+
+def persuade_vex_dc(flags: dict) -> int:
+    dc = PERSUADE_DC_BASE
+    if flags.get(FLAG_NAMED_FENCE):
+        dc -= 3
+    if flags.get(FLAG_SAFE_PASSAGE):
+        dc -= 2
+    if flags.get("mc_freed_prisoner") and not flags.get("mc_freed_prisoner_noisy"):
+        dc -= 1
+    if flags.get("mc_abandoned_prisoner"):
+        dc += 2
+    if flags.get(FLAG_PARTIAL_INTEL) or flags.get("soft_ledger_cut_heat"):
+        dc += 2
+    if flags.get("mc_took_altar_gold") and not flags.get("mc_altar_coins_washed"):
+        dc += 1
+    return max(8, dc)
+
+
+def investigate_yard_dc(flags: dict) -> int:
+    dc = INVESTIGATE_DC_BASE
+    if flags.get("mc_freed_prisoner"):
+        dc -= 2
+    if flags.get("mc_abandoned_prisoner"):
+        dc += 2
+    if flags.get(FLAG_NAMED_FENCE):
+        dc -= 1
+    if flags.get(FLAG_PARTIAL_INTEL):
+        dc += 1
+    return max(8, dc)
+
+
+def vex_hush_gp(flags: dict) -> int:
+    if flags.get(FLAG_CUSTOMER_RATE):
+        cost = VEX_HUSH_GP_CUSTOMER
+    else:
+        cost = VEX_HUSH_GP_BASE
+    if flags.get("mc_took_altar_gold") and not flags.get("mc_altar_coins_washed"):
+        cost = max(cost, VEX_HUSH_GP_ALTAR_HEAT)
+    if flags.get(FLAG_SAFE_PASSAGE):
+        cost = max(8, cost - 4)
+    return cost
+
+
+def yard_should_ambush(flags: dict) -> bool:
+    if flags.get(FLAG_YARD_AMBUSH_DONE) or flags.get(FLAG_ALARM_DISABLED):
+        return False
+    if flags.get("green_hand_toll_fought") or flags.get("soft_ledger_cut_heat"):
+        return True
+    if flags.get(FLAG_PARTIAL_INTEL) and not flags.get(FLAG_NAMED_FENCE):
+        return True
+    return False
+
+
+def _spawn_vex(character: CharacterState, *, ambush: bool) -> tuple[object, list[str]]:
+    monster = build_monster(character.difficulty, VEX_TEMPLATE)
+    character.in_combat = True
+    character.combat_turn = "player"
+    character.combat_round = 0
+    character.exploration_cooldown = 1
+    character.quest_flags[FLAG_YARD_FIGHT_ENGAGED] = True
+    from .class_features import mark_player_turn_start
+    from .combat_positioning import ensure_encounter_distance
+
+    mark_player_turn_start(character)
+    open_lines = ensure_encounter_distance(character, monster_template_key(monster))
+    lead = (
+        "Vex's hobgoblin enforcers spring from the brass stacks — Green Hand heat made this a trap!"
+        if ambush
+        else "Vex draws steel. The North Brass Yard becomes a fight."
+    )
+    events = [
+        lead,
+        f"An enemy appears: {monster.name} ({monster.hp} HP).",
+        "The creature has not attacked yet. Choose your next action.",
+        *open_lines,
+    ]
+    if character.quest_flags.get(FLAG_SAFE_PASSAGE) and not ambush:
+        events.insert(
+            1,
+            "A camp debt-runner you helped once signals a gap in the stack — you keep distance easier.",
+        )
+    return monster, events
+
+
+def try_arrive_brass_yard_ambush(
+    character: CharacterState,
+) -> tuple[TurnResult, object | None] | None:
+    """Call after travel into the yard when heat demands an ambush."""
+    flags = character.quest_flags
+    if character.location != BRASS_YARD or character.in_combat:
+        return None
+    if not flags.get(FLAG_NORTH_YARD_KNOWN):
+        return None
+    if not yard_should_ambush(flags):
+        if not flags.get(FLAG_YARD_ARRIVED):
+            flags[FLAG_YARD_ARRIVED] = True
+        return None
+    flags[FLAG_YARD_ARRIVED] = True
+    flags[FLAG_YARD_AMBUSH_DONE] = True
+    monster, events = _spawn_vex(character, ambush=True)
+    return TurnResult("arrive at The North Brass Yard", events, True, costs_adventure_mana=False), monster
+
+
+def note_vex_fight_fled(character: CharacterState) -> list[str]:
+    flags = character.quest_flags
+    if not flags.get(FLAG_YARD_FIGHT_ENGAGED):
+        return []
+    flags.pop(FLAG_YARD_FIGHT_ENGAGED, None)
+    return [
+        "You break from Vex's yard. The North Brass Yard still holds shrine brass — "
+        "return to negotiate, buy hush, investigate, or fight again."
+    ]
+
+
+def note_vex_fight_defeated(character: CharacterState) -> list[str]:
+    flags = character.quest_flags
+    if not flags.get(FLAG_YARD_FIGHT_ENGAGED):
+        return []
+    flags.pop(FLAG_YARD_FIGHT_ENGAGED, None)
+    return [
+        "Vex's enforcers left you broken. The North Brass Yard still waits — "
+        "recover, then return with coin, words, or steel."
+    ]
+
+
+def note_vex_fight_victory(
+    character: CharacterState, defeated_key: str | None, level_up
+) -> list[str]:
+    flags = character.quest_flags
+    if character.location != BRASS_YARD:
+        return []
+    if not flags.get(FLAG_YARD_FIGHT_ENGAGED):
+        return []
+    if defeated_key != VEX_TEMPLATE:
+        return []
+    flags.pop(FLAG_YARD_FIGHT_ENGAGED, None)
+    flags[FLAG_VEX_DEFEATED] = True
+    character.gold = int(getattr(character, "gold", 0) or 0) + BRASS_CACHE_GP
+    events = [
+        "Vex's hobgoblin falls among the brass stacks. You pry a shrine-cache purse free.",
+        f"You gain {BRASS_CACHE_GP} gp from the Green Hand cache.",
+    ]
+    events.extend(_complete_adventure(character, level_up, path="fought"))
+    return events
+
+
+def _complete_adventure(character: CharacterState, level_up, *, path: str) -> list[str]:
+    flags = character.quest_flags
+    if flags.get(FLAG_ADVENTURE_COMPLETE):
+        return []
+    flags[FLAG_ADVENTURE_COMPLETE] = True
+    events, _, _ = grant_idempotent_story_xp(
+        character,
+        GREEN_HAND_ADVENTURE_XP,
+        FLAG_STORY_XP,
+        level_up,
+        f"You gain {GREEN_HAND_ADVENTURE_XP} XP for ending the Green Hand brass racket ({path}).",
+    )
+    events.append(
+        "The Green Hand's north brass road is broken for now — Caldus will want word at the shrine."
+    )
+    return events
+
+
+def try_disable_yard_alarm(character: CharacterState, action: str) -> TurnResult | None:
+    if character.location != BRASS_YARD or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_NORTH_YARD_KNOWN) or vex_resolved(flags):
+        return None
+    if flags.get(FLAG_ALARM_DISABLED):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(thieves['’]?\s*tools|disable\s+alarm|pick\s+the\s+lock|sabotage|"
+        r"disarm|vyřa[dď]|vyra[dď]|zámk)\b",
+        folded,
+    ):
+        return None
+    cls = (character.character_class or "").casefold()
+    has_tools = any("thieves" in i.casefold() and "tool" in i.casefold() for i in (character.inventory or []))
+    if cls != "rogue" and not has_tools:
+        return TurnResult(
+            action,
+            ["You lack thieves' tools — a rogue's kit or training would silence the chalk alarms."],
+            False,
+            costs_adventure_mana=False,
+        )
+    flags[FLAG_ALARM_DISABLED] = True
+    flags[FLAG_YARD_AMBUSH_DONE] = True  # prevent later ambush
+    return TurnResult(
+        action,
+        [
+            "You mute the chalk-alarm wires on the brass stacks. Vex will not get a free ambush here.",
+        ],
+        True,
+        costs_adventure_mana=False,
+    )
+
+
+def try_persuade_vex(
+    engine: GameEngine, character: CharacterState, action: str
+) -> TurnResult | None:
+    if character.location != BRASS_YARD or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_NORTH_YARD_KNOWN) or vex_resolved(flags):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(persuade|negotiate|talk\s+to\s+vex|convince|reason|"
+        r"přesvědč|presvedc|mluv)\b",
+        folded,
+    ):
+        return None
+    if yard_should_ambush(flags):
+        return TurnResult(
+            action,
+            ["Heat is too high for words — the yard will meet steel first, or silence the alarm."],
+            False,
+            costs_adventure_mana=False,
+        )
+    dc = persuade_vex_dc(flags)
+    check, success, lucky = engine.skill_check(character, "Persuasion", dc)
+    skill_facts = {
+        "skill": "Persuasion",
+        "dc": dc,
+        "total": check.total,
+        "success": success,
+        "challenge_id": "green_hand_vex_persuade",
+    }
+    if not success:
+        return TurnResult(
+            action,
+            [
+                f"Persuasion check: {check.total} vs DC {dc} — failure.{lucky}",
+                "Vex laughs. Coin or steel — not empty courtesy.",
+            ],
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+    flags[FLAG_VEX_PERSUADED] = True
+    events = [
+        f"Persuasion check: {check.total} vs DC {dc} — success.{lucky}",
+        "Vex lowers his blade. The named fence and your road debts buy a truce — "
+        "shrine brass stops moving north under false bells.",
+    ]
+    if flags.get(FLAG_NAMED_FENCE):
+        events.insert(1, "Rell's brand opens Vex's ear — a stranger would never have been heard.")
+    if flags.get(FLAG_SAFE_PASSAGE):
+        events.append("Camp mercy names you safe passage — Vex marks the debt paid.")
+    events.extend(_complete_adventure(character, engine._level_up, path="persuaded"))
+    return TurnResult(
+        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+    )
+
+
+def try_buy_vex_hush(character: CharacterState, action: str, level_up) -> TurnResult | None:
+    if character.location != BRASS_YARD or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_NORTH_YARD_KNOWN) or vex_resolved(flags):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(pay|bribe|buy\s+(?:off|hush)|hush\s+gold|zapla[tť])\b",
+        folded,
+    ):
+        return None
+    if re.search(r"\b(how\s+much|price|kolik|cena)\b", folded) and not re.search(
+        r"\b(pay|bribe|buy)\b", folded
+    ):
+        cost = vex_hush_gp(flags)
+        return TurnResult(
+            action,
+            [f"Vex names hush gold: {cost} gp. Say you pay if you agree."],
+            False,
+            costs_adventure_mana=False,
+        )
+    if not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded):
+        return None
+    cost = vex_hush_gp(flags)
+    gold = int(getattr(character, "gold", 0) or 0)
+    if gold < cost:
+        return TurnResult(
+            action,
+            [f"You need {cost} gp for Vex's hush — you have {gold} gp."],
+            False,
+            costs_adventure_mana=False,
+        )
+    character.gold = gold - cost
+    flags[FLAG_VEX_BOUGHT_OFF] = True
+    events = [
+        f"You count out {cost} gp. Vex pockets the hush and orders the north brass wagons stopped.",
+    ]
+    if flags.get(FLAG_CUSTOMER_RATE):
+        events.append("Customer rates from the Soft Ledger kept the price honest.")
+    if flags.get("mc_took_altar_gold") and not flags.get("mc_altar_coins_washed"):
+        events.append("Pilgrim-marked altar heat made Vex squeeze harder — the hush cost more.")
+    events.extend(_complete_adventure(character, level_up, path="bought"))
+    return TurnResult(action, events, True, costs_adventure_mana=False)
+
+
+def try_investigate_brass_yard(
+    engine: GameEngine, character: CharacterState, action: str
+) -> TurnResult | None:
+    if character.location != BRASS_YARD or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_NORTH_YARD_KNOWN) or vex_resolved(flags):
+        return None
+    if flags.get(FLAG_VEX_EXPOSED):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(investigate|inspect|search|study|examine|prohledej|prozkoumej)\b",
+        folded,
+    ):
+        return None
+    dc = investigate_yard_dc(flags)
+    check, success, lucky = engine.skill_check(character, "Investigation", dc)
+    skill_facts = {
+        "skill": "Investigation",
+        "dc": dc,
+        "total": check.total,
+        "success": success,
+        "challenge_id": "green_hand_yard_investigate",
+    }
+    if not success:
+        return TurnResult(
+            action,
+            [
+                f"Investigation check: {check.total} vs DC {dc} — failure.{lucky}",
+                "Brass stacks hide their manifests — try words, coin, or steel.",
+            ],
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+    flags[FLAG_VEX_EXPOSED] = True
+    events = [
+        f"Investigation check: {check.total} vs DC {dc} — success.{lucky}",
+        "You copy the north brass manifests — enough proof for Caldus to break the Green Hand's shrine racket.",
+        "Take the proof to Caldus at the Shrine of the Forgotten to seal this adventure.",
+    ]
+    if flags.get("mc_freed_prisoner"):
+        events.insert(
+            1,
+            "The vault scribe's habits taught you how fences hide marks — the manifests unfold faster.",
+        )
+    return TurnResult(
+        action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False
+    )
+
+
+def try_report_brass_to_caldus(
+    character: CharacterState, action: str, level_up
+) -> TurnResult | None:
+    if character.location != SHRINE or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_VEX_EXPOSED) or flags.get(FLAG_ADVENTURE_COMPLETE):
+        return None
+    folded = _folded(action)
+    if not (
+        "caldus" in folded
+        and re.search(r"\b(brass|manifest|green\s*hand|vex|proof|report|ledger)\b", folded)
+    ):
+        return None
+    character.gold = int(getattr(character, "gold", 0) or 0) + CALDUS_BRASS_REWARD_GP
+    events = [
+        "Caldus reads the manifests. Relief and iron settle in his voice.",
+        f"He pays {CALDUS_BRASS_REWARD_GP} gp from the shrine coffer for ending the north brass racket.",
+    ]
+    events.extend(_complete_adventure(character, level_up, path="exposed"))
+    return TurnResult(action, events, True, costs_adventure_mana=False)
+
+
+def try_fight_vex(character: CharacterState, action: str):
+    if character.location != BRASS_YARD or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_NORTH_YARD_KNOWN) or vex_resolved(flags):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(attack|fight|strike|assault|challenge\s+vex|zaútoč|zautoc|bojuj)\b",
+        folded,
+    ):
+        return None
+    monster, events = _spawn_vex(character, ambush=False)
+    return TurnResult(action, events, True, costs_adventure_mana=False), monster
+
+
+def try_brass_yard_arc(engine: GameEngine, character: CharacterState, action: str, monster):
+    alarm = try_disable_yard_alarm(character, action)
+    if alarm is not None:
+        return alarm, monster
+
+    report = try_report_brass_to_caldus(character, action, engine._level_up)
+    if report is not None:
+        return report, monster
+
+    investigate = try_investigate_brass_yard(engine, character, action)
+    if investigate is not None:
+        return investigate, monster
+
+    persuade = try_persuade_vex(engine, character, action)
+    if persuade is not None:
+        return persuade, monster
+
+    buy = try_buy_vex_hush(character, action, engine._level_up)
+    if buy is not None:
+        return buy, monster
+
+    fight = try_fight_vex(character, action)
+    if fight is not None:
+        return fight
+
+    return None

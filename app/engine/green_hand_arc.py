@@ -37,6 +37,12 @@ FLAG_TOLL_BRIBE_OFFERED = "green_hand_toll_bribe_seen"
 FLAG_COURIER_MET = "green_hand_courier_met"
 FLAG_SOFT_LEDGER_READ = "soft_ledger_cut_read"
 FLAG_SOFT_LEDGER_HEAT = "soft_ledger_cut_heat"
+# Soft Ledger → North Brass Yard intel (mechanical, not narrator-only).
+FLAG_NORTH_YARD_KNOWN = "green_hand_north_yard_known"
+FLAG_NAMED_FENCE = "green_hand_named_fence"
+FLAG_CUSTOMER_RATE = "green_hand_customer_rate"
+FLAG_SAFE_PASSAGE = "green_hand_safe_passage"
+FLAG_PARTIAL_INTEL = "green_hand_partial_intel"
 
 TOLL_GOLD_GP = 8
 PERSUASION_DC_BASE = 14
@@ -488,33 +494,44 @@ def try_soft_ledger_cut(character: CharacterState, action: str) -> TurnResult | 
     steel = bool(re.search(r"\b(threaten|draw|steel|vyhrož)\b", folded))
     if hostile or steel:
         flags[FLAG_SOFT_LEDGER_HEAT] = True
+        flags[FLAG_PARTIAL_INTEL] = True
+        flags[FLAG_NORTH_YARD_KNOWN] = True
         return TurnResult(
             action,
             [
                 "Knives flash in the culvert. The Soft Ledger snaps shut — Green Hand heat answers steel.",
-                "You learn only that shrine brass still moves north of the market. The cut will not welcome you again soon.",
+                "You still catch a north mark: The North Brass Yard — incomplete, but enough to find the fence.",
+                "Expect an ambush there; courtesy is spent.",
             ],
             True,
             costs_adventure_mana=False,
         )
 
     flags[FLAG_SOFT_LEDGER_READ] = True
+    flags[FLAG_NORTH_YARD_KNOWN] = True
     events = [
         "You open the soft-bound ledger under chalk light. Shrine brass routes crawl north without false bells.",
+        "The pages name The North Brass Yard — Vex's fence stacks the stolen shrine metal there.",
     ]
     if flags.get(FLAG_TOLL_PERSUADED):
+        flags[FLAG_NAMED_FENCE] = True
         events.append(
-            "Rell's contact brand opens a named fence line — a clean tip you would not have as a stranger."
+            "Rell's contact brand opens a named fence line — Vex will hear you as more than a stranger."
         )
     elif flags.get(FLAG_TOLL_PAID):
+        flags[FLAG_CUSTOMER_RATE] = True
         events.append(
-            "As a paying customer you see the customer rates — coin still buys a quieter page than steel."
+            "Customer rates list hush gold for Vex — coin still buys a quieter deal than steel."
         )
     if flags.get(FLAG_MC_HELPED_BANDIT):
+        flags[FLAG_SAFE_PASSAGE] = True
         events.append(
-            "A side note marks camp mercy as safe passage — an old bandit debt opens one extra route name."
+            "A side note marks camp mercy as safe passage — an old bandit debt softens the yard."
         )
-    events.append("The Soft Ledger Cut yields its page — another Green Hand thread for the campaign.")
+    events.append(
+        "Objective: travel to The North Brass Yard and end Vex's brass racket — "
+        "negotiate, buy hush, investigate for Caldus, or fight."
+    )
     return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
@@ -522,9 +539,15 @@ def try_green_hand_arc(
     engine: GameEngine, character: CharacterState, action: str, monster
 ):
     """Router entry — returns (TurnResult, monster) or None."""
+    from .green_hand_brass_yard import try_brass_yard_arc
+
     accept = try_accept_green_hand_quest(character, action)
     if accept is not None:
         return accept, monster
+
+    brass = try_brass_yard_arc(engine, character, action, monster)
+    if brass is not None:
+        return brass
 
     courier = try_green_hand_courier_aftermath(character, action)
     if courier is not None:

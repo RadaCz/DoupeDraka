@@ -140,6 +140,24 @@ CONTINUATION_STEPS: tuple[QuestStepPublic, ...] = (
         "Travel past the Goblin Market to the Moonbroken Landing. Persuade Rell, pay the toll, or cut the rope in a fight.",
         "The Moonbroken Landing",
     ),
+    QuestStepPublic(
+        "green_hand_courier_met",
+        "Find the Green Hand courier",
+        "After the toll, seek the Green Hand courier at the Goblin Market — the Soft Ledger Cut opens from their tip.",
+        "The Goblin Market",
+    ),
+    QuestStepPublic(
+        "green_hand_north_yard_known",
+        "Read the Soft Ledger Cut",
+        "Press the Soft Ledger for the north brass route. How you silenced Rell changes what the pages give you.",
+        "The Soft Ledger Cut",
+    ),
+    QuestStepPublic(
+        "green_hand_adventure_complete",
+        "End Vex's brass racket",
+        "Travel to The North Brass Yard. Negotiate, buy hush, investigate for Caldus, or fight — Chapter One debts change the yard.",
+        "The North Brass Yard",
+    ),
 )
 
 _CELLAR = "The Whispering Cellar"
@@ -189,6 +207,45 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": "The Moonbroken Landing",
         }
+    if flags.get("green_hand_quest_complete") and not (
+        flags.get("green_hand_courier_met") or flags.get("green_hand_north_yard_known")
+    ):
+        return {
+            "objective_label": "Find the Green Hand courier",
+            "objective_hint": (
+                "Return to the Goblin Market and seek the Green Hand courier — "
+                "how you silenced Rell changes whether you meet a contact, a customer tip, or heat."
+            ),
+            "objective_location": _MARKET,
+        }
+    if flags.get("green_hand_courier_met") and not flags.get("green_hand_north_yard_known"):
+        return {
+            "objective_label": "Read the Soft Ledger Cut",
+            "objective_hint": (
+                "Travel to the Soft Ledger Cut under the market. The pages name the North Brass Yard — "
+                "persuade/pay/fight at the landing change what intel and standing you gain."
+            ),
+            "objective_location": "The Soft Ledger Cut",
+        }
+    if flags.get("green_hand_north_yard_known") and not flags.get("green_hand_adventure_complete"):
+        if flags.get("green_hand_vex_exposed") and not flags.get("green_hand_adventure_complete"):
+            return {
+                "objective_label": "Bring brass proof to Caldus",
+                "objective_hint": (
+                    "You copied Vex's manifests — return to the Shrine of the Forgotten and report to Caldus."
+                ),
+                "objective_location": _SHRINE,
+            }
+        return {
+            "objective_label": "End Vex's brass racket",
+            "objective_hint": (
+                "Travel to The North Brass Yard. Negotiate with Vex, buy hush, investigate for Caldus, "
+                "or fight — bandit mercy, altar heat, and toll path change DCs, prices, and ambush risk."
+            ),
+            "objective_location": "The North Brass Yard",
+        }
+    if flags.get("chapter_one_complete") and flags.get("green_hand_adventure_complete"):
+        return {}
     if flags.get("chapter_one_complete") and flags.get("green_hand_quest_complete"):
         return {}
     if flags.get("chapter_one_complete"):
@@ -349,9 +406,18 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         return bool(flags.get("green_hand_quest_accepted") or flags.get("green_hand_quest_complete"))
     if step_id == "green_hand_quest_complete":
         return bool(flags.get("green_hand_quest_complete"))
+    if step_id == "green_hand_courier_met":
+        return bool(flags.get("green_hand_courier_met") or flags.get("green_hand_north_yard_known"))
+    if step_id == "green_hand_north_yard_known":
+        return bool(flags.get("green_hand_north_yard_known"))
+    if step_id == "green_hand_adventure_complete":
+        return bool(flags.get("green_hand_adventure_complete"))
     if flags.get("chapter_one_complete") and step_id not in {
         "green_hand_quest_accepted",
         "green_hand_quest_complete",
+        "green_hand_courier_met",
+        "green_hand_north_yard_known",
+        "green_hand_adventure_complete",
     }:
         return True
     if step_id == "bell_acquired":
@@ -384,6 +450,22 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
     if step_id == "green_hand_quest_complete":
         return bool(
             flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete")
+        )
+    if step_id == "green_hand_courier_met":
+        return bool(
+            flags.get("green_hand_quest_complete")
+            and not flags.get("green_hand_courier_met")
+            and not flags.get("green_hand_north_yard_known")
+        )
+    if step_id == "green_hand_north_yard_known":
+        return bool(
+            flags.get("green_hand_courier_met")
+            and not flags.get("green_hand_north_yard_known")
+        )
+    if step_id == "green_hand_adventure_complete":
+        return bool(
+            flags.get("green_hand_north_yard_known")
+            and not flags.get("green_hand_adventure_complete")
         )
     if flags.get("chapter_one_complete"):
         return False

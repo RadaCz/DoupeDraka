@@ -105,6 +105,7 @@ def test_accept_quest_and_pay_toll():
     assert hero.quest_flags.get(FLAG_TOLL_PAID)
     assert hero.quest_flags.get(FLAG_QUEST_COMPLETE)
     assert hero.gold == 12
+    assert main_quest_step_id(hero.quest_flags) == "green_hand_courier_met"
 
 
 def test_persuade_toll_with_real_bandit_mercy(monkeypatch):
@@ -248,8 +249,11 @@ def test_courier_and_soft_ledger_use_persuade_path(monkeypatch):
     read, _ = game.resolve_action(hero, "read the soft ledger", None)
     assert read.state_changed
     assert hero.quest_flags.get(FLAG_SOFT_LEDGER_READ)
+    assert hero.quest_flags.get("green_hand_north_yard_known")
+    assert hero.quest_flags.get("green_hand_named_fence")
+    assert hero.quest_flags.get("green_hand_safe_passage")
     joined = " ".join(read.events).casefold()
-    assert "safe passage" in joined or "mercy" in joined or "brand" in joined
+    assert "brass yard" in joined or "vex" in joined
 
 
 def test_scene_package_at_landing():

@@ -55,12 +55,14 @@ class CombatFlowSurface:
         mark_combat_exit_won(character)
         clear_economy_on_combat_end(character)
         from .green_hand_arc import note_green_hand_toll_fight_defeated
+        from .green_hand_brass_yard import note_vex_fight_defeated
 
         lines = [
             "Defeated in combat. You black out and wake at "
             f"{SAFE_RESPAWN_LOCATION} with 1 HP ({character.hp}/{character.max_hp}).",
         ]
         lines.extend(note_green_hand_toll_fight_defeated(character))
+        lines.extend(note_vex_fight_defeated(character))
         return lines
 
     def require_player_combat_turn(self, character: CharacterState, action: str) -> TurnResult | None:
@@ -238,8 +240,10 @@ class CombatFlowSurface:
         if story_facts:
             level_up_facts = {**level_up_facts, **story_facts}
         from .green_hand_arc import note_green_hand_toll_fight_victory
+        from .green_hand_brass_yard import note_vex_fight_victory
 
         events.extend(note_green_hand_toll_fight_victory(character, defeated_key))
+        events.extend(note_vex_fight_victory(character, defeated_key, game._level_up))
         events.extend(level_events)
         events.extend(self.post_combat_recovery_hint(character))
         return level_up_facts

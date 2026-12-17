@@ -10,6 +10,7 @@ from typing import Any
 from app.engine.green_hand_arc import (
     FLAG_COURIER_MET,
     FLAG_LANDING_SURVEYED,
+    FLAG_NORTH_YARD_KNOWN,
     FLAG_QUEST_ACCEPTED,
     FLAG_QUEST_COMPLETE,
     FLAG_SOFT_LEDGER_HEAT,
@@ -20,6 +21,13 @@ from app.engine.green_hand_arc import (
     SHRINE,
     SOFT_LEDGER,
 )
+from app.engine.green_hand_brass_yard import (
+    BRASS_YARD,
+    FLAG_ADVENTURE_COMPLETE,
+    FLAG_ALARM_DISABLED,
+    FLAG_VEX_EXPOSED,
+    vex_resolved,
+)
 from app.engine.models import CharacterState
 
 from .models import interaction_to_dict
@@ -29,11 +37,32 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
     flags = character.quest_flags
     if character.location != SHRINE or character.in_combat:
         return []
+    out: list[dict[str, Any]] = []
+    if (
+        flags.get(FLAG_VEX_EXPOSED)
+        and not flags.get(FLAG_ADVENTURE_COMPLETE)
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.report_brass_manifests",
+                label="Show Caldus the brass manifests",
+                category="talk",
+                suggested_action_text="talk to Caldus about the brass manifests",
+                preconditions={
+                    "quest_flags_required": [FLAG_VEX_EXPOSED],
+                    "quest_flags_absent": [FLAG_ADVENTURE_COMPLETE],
+                    "not_in_combat": True,
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Seal the Green Hand adventure with shrine gold and story XP.",
+            )
+        )
     if not flags.get("caldus_warden_victory_reported"):
-        return []
+        return out
     if flags.get(FLAG_QUEST_ACCEPTED) or flags.get(FLAG_QUEST_COMPLETE):
-        return []
-    return [
+        return out
+    out.append(
         interaction_to_dict(
             interaction_id="shrine.accept_green_hand_toll",
             label="Ask Caldus about the Green Hand tolls",
@@ -49,7 +78,8 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
                 "Caldus names false tolls at the Moonbroken Landing — the next adventure opens."
             ),
         )
-    ]
+    )
+    return out
 
 
 def market_green_hand_interactions(character: CharacterState) -> list[dict[str, Any]]:
@@ -135,7 +165,25 @@ def soft_ledger_interactions(
                     "quest_flags_absent": [FLAG_SOFT_LEDGER_READ, FLAG_SOFT_LEDGER_HEAT],
                 },
                 resolution={"type": "engine_intent", "intent_kind": "explore"},
-                outcomes_summary="Pages open differently if you persuaded, paid, or fought at the landing.",
+                outcomes_summary=(
+                    "Names The North Brass Yard; persuade/pay/fight grant fence brand, "
+                    "customer rates, or heat ambush risk."
+                ),
+            )
+        )
+    if flags.get(FLAG_NORTH_YARD_KNOWN) and not flags.get(FLAG_ADVENTURE_COMPLETE):
+        out.append(
+            interaction_to_dict(
+                interaction_id="soft_ledger.travel_brass_yard",
+                label="Travel to the North Brass Yard",
+                category="travel",
+                suggested_action_text="travel to The North Brass Yard",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_NORTH_YARD_KNOWN],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Confront Vex — end the Green Hand brass racket.",
             )
         )
     out.append(
@@ -149,6 +197,98 @@ def soft_ledger_interactions(
         )
     )
     out.append(survey_ix(SOFT_LEDGER, exhausted=bool(done)))
+    return out
+
+
+def brass_yard_interactions(
+    character: CharacterState, *, survey_ix
+) -> list[dict[str, Any]]:
+    flags = character.quest_flags
+    out: list[dict[str, Any]] = []
+    if not flags.get(FLAG_NORTH_YARD_KNOWN) or character.in_combat:
+        out.append(survey_ix(BRASS_YARD))
+        return out
+    if not vex_resolved(flags) and not flags.get(FLAG_ADVENTURE_COMPLETE):
+        if not flags.get(FLAG_ALARM_DISABLED):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="brass_yard.disable_alarm",
+                    label="Disable chalk alarms (thieves' tools)",
+                    category="manipulate",
+                    suggested_action_text="disable the chalk alarm with thieves' tools",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "explore"},
+                    outcomes_summary="Rogue/tools prevent heat ambush reinforcement.",
+                )
+            )
+        out.append(
+            interaction_to_dict(
+                interaction_id="brass_yard.persuade_vex",
+                label="Negotiate with Vex",
+                category="talk",
+                suggested_action_text="persuade Vex to stop the brass wagons",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="DC drops with named fence / safe passage; rises with heat or abandon.",
+            )
+        )
+        out.append(
+            interaction_to_dict(
+                interaction_id="brass_yard.buy_hush",
+                label="Pay Vex hush gold",
+                category="talk",
+                suggested_action_text="pay Vex hush gold",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Customer rates and altar heat change the gold cost.",
+            )
+        )
+        if not flags.get(FLAG_VEX_EXPOSED):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="brass_yard.investigate",
+                    label="Investigate brass manifests",
+                    category="inspect",
+                    suggested_action_text="investigate the brass manifests",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "explore"},
+                    outcomes_summary="Copy proof for Caldus — freed prisoner softens the DC.",
+                )
+            )
+        out.append(
+            interaction_to_dict(
+                interaction_id="brass_yard.fight_vex",
+                label="Attack Vex's enforcers",
+                category="combat",
+                suggested_action_text="attack Vex",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "attack"},
+                outcomes_summary="Fight the hobgoblin fence; victory ends the racket with cache gold.",
+            )
+        )
+    if flags.get(FLAG_VEX_EXPOSED) and not flags.get(FLAG_ADVENTURE_COMPLETE):
+        out.append(
+            interaction_to_dict(
+                interaction_id="brass_yard.report_caldus",
+                label="Take manifests to Caldus",
+                category="travel",
+                suggested_action_text="travel to The Shrine of the Forgotten",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Report proof at the shrine to complete the adventure.",
+            )
+        )
+    out.append(
+        interaction_to_dict(
+            interaction_id="brass_yard.travel_soft_ledger",
+            label="Return to the Soft Ledger Cut",
+            category="travel",
+            suggested_action_text="travel to The Soft Ledger Cut",
+            preconditions={"not_in_combat": True},
+            resolution={"type": "engine_intent", "intent_kind": "travel"},
+        )
+    )
+    out.append(survey_ix(BRASS_YARD, exhausted=bool(flags.get(FLAG_ADVENTURE_COMPLETE))))
     return out
 
 
