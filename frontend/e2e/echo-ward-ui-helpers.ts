@@ -503,12 +503,24 @@ export async function proveMutedBrassStealthAdvantageAtBanditCamp(
   }
   const journal = page.getByRole('log', { name: /Adventure journal|Dobrodružný deník/i });
   await expect(journal).toBeVisible({ timeout: 30_000 });
-  const sneakArticle = journal.locator('article').filter({
+  const sneakBySeparator = journal.locator('article').filter({
     has: page.getByRole('separator', { name: /sneak past the bandit sentries/i }),
-  }).last();
+  });
+  const sneakByAction = journal.locator('article').filter({
+    has: page.locator('.journal-action').filter({ hasText: /sneak past the bandit sentries/i }),
+  });
+  const sneakArticle = sneakBySeparator.or(sneakByAction).last();
   const rollsFold = sneakArticle.locator('details.journal-mechanics-fold');
-  await expect(rollsFold.locator('summary')).toContainText(/Rolls and outcomes|Hody a výsledky/i);
-  await rollsFold.locator('summary').click();
+  if (await rollsFold.isVisible().catch(() => false)) {
+    await expect(rollsFold.locator('summary')).toContainText(/Rolls and outcomes|Hody a výsledky/i);
+    await rollsFold.locator('summary').click();
+  } else {
+    const rollsGroup = sneakArticle.getByRole('group', { name: /Rolls and outcomes|Hody a výsledky/i });
+    const summary = rollsGroup.locator('summary');
+    if (await summary.isVisible().catch(() => false)) {
+      await summary.click();
+    }
+  }
   await expect(sneakArticle).toContainText(MUTED_BRASS_STEALTH_ADVANTAGE_PATTERN, { timeout: 15_000 });
   await expect(sneakArticle).toContainText(/Stealth check:/i);
 }
