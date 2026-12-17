@@ -289,6 +289,22 @@ def try_persuade_vex(
         folded,
     ):
         return None
+
+    from .story_beat_common import is_persuasion_inquiry
+
+    if is_persuasion_inquiry(folded, subjects=("vex", "fence", "yard", "brass")):
+        dc = persuade_vex_dc(flags)
+        cost = vex_hush_gp(flags)
+        return TurnResult(
+            action,
+            [
+                f"Vex runs the North Brass Yard fence — a real Persuasion attempt is DC {dc}. "
+                f"Name persuading him when you mean it, pay {cost} gp hush, or draw steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     if yard_should_ambush(flags):
         return TurnResult(
             action,

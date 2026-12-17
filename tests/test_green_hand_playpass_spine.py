@@ -44,6 +44,33 @@ def _play_chip(game: GameEngine, hero, interaction_id: str, monster=None):
     return game.resolve_action(hero, row["suggested_action_text"], monster)
 
 
+def test_inquire_persuade_vex_does_not_roll_skill():
+    game = GameEngine(random.Random(88))
+    hero = game.create_character(1, "Probe", "human", "rogue")
+    hero.level = 3
+    hero.location = BRASS_YARD
+    hero.quest_flags = {
+        "chapter_one_complete": True,
+        FLAG_NORTH_YARD_KNOWN: True,
+        FLAG_NAMED_FENCE: True,
+        FLAG_SAFE_PASSAGE: True,
+    }
+    rolled = []
+
+    def capture(*_a, **_k):
+        rolled.append(True)
+        raise AssertionError("inquire must not roll Persuasion")
+
+    game.skill_check = capture
+    result, _ = game.resolve_action(
+        hero, "can I persuade Vex to stand down", None
+    )
+    assert not result.state_changed
+    assert not rolled
+    assert "DC" in " ".join(result.events)
+    assert not hero.quest_flags.get(FLAG_VEX_PERSUADED)
+
+
 def test_green_hand_full_adventure_persuade_climax(monkeypatch):
     game = GameEngine(random.Random(42))
     hero = game.create_character(1, "Pilgrim", "human", "rogue")
