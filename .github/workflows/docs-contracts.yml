@@ -13,6 +13,7 @@ on:
       - 'tools/validate_coordinator_task.py'
       - 'tools/coordinator_task_spawn.py'
       - 'tests/test_docs_invariants.py'
+      - 'tests/test_deploy_invite_gate.py'
       - 'tests/test_validate_coordinator_task.py'
       - 'tests/fixtures/coordinator-task/**'
       - '.github/workflows/docs-contracts.yml'
@@ -37,4 +38,4 @@ jobs:
           python -m pip install --require-hashes -r requirements-dev.lock
       - name: Pytest (docs + spawn contracts)
         run: |
-          python -m pytest tests/test_docs_invariants.py tests/test_validate_coordinator_task.py tests/test_agent_gates.py -q
+          python -m pytest tests/test_docs_invariants.py tests/test_deploy_invite_gate.py tests/test_validate_coordinator_task.py tests/test_agent_gates.py -q

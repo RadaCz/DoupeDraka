@@ -10,6 +10,7 @@ from sqlalchemy import text
 from .ai.gateway_metrics import snapshot as gateway_snapshot
 from .ai.registry import get_chain_names, narration_gateway_for
 from .db import Session
+from .deploy_metadata import deploy_git_sha
 from .settings import get_settings
 from .version import APP_VERSION
 
@@ -84,6 +85,7 @@ async def build_health_payload() -> tuple[dict, int]:
     return {
         "status": "healthy",
         "version": APP_VERSION,
+        "git_sha": deploy_git_sha(),
         "uptime_seconds": uptime_seconds(),
         "database": db,
         "llm": llm,
