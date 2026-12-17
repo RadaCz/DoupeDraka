@@ -56,12 +56,19 @@ DOD_META_PATHS = frozenset(
         "docs/friend-player-assertion-intent-audit.json",
         "docs/friend-player-scene-first-ux-contract.json",
         "tests/test_friend_player_scene_first_ux_contract.py",
+        "docs/friend-player-location-plates-inventory.json",
+        "tests/test_friend_player_location_plates_inventory.py",
+        "docs/cpe-item-23-scene-first-play-evidence.json",
+        "tests/test_cpe_scene_first_play_item23_evidence.py",
+        "tests/test_chapter_one_english_critical_paths.py",
     }
 )
 
 FRIEND_PLAYER_BEATS_PATH = REPO / "docs" / "friend-player-journey-beats.json"
 FRIEND_PLAYER_ASSERTION_INTENT_PATH = REPO / "docs" / "friend-player-assertion-intent-audit.json"
 FRIEND_PLAYER_SCENE_FIRST_UX_PATH = REPO / "docs" / "friend-player-scene-first-ux-contract.json"
+FRIEND_PLAYER_LOCATION_PLATES_PATH = REPO / "docs" / "friend-player-location-plates-inventory.json"
+CPE_ITEM_23_SCENE_FIRST_PLAY_PATH = REPO / "docs" / "cpe-item-23-scene-first-play-evidence.json"
 
 PRODUCT_IMPLEMENTATION_PREFIXES = (
     "frontend/src/",
@@ -760,6 +767,68 @@ def cmd_friend_player_scene_first_ux_contract(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_friend_player_location_plates_inventory(_: argparse.Namespace) -> int:
+    if not FRIEND_PLAYER_LOCATION_PLATES_PATH.is_file():
+        _die(f"location-plates GATE: missing {FRIEND_PLAYER_LOCATION_PLATES_PATH}")
+    try:
+        payload = json.loads(FRIEND_PLAYER_LOCATION_PLATES_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"location-plates GATE: unreadable registry: {exc}")
+    if payload.get("master_queue_item") != 24:
+        _die("location-plates GATE: master_queue_item must be 24")
+    locations = payload.get("locations") or []
+    if len(locations) != 9:
+        _die(f"location-plates GATE: expected 9 friend-path locations, got {len(locations)}")
+    paths = []
+    public_root = REPO / "frontend" / "public"
+    for row in locations:
+        asset = row.get("orient_asset") or {}
+        rel = str(asset.get("public_path") or "").lstrip("/")
+        if not rel:
+            _die(f"location-plates GATE: missing public_path for {row.get('canonical_name_en')!r}")
+        disk = public_root / rel
+        if not disk.is_file():
+            _die(f"location-plates GATE: plate file missing on disk: {rel}")
+        paths.append(asset.get("public_path"))
+    if len(set(paths)) != 9:
+        _die("location-plates GATE: plate public_path values must be unique")
+    for rel in payload.get("machine_proofs") or []:
+        if not _path_on_disk(rel):
+            _die(f"location-plates GATE: machine_proofs missing: {rel}")
+    print(
+        f"location-plates inventory OK (status={payload.get('status')}, locations={len(locations)})"
+    )
+    return 0
+
+
+def cmd_cpe_scene_first_play_item23_evidence(_: argparse.Namespace) -> int:
+    if not CPE_ITEM_23_SCENE_FIRST_PLAY_PATH.is_file():
+        _die(f"item-23 GATE: missing {CPE_ITEM_23_SCENE_FIRST_PLAY_PATH}")
+    try:
+        payload = json.loads(CPE_ITEM_23_SCENE_FIRST_PLAY_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"item-23 GATE: unreadable registry: {exc}")
+    if payload.get("master_queue_item") != 23:
+        _die("item-23 GATE: master_queue_item must be 23")
+    if payload.get("width_gate_px") != [320, 430]:
+        _die("item-23 GATE: width_gate_px must be [320, 430]")
+    missing: list[str] = []
+    for shot in payload.get("screenshot_evidence") or []:
+        rel = shot.get("path")
+        if rel and not _path_on_disk(rel):
+            missing.append(f"screenshot: {rel}")
+    for rel in payload.get("machine_proofs") or []:
+        if not _path_on_disk(rel):
+            missing.append(f"machine_proofs: {rel}")
+    if missing:
+        _die(
+            "item-23 GATE: proof paths missing on disk:\n"
+            + "\n".join(f"  {line}" for line in missing)
+        )
+    print(f"item-23 scene-first Play evidence OK (status={payload.get('status')})")
+    return 0
+
+
 def cmd_queue_dod_contracts(_: argparse.Namespace) -> int:
     _load_queue_dod_contracts()
     print(f"queue-dod contracts OK ({len(QUEUE_DOD_ITEM_IDS)} items, digest {queue_dod_contracts_digest()})")
@@ -1445,6 +1514,14 @@ def main() -> int:
         "friend-player-scene-first-ux-contract",
         help="Validate master queue item 20 scene-first UX build contract",
     )
+    sub.add_parser(
+        "friend-player-location-plates-inventory",
+        help="Validate master queue item 24 friend-path location plates inventory",
+    )
+    sub.add_parser(
+        "cpe-scene-first-play-item23-evidence",
+        help="Validate master queue item 23 scene-first Play UI evidence registry",
+    )
     p_dod = sub.add_parser("dod-stamp", help="Stamp active queue items after DoD contract posted")
     p_dod.add_argument("--items", nargs="+", required=True)
 
@@ -1458,6 +1535,8 @@ def main() -> int:
         "friend-player-journey-beats-contracts": cmd_friend_player_journey_beats_contracts,
         "friend-player-assertion-intent-audit": cmd_friend_player_assertion_intent_audit,
         "friend-player-scene-first-ux-contract": cmd_friend_player_scene_first_ux_contract,
+        "friend-player-location-plates-inventory": cmd_friend_player_location_plates_inventory,
+        "cpe-scene-first-play-item23-evidence": cmd_cpe_scene_first_play_item23_evidence,
         "dod-stamp": cmd_dod_stamp,
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,
