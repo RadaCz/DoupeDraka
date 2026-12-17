@@ -423,7 +423,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="dealt_river_brass_scavengers",
             object_value="underground_river",
-            scene_locations=("The Underground River", "The Goblin Market"),
+            scene_locations=(
+                "The Underground River",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
         ),
     ),
     (
@@ -434,7 +438,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="paid_river_brass_scavengers",
             object_value="underground_river",
-            scene_locations=("The Underground River", "The Goblin Market"),
+            scene_locations=(
+                "The Underground River",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
         ),
     ),
     (
@@ -445,7 +453,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="fought_river_brass_scavengers",
             object_value="underground_river",
-            scene_locations=("The Underground River", "The Goblin Market"),
+            scene_locations=(
+                "The Underground River",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
         ),
     ),
     (

@@ -245,6 +245,62 @@ def _caldus_crypt_shard_line(character: CharacterState, flags: dict[str, bool]) 
     return ""
 
 
+def _caldus_river_brass_line(flags: dict[str, bool]) -> str:
+    """Underground River brass scavengers — shrine echoes after the silt crate settles."""
+    if not flags.get("river_brass_scavenge_complete"):
+        return ""
+    if flags.get("river_brass_scavenge_recovered"):
+        return (
+            "Caldus fingers the silt-stained seals you brought up from the river crate — "
+            "he heard you recovered Green Hand marks for the shrine without spilling blood in the tunnels."
+        )
+    if flags.get("river_brass_scavenge_deal"):
+        return (
+            "Caldus heard you bargained scavengers off the Underground River silt — "
+            "quiet coin kept Green Hand brass from fouling the current."
+        )
+    if flags.get("river_brass_scavenge_paid"):
+        return (
+            "Caldus heard gold bought the river scavengers off their crate — "
+            "the silt runs clear, and he does not ask whose purse warmed their claws."
+        )
+    if flags.get("river_brass_scavenge_fought"):
+        return (
+            "Caldus heard steel ended the river brass scavengers — "
+            "Green Hand crate marks sank with them, and Nib will smell that heat at market."
+        )
+    return (
+        "Caldus knows the Underground River silt went quiet — no more Green Hand brass washing the current."
+    )
+
+
+def _caldus_broken_moon_wharf_line(flags: dict[str, bool]) -> str:
+    """Broken Moon Wharf crate — shrine memory before camp and river beats."""
+    if not flags.get("broken_moon_wharf_complete"):
+        return ""
+    if flags.get("broken_moon_sera_exposed"):
+        return (
+            "Caldus still holds the broken-moon crate seals you copied — "
+            "the last pier ledger closed before the river scavengers stirred."
+        )
+    if flags.get("broken_moon_sera_persuaded"):
+        return (
+            "Word reached him that Sera released the broken-moon crate after your words — "
+            "he prefers that quiet pier end to steel."
+        )
+    if flags.get("broken_moon_sera_bought"):
+        return (
+            "Caldus heard coin bought Sera's hush at the Broken Moon Wharf — "
+            "the pier went dark before bandit runners chased the last brass."
+        )
+    if flags.get("broken_moon_sera_defeated"):
+        return (
+            "Caldus heard steel decided the Broken Moon Wharf — "
+            "the crate is gone, and Nib still measures that heat on your purse."
+        )
+    return "Caldus knows the broken-moon pier crate is settled — the north brass road broke there first."
+
+
 def _caldus_echo_ward_line(character: CharacterState, flags: dict[str, bool]) -> str:
     """Post–Green Hand Echo Ward — lasting moral residue at the shrine."""
     if flags.get("echo_ward_bound"):
@@ -725,6 +781,52 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             "not shrine mercy. Caldus feels that blade-work in the bell's hum."
         )
 
+    if flags.get("river_brass_scavenge_complete"):
+        if flags.get("river_brass_scavenge_fought"):
+            lines.append(
+                "He heard steel settled the river silt scavengers — Green Hand crate dust still clings "
+                "to market gossip when shrine brass walks in wet boots."
+            )
+        elif flags.get("river_brass_scavenge_paid"):
+            lines.append(
+                "He heard coin bought scavengers off the Underground River crate — quiet gold beats "
+                "another brawl in the tunnels, for now."
+            )
+        elif flags.get("river_brass_scavenge_deal"):
+            lines.append(
+                "He heard you bargained scavengers off the river silt — shared purses beat blood on the stones."
+            )
+        elif flags.get("river_brass_scavenge_recovered"):
+            lines.append(
+                "He heard you hauled silt-stained seals to Caldus — fence talk stays cold while shrine proof "
+                "still smells of river mud."
+            )
+        else:
+            lines.append(
+                "He knows the Underground River silt crate is gone — one fewer Green Hand brass trail through his stall."
+            )
+    elif flags.get("broken_moon_wharf_complete"):
+        if flags.get("broken_moon_sera_defeated"):
+            lines.append(
+                "He heard steel took the broken-moon pier — dock heat still warms every crate whisper."
+            )
+        elif flags.get("broken_moon_sera_bought"):
+            lines.append(
+                "He heard coin bought Sera's hush at the pier — broken-moon brass went quiet before river mud."
+            )
+        elif flags.get("broken_moon_sera_persuaded"):
+            lines.append(
+                "He heard words opened the broken-moon crate — softer than steel, and rarer on the docks."
+            )
+        elif flags.get("broken_moon_sera_exposed"):
+            lines.append(
+                "He heard Caldus holds the broken-moon seals you copied — pier gossip dies when shrine proof lands."
+            )
+        else:
+            lines.append(
+                "He knows the Broken Moon Wharf crate closed — the last pier brass stopped moving through his fences."
+            )
+
     if flags.get("nib_ledger_bargain_gold"):
         lines.append(
             "He still flinches when you near the counter — the hush gold he paid for ledger silence "
@@ -1123,6 +1225,8 @@ def resolve_npc_talk(
         tag_line = _caldus_vault_shrine_tag_line(flags)
         toll_lore_line = _caldus_pit_toll_lore_line(flags)
         crypt_line = _caldus_crypt_shard_line(character, flags)
+        broken_moon_line = _caldus_broken_moon_wharf_line(flags)
+        river_brass_line = _caldus_river_brass_line(flags)
         echo_ward_line = _caldus_echo_ward_line(character, flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
@@ -1134,6 +1238,8 @@ def resolve_npc_talk(
             + ([tag_line] if tag_line else [])
             + ([toll_lore_line] if toll_lore_line else [])
             + ([crypt_line] if crypt_line else [])
+            + ([broken_moon_line] if broken_moon_line else [])
+            + ([river_brass_line] if river_brass_line else [])
             + ([echo_ward_line] if echo_ward_line else [])
         )
 

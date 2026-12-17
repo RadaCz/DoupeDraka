@@ -96,6 +96,41 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "Caldus rubs a nick on the returned bell — he heard you ended the Echo Ward in steel. "
                     "Pilgrims are safe, but the warning died with the haunt."
                 )
+        if flags.get("river_brass_scavenge_complete"):
+            if flags.get("river_brass_scavenge_fought"):
+                return (
+                    "Caldus keeps the returned bell steady, yet river mud still ghosts the shrine steps — "
+                    "steel ended Green Hand scavengers in the silt below."
+                )
+            if flags.get("river_brass_scavenge_recovered"):
+                return (
+                    "Caldus sorts silt-stained seals by the altar — he heard you hauled river-crate proof "
+                    "from the Underground River without another pier brawl."
+                )
+            if flags.get("river_brass_scavenge_paid") or flags.get("river_brass_scavenge_deal"):
+                return (
+                    "Caldus tends the shrine in a calmer hush — word reached him the river scavengers "
+                    "left their Green Hand crate for coin or bargain, not blood."
+                )
+            return (
+                "The shrine air feels lighter — Caldus heard the Underground River silt no longer carries "
+                "Green Hand brass in the current."
+            )
+        if flags.get("broken_moon_wharf_complete"):
+            if flags.get("broken_moon_sera_defeated"):
+                return (
+                    "Caldus listens past the quiet bell — dock steel at the broken-moon pier still echoes "
+                    "in pilgrim whispers."
+                )
+            if flags.get("broken_moon_sera_exposed"):
+                return (
+                    "Caldus weighs copied broken-moon seals by the altar — the last pier crate closed "
+                    "before bandit runners chased the brass inland."
+                )
+            return (
+                "Caldus tends the shrine knowing the Broken Moon Wharf went dark — "
+                "the north brass road broke at the pier before the river mud stirred."
+            )
         if flags.get("caldus_warden_victory_reported"):
             return (
                 "The shrine feels settled. Caldus tends the returned bell, listening past the quiet "
@@ -132,6 +167,30 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "Nib's stall still glitters, but scavengers whisper — "
                 "you scraped muted brass from a haunt you broke in steel, not rite."
+            )
+        if flags.get("river_brass_scavenge_complete"):
+            if flags.get("river_brass_scavenge_fought"):
+                return (
+                    "Nib's stall still glitters, but wet-boot gossip says steel took the river silt scavengers — "
+                    "Green Hand crate dust still warms his price chalk."
+                )
+            if flags.get("river_brass_scavenge_paid") or flags.get("river_brass_scavenge_deal"):
+                return (
+                    "Nib minds his charms while travelers mutter — coin or bargain cleared the river brass crate, "
+                    "and fences breathe easier for a day."
+                )
+            return (
+                "Market noise thins when river mud tracks in — Nib heard the Underground River silt went quiet."
+            )
+        if flags.get("broken_moon_wharf_complete"):
+            if flags.get("broken_moon_sera_defeated"):
+                return (
+                    "Nib's claws tighten on his counter — pier steel at the broken moon still heats every "
+                    "shrine-brass rumor."
+                )
+            return (
+                "Nib sells charms under pier gossip — the Broken Moon Wharf crate closed, and broken-moon brass "
+                "stopped walking his fences."
             )
         if flags.get("chapter_one_complete"):
             if flags.get("nib_ledger_bargain_gold"):
