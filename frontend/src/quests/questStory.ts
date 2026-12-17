@@ -18,6 +18,10 @@ const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'green_hand_campaign_complete', messageKey: 'Caldus closed the Green Hand brass war — the shrine names a different threat in the crypt.' },
   { flag: 'echo_ward_quest_accepted', messageKey: 'You swore to face the Echo Ward beneath the Forgotten Crypt.' },
   { flag: 'echo_ward_complete', messageKey: 'The Echo Ward no longer hunts the returned bell\'s resonance.' },
+  { flag: 'echo_ward_bound', messageKey: 'You bound the Echo Ward with mercy — pilgrims may still hear a warning in the brass hum.' },
+  { flag: 'echo_charm_shrine_blessing', messageKey: 'Caldus sealed your Echo warning charm into a pilgrim blessing at the shrine.' },
+  { flag: 'soft_ledger_pilgrim_door', messageKey: 'The Soft Ledger opened a pilgrim side door for Caldus\'s hush-sign — a path, not a price cut.' },
+  { flag: 'mara_pilgrim_pier_tip', messageKey: 'Mara named the quieter chalk ferry approach when Green Hand brass still whispers at the river.' },
 ];
 
 export function questLearnedFromFlags(flags: Record<string, boolean> = {}): string[] {
@@ -25,6 +29,12 @@ export function questLearnedFromFlags(flags: Record<string, boolean> = {}): stri
 }
 
 export function questStakesMessage(flags: Record<string, boolean> = {}): string {
+  if (flags.mara_pilgrim_pier_tip && flags.echo_charm_shrine_blessing) {
+    return 'Your pilgrim warning chain is complete — shrine blessing, Soft Ledger hush, and Mara\'s ferry chalk still ride the river.';
+  }
+  if (flags.echo_charm_shrine_blessing && !flags.soft_ledger_pilgrim_door) {
+    return 'Carry Caldus\'s pilgrim hush-sign to the Soft Ledger — the side door opens paths, not potion discounts.';
+  }
   if (flags.echo_ward_complete) {
     return 'The crypt ward is settled — whatever hums in the bell\'s echo has been bound or silenced.';
   }

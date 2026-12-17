@@ -181,6 +181,62 @@ function cryptRelicLead(flags: Record<string, boolean>): ChronicleCard | null {
   };
 }
 
+const ECHO_WARNING_CHARM = 'echo warning charm';
+
+function echoPilgrimCharmLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
+  if (!flags.echo_ward_bound && !flags.echo_charm_shrine_blessing) {
+    return null;
+  }
+  if (flags.mara_pilgrim_pier_tip) {
+    return {
+      id: 'lead.echo_pilgrim_chain',
+      titleKey: 'Pilgrim warning chain',
+      bodyKey:
+        'Caldus blessed your Echo warning charm, the Soft Ledger opened its pilgrim door, and Mara named the quieter ferry chalk — the river still echoes that mercy.',
+      status: 'complete',
+      statusLabelKey: STATUS_LABEL.complete,
+    };
+  }
+  if (flags.soft_ledger_pilgrim_door || flags.echo_pilgrim_hush_used) {
+    return {
+      id: 'lead.echo_pilgrim_chain',
+      titleKey: 'Pilgrim warning chain',
+      bodyKey:
+        'Your shrine blessing still rides the Soft Ledger hush-mark — ask Mara in the Sunken Corridor about the pilgrim pier ferry tip.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+  if (flags.echo_charm_shrine_blessing) {
+    return {
+      id: 'lead.echo_pilgrim_chain',
+      titleKey: 'Pilgrim warning charm',
+      bodyKey:
+        'Caldus sealed the Echo warning charm into a pilgrim blessing — carry the hush-sign to the Soft Ledger for a side door, not a potion discount.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+  if (flags.echo_ward_bound && hasInventoryItem(character, ECHO_WARNING_CHARM)) {
+    return {
+      id: 'lead.echo_pilgrim_chain',
+      titleKey: 'Echo warning charm',
+      bodyKey:
+        'You bound the Echo Ward with mercy — present the warning charm to Caldus at the shrine before the pilgrim road closes.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+  return {
+    id: 'lead.echo_pilgrim_chain',
+    titleKey: 'Echo Ward bind',
+    bodyKey:
+      'You chose binding over silence — pilgrims may still hear a warning in the crypt brass unless you spend the charm at the shrine.',
+    status: 'story',
+    statusLabelKey: STATUS_LABEL.story,
+  };
+}
+
 function vaultPrisonerLead(flags: Record<string, boolean>): ChronicleCard | null {
   if (flags.mc_freed_prisoner) {
     return {
@@ -216,6 +272,7 @@ export function optionalLeads(character: Character): ChronicleCard[] {
   const cards = [
     shrineBellReturnLead(character, flags),
     banditEvidenceLead(character, flags),
+    echoPilgrimCharmLead(character, flags),
     cryptRelicLead(flags),
     vaultPrisonerLead(flags),
   ].filter((card): card is ChronicleCard => Boolean(card));

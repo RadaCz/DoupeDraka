@@ -91,6 +91,33 @@ describe('adventureChronicle optional leads', () => {
   it('hides crypt relic until sarcophagus inspected', () => {
     expect(optionalLeads(hero({ quest_flags: { crypt_relic_claimed: false } }))).toEqual([]);
   });
+
+  it('surfaces actionable pilgrim charm lead when bind reward is in pack', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: { echo_ward_bound: true },
+        inventory: ['Echo warning charm'],
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.echo_pilgrim_chain');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/present the warning charm/i);
+  });
+
+  it('marks pilgrim chain complete after Mara pier tip', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_bound: true,
+          echo_charm_shrine_blessing: true,
+          soft_ledger_pilgrim_door: true,
+          mara_pilgrim_pier_tip: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.echo_pilgrim_chain');
+    expect(lead?.status).toBe('complete');
+  });
 });
 
 describe('adventureChronicle preparations', () => {
