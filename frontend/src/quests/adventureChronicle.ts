@@ -301,6 +301,23 @@ function echoMutedBrassLead(character: Character, flags: Record<string, boolean>
   };
 }
 
+function greenHandTollCleared(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.green_hand_toll_persuaded
+      || flags.green_hand_toll_paid
+      || flags.green_hand_toll_fought,
+  );
+}
+
+function greenHandVexResolved(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.green_hand_vex_defeated
+      || flags.green_hand_vex_bought_off
+      || flags.green_hand_vex_persuaded
+      || flags.green_hand_vex_exposed,
+  );
+}
+
 function greenHandBrassProofLead(flags: Record<string, boolean>): ChronicleCard | null {
   if (!flags.green_hand_quest_accepted || flags.green_hand_campaign_complete) {
     return null;
@@ -347,6 +364,58 @@ function greenHandBrassProofLead(flags: Record<string, boolean>): ChronicleCard 
       titleKey,
       bodyKey:
         'You copied Vex\'s north brass manifests. Return to the Shrine of the Forgotten and report to Caldus — standing, deals, and the wharf tip follow the proof.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (
+    flags.green_hand_north_yard_known
+    && !greenHandVexResolved(flags)
+    && !flags.green_hand_adventure_complete
+  ) {
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'Vex still hides north brass manifests behind stacked bells. Investigate again, pay his hush gold, talk him down, or break his enforcers — then take proof to Caldus at the shrine.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (flags.green_hand_adventure_complete && !flags.broken_moon_wharf_complete) {
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'The Broken Moon Wharf holds Green Hand crate seals under Sera\'s pier mark. Investigate the seals, negotiate, pay hush, or fight — Caldus wants that proof next.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (flags.green_hand_quest_complete && !flags.green_hand_adventure_complete) {
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'The Moonbroken toll is quiet but the courier and Soft Ledger still name the north brass yard. Read the ledger cut, then break Vex\'s racket with proof or a deal.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (!greenHandTollCleared(flags) && !flags.green_hand_quest_complete) {
+    const bodyKey = flags.green_hand_toll_persuade_failed
+      ? 'Rell already refused persuasion at Moonbroken Landing. Pay the 8 gp toll or cut the false toll rope with steel — words will not work again.'
+      : flags.moonbroken_landing_surveyed
+        ? 'Rell holds a false Green Hand toll at Moonbroken Landing. Persuade him once, pay 8 gp, or cut the rope to open the courier trail.'
+        : 'Caldus sent you toward Moonbroken Landing — survey the pier for Rell\'s false toll before the Green Hand courier slips away.';
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey,
       status: 'actionable',
       statusLabelKey: STATUS_LABEL.actionable,
     };

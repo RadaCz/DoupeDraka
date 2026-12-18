@@ -303,6 +303,35 @@ describe('optionalLeads Green Hand brass proof', () => {
     expect(leads.some(l => l.id === 'lead.green_hand_brass_proof')).toBe(false);
   });
 
+  it('surfaces toll fallback lead after persuade fails', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          green_hand_quest_accepted: true,
+          green_hand_toll_persuade_failed: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/Pay the 8 gp toll|cut the false toll rope/i);
+    expect(lead?.bodyKey).toMatch(/will not work again/i);
+  });
+
+  it('surfaces north yard paths when manifests are still hidden', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghBase,
+          green_hand_north_yard_known: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/Investigate again|hush gold|enforcers/i);
+  });
+
   it('surfaces Vex manifest report lead after investigation', () => {
     const leads = optionalLeads(
       hero({

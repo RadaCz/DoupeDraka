@@ -751,6 +751,12 @@ export function scorePlayChip(
   if (isGreenHandEvidenceChip(key)) {
     return 945;
   }
+  if (
+    flags.green_hand_toll_persuade_failed
+    && (key === 'landing.pay_toll' || key === 'landing.cut_toll_rope')
+  ) {
+    return 947;
+  }
   if (isGreenHandPayChip(key)) {
     return 922;
   }
