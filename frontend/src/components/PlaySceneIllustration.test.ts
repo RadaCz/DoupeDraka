@@ -48,3 +48,25 @@ describe('locationPlateSrc', () => {
     expect(locationPlateSrc('The Sunken Corridor')).toBe('/locations/sunken-corridor.webp');
   });
 });
+
+const GREEN_HAND_CONTINUATION: Array<{
+  location: string;
+  sceneKind: ReturnType<typeof sceneKindFromLocation>;
+}> = [
+  { location: 'The Moonbroken Landing', sceneKind: 'landing' },
+  { location: 'The Soft Ledger Cut', sceneKind: 'ledger' },
+  { location: 'The North Brass Yard', sceneKind: 'brass' },
+  { location: 'The Broken Moon Wharf', sceneKind: 'wharf' },
+];
+
+describe('Green Hand continuation silhouettes', () => {
+  it('maps each continuation hub to a distinct scene kind (SVG plates until WebP ships)', () => {
+    const kinds = new Set<string>();
+    for (const row of GREEN_HAND_CONTINUATION) {
+      expect(sceneKindFromLocation(row.location)).toBe(row.sceneKind);
+      kinds.add(row.sceneKind);
+      expect(locationPlateSrc(row.location)).toBeNull();
+    }
+    expect(kinds.size).toBe(GREEN_HAND_CONTINUATION.length);
+  });
+});
