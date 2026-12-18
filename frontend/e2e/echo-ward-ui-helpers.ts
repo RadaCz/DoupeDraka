@@ -175,6 +175,8 @@ export async function disarmEchoGlyphTrap(
 ) {
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
+    await resolveAbilityChoiceIfPresent(page);
+    await ensureEchoCryptAdventureScreen(page);
     const s = await fetchCharacterState(request, token, characterId);
     if (s.quest_flags?.echo_ward_trap_disarmed) return;
     if (s.quest_flags?.echo_ward_trap_triggered && s.in_combat) {
@@ -207,22 +209,20 @@ export async function disarmEchoGlyphTrap(
       hasText: /Disarm the Echo|Disarm.*glyph|zneškodnit past/i,
     });
     if (mageHandDisarm && (await mageHandById.first().isVisible().catch(() => false))) {
-      await waitForAdventureComposerReady(page);
       const streamMh = playStreamResponse(page);
       await mageHandById.first().click();
       await streamMh;
-      await waitForAdventureComposerReady(page);
+      await ensureEchoCryptAdventureScreen(page);
     } else if (mageHandDisarm && (await mageHand.first().isVisible().catch(() => false))) {
       await clickSuggestedChip(page, /Mage Hand|Lift the glyph|kouzeln.*ruka/i);
     } else if (
       rogueToolsDisarm
       && (await toolsById.first().isVisible().catch(() => false))
     ) {
-      await waitForAdventureComposerReady(page);
       const streamTools = playStreamResponse(page);
       await toolsById.first().click();
       await streamTools;
-      await waitForAdventureComposerReady(page);
+      await ensureEchoCryptAdventureScreen(page);
     } else if (rogueToolsDisarm && (await thievesTools.first().isVisible().catch(() => false))) {
       await clickSuggestedChip(page, /thieves' tools|Pick the glyph|zlodějsk/i);
     } else if (await disarm.first().isVisible().catch(() => false)) {
@@ -232,7 +232,7 @@ export async function disarmEchoGlyphTrap(
       await page.getByRole('textbox').fill(composerPhrase);
       await page.getByRole('textbox').press('Enter');
       await stream;
-      await waitForAdventureComposerReady(page);
+      await ensureEchoCryptAdventureScreen(page);
     }
     await new Promise(r => setTimeout(r, 400));
   }
