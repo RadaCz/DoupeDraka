@@ -334,6 +334,23 @@ describe('optionalLeads Green Hand brass proof', () => {
     expect(lead?.bodyKey).toMatch(/only 2 gp/i);
   });
 
+  it('surfaces steel-only yard lead when Vex persuade failed and purse is short', () => {
+    const leads = optionalLeads(
+      hero({
+        gold: 8,
+        quest_flags: {
+          ...ghBase,
+          green_hand_north_yard_known: true,
+          green_hand_vex_persuade_failed: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.bodyKey).toMatch(/investigate the north brass manifests or draw steel/i);
+    expect(lead?.bodyKey).toMatch(/only 8 gp/i);
+    expect(lead?.bodyKey).toMatch(/20 gp hush/i);
+  });
+
   it('surfaces steel-only wharf lead when Sera persuade failed and purse is short', () => {
     const leads = optionalLeads(
       hero({

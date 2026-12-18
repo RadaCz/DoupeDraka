@@ -1,5 +1,5 @@
 import type { Character } from '../types';
-import { crateHushGp, GREEN_HAND_LANDING_TOLL_GP } from '../game/greenHandPayCosts';
+import { crateHushGp, GREEN_HAND_LANDING_TOLL_GP, vexHushGp } from '../game/greenHandPayCosts';
 import { questObjectiveSource } from '../questProgress';
 
 export type ChronicleCardStatus = 'pending' | 'actionable' | 'complete' | 'consumed' | 'story';
@@ -375,6 +375,21 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
     && !greenHandVexResolved(flags)
     && !flags.green_hand_adventure_complete
   ) {
+    const hushGp = vexHushGp(flags);
+    const gold = character.gold ?? 0;
+    if (flags.green_hand_vex_persuade_failed) {
+      const bodyKey =
+        gold < hushGp
+          ? `Vex already refused persuasion and your purse holds only ${gold} gp — investigate the north brass manifests or draw steel; the ${hushGp} gp hush waits until you have coin.`
+          : `Vex already refused persuasion at the North Brass Yard. Pay ${hushGp} gp hush, investigate the manifests, or fight — words will not work again.`;
+      return {
+        id: 'lead.green_hand_brass_proof',
+        titleKey,
+        bodyKey,
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
     return {
       id: 'lead.green_hand_brass_proof',
       titleKey,

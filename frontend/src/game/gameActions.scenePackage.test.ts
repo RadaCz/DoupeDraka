@@ -1164,6 +1164,46 @@ describe('playActionChips quest priority contract', () => {
     expect(ropeIdx).toBeLessThan(payIdx);
   });
 
+  it('ranks yard investigate and fight ahead of hush pay when persuade failed and purse is short', () => {
+    const character = stub({
+      location: 'The North Brass Yard',
+      gold: 8,
+      quest_flags: {
+        green_hand_quest_accepted: true,
+        green_hand_north_yard_known: true,
+        green_hand_vex_persuade_failed: true,
+      },
+      scene_package: pkgFor('The North Brass Yard', [
+        {
+          interaction_id: 'brass_yard.buy_hush',
+          label_key: 'Pay Vex hush gold',
+          action: 'pay Vex hush gold',
+          priority: 50,
+        },
+        {
+          interaction_id: 'brass_yard.investigate',
+          label_key: 'Investigate north brass manifests',
+          action: 'investigate the north brass manifests',
+          priority: 50,
+        },
+        {
+          interaction_id: 'brass_yard.fight_vex',
+          label_key: 'Fight Vex',
+          action: 'fight Vex',
+          priority: 50,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    const pay = chips.find(c => c.key === 'brass_yard.buy_hush');
+    expect(pay?.afford).toBe(false);
+    const payIdx = chips.findIndex(c => c.key === 'brass_yard.buy_hush');
+    const invIdx = chips.findIndex(c => c.key === 'brass_yard.investigate');
+    const fightIdx = chips.findIndex(c => c.key === 'brass_yard.fight_vex');
+    expect(invIdx).toBeLessThan(payIdx);
+    expect(fightIdx).toBeLessThan(payIdx);
+  });
+
   it('ranks wharf investigate and fight ahead of hush pay when persuade failed and purse is short', () => {
     const character = stub({
       location: 'The Broken Moon Wharf',

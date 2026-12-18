@@ -8,7 +8,7 @@ import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import { chapterOneQuestProgress, questObjectiveSource, visibleQuestTimelineForCharacter } from '../questProgress';
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
-import { crateHushGp, GREEN_HAND_LANDING_TOLL_GP } from './greenHandPayCosts';
+import { crateHushGp, GREEN_HAND_LANDING_TOLL_GP, vexHushGp } from './greenHandPayCosts';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
 export const SAFE_LONG_REST_LOCATIONS = new Set([
@@ -421,6 +421,12 @@ function decorateGreenHandPayAfford(chip: PlayActionChip, character: Character):
     }
     return chip;
   }
+  if (chip.key === 'brass_yard.buy_hush') {
+    if (gold < vexHushGp(flags)) {
+      return { ...chip, afford: false };
+    }
+    return chip;
+  }
   return chip;
 }
 
@@ -778,6 +784,19 @@ export function scorePlayChip(
   if (flags.broken_moon_sera_persuade_failed && key === 'wharf.investigate') {
     const gold = character.gold ?? 0;
     if (gold < crateHushGp(flags)) {
+      return 948;
+    }
+  }
+  if (flags.green_hand_vex_persuade_failed && key === 'brass_yard.buy_hush') {
+    return 946;
+  }
+  if (flags.green_hand_vex_persuade_failed && key === 'brass_yard.fight_vex') {
+    const gold = character.gold ?? 0;
+    return gold < vexHushGp(flags) ? 949 : 947;
+  }
+  if (flags.green_hand_vex_persuade_failed && key === 'brass_yard.investigate') {
+    const gold = character.gold ?? 0;
+    if (gold < vexHushGp(flags)) {
       return 948;
     }
   }
