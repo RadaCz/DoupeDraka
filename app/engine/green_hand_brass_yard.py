@@ -486,6 +486,51 @@ def try_fight_vex(character: CharacterState, action: str, engine):
         folded,
     ):
         return None
+
+    from .story_beat_common import is_fight_inquiry
+
+    if is_fight_inquiry(folded, subjects=("vex", "yard", "brass", "fence", "hobgoblin")):
+        cost = vex_hush_gp(flags)
+        persuade_dc = persuade_vex_dc(flags)
+        investigate_dc = investigate_yard_dc(flags)
+        if yard_should_ambush(flags) and not flags.get(FLAG_ALARM_DISABLED):
+            ambush_note = (
+                " Heat may spring hobgoblins from the stacks before you reach Vex — "
+                "silence the chalk alarm or expect an ambush."
+            )
+        elif flags.get(FLAG_ALARM_DISABLED):
+            ambush_note = " The chalk alarm is muted — Vex meets you without a trap."
+        else:
+            ambush_note = ""
+        cls = (character.character_class or "").casefold()
+        if cls == "rogue":
+            class_note = (
+                " Rogues can sabotage the yard alarm first, then strike from the brass stacks."
+            )
+        elif cls == "fighter":
+            class_note = (
+                " Martial training favors a straight challenge once the yard is clear."
+            )
+        elif cls in {"cleric", "paladin"}:
+            class_note = " Words or shrine proof may spare blood — steel still breaks the racket."
+        else:
+            class_note = ""
+        return (
+            TurnResult(
+                action,
+                [
+                    "Vex's hobgoblin fence answers steel — a real fight means attacking or "
+                    f"challenging him in the North Brass Yard.{ambush_note} "
+                    f"Hush is {cost} gp; persuasion is DC {persuade_dc}; manifests need "
+                    f"Investigation DC {investigate_dc}."
+                    f"{class_note}"
+                ],
+                False,
+                costs_adventure_mana=False,
+            ),
+            None,
+        )
+
     monster, events = _spawn_vex(character, ambush=False, engine=engine)
     return TurnResult(action, events, True, costs_adventure_mana=False), monster
 

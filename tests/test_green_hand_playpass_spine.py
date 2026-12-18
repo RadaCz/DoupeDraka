@@ -25,6 +25,8 @@ from app.engine.green_hand_brass_yard import (
     FLAG_CUSTOMER_RATE,
     FLAG_VEX_BOUGHT_OFF,
     FLAG_VEX_PERSUADED,
+    FLAG_YARD_FIGHT_ENGAGED,
+    investigate_yard_dc,
     persuade_vex_dc,
     vex_hush_gp,
 )
@@ -88,6 +90,40 @@ def test_inquire_hush_price_does_not_spend_gold():
     assert not result.state_changed
     cost = vex_hush_gp(hero.quest_flags)
     assert any(str(cost) in e for e in result.events)
+
+
+def test_inquire_fight_vex_does_not_start_combat():
+    game = GameEngine(random.Random(85))
+    hero = game.create_character(1, "Probe", "human", "fighter")
+    hero.level = 3
+    hero.location = BRASS_YARD
+    hero.quest_flags = {
+        "chapter_one_complete": True,
+        FLAG_NORTH_YARD_KNOWN: True,
+        FLAG_CUSTOMER_RATE: True,
+        FLAG_NAMED_FENCE: True,
+    }
+    result, monster = game.resolve_action(hero, "can I fight Vex in the yard", None)
+    assert monster is None
+    assert not result.state_changed
+    assert not hero.in_combat
+    assert not hero.quest_flags.get(FLAG_YARD_FIGHT_ENGAGED)
+    joined = " ".join(result.events)
+    assert str(vex_hush_gp(hero.quest_flags)) in joined
+    assert str(persuade_vex_dc(hero.quest_flags)) in joined
+    assert str(investigate_yard_dc(hero.quest_flags)) in joined
+    assert "attacking or challenging him" in joined.casefold()
+
+
+def test_inquire_fight_vex_class_hint_rogue():
+    game = GameEngine(random.Random(86))
+    hero = game.create_character(1, "Scout", "human", "rogue")
+    hero.location = BRASS_YARD
+    hero.quest_flags = {FLAG_NORTH_YARD_KNOWN: True}
+    result, monster = game.resolve_action(hero, "can I fight Vex", None)
+    assert monster is None
+    joined = " ".join(result.events).casefold()
+    assert "alarm" in joined or "stacks" in joined
 
 
 def test_inquire_investigate_yard_does_not_roll_skill():
