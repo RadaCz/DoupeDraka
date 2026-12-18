@@ -96,6 +96,23 @@ def test_scene_package_offers_listen_chip():
     assert "river.listen_silt_heart_echo" in ids
 
 
+def test_silt_heart_echo_resolves_via_explore_path():
+    """Chip-bound ``explore`` intent must not fall through to generic survey."""
+    game = GameEngine(random.Random(7))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags.pop("echo_ward_bound", None)
+    hero.quest_flags["echo_ward_silenced"] = True
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 17, "natural": 14, "modifier": 3})(),
+        True,
+        "",
+    )
+    result, monster = game._explore(hero, "listen to the silt-heart pulse")
+    assert monster is None
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_QUIET)
+
+
 def test_echo_bound_softens_river_persuasion_after_silt_named():
     flags = {
         "echo_ward_complete": True,

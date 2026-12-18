@@ -150,6 +150,7 @@ class ExplorationSurface:
         from .echo_ward import try_disarm_echo_trap, try_study_echo_ward
         from .green_hand_brass_yard import try_investigate_brass_yard
         from .river_brass_scavenge import try_recover_river_seals
+        from .silt_heart_echo import try_silt_heart_echo
 
         # Echo Ward before crypt relic gate — study/disarm must not be swallowed by sarcophagus prompts.
         echo_study = try_study_echo_ward(game, character, action)
@@ -176,6 +177,10 @@ class ExplorationSurface:
         river_inv = try_recover_river_seals(game, character, action)
         if river_inv is not None:
             return river_inv, None
+
+        silt_echo = try_silt_heart_echo(game, character, action, None)
+        if silt_echo is not None:
+            return silt_echo
 
         hazard = try_vault_hazard(game, character, action)
         if hazard is not None:
