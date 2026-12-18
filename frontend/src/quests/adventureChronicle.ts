@@ -569,6 +569,26 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
           statusLabelKey: STATUS_LABEL.actionable,
         };
       }
+      if (!flags.waterway_silt_breach_reported_caldus) {
+        return {
+          id: 'lead.waterway_breach_report',
+          titleKey: 'Ferry breach closed',
+          bodyKey:
+            'The kobold nest sleeps under the chain — tell Caldus at the shrine how you quelled it so pilgrims stop buying claw rumors.',
+          status: 'actionable',
+          statusLabelKey: STATUS_LABEL.actionable,
+        };
+      }
+      if (!flags.waterway_ferry_quiet_standing_acknowledged) {
+        return {
+          id: 'lead.waterway_ferry_watch',
+          titleKey: 'Quiet ferry watch',
+          bodyKey:
+            'Stand one honest watch at the Underground River — your class reads the stones differently. Normal free text lets the narrator braid what you invent.',
+          status: 'actionable',
+          statusLabelKey: STATUS_LABEL.actionable,
+        };
+      }
       return {
         id: 'lead.waterway_gossip_sealed',
         titleKey: 'Market gossip sealed',
