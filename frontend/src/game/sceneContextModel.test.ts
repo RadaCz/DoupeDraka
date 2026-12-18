@@ -465,6 +465,35 @@ describe('buildSceneContextView', () => {
     expect(view?.echoLine).toMatch(/helped a wounded bandit|mercy reaches Nib/i);
   });
 
+  it('prioritizes Echo Ward outcome recall over older moral beats at the shrine', () => {
+    const character = characterStub({
+      id: 'echo-shrine',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Shrine of the Forgotten',
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        description_facts: [
+          'Caldus keeps the returned bell near the altar — a faint brass hum still warns pilgrims that shrine metal must not be fenced.',
+        ],
+        campaign_recall: [
+          {
+            fact_id: 'moral:vault:freed_chained_scribe',
+            summary: 'You freed the chained vault scribe — chalk arrows still mark that quiet mercy.',
+          },
+          {
+            fact_id: 'story:hero:echo_ward_fought',
+            summary:
+              'You shattered the Echo Ward haunt in steel — muted brass dust marks the blade-work; Caldus feels the missing warning, and Nib smells scavenger luck.',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.echoLine).toMatch(/shattered the Echo Ward|muted brass dust/i);
+    expect(view?.echoLine).not.toMatch(/freed the chained vault scribe/i);
+  });
+
   it('surfaces bandit-refuse market aftermath facts for Scene Context', () => {
     const character = characterStub({
       id: '2',

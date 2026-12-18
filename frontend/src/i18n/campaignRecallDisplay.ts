@@ -81,7 +81,7 @@ const CAMPAIGN_RECALL_CS: Record<string, string> = {
 const UNKNOWN_RECALL_CS = 'Svět si uchovává stopu tvého dřívějšího rozhodnutí.';
 
 /** Quest / resume strip: prefer the active Echo or pilgrim beat over older Chapter One facts. */
-const QUEST_RESUME_RECALL_PRIORITY: readonly string[] = [
+export const QUEST_RESUME_RECALL_PRIORITY: readonly string[] = [
   'story:hero:mara_pilgrim_pier_tip',
   'story:hero:soft_ledger_pilgrim_door',
   'story:hero:echo_charm_shrine_blessing',

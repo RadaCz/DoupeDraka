@@ -365,6 +365,104 @@ function greenHandBrassWarClosedBody(flags: Record<string, boolean>): string {
   return 'Caldus closed the Green Hand brass war — false tolls and shrine-brass smuggling end at the river.';
 }
 
+function echoWardShrineAftermathLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
+  if (!flags.green_hand_campaign_complete || !flags.echo_ward_complete) {
+    return null;
+  }
+  if (flags.echo_ward_bound) {
+    if (flags.echo_charm_shrine_blessing && flags.mara_pilgrim_pier_tip) {
+      return {
+        id: 'lead.echo_ward_shrine_aftermath',
+        titleKey: 'Echo Ward bind',
+        bodyKey:
+          'You bound the haunt with mercy — Caldus sealed the warning charm, the Soft Ledger opened its pilgrim door, and Mara named the quieter ferry chalk.',
+        status: 'complete',
+        statusLabelKey: STATUS_LABEL.complete,
+      };
+    }
+    if (flags.echo_charm_shrine_blessing) {
+      return {
+        id: 'lead.echo_ward_shrine_aftermath',
+        titleKey: 'Echo Ward bind — shrine',
+        bodyKey:
+          'Caldus blessed your warning charm at the shrine — carry the pilgrim hush-sign to the Soft Ledger on Play when brass rumors run hot.',
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
+    if (hasInventoryItem(character, ECHO_WARNING_CHARM)) {
+      return {
+        id: 'lead.echo_ward_shrine_aftermath',
+        titleKey: 'Echo Ward bind — shrine',
+        bodyKey:
+          'Binding left pilgrims a brass hum — at the Shrine of the Forgotten, present the Echo warning charm to Caldus on Play.',
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
+    return {
+      id: 'lead.echo_ward_shrine_aftermath',
+      titleKey: 'Echo Ward bind',
+      bodyKey:
+        'You chose binding over silence — talk to Caldus at the shrine; the returned bell still carries the warning steel would have killed.',
+      status: 'story',
+      statusLabelKey: STATUS_LABEL.story,
+    };
+  }
+  if (flags.echo_ward_fought) {
+    const dustSpent = Boolean(flags.muted_brass_dust_spent || flags.muted_brass_stealth_ready);
+    const hasDust = hasInventoryItem(character, MUTED_BRASS_DUST);
+    if (dustSpent) {
+      return {
+        id: 'lead.echo_ward_shrine_aftermath',
+        titleKey: 'Echo Ward steel',
+        bodyKey:
+          'Steel ended the haunt in the crypt — you already spent muted brass dust on a quiet crossing; Caldus feels the missing warning at the shrine bell.',
+        status: 'complete',
+        statusLabelKey: STATUS_LABEL.complete,
+      };
+    }
+    if (hasDust) {
+      return {
+        id: 'lead.echo_ward_shrine_aftermath',
+        titleKey: 'Echo Ward steel — shrine',
+        bodyKey:
+          'Caldus heard you broke the Echo Ward in steel — return to the shrine altar, then spend muted brass dust before the next Stealth check that cannot echo.',
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
+    return {
+      id: 'lead.echo_ward_shrine_aftermath',
+      titleKey: 'Echo Ward steel',
+      bodyKey:
+        'Steel gouged the haunt out — Caldus mourns the warning at the altar while Nib smells scavenger luck at market.',
+      status: 'story',
+      statusLabelKey: STATUS_LABEL.story,
+    };
+  }
+  if (flags.echo_ward_silenced) {
+    const dustSpent = Boolean(flags.muted_brass_dust_spent || flags.muted_brass_stealth_ready);
+    return {
+      id: 'lead.echo_ward_shrine_aftermath',
+      titleKey: 'Echo Ward silence — shrine',
+      bodyKey: dustSpent
+        ? 'You erased the crypt warning — Caldus keeps a hollow quiet at the shrine; muted brass dust already bought your hushed steps downstream.'
+        : 'You silenced the haunt — Caldus will not pretend the missing warning costs nothing. Use muted brass dust before stealth must stay mute.',
+      status: dustSpent ? 'complete' : 'actionable',
+      statusLabelKey: dustSpent ? STATUS_LABEL.complete : STATUS_LABEL.actionable,
+    };
+  }
+  return {
+    id: 'lead.echo_ward_shrine_aftermath',
+    titleKey: 'Echo Ward settled',
+    bodyKey:
+      'The crypt ward is answered — return to the Shrine of the Forgotten and talk to Caldus about how the bell\'s echo changed.',
+    status: 'story',
+    statusLabelKey: STATUS_LABEL.story,
+  };
+}
+
 function echoWardCampaignTransitionLead(flags: Record<string, boolean>): ChronicleCard | null {
   if (!flags.green_hand_campaign_complete) {
     return null;
@@ -633,6 +731,7 @@ export function optionalLeads(character: Character): ChronicleCard[] {
     banditEvidenceLead(character, flags),
     greenHandBrassProofLead(character, flags),
     echoWardCampaignTransitionLead(flags),
+    echoWardShrineAftermathLead(character, flags),
     echoPilgrimCharmLead(character, flags),
     echoMutedBrassLead(character, flags),
     cryptRelicLead(flags),

@@ -55,8 +55,20 @@ export function questStakesMessage(flags: Record<string, boolean> = {}): string 
     }
     return 'The crypt warning is gone — use muted brass dust before the next Stealth beat that cannot echo.';
   }
+  if (flags.echo_ward_complete && flags.echo_ward_bound && !flags.echo_charm_shrine_blessing) {
+    return 'The Echo Ward is bound — present the warning charm to Caldus at the shrine before the pilgrim road closes.';
+  }
+  if (flags.echo_ward_complete && flags.echo_ward_fought) {
+    if (flags.muted_brass_dust_spent || flags.muted_brass_stealth_ready) {
+      return 'Steel settled the Echo Ward — Caldus mourns the missing warning at the shrine bell.';
+    }
+    return 'Steel ended the Echo Ward — Caldus waits at the shrine while muted brass dust still buys one quiet crossing.';
+  }
+  if (flags.echo_ward_complete && flags.echo_ward_silenced) {
+    return 'The Echo Ward went mute in the crypt — Caldus keeps a hollow quiet at the shrine that steel or binding would have spared.';
+  }
   if (flags.echo_ward_complete) {
-    return 'The crypt ward is settled — whatever hums in the bell\'s echo has been bound or silenced.';
+    return 'The crypt ward is settled — talk to Caldus at the Shrine of the Forgotten about how the bell\'s echo changed.';
   }
   if (flags.echo_ward_quest_accepted) {
     return 'The Echo Ward waits in the Forgotten Crypt — study it, disarm the glyph, then choose bind or silence.';

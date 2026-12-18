@@ -42,6 +42,12 @@ describe('questStory', () => {
         echo_ward_silenced: true,
       }),
     ).toMatch(/mute/i);
+    expect(
+      questStakesMessage({
+        echo_ward_complete: true,
+        echo_ward_bound: true,
+      }),
+    ).toMatch(/warning charm/i);
   });
 
   it('links recent quest journal beats', () => {

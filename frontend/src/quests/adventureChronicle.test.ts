@@ -595,6 +595,48 @@ describe('optionalLeads Green Hand to Echo Ward', () => {
     );
     expect(leads.some(l => l.id === 'lead.echo_ward_offer')).toBe(false);
     expect(leads.some(l => l.id === 'lead.echo_muted_brass')).toBe(true);
+    const shrine = leads.find(l => l.id === 'lead.echo_ward_shrine_aftermath');
+    expect(shrine?.bodyKey).toMatch(/steel|muted brass/i);
+    expect(shrine?.status).toBe('actionable');
+  });
+
+  it('surfaces distinct shrine aftermath copy for bind silence and fight', () => {
+    const bind = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghClosed,
+          echo_ward_complete: true,
+          echo_ward_bound: true,
+        },
+        inventory: ['Echo warning charm'],
+      }),
+    ).find(l => l.id === 'lead.echo_ward_shrine_aftermath');
+    expect(bind?.bodyKey).toMatch(/present the Echo warning charm/i);
+
+    const silence = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghClosed,
+          echo_ward_complete: true,
+          echo_ward_silenced: true,
+        },
+        inventory: ['Muted brass dust'],
+      }),
+    ).find(l => l.id === 'lead.echo_ward_shrine_aftermath');
+    expect(silence?.bodyKey).toMatch(/missing warning|silenced/i);
+
+    const fight = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghClosed,
+          echo_ward_complete: true,
+          echo_ward_fought: true,
+          muted_brass_dust_spent: true,
+        },
+      }),
+    ).find(l => l.id === 'lead.echo_ward_shrine_aftermath');
+    expect(fight?.bodyKey).toMatch(/steel/i);
+    expect(fight?.status).toBe('complete');
   });
 });
 

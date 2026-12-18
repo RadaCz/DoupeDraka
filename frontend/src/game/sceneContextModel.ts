@@ -7,7 +7,10 @@ import type {
   ScenePackageRisk,
 } from '../types';
 import { visibleQuestTimelineForCharacter, type QuestStep } from '../questProgress';
+import { QUEST_RESUME_RECALL_PRIORITY } from '../i18n/campaignRecallDisplay';
 import { scenePackageForCharacter } from './scenePackage';
+
+const CAMPAIGN_ECHO_FACT_PREFIX = /^(moral|warning|promise|debt|favor|story:hero):/;
 
 export interface SceneContextNpcView {
   npcId: string;
@@ -164,13 +167,27 @@ export function buildSceneContextView(
     }
     return false;
   };
+  const recallRows = pkg.campaign_recall ?? [];
+  const recallById = new Map(
+    recallRows
+      .map(row => [String(row.fact_id || '').trim(), row] as const)
+      .filter(([id]) => id.length > 0),
+  );
   let echoLine: string | null = null;
-  for (const row of pkg.campaign_recall ?? []) {
+  for (const factId of QUEST_RESUME_RECALL_PRIORITY) {
+    const row = recallById.get(factId);
+    const summary = String(row?.summary || '').trim();
+    if (summary) {
+      echoLine = summary;
+      break;
+    }
+  }
+  for (const row of recallRows) {
     const summary = String(row.summary || '').trim();
     if (!summary) continue;
     const factId = String(row.fact_id || '').toLowerCase();
-    const isEcho = /^(moral|warning|promise|debt|favor):/.test(factId)
-      || /mercy|refused|warned|altar|helped|nib|caldus|mara/i.test(summary);
+    const isEcho = CAMPAIGN_ECHO_FACT_PREFIX.test(factId)
+      || /mercy|refused|warned|altar|helped|nib|caldus|mara|echo ward|muted brass/i.test(summary);
     if (isEcho && !echoLine) {
       echoLine = summary;
     }
@@ -185,11 +202,11 @@ export function buildSceneContextView(
   }
   // Prefer a distinct recall echo even when description_facts already paraphrase it.
   if (!echoLine) {
-    for (const row of pkg.campaign_recall ?? []) {
+    for (const row of recallRows) {
       const summary = String(row.summary || '').trim();
       const factId = String(row.fact_id || '').toLowerCase();
       if (!summary) continue;
-      if (/^(moral|warning|promise|debt|favor):/.test(factId)) {
+      if (CAMPAIGN_ECHO_FACT_PREFIX.test(factId)) {
         echoLine = summary;
         break;
       }
