@@ -32,6 +32,21 @@ async function clickSkillChipPreferNaturalPass(
   }
 }
 
+/** Engine one-shot persuade/deal beats — pin before the only click; a natural fail burns the chip. */
+async function clickOneShotSkillChip(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  chipPattern: RegExp,
+  success: () => Promise<boolean>,
+  timeoutMs = 90_000,
+) {
+  await pinNextE2eSkillSuccess(request, token, characterId);
+  await clickSuggestedChip(page, chipPattern);
+  await expect.poll(success, { timeout: timeoutMs }).toBe(true);
+}
+
 export async function travelToGoblinMarket(page: Page) {
   await resolveAbilityChoiceIfPresent(page);
   const returnChip = page.locator('button.suggested-chip').filter({
@@ -103,7 +118,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
       return Boolean(s.quest_flags?.moonbroken_landing_surveyed);
     },
   );
-  await clickSkillChipPreferNaturalPass(
+  await clickOneShotSkillChip(
     page,
     request,
     token,
@@ -212,7 +227,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Bandit Camp|Bandit/i);
 
-  await clickSkillChipPreferNaturalPass(
+  await clickOneShotSkillChip(
     page,
     request,
     token,
