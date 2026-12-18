@@ -159,6 +159,11 @@ export const E2E_TELEGRAM_ID = {
    */
   campaignCh1ClericSilence: 781_132_005,
   /**
+   * Ch1 natural closure (wizard) → GH spine → Echo bind + shrine charm payoff.
+   * Elf wizard Orin. Name must stay Orin.
+   */
+  campaignCh1WizardBind: 781_132_006,
+  /**
    * Echo Ward campaign UI: accept at shrine → Forgotten Crypt → Detect Magic study.
    * Elf wizard. Name must stay Echo Ward UI.
    */
