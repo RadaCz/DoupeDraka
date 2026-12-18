@@ -477,6 +477,63 @@ function echoWaterwayAftermathLead(flags: Record<string, boolean>): ChronicleCar
   };
 }
 
+function siltHeartRiverOpenLead(flags: Record<string, boolean>): ChronicleCard | null {
+  if (!flags.echo_ward_complete || !flags.waterway_silt_heart_named) {
+    return null;
+  }
+  if (!flags.river_brass_scavenge_known || flags.river_brass_scavenge_complete) {
+    return null;
+  }
+  const echoTail = flags.echo_ward_bound
+    ? ' Bound crypt memory should soften words at the scavenger crate.'
+    : flags.echo_ward_silenced
+      ? ' Crypt silence makes talk harder — coin, seals, or steel may still move them.'
+      : flags.echo_ward_fought
+        ? ' Scavengers smell the steel that ended your Echo Ward.'
+        : '';
+  return {
+    id: 'lead.silt_heart_river_open',
+    titleKey: 'Silt-heart scavengers',
+    bodyKey:
+      'Mara named the pulse under the ferry stones — at the Underground River bargain once, pay scavengers off, recover seals for Caldus, or fight.'
+      + echoTail,
+    status: 'actionable',
+    statusLabelKey: STATUS_LABEL.actionable,
+  };
+}
+
+function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null {
+  if (!flags.echo_ward_complete || !flags.waterway_silt_heart_named) {
+    return null;
+  }
+  if (!flags.river_brass_scavenge_complete) {
+    return null;
+  }
+  if (flags.silt_heart_echo_settled) {
+    return {
+      id: 'lead.silt_heart_echo',
+      titleKey: 'Silt-heart answered',
+      bodyKey: 'The Underground River matched your Echo rite — the named pulse under the ferry stones is still.',
+      status: 'complete',
+      statusLabelKey: STATUS_LABEL.complete,
+    };
+  }
+  const bodyKey = flags.echo_ward_bound
+    ? 'The crate is gone but the silt-heart churns — at the Underground River listen for the pulse; bound warning memory or your Echo charm may calm it.'
+    : flags.echo_ward_silenced
+      ? 'The crate is gone but the silt-heart churns — listen at the ferry stones; Stealth and muted brass dust can hush the pulse without steel.'
+      : flags.echo_ward_fought
+        ? 'The crate is gone but brass foam gathers — listen or attack the echo-touched remnant rising from the mud.'
+        : 'The crate is gone but the named pulse still turns — listen at the Underground River and study how your Echo rite changed the water.';
+  return {
+    id: 'lead.silt_heart_echo',
+    titleKey: 'Silt-heart pulse',
+    bodyKey,
+    status: 'actionable',
+    statusLabelKey: STATUS_LABEL.actionable,
+  };
+}
+
 function echoWardCampaignTransitionLead(flags: Record<string, boolean>): ChronicleCard | null {
   if (!flags.green_hand_campaign_complete) {
     return null;
@@ -762,6 +819,8 @@ export function optionalLeads(character: Character): ChronicleCard[] {
     echoPilgrimCharmLead(character, flags),
     echoMutedBrassLead(character, flags),
     echoWaterwayAftermathLead(flags),
+    siltHeartRiverOpenLead(flags),
+    siltHeartEchoLead(flags),
     cryptRelicLead(flags),
     vaultPrisonerLead(flags),
   ].filter((card): card is ChronicleCard => Boolean(card));

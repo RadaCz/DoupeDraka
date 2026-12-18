@@ -572,6 +572,7 @@ def try_green_hand_arc(
     from .echo_ward import try_echo_ward_arc
     from .green_hand_coda import try_green_hand_coda
     from .river_brass_scavenge import try_river_brass_scavenge_arc
+    from .silt_heart_echo import try_silt_heart_echo
 
     accept = try_accept_green_hand_quest(character, action)
     if accept is not None:
@@ -584,6 +585,10 @@ def try_green_hand_arc(
     coda = try_green_hand_coda(engine, character, action)
     if coda is not None:
         return coda
+
+    silt_echo = try_silt_heart_echo(engine, character, action, monster)
+    if silt_echo is not None:
+        return silt_echo
 
     river = try_river_brass_scavenge_arc(engine, character, action, monster)
     if river is not None:

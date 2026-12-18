@@ -173,6 +173,23 @@ describe('adventureChronicle optional leads', () => {
     expect(leads.some(l => l.id === 'lead.crypt_relic')).toBe(false);
   });
 
+  it('surfaces silt-heart echo lead when river is closed but pulse unsettled', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          echo_ward_silenced: true,
+          waterway_silt_heart_named: true,
+          river_brass_scavenge_known: true,
+          river_brass_scavenge_complete: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.silt_heart_echo');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/listen/i);
+  });
+
   it('surfaces Mara silt-heart coaching after Echo when the pulse is not named yet', () => {
     const leads = optionalLeads(
       hero({

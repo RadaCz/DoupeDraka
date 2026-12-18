@@ -656,6 +656,32 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
             )
         )
+    from app.engine.silt_heart_echo import silt_heart_echo_eligible
+
+    if silt_heart_echo_eligible(flags) and not character.in_combat:
+        summary = (
+            "Bound warning memory may calm the pulse; silence favors Stealth and muted brass dust; "
+            "steel answers what words lose."
+        )
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.listen_silt_heart_echo",
+                label="Listen to the silt-heart pulse",
+                category="listen",
+                suggested_action_text="listen to the silt-heart pulse",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [
+                        "echo_ward_complete",
+                        "waterway_silt_heart_named",
+                        FLAG_RIVER_COMPLETE,
+                    ],
+                    "quest_flags_absent": ["silt_heart_echo_settled"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "explore"},
+                outcomes_summary=summary,
+            )
+        )
     if (
         flags.get("echo_ward_quest_accepted")
         and not flags.get("echo_ward_complete")

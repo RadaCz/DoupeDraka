@@ -440,6 +440,27 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == RIVER:
+        from .silt_heart_echo import silt_heart_echo_eligible
+
+        if silt_heart_echo_eligible(flags):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "The silt-heart drums under the ferry stones — bound crypt memory still rides the current, "
+                    "and the pulse asks whether pilgrims hear it again."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Black water slaps the stones in a jealous hush — the silt-heart turns where you erased "
+                    "the crypt warning, hungry for a quiet answer."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Brass foam gathers at the chain anchor — steel already ended one haunt, and the silt-heart "
+                    "tests whether blade-work is your only tongue here."
+                )
+            return (
+                "The named silt-heart still turns below the crossing — something in the mud remembers your Echo rite."
+            )
         # Echo Ward resolve echoes on the crypt crossing — same moral axes as shrine/Market.
         if flags.get("echo_ward_complete"):
             if flags.get("echo_ward_bound"):

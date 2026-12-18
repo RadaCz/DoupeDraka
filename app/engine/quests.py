@@ -414,6 +414,44 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": "The Forgotten Crypt",
         }
+    if flags.get("echo_ward_complete") and flags.get("waterway_silt_heart_named"):
+        if flags.get("river_brass_scavenge_known") and not flags.get("river_brass_scavenge_complete"):
+            echo_hint = ""
+            if flags.get("echo_ward_bound"):
+                echo_hint = " Your bound crypt warning softens words at the silt crate."
+            elif flags.get("echo_ward_silenced"):
+                echo_hint = " Crypt silence makes bargains harder — coin, seals, or steel may still move scavengers."
+            elif flags.get("echo_ward_fought"):
+                echo_hint = " River scavengers smell the steel that ended your Echo Ward."
+            return {
+                "objective_label": "Clear the river brass silt",
+                "objective_hint": (
+                    "Travel to The Underground River. Bargain, buy scavengers off, recover seals for Caldus, "
+                    "or fight — the silt-heart turns where Green Hand brass still washes."
+                    + echo_hint
+                ),
+                "objective_location": "The Underground River",
+            }
+        if flags.get("river_brass_scavenge_complete") and not flags.get("silt_heart_echo_settled"):
+            if flags.get("echo_ward_bound"):
+                pulse_hint = (
+                    "Listen at the ferry stones — bound warning memory or your Echo charm may calm the pulse."
+                )
+            elif flags.get("echo_ward_silenced"):
+                pulse_hint = (
+                    "Listen at the ferry stones — Stealth and muted brass dust can hush the pulse without steel."
+                )
+            elif flags.get("echo_ward_fought"):
+                pulse_hint = (
+                    "The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud."
+                )
+            else:
+                pulse_hint = "Listen at the ferry stones — study how your Echo rite changed the black water."
+            return {
+                "objective_label": "Answer the silt-heart pulse",
+                "objective_hint": pulse_hint,
+                "objective_location": "The Underground River",
+            }
     if flags.get("chapter_one_complete") and flags.get("green_hand_campaign_complete"):
         return {}
     if flags.get("chapter_one_complete") and flags.get("river_brass_scavenge_complete"):

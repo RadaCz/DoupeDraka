@@ -470,6 +470,50 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "silt_heart_echo_settled",
+        CampaignFact(
+            fact_id="story:hero:silt_heart_echo_settled",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="settled_silt_heart_echo",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
+        "silt_heart_echo_memory",
+        CampaignFact(
+            fact_id="story:hero:silt_heart_echo_memory",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="calmed_silt_heart_with_memory",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
+        "silt_heart_echo_quiet",
+        CampaignFact(
+            fact_id="story:hero:silt_heart_echo_quiet",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="hushed_silt_heart_echo",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
+        "silt_heart_echo_steel",
+        CampaignFact(
+            fact_id="story:hero:silt_heart_echo_steel",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="cut_silt_heart_echo_with_steel",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",
@@ -1426,6 +1470,18 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "story:hero:waterway_silt_heart_named": (
         "Mara named the deeper pulse under the waterway — the silt-heart where Green Hand brass still turns."
+    ),
+    "story:hero:silt_heart_echo_settled": (
+        "You answered the silt-heart pulse after the Echo Ward — the Underground River finally matched your crypt rite."
+    ),
+    "story:hero:silt_heart_echo_memory": (
+        "You calmed the silt-heart with bound warning memory — the black water hummed like a pilgrim bell."
+    ),
+    "story:hero:silt_heart_echo_quiet": (
+        "You hushed the silt-heart without waking another haunt — crypt silence bought the ferry stones."
+    ),
+    "story:hero:silt_heart_echo_steel": (
+        "Steel ended the echo-touched remnant in the silt-heart — the river foamed once, then still."
     ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."

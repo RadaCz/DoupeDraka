@@ -391,8 +391,14 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
             hint = " The sarcophagus still waits for a careful investigation."
     elif loc == "The Underground River":
         from .waterway_arc import river_crossing_complete
+        from .silt_heart_echo import silt_heart_echo_eligible
 
-        if not flags.get(clue_flag(location_slug(loc))):
+        if silt_heart_echo_eligible(flags):
+            hint = (
+                " The silt-heart churns under the ferry stones — listen to the pulse; "
+                "your Echo Ward outcome shapes whether memory, stealth, or steel settles it."
+            )
+        elif not flags.get(clue_flag(location_slug(loc))):
             hint = " Inspect the broken ferry chain before you trust the crossing."
         elif not river_crossing_complete(flags):
             hint = (
