@@ -589,11 +589,21 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
           statusLabelKey: STATUS_LABEL.actionable,
         };
       }
+      if (!flags.waterway_ferry_rumormonger_stung) {
+        return {
+          id: 'lead.waterway_ferry_rumormonger',
+          titleKey: 'Ferry rumormonger',
+          bodyKey:
+            'Rogues at fifth rank weaponize the claw grease you memorized — sting the hawker behind Nib\'s fence before fake ferry fright taxes pilgrims again.',
+          status: 'actionable',
+          statusLabelKey: STATUS_LABEL.actionable,
+        };
+      }
       return {
         id: 'lead.waterway_gossip_sealed',
         titleKey: 'Market gossip sealed',
         bodyKey:
-          'Caldus burned Nib\'s wet brass chalk and you quelled the ferry silt breach — pilgrims cross without rumor tax or claw heat.',
+          'Caldus burned Nib\'s wet brass chalk, the ferry slept, and you stung the last claw rumor hawker — invent your next move on Normal; Lite stays on chips.',
         status: 'complete',
         statusLabelKey: STATUS_LABEL.complete,
       };
