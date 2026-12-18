@@ -71,4 +71,18 @@ describe('scenePrompt', () => {
     };
     expect(scenePrompt(hero, [], t)).toContain('cellar');
   });
+
+  it('coaches Echo Ward journey after accept without opening Quests', () => {
+    const hero: Character = {
+      ...base,
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+        echo_ward_quest_accepted: true,
+      },
+    };
+    expect(scenePrompt(hero, [{ id: 1, character_id: 'c1', action: 'travel', result: 'You arrive.', created_at: '' }], t))
+      .toMatch(/Forgotten Crypt/i);
+  });
 });

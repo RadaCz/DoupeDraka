@@ -138,6 +138,55 @@ export function chapterOneQuestProgress(
 
 const CELLAR = 'The Whispering Cellar';
 const SHRINE = 'The Shrine of the Forgotten';
+const FORGOTTEN_CRYPT = 'The Forgotten Crypt';
+
+/** Play / Quest coaching after Green Hand coda — mirrors Campaign chronicle, no Quests tab required. */
+export function greenHandEchoTransitionCoaching(
+  flags: Record<string, boolean> = {},
+): Pick<QuestStep, 'label' | 'hint' | 'location'> | null {
+  if (!flags.green_hand_campaign_complete || flags.echo_ward_complete) {
+    return null;
+  }
+  if (flags.echo_ward_quest_accepted) {
+    return {
+      label: 'Face the Echo Ward',
+      hint:
+        'You swore to face the Echo Ward — travel through the Sunken Corridor to the Forgotten Crypt, '
+        + 'study the haunt, disarm its glyph, then bind or silence the echo (not another hush-gold beat).',
+      location: FORGOTTEN_CRYPT,
+    };
+  }
+  if (flags.echo_ward_quest_offered) {
+    return {
+      label: 'Ask Caldus about the Echo Ward',
+      hint:
+        'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, '
+        + 'use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.',
+      location: SHRINE,
+    };
+  }
+  let hint =
+    'Caldus closed the Green Hand brass war — false tolls end at the river. '
+    + 'Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.';
+  if (flags.green_hand_lasting_quiet_favor) {
+    hint =
+      'Caldus closed the Green Hand brass war and named you a quiet hand — bounty and pilgrim draught are yours. '
+      + 'The returned bell still hums wrong; listen for him to name the Echo Ward.';
+  } else if (flags.green_hand_lasting_steel_heat) {
+    hint =
+      'Caldus closed the Green Hand brass war after a steel-heavy road — false tolls are dead. '
+      + 'Stay at the shrine until he names the Echo Ward beneath the crypt.';
+  } else if (flags.green_hand_lasting_mixed_standing) {
+    hint =
+      'Caldus closed the Green Hand brass war on a mixed ledger — quiet deals and steel both show in shrine standing. '
+      + 'Listen for what still hums wrong beneath the crypt.';
+  }
+  return {
+    label: 'Green Hand brass war closed',
+    hint,
+    location: SHRINE,
+  };
+}
 
 /** Location + ScenePackage quest_context the Mini App already has on the hero. */
 export interface QuestObjectiveSource {
@@ -284,6 +333,11 @@ export function visibleQuestTimeline(
       hint: target.hint,
       location: target.location,
     };
+  } else {
+    const echoCoach = greenHandEchoTransitionCoaching(quests);
+    if (echoCoach) {
+      active = { ...next, ...echoCoach };
+    }
   }
   return { done, active, teaser };
 }

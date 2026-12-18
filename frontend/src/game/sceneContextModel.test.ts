@@ -318,6 +318,30 @@ describe('buildSceneContextView', () => {
     expect(view?.objective?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('surfaces GH-to-Echo coaching on adventure objective without Quests tab', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+      },
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        quest_context: {
+          main_quest_step_id: 'echo_ward_quest_accepted',
+          active_side_quests: [],
+          completed_flags: ['green_hand_campaign_complete'],
+        },
+      }),
+    });
+    const view = buildSceneContextView(character);
+    expect(view?.objective?.label).toMatch(/Ask Caldus about the Echo Ward/i);
+    expect(view?.objective?.hint).toMatch(/hums wrong/i);
+  });
+
   it('surfaces campaign_recall summaries as scene facts without duplicating description_facts', () => {
     const character = characterStub({
       id: '1',

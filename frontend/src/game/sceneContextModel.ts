@@ -6,7 +6,12 @@ import type {
   ScenePackageObject,
   ScenePackageRisk,
 } from '../types';
-import { visibleQuestTimelineForCharacter, type QuestStep } from '../questProgress';
+import {
+  greenHandEchoTransitionCoaching,
+  questObjectiveSource,
+  visibleQuestTimelineForCharacter,
+  type QuestStep,
+} from '../questProgress';
 import { QUEST_RESUME_RECALL_PRIORITY } from '../i18n/campaignRecallDisplay';
 import { scenePackageForCharacter } from './scenePackage';
 
@@ -129,6 +134,24 @@ function inspectActionForObject(
 
 function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestStep | null {
   const stepId = pkg.quest_context?.main_quest_step_id;
+  const engineObjective = questObjectiveSource(character);
+  const engineLabel = engineObjective.objective_label?.trim();
+  const engineHint = engineObjective.objective_hint?.trim();
+  if (engineLabel && engineHint) {
+    return {
+      id: stepId ?? engineObjective.main_quest_step_id ?? 'engine_objective',
+      label: engineLabel,
+      hint: engineHint,
+      location: engineObjective.objective_location?.trim() || undefined,
+    };
+  }
+  const echoCoach = greenHandEchoTransitionCoaching(character.quest_flags ?? {});
+  if (echoCoach) {
+    return {
+      id: stepId ?? 'echo_ward_transition',
+      ...echoCoach,
+    };
+  }
   const { active } = visibleQuestTimelineForCharacter(character);
   if (!active) return null;
   if (stepId && stepId !== active.id) {

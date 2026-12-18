@@ -66,6 +66,23 @@ describe('firstSessionPlayHint', () => {
     expect(firstSessionPlayHint({ ...cellarHero, in_combat: true }, t)).toBeNull();
   });
 
+  it('orients after Green Hand coda toward Echo Ward offer at the shrine', () => {
+    const hint = firstSessionPlayHint(
+      {
+        ...cellarHero,
+        location: 'The Shrine of the Forgotten',
+        quest_flags: {
+          chapter_one_complete: true,
+          green_hand_campaign_complete: true,
+          echo_ward_quest_offered: true,
+        },
+      },
+      t,
+    );
+    expect(hint).toMatch(/Ask Caldus about the Echo Ward/i);
+    expect(hint).toMatch(/Green Hand coin/i);
+  });
+
   it.each([
     ['fighter', 'cellar.panel_force', 'Strength'],
     ['rogue', 'cellar.panel_thieves_tools', "thieves' tools"],

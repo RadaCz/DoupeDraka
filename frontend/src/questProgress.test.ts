@@ -139,6 +139,25 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).toMatch(/Goblin Market|Bandit Camp/i);
   });
 
+  it('mirrors chronicle coaching after Green Hand brass war closes', () => {
+    const { active } = visibleQuestTimeline({
+      chapter_one_complete: true,
+      green_hand_campaign_complete: true,
+    });
+    expect(active?.label).toMatch(/Green Hand brass war closed/i);
+    expect(active?.hint).toMatch(/Echo Ward/i);
+  });
+
+  it('names Echo Ward offer on Play after GH complete', () => {
+    const { active } = visibleQuestTimeline({
+      chapter_one_complete: true,
+      green_hand_campaign_complete: true,
+      echo_ward_quest_offered: true,
+    });
+    expect(active?.label).toMatch(/Ask Caldus about the Echo Ward/i);
+    expect(active?.hint).toMatch(/Ask Caldus about the Echo Ward/i);
+  });
+
   it('points to Caldus for the vault step after the bell is returned', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,

@@ -5,7 +5,12 @@ import type { Character, JournalEvent, LocationReference, NibShopOffer } from '.
 import { npcTalkActionHintFromScene, npcTalkChipFromSceneHint } from './npcTalkFromScene';
 import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
-import { chapterOneQuestProgress, questObjectiveSource, visibleQuestTimelineForCharacter } from '../questProgress';
+import {
+  chapterOneQuestProgress,
+  greenHandEchoTransitionCoaching,
+  questObjectiveSource,
+  visibleQuestTimelineForCharacter,
+} from '../questProgress';
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
 import {
@@ -982,6 +987,10 @@ export function firstSessionPlayHint(
 ): string | null {
   if (character.in_combat || character.hp <= 0) return null;
   const quests = character.quest_flags ?? {};
+  const echoCoach = greenHandEchoTransitionCoaching(quests);
+  if (echoCoach) {
+    return t(echoCoach.hint);
+  }
   const classHint = classOpeningAbilityHint(character, t);
   if (character.location === 'The Sunken Corridor' && !quests.bell_quest_accepted) {
     const base = t(
@@ -1053,6 +1062,13 @@ export function scenePrompt(character: Character, events: JournalEvent[], t: (va
       || character.location === objective.objective_location;
     if (atObjective) {
       return t(objectiveHint);
+    }
+  }
+  const echoCoach = greenHandEchoTransitionCoaching(character.quest_flags ?? {});
+  if (echoCoach) {
+    const atEchoBeat = !echoCoach.location || character.location === echoCoach.location;
+    if (atEchoBeat) {
+      return t(echoCoach.hint);
     }
   }
   const { active } = visibleQuestTimelineForCharacter(character);
