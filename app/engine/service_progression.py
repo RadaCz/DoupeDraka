@@ -46,9 +46,6 @@ class ProgressionSurface:
         character.max_mana = character.mana
         advance_spellcasting(character)
         new_spells = learn_level_up_spells(character, self._engine.rng)
-        from .echo_ward import ensure_echo_ward_rite_spells
-
-        ensure_echo_ward_rite_spells(character)
         class_features_gained, class_features_deferred = apply_level_up_class_features(character)
         facts = {
             "new_level": character.level,
