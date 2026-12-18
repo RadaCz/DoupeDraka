@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import type { Character } from '../types';
+import type { Character, ScenePackageUiSuggestion } from '../types';
 import {
   bellWardenPreparations,
   inventoryAdventureCallout,
   nibBargainOutcome,
   optionalLeads,
 } from './adventureChronicle';
+
+function ghPayChip(interactionId: string, priceGp: number, gold: number): ScenePackageUiSuggestion {
+  return {
+    interaction_id: interactionId,
+    label_key: 'pay',
+    action: 'pay',
+    priority: 50,
+    price_gp: priceGp,
+    afford: gold >= priceGp,
+  };
+}
 
 function hero(overrides: Partial<Character> = {}): Character {
   const quest_flags = { ...(overrides.quest_flags ?? {}) };
@@ -352,6 +363,7 @@ describe('optionalLeads Green Hand brass proof', () => {
           green_hand_quest_accepted: true,
           green_hand_toll_persuade_failed: true,
         },
+        scene_package: { ui_suggestions: [ghPayChip('landing.pay_toll', 8, 12)] },
       }),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
@@ -368,6 +380,7 @@ describe('optionalLeads Green Hand brass proof', () => {
           green_hand_quest_accepted: true,
           green_hand_toll_persuade_failed: true,
         },
+        scene_package: { ui_suggestions: [ghPayChip('landing.pay_toll', 8, 2)] },
       }),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
@@ -384,6 +397,7 @@ describe('optionalLeads Green Hand brass proof', () => {
           green_hand_north_yard_known: true,
           green_hand_vex_persuade_failed: true,
         },
+        scene_package: { ui_suggestions: [ghPayChip('brass_yard.buy_hush', 20, 8)] },
       }),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
@@ -401,6 +415,7 @@ describe('optionalLeads Green Hand brass proof', () => {
           green_hand_adventure_complete: true,
           broken_moon_sera_persuade_failed: true,
         },
+        scene_package: { ui_suggestions: [ghPayChip('wharf.buy_hush', 16, 5)] },
       }),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
@@ -462,6 +477,7 @@ describe('optionalLeads Green Hand brass proof', () => {
           river_brass_scavenge_deal_failed: true,
           green_hand_camp_fallout_complete: true,
         },
+        scene_package: { ui_suggestions: [ghPayChip('river.pay_scavengers', 10, 4)] },
       }),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
@@ -480,6 +496,7 @@ describe('optionalLeads Green Hand brass proof', () => {
           green_hand_camp_fallout_deal_failed: true,
           broken_moon_wharf_complete: true,
         },
+        scene_package: { ui_suggestions: [ghPayChip('bandit.fallout_pay', 12, 5)] },
       }),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');

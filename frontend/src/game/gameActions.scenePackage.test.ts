@@ -1146,6 +1146,8 @@ describe('playActionChips quest priority contract', () => {
           label_key: 'Pay the Green Hand toll (8 gp)',
           action: 'pay the green hand toll',
           priority: 50,
+          price_gp: 8,
+          afford: false,
         },
         {
           interaction_id: 'landing.cut_toll_rope',
@@ -1179,6 +1181,8 @@ describe('playActionChips quest priority contract', () => {
           label_key: 'Pay Vex hush gold',
           action: 'pay Vex hush gold',
           priority: 50,
+          price_gp: 20,
+          afford: false,
         },
         {
           interaction_id: 'brass_yard.investigate',
@@ -1219,6 +1223,8 @@ describe('playActionChips quest priority contract', () => {
           label_key: 'Buy scavengers off',
           action: 'pay the scavengers off',
           priority: 50,
+          price_gp: 10,
+          afford: false,
         },
         {
           interaction_id: 'river.recover_seals',
@@ -1258,6 +1264,8 @@ describe('playActionChips quest priority contract', () => {
           label_key: 'Pay camp heat gold',
           action: 'pay camp heat gold',
           priority: 50,
+          price_gp: 12,
+          afford: false,
         },
         {
           interaction_id: 'bandit.fallout_fight',
@@ -1289,6 +1297,8 @@ describe('playActionChips quest priority contract', () => {
           label_key: 'Pay Sera crate hush gold',
           action: 'pay Sera crate hush gold',
           priority: 50,
+          price_gp: 16,
+          afford: false,
         },
         {
           interaction_id: 'wharf.investigate',

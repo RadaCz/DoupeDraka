@@ -13,13 +13,7 @@ import {
 } from '../questProgress';
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
-import {
-  crateHushGp,
-  falloutPayoffGp,
-  GREEN_HAND_LANDING_TOLL_GP,
-  riverPayoffGp,
-  vexHushGp,
-} from './greenHandPayCosts';
+import { scenePayAffordable, scenePayPriceGp } from './scenePayAfford';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
 export const SAFE_LONG_REST_LOCATIONS = new Set([
@@ -418,39 +412,19 @@ export interface PlayActionChip {
 }
 
 function decorateGreenHandPayAfford(chip: PlayActionChip, character: Character): PlayActionChip {
-  const gold = character.gold ?? 0;
-  const flags = character.quest_flags ?? {};
-  if (chip.key === 'landing.pay_toll') {
-    if (gold < GREEN_HAND_LANDING_TOLL_GP) {
-      return { ...chip, afford: false };
-    }
+  if (!isGreenHandPayChip(chip.key)) {
     return chip;
   }
-  if (chip.key === 'wharf.buy_hush') {
-    if (gold < crateHushGp(flags)) {
-      return { ...chip, afford: false };
-    }
+  const afford = scenePayAffordable(character, chip.key);
+  const priceGp = scenePayPriceGp(character, chip.key);
+  if (afford === undefined && priceGp === undefined) {
     return chip;
   }
-  if (chip.key === 'brass_yard.buy_hush') {
-    if (gold < vexHushGp(flags)) {
-      return { ...chip, afford: false };
-    }
-    return chip;
-  }
-  if (chip.key === 'river.pay_scavengers') {
-    if (gold < riverPayoffGp(flags)) {
-      return { ...chip, afford: false };
-    }
-    return chip;
-  }
-  if (chip.key === 'bandit.fallout_pay') {
-    if (gold < falloutPayoffGp(flags)) {
-      return { ...chip, afford: false };
-    }
-    return chip;
-  }
-  return chip;
+  return {
+    ...chip,
+    ...(priceGp !== undefined ? { priceGp } : {}),
+    ...(afford === false ? { afford: false } : {}),
+  };
 }
 
 /** Horizontal quick chips for the text-first composer (replaces the old 2×2 grid). */
@@ -801,12 +775,10 @@ export function scorePlayChip(
     return 946;
   }
   if (flags.broken_moon_sera_persuade_failed && key === 'wharf.fight_sera') {
-    const gold = character.gold ?? 0;
-    return gold < crateHushGp(flags) ? 949 : 947;
+    return scenePayAffordable(character, 'wharf.buy_hush') === false ? 949 : 947;
   }
   if (flags.broken_moon_sera_persuade_failed && key === 'wharf.investigate') {
-    const gold = character.gold ?? 0;
-    if (gold < crateHushGp(flags)) {
+    if (scenePayAffordable(character, 'wharf.buy_hush') === false) {
       return 948;
     }
   }
@@ -814,12 +786,10 @@ export function scorePlayChip(
     return 946;
   }
   if (flags.green_hand_vex_persuade_failed && key === 'brass_yard.fight_vex') {
-    const gold = character.gold ?? 0;
-    return gold < vexHushGp(flags) ? 949 : 947;
+    return scenePayAffordable(character, 'brass_yard.buy_hush') === false ? 949 : 947;
   }
   if (flags.green_hand_vex_persuade_failed && key === 'brass_yard.investigate') {
-    const gold = character.gold ?? 0;
-    if (gold < vexHushGp(flags)) {
+    if (scenePayAffordable(character, 'brass_yard.buy_hush') === false) {
       return 948;
     }
   }
@@ -827,19 +797,16 @@ export function scorePlayChip(
     return 946;
   }
   if (flags.green_hand_camp_fallout_deal_failed && key === 'bandit.fallout_fight') {
-    const gold = character.gold ?? 0;
-    return gold < falloutPayoffGp(flags) ? 949 : 947;
+    return scenePayAffordable(character, 'bandit.fallout_pay') === false ? 949 : 947;
   }
   if (flags.river_brass_scavenge_deal_failed && key === 'river.pay_scavengers') {
     return 946;
   }
   if (flags.river_brass_scavenge_deal_failed && key === 'river.fight_scavengers') {
-    const gold = character.gold ?? 0;
-    return gold < riverPayoffGp(flags) ? 949 : 947;
+    return scenePayAffordable(character, 'river.pay_scavengers') === false ? 949 : 947;
   }
   if (flags.river_brass_scavenge_deal_failed && key === 'river.recover_seals') {
-    const gold = character.gold ?? 0;
-    if (gold < riverPayoffGp(flags)) {
+    if (scenePayAffordable(character, 'river.pay_scavengers') === false) {
       return 948;
     }
   }
@@ -848,8 +815,7 @@ export function scorePlayChip(
     return 945;
   }
   if (flags.green_hand_toll_persuade_failed && key === 'landing.cut_toll_rope') {
-    const gold = character.gold ?? 0;
-    return gold < GREEN_HAND_LANDING_TOLL_GP ? 949 : 947;
+    return scenePayAffordable(character, 'landing.pay_toll') === false ? 949 : 947;
   }
   if (flags.green_hand_toll_persuade_failed && key === 'landing.pay_toll') {
     return 946;

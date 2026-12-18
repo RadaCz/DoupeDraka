@@ -149,6 +149,17 @@ describe('CombatActionDeck submit contract', () => {
     expect(screen.getByRole('button', { name: /Cast spell/i })).toBeDisabled();
   });
 
+  it('ignores a second rapid combat click before busy propagates', () => {
+    const onAction = vi.fn();
+    renderDeck(
+      <CombatActionDeck character={wizard} spells={spells} busy={false} onAction={onAction} />,
+    );
+    const attack = screen.getByRole('button', { name: /^Attack/i });
+    fireEvent.click(attack);
+    fireEvent.click(attack);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
   it('marks attack as aria-busy and pins deck pending id while resolving', () => {
     const onAction = vi.fn();
     const { rerender } = renderDeck(

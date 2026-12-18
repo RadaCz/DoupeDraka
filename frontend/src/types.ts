@@ -126,6 +126,9 @@ export interface ScenePackageUiSuggestion {
   label_key: string;
   action: string;
   priority: number;
+  /** Engine-authored pay chip cost (Green Hand hush/toll paths). */
+  price_gp?: number;
+  afford?: boolean;
 }
 
 export interface ScenePackageNpc {

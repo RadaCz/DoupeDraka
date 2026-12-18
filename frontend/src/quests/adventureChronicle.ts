@@ -1,11 +1,5 @@
 import type { Character } from '../types';
-import {
-  crateHushGp,
-  falloutPayoffGp,
-  GREEN_HAND_LANDING_TOLL_GP,
-  riverPayoffGp,
-  vexHushGp,
-} from '../game/greenHandPayCosts';
+import { scenePayPriceGp } from '../game/scenePayAfford';
 import { questObjectiveSource } from '../questProgress';
 
 export type ChronicleCardStatus = 'pending' | 'actionable' | 'complete' | 'consumed' | 'story';
@@ -533,13 +527,15 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
     && !riverBrassScavengeResolved(flags)
     && !flags.river_brass_scavenge_recovered
   ) {
-    const payGp = riverPayoffGp(flags);
+    const payGp = scenePayPriceGp(character, 'river.pay_scavengers');
     const gold = character.gold ?? 0;
     if (flags.river_brass_scavenge_deal_failed) {
       const bodyKey =
-        gold < payGp
+        payGp != null && gold < payGp
           ? `Scavengers already refused a bargain and your purse holds only ${gold} gp — recover seals for Caldus or draw steel; the ${payGp} gp payoff waits until you have coin.`
-          : `River scavengers already refused a bargain. Pay ${payGp} gp, recover seals for Caldus, or fight — words will not work again.`;
+          : payGp != null
+            ? `River scavengers already refused a bargain. Pay ${payGp} gp, recover seals for Caldus, or fight — words will not work again.`
+            : 'River scavengers already refused a bargain. Recover seals for Caldus or fight — words will not work again.';
       return {
         id: 'lead.green_hand_brass_proof',
         titleKey,
@@ -559,13 +555,15 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
   }
 
   if (flags.green_hand_camp_fallout_known && !greenHandCampFalloutResolved(flags)) {
-    const payGp = falloutPayoffGp(flags);
+    const payGp = scenePayPriceGp(character, 'bandit.fallout_pay');
     const gold = character.gold ?? 0;
     if (flags.green_hand_camp_fallout_deal_failed) {
       const bodyKey =
-        gold < payGp
+        payGp != null && gold < payGp
           ? `Bandit runners already refused a brass deal and your purse holds only ${gold} gp — fight at the camp or wait until you have ${payGp} gp heat gold.`
-          : `Bandit runners already refused a brass deal. Pay ${payGp} gp camp heat or fight — words will not work again.`;
+          : payGp != null
+            ? `Bandit runners already refused a brass deal. Pay ${payGp} gp camp heat or fight — words will not work again.`
+            : 'Bandit runners already refused a brass deal. Fight at the camp — words will not work again.';
       return {
         id: 'lead.green_hand_brass_proof',
         titleKey,
@@ -611,13 +609,15 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
     && !greenHandVexResolved(flags)
     && !flags.green_hand_adventure_complete
   ) {
-    const hushGp = vexHushGp(flags);
+    const hushGp = scenePayPriceGp(character, 'brass_yard.buy_hush');
     const gold = character.gold ?? 0;
     if (flags.green_hand_vex_persuade_failed) {
       const bodyKey =
-        gold < hushGp
+        hushGp != null && gold < hushGp
           ? `Vex already refused persuasion and your purse holds only ${gold} gp — investigate the north brass manifests or draw steel; the ${hushGp} gp hush waits until you have coin.`
-          : `Vex already refused persuasion at the North Brass Yard. Pay ${hushGp} gp hush, investigate the manifests, or fight — words will not work again.`;
+          : hushGp != null
+            ? `Vex already refused persuasion at the North Brass Yard. Pay ${hushGp} gp hush, investigate the manifests, or fight — words will not work again.`
+            : 'Vex already refused persuasion at the North Brass Yard. Investigate the manifests or fight — words will not work again.';
       return {
         id: 'lead.green_hand_brass_proof',
         titleKey,
@@ -637,13 +637,15 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
   }
 
   if (flags.green_hand_adventure_complete && !flags.broken_moon_wharf_complete) {
-    const hushGp = crateHushGp(flags);
+    const hushGp = scenePayPriceGp(character, 'wharf.buy_hush');
     const gold = character.gold ?? 0;
     if (flags.broken_moon_sera_persuade_failed) {
       const bodyKey =
-        gold < hushGp
+        hushGp != null && gold < hushGp
           ? `Sera already refused persuasion and your purse holds only ${gold} gp — investigate the crate seals or draw steel; the ${hushGp} gp hush waits until you have coin.`
-          : `Sera already refused persuasion at the pier. Pay ${hushGp} gp crate hush, investigate the seals, or fight — words will not work again.`;
+          : hushGp != null
+            ? `Sera already refused persuasion at the pier. Pay ${hushGp} gp crate hush, investigate the seals, or fight — words will not work again.`
+            : 'Sera already refused persuasion at the pier. Investigate the crate seals or fight — words will not work again.';
       return {
         id: 'lead.green_hand_brass_proof',
         titleKey,
@@ -675,12 +677,17 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
 
   if (!greenHandTollCleared(flags) && !flags.green_hand_quest_complete) {
     const gold = character.gold ?? 0;
+    const tollGp = scenePayPriceGp(character, 'landing.pay_toll');
     const bodyKey = flags.green_hand_toll_persuade_failed
-      ? gold < GREEN_HAND_LANDING_TOLL_GP
-        ? `Rell already refused persuasion and your purse holds only ${gold} gp — cut the false toll rope with steel; the ${GREEN_HAND_LANDING_TOLL_GP} gp buy-in waits until you have coin.`
-        : 'Rell already refused persuasion at Moonbroken Landing. Pay the 8 gp toll or cut the false toll rope with steel — words will not work again.'
+      ? tollGp != null && gold < tollGp
+        ? `Rell already refused persuasion and your purse holds only ${gold} gp — cut the false toll rope with steel; the ${tollGp} gp buy-in waits until you have coin.`
+        : tollGp != null
+          ? `Rell already refused persuasion at Moonbroken Landing. Pay the ${tollGp} gp toll or cut the false toll rope with steel — words will not work again.`
+          : 'Rell already refused persuasion at Moonbroken Landing. Pay the toll or cut the false toll rope with steel — words will not work again.'
       : flags.moonbroken_landing_surveyed
-        ? 'Rell holds a false Green Hand toll at Moonbroken Landing. Persuade him once, pay 8 gp, or cut the rope to open the courier trail.'
+        ? tollGp != null
+          ? `Rell holds a false Green Hand toll at Moonbroken Landing. Persuade him once, pay ${tollGp} gp, or cut the rope to open the courier trail.`
+          : 'Rell holds a false Green Hand toll at Moonbroken Landing. Persuade him once, pay the toll, or cut the rope to open the courier trail.'
         : 'Caldus sent you toward Moonbroken Landing — survey the pier for Rell\'s false toll before the Green Hand courier slips away.';
     return {
       id: 'lead.green_hand_brass_proof',
