@@ -71,6 +71,18 @@ def persuasion_dc(flags: dict) -> int:
     return PERSUASION_DC_BASE
 
 
+def persuasion_dc_hint(flags: dict) -> str:
+    """Short player-facing note for toll Persuasion inquire lines."""
+    notes: list[str] = []
+    if flags.get(FLAG_MC_HELPED_BANDIT):
+        notes.append("camp mercy softens Rell")
+    if flags.get("mc_abandoned_prisoner"):
+        notes.append("abandoned prisoner hardens him")
+    if not notes:
+        return ""
+    return " (" + "; ".join(notes) + ")."
+
+
 def landing_travel_unlocked(flags: dict) -> bool:
     """Landing opens after the Chapter One coda report to Caldus."""
     return bool(flags.get("caldus_warden_victory_reported"))
@@ -214,11 +226,13 @@ def try_persuade_green_hand_toll(
     from .story_beat_common import is_persuasion_inquiry
 
     if is_persuasion_inquiry(folded, subjects=("rell", "toll", "collector")):
-        dc = persuasion_dc(character.quest_flags)
+        flags = character.quest_flags
+        dc = persuasion_dc(flags)
         return TurnResult(
             action,
             [
-                f"Rell's false toll is a Green Hand shakedown — a real Persuasion attempt is DC {dc}. "
+                f"Rell's false toll is a Green Hand shakedown — a real Persuasion attempt is DC {dc}"
+                f"{persuasion_dc_hint(flags)} "
                 f"Name persuading him to drop the rope when you mean it, pay {TOLL_GOLD_GP} gp, or cut the rope with steel."
             ],
             False,

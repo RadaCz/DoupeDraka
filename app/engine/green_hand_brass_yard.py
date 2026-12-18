@@ -440,6 +440,7 @@ def try_investigate_brass_yard(
         f"Investigation check: {check.total} vs DC {dc} — success.{lucky}",
         "You copy the north brass manifests — enough proof for Caldus to break the Green Hand's shrine racket.",
         "Take the proof to Caldus at the Shrine of the Forgotten to seal this adventure.",
+        "The same habits will make pier crate seals and river silt marks easier to lift for him later.",
     ]
     if flags.get("mc_freed_prisoner"):
         events.insert(

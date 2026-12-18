@@ -21,7 +21,13 @@ def play_chip(game: GameEngine, hero, interaction_id: str):
         None,
     )
     assert row is not None, f"missing chip {interaction_id} at {hero.location}"
-    return game.resolve_action(hero, row["suggested_action_text"], monster_from_hero(hero))
+    result, monster = game.resolve_action(
+        hero, row["suggested_action_text"], monster_from_hero(hero)
+    )
+    sync_combatant(hero, monster)
+    if hero.pending_ability_score_improvement:
+        resolve_pending_ability_choice_for_test(game, hero)
+    return result, monster
 
 
 def act(game: GameEngine, hero, action: str):
@@ -30,6 +36,67 @@ def act(game: GameEngine, hero, action: str):
     if hero.pending_ability_score_improvement:
         resolve_pending_ability_choice_for_test(game, hero)
     return result
+
+
+def run_green_hand_evidence_spine_from_shrine(game: GameEngine, hero):
+    """Green Hand via survey, persuade, investigate/report, and deals — not toll+hush spends."""
+    from app.engine.models import RollResult
+
+    game.skill_check = lambda character, skill, dc: (
+        RollResult("1d20", (20,), 2, 22),
+        True,
+        "",
+    )
+
+    act(game, hero, "ask Caldus about the green hand tolls")
+    assert hero.quest_flags.get("green_hand_quest_accepted")
+
+    act(game, hero, "travel to The Goblin Market")
+    play_chip(game, hero, "market.travel_moonbroken_landing")
+    play_chip(game, hero, "landing.survey")
+    play_chip(game, hero, "landing.persuade_rell")
+    assert hero.quest_flags.get("green_hand_toll_persuaded")
+
+    act(game, hero, "travel to The Goblin Market")
+    play_chip(game, hero, "market.green_hand_courier")
+    play_chip(game, hero, "market.travel_soft_ledger_cut")
+    play_chip(game, hero, "soft_ledger.read")
+    play_chip(game, hero, "soft_ledger.travel_brass_yard")
+    play_chip(game, hero, "brass_yard.investigate")
+    assert hero.quest_flags.get("green_hand_vex_exposed")
+
+    act(game, hero, "travel to The Goblin Market")
+    act(game, hero, "travel to The Shrine of the Forgotten")
+    play_chip(game, hero, "shrine.report_brass_manifests")
+    assert hero.quest_flags.get("green_hand_adventure_complete")
+
+    act(game, hero, "travel to The Goblin Market")
+    play_chip(game, hero, "market.travel_broken_moon_wharf")
+    play_chip(game, hero, "wharf.investigate")
+    assert hero.quest_flags.get("broken_moon_sera_exposed")
+
+    act(game, hero, "travel to The Goblin Market")
+    act(game, hero, "travel to The Shrine of the Forgotten")
+    play_chip(game, hero, "shrine.report_crate_seals")
+    assert hero.quest_flags.get("broken_moon_wharf_complete")
+    assert hero.quest_flags.get("green_hand_camp_fallout_known")
+
+    act(game, hero, "travel to The Goblin Market")
+    play_chip(game, hero, "market.travel_bandit_camp_fallout")
+    play_chip(game, hero, "bandit.fallout_deal")
+    assert hero.quest_flags.get("river_brass_scavenge_known")
+
+    act(game, hero, "travel to The Goblin Market")
+    play_chip(game, hero, "market.travel_shrine_for_river")
+    play_chip(game, hero, "shrine.travel_underground_river")
+    play_chip(game, hero, "corridor.travel_underground_river")
+    play_chip(game, hero, "river.recover_seals")
+    assert hero.quest_flags.get("river_brass_scavenge_recovered")
+
+    act(game, hero, "travel to The Sunken Corridor")
+    act(game, hero, "travel to The Shrine of the Forgotten")
+    play_chip(game, hero, "shrine.report_river_seals")
+    assert hero.quest_flags.get("green_hand_coda_ready")
 
 
 def run_green_hand_quiet_spine_from_shrine(game: GameEngine, hero):
