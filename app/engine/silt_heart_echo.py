@@ -25,6 +25,9 @@ FLAG_MEMORY = "silt_heart_echo_memory"
 FLAG_STEEL = "silt_heart_echo_steel"
 FLAG_FIGHT_ENGAGED = "silt_heart_echo_fight_engaged"
 FLAG_STORY_XP = "story_xp_silt_heart_echo_awarded"
+FLAG_ATTUNED = "silt_heart_echo_attuned"
+FLAG_AGITATED = "silt_heart_echo_agitated"
+FLAG_SOFT_LEDGER_HUSH = "soft_ledger_silt_crossing_hush"
 
 ECHO_XP = 40
 WASHED_BRASS_GP = 10
@@ -65,6 +68,68 @@ def _fightish(folded: str) -> bool:
     )
 
 
+def _dc_bump(flags: dict) -> int:
+    return 1 if flags.get(FLAG_AGITATED) else 0
+
+
+def _attune_skill_and_dc(flags: dict) -> tuple[str, int]:
+    if flags.get("echo_ward_bound"):
+        return "Religion", 10
+    return "Perception", 11
+
+
+def _try_attunement(
+    engine: "GameEngine", character: CharacterState, action: str, monster
+):
+    """First listen beat — name the conflict before memory, hush, or steel settles it."""
+    flags = character.quest_flags
+    if flags.get(FLAG_ATTUNED):
+        return None
+    skill, dc = _attune_skill_and_dc(flags)
+    check, success, lucky = engine.skill_check(character, skill, dc)
+    flags[FLAG_ATTUNED] = True
+    if not success:
+        flags[FLAG_AGITATED] = True
+    skill_facts = {
+        "skill": skill,
+        "dc": dc,
+        "total": check.total,
+        "success": success,
+        "challenge_id": "silt_heart_echo_attune",
+    }
+    ledger_tail = (
+        " Nib's Soft Ledger cut listens too — the ferry stones are not done counting your Echo rite."
+        if flags.get("soft_ledger_cut_read")
+        else " Caldus still wants river proof sealed before pilgrims lose the bell's hum."
+    )
+    if success:
+        events = [
+            f"{skill} check: {check.total} vs DC {dc} — success.{lucky}",
+            "You catch the silt-heart's rhythm — not scavenger coin this time, but the haunt "
+            "your crypt rite left jealous in the mud.",
+            "An echo-touched remnant turns below; answer it with bound memory, muted steps, or steel."
+            + ledger_tail,
+        ]
+    else:
+        events = [
+            f"{skill} check: {check.total} vs DC {dc} — failure.{lucky}",
+            "The pulse slips once, then doubles — foam gathers at the chain anchor and something brass-eyed "
+            "tests whether you still hear your own warning.",
+            "Listen again while the rhythm is named, or strike before the remnant climbs."
+            + ledger_tail,
+        ]
+    return (
+        TurnResult(
+            action,
+            events,
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        ),
+        monster,
+    )
+
+
 def _settle(
     character: CharacterState,
     level_up,
@@ -76,10 +141,16 @@ def _settle(
     flags = character.quest_flags
     flags[FLAG_SETTLED] = True
     flags[path_flag] = True
+    flags.pop(FLAG_AGITATED, None)
     from app.campaign_facts import record_fact_for_quest_flag
 
     record_fact_for_quest_flag(character, FLAG_SETTLED)
     record_fact_for_quest_flag(character, path_flag)
+    if path_flag == FLAG_QUIET and flags.get("soft_ledger_cut_read"):
+        flags[FLAG_SOFT_LEDGER_HUSH] = True
+        events.append(
+            "The crossing hush crosses Nib's cut on the ledger — market heat eases a finger-width."
+        )
     character.gold = int(getattr(character, "gold", 0) or 0) + WASHED_BRASS_GP
     events.append(
         f"Washed shrine brass yields {WASHED_BRASS_GP} gp from the settling silt."
@@ -109,7 +180,13 @@ def try_silt_heart_echo(
     if _fightish(folded) and re.search(r"\b(pay|bribe|negotiate|recover)\b", folded):
         return None
 
+    if _listenish(folded) and not _fightish(folded):
+        attune = _try_attunement(engine, character, action, monster)
+        if attune is not None:
+            return attune
+
     if _fightish(folded):
+        flags[FLAG_ATTUNED] = True
         lead = (
             "Brass foam boils up — an echo-touched scavenger remnant claws out of the silt-heart, "
             "angry that steel already ended the crypt warning."
@@ -128,7 +205,7 @@ def try_silt_heart_echo(
         return TurnResult(action, events, True, costs_adventure_mana=False), m
 
     if flags.get("echo_ward_bound"):
-        dc = 12
+        dc = 12 + _dc_bump(flags)
         if _has_echo_charm(character):
             dc = max(8, dc - 2)
         skill = "Religion"
@@ -163,6 +240,7 @@ def try_silt_heart_echo(
                 ),
                 monster,
             )
+        flags[FLAG_AGITATED] = True
         events = [
             f"{skill} check: {check.total} vs DC {dc} — failure.{lucky}",
             "The pulse slips your grasp — steel or a hushed step may still calm it.",
@@ -175,7 +253,7 @@ def try_silt_heart_echo(
         )
 
     if flags.get("echo_ward_silenced"):
-        dc = 13
+        dc = 13 + _dc_bump(flags)
         if flags.get("muted_brass_stealth_ready"):
             dc = max(8, dc - 2)
             flags.pop("muted_brass_stealth_ready", None)
@@ -213,6 +291,7 @@ def try_silt_heart_echo(
                 ),
                 monster,
             )
+        flags[FLAG_AGITATED] = True
         events = [
             f"Stealth check: {check.total} vs DC {dc} — failure.{lucky}",
             "The pulse ripples anyway — try memory with the charm you bound, or meet what rises with steel.",
@@ -225,7 +304,7 @@ def try_silt_heart_echo(
         )
 
     # Generic listen after echo — Investigation fail-forward still settles on repeat
-    dc = 12
+    dc = 12 + _dc_bump(flags)
     check, success, lucky = engine.skill_check(character, "Investigation", dc)
     skill_facts = {
         "skill": "Investigation",
@@ -253,6 +332,7 @@ def try_silt_heart_echo(
             ),
             monster,
         )
+    flags[FLAG_AGITATED] = True
     events = [
         f"Investigation check: {check.total} vs DC {dc} — failure.{lucky}",
         "The pulse keeps turning — steel may be the only language it answers now.",

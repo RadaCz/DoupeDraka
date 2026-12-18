@@ -279,6 +279,30 @@ def _caldus_green_hand_lasting_standing_line(flags: dict[str, bool]) -> str:
     )
 
 
+def _caldus_silt_heart_echo_line(flags: dict[str, bool]) -> str:
+    if not flags.get("silt_heart_echo_settled"):
+        return ""
+    if flags.get("silt_heart_echo_memory"):
+        return (
+            "Caldus hears the silt-heart matched your bound warning — the ferry stones hum like a pilgrim bell again, "
+            "and the river ledger can close without another scavenger brawl."
+        )
+    if flags.get("silt_heart_echo_quiet"):
+        return (
+            "Caldus heard you hushed the silt-heart without waking kobold claws — crypt silence bought the crossing, "
+            "even if Nib grumbles that the Soft Ledger cut went cold."
+        )
+    if flags.get("silt_heart_echo_steel"):
+        return (
+            "Caldus heard steel ended what the silt-heart raised — Green Hand brass foam sank, "
+            "and he will not ask whose blade warmed the current."
+        )
+    return (
+        "Caldus knows the named silt-heart went still after your Echo Ward — the Underground River finally "
+        "matched the rite you swore in the crypt."
+    )
+
+
 def _caldus_river_brass_line(flags: dict[str, bool]) -> str:
     """Underground River brass scavengers — shrine echoes after the silt crate settles."""
     if not flags.get("river_brass_scavenge_complete"):
@@ -879,7 +903,27 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             lines.append(
                 "He knows the Underground River silt crate is gone — one fewer Green Hand brass trail through his stall."
             )
-    elif flags.get("broken_moon_wharf_complete"):
+    if flags.get("silt_heart_echo_settled"):
+        if flags.get("soft_ledger_silt_crossing_hush"):
+            lines.append(
+                "He heard the silt-heart went quiet under your muted steps — his Soft Ledger cut cooled "
+                "when the ferry stones kept your crypt hush."
+            )
+        elif flags.get("silt_heart_echo_steel"):
+            lines.append(
+                "He heard steel ended the silt-heart remnant — market gossip still tastes of river foam "
+                "when shrine brass walks in wet boots."
+            )
+        elif flags.get("silt_heart_echo_memory"):
+            lines.append(
+                "He heard bound memory calmed the silt-heart — pilgrims mutter about bell hum at the ferry stones, "
+                "not cheaper potions."
+            )
+        else:
+            lines.append(
+                "He knows the named silt-heart went still — one fewer jealous pulse under the crossing."
+            )
+    if flags.get("broken_moon_wharf_complete"):
         if flags.get("broken_moon_sera_defeated"):
             lines.append(
                 "He heard steel took the broken-moon pier — dock heat still warms every crate whisper."
@@ -1437,6 +1481,7 @@ def resolve_npc_talk(
         crypt_line = _caldus_crypt_shard_line(character, flags)
         broken_moon_line = _caldus_broken_moon_wharf_line(flags)
         river_brass_line = _caldus_river_brass_line(flags)
+        silt_echo_line = _caldus_silt_heart_echo_line(flags)
         coda_ready_line = _caldus_green_hand_coda_ready_line(flags)
         lasting_standing_line = _caldus_green_hand_lasting_standing_line(flags)
         echo_ward_line = _caldus_echo_ward_line(character, flags)
@@ -1452,6 +1497,7 @@ def resolve_npc_talk(
             + ([crypt_line] if crypt_line else [])
             + ([broken_moon_line] if broken_moon_line else [])
             + ([river_brass_line] if river_brass_line else [])
+            + ([silt_echo_line] if silt_echo_line else [])
             + ([coda_ready_line] if coda_ready_line else [])
             + ([lasting_standing_line] if lasting_standing_line else [])
             + ([echo_ward_line] if echo_ward_line else [])

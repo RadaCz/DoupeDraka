@@ -8,9 +8,11 @@ from app.director.scene_package import build_scene_package
 from app.engine.river_brass_scavenge import FLAG_RIVER_COMPLETE, FLAG_RIVER_KNOWN, RIVER, persuade_river_dc
 from app.engine.service import GameEngine
 from app.engine.silt_heart_echo import (
+    FLAG_ATTUNED,
     FLAG_MEMORY,
     FLAG_QUIET,
     FLAG_SETTLED,
+    FLAG_STEEL,
     silt_heart_echo_eligible,
 )
 
@@ -54,6 +56,11 @@ def test_bound_listen_settles_silt_heart_echo():
         True,
         "",
     )
+    first, monster = game.resolve_action(hero, "listen to the silt-heart pulse", None)
+    assert monster is None
+    assert first.state_changed
+    assert hero.quest_flags.get(FLAG_ATTUNED)
+    assert not hero.quest_flags.get(FLAG_SETTLED)
     result, monster = game.resolve_action(hero, "listen to the silt-heart pulse", None)
     assert monster is None
     assert result.state_changed
@@ -81,6 +88,7 @@ def test_silence_path_uses_stealth():
         )
 
     game.skill_check = _check
+    game.resolve_action(hero, "listen to the silt-heart pulse", None)
     result, _ = game.resolve_action(hero, "listen to the silt-heart pulse", None)
     assert result.state_changed
     assert "Stealth" in checks
@@ -107,10 +115,48 @@ def test_silt_heart_echo_resolves_via_explore_path():
         True,
         "",
     )
+    game._explore(hero, "listen to the silt-heart pulse")
     result, monster = game._explore(hero, "listen to the silt-heart pulse")
     assert monster is None
     assert result.state_changed
     assert hero.quest_flags.get(FLAG_QUIET)
+
+
+def test_steel_fight_settles_silt_heart_echo():
+    game = GameEngine(random.Random(9))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags.pop("echo_ward_bound", None)
+    hero.quest_flags["echo_ward_fought"] = True
+    result, monster = game._explore(hero, "attack the silt-heart surge")
+    assert monster is not None
+    assert hero.quest_flags.get(FLAG_ATTUNED)
+    assert hero.in_combat
+    assert result.state_changed
+
+
+def test_silt_heart_echo_aftermath_at_shrine_and_market():
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    game = GameEngine(random.Random(1))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags.update(
+        {
+            FLAG_SETTLED: True,
+            FLAG_STEEL: True,
+            "river_brass_scavenge_complete": True,
+        }
+    )
+    record_fact_for_quest_flag(hero, FLAG_SETTLED)
+    record_fact_for_quest_flag(hero, FLAG_STEEL)
+    hero.location = "The Shrine of the Forgotten"
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    caldus = " ".join(talk.events).casefold()
+    assert "silt" in caldus and "steel" in caldus
+
+    hero.location = "The Goblin Market"
+    nib, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_text = " ".join(nib.events).casefold()
+    assert "silt" in nib_text
 
 
 def test_echo_bound_softens_river_persuasion_after_silt_named():

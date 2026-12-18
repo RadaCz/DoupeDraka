@@ -443,6 +443,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         from .silt_heart_echo import silt_heart_echo_eligible
 
         if silt_heart_echo_eligible(flags):
+            if flags.get("silt_heart_echo_attuned") and not flags.get("silt_heart_echo_agitated"):
+                return (
+                    "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
+                    "waits for memory, hush, or steel."
+                )
+            if flags.get("silt_heart_echo_agitated"):
+                return (
+                    "Brass foam boils at the chain anchor — the silt-heart doubled when your first listen slipped, "
+                    "and something brass-eyed may climb if you hesitate."
+                )
             if flags.get("echo_ward_bound"):
                 return (
                     "The silt-heart drums under the ferry stones — bound crypt memory still rides the current, "

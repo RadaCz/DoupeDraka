@@ -682,6 +682,25 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 outcomes_summary=summary,
             )
         )
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.fight_silt_heart_echo",
+                label="Strike the silt-heart surge",
+                category="fight",
+                suggested_action_text="attack the silt-heart surge",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [
+                        "echo_ward_complete",
+                        "waterway_silt_heart_named",
+                        FLAG_RIVER_COMPLETE,
+                    ],
+                    "quest_flags_absent": ["silt_heart_echo_settled"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "explore"},
+                outcomes_summary="Steel ends the echo-touched remnant; washed brass and story XP when it falls.",
+            )
+        )
     if (
         flags.get("echo_ward_quest_accepted")
         and not flags.get("echo_ward_complete")
