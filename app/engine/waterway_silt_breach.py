@@ -467,12 +467,12 @@ def try_waterway_silt_breach_arc(
     deal = try_deal_silt_breach(engine, character, action)
     if deal is not None:
         return deal, monster
-    pay = try_pay_silt_breach(character, action, engine._level_up)
-    if pay is not None:
-        return pay, monster
     hush = try_hush_silt_breach(engine, character, action)
     if hush is not None:
         return hush, monster
+    pay = try_pay_silt_breach(character, action, engine._level_up)
+    if pay is not None:
+        return pay, monster
     fight = try_fight_silt_breach(character, action, engine)
     if fight is not None:
         return fight

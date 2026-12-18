@@ -30,6 +30,12 @@ def is_price_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     if subjects and re.search(
         rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
     ) and re.search(r"\b(price|cost|gold|gp|zl|hush)\b", folded):
+        # Ferry silt breach: "hush the kobold tunnel with stealth" is a skill attempt, not a gold quote.
+        if re.search(
+            r"\b(stealth|sneak|hide|quiet|mute|tiše|tise|plíž|pliz)\b",
+            folded,
+        ) and re.search(r"\bhush\b", folded):
+            return False
         if not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded):
             return True
     return False

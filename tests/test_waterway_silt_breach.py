@@ -4,6 +4,7 @@ from app.engine.quests import chapter_one_objective_overlay
 from app.engine.service import GameEngine
 from app.engine.waterway_silt_breach import (
     FLAG_BREACH_COMPLETE,
+    FLAG_BREACH_HUSHED,
     FLAG_BREACH_KNOWN,
     FLAG_BREACH_SCOUTED,
     FLAG_GOSSIP_SEALED,
@@ -11,6 +12,7 @@ from app.engine.waterway_silt_breach import (
     try_mara_brief_silt_breach,
     try_name_silt_breach_at_caldus,
     try_scout_silt_breach,
+    try_waterway_silt_breach_arc,
 )
 from app.engine.waterway_silt_coda import try_seal_waterway_gossip_at_caldus
 from app.engine.waterway_silt_coda import (
@@ -67,6 +69,23 @@ def test_retroactive_caldus_naming_for_legacy_saves():
     assert named is not None and hero.quest_flags.get(FLAG_BREACH_KNOWN)
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Scout the ferry silt breach"
+
+
+def test_stealth_hush_not_misrouted_as_pay_quote():
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    hero.location = "The Underground River"
+    result, _ = try_waterway_silt_breach_arc(
+        game,
+        hero,
+        "hush the kobold tunnel with stealth at the silt breach",
+        None,
+    )
+    assert result is not None
+    assert hero.quest_flags.get(FLAG_BREACH_HUSHED) or hero.quest_flags.get(FLAG_BREACH_COMPLETE)
+    assert not any("want" in line and "gp" in line for line in result.events)
 
 
 def test_scout_hush_completes_breach(monkeypatch):
