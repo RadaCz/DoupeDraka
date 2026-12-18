@@ -8,6 +8,7 @@ import {
   isCombatReactionPending,
   postGameAction,
   refreshAdventureUiAfterFixtureMutation,
+  ensureAdventureScreen,
   clickCombatDeckButtonAwaitState,
   closeCombatTurnIfStalled,
   resolveAbilityChoiceIfPresent,
@@ -94,13 +95,13 @@ export async function pinNextE2eSkillSuccess(
 }
 
 async function ensureEchoCryptAdventureScreen(page: Page) {
-  const continueBtn = page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství/i,
-  });
-  if (await continueBtn.isVisible().catch(() => false)) {
-    await continueBtn.click();
+  await resolveAbilityChoiceIfPresent(page);
+  await dismissTurnMomentIfPresent(page);
+  const combatScreen = page.locator('section.combat-screen').first();
+  if (await combatScreen.isVisible().catch(() => false)) {
+    return;
   }
-  await waitForAdventureComposerReady(page);
+  await ensureAdventureScreen(page);
 }
 
 async function castDetectMagicOnEchoWard(page: Page) {
@@ -191,10 +192,11 @@ export async function disarmEchoGlyphTrap(
       : rogueToolsDisarm
         ? 'pick the glyph trap with thieves\' tools'
         : 'disarm the echo glyph trap carefully';
-    if (!mageHandDisarm && !s.quest_flags?.echo_ward_trap_disarmed) {
+    if (!s.quest_flags?.echo_ward_trap_disarmed) {
       if (clericRite) {
         await castGuidanceForEchoRite(page);
       }
+      // Mage Hand Dexterity still fails under advantage in CI — trap combat blocks bind E2E.
       await pinNextE2eSkillSuccess(request, token, characterId);
     }
     const mageHandById = page.locator('button.suggested-chip[data-interaction-id="crypt.mage_hand_echo_glyph"]');
