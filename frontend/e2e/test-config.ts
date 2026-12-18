@@ -192,4 +192,9 @@ export const E2E_TELEGRAM_ID = {
   rogueEchoWardBind: 781_140_005,
   /** Fighter Echo Ward bind: Dex disarm pin + charm pack. */
   fighterEchoWardBind: 781_140_006,
+  /**
+   * Wizard Echo Ward bind UI: Orin → Mage Hand crypt disarm → charm pack.
+   * Name must stay Orin.
+   */
+  wizardEchoWardBind: 781_140_009,
 } as const;

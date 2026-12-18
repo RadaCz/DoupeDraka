@@ -132,6 +132,8 @@ export const DEDICATED_SPECS = {
   echoWardFight: 'e2e/echo-ward-fight-ui.spec.ts',
   /** Cleric Echo bind: Guidance + harness skill pin on crypt disarm (no shadow combat). */
   clericEchoWardBind: 'e2e/cleric-echo-ward-bind-ui.spec.ts',
+  /** Wizard Echo bind: Mage Hand crypt disarm on echo-ward-offered path + charm pack. */
+  wizardEchoWardBind: 'e2e/wizard-echo-ward-bind-ui.spec.ts',
   rogueFighterEchoWardBind: 'e2e/rogue-fighter-echo-ward-bind-ui.spec.ts',
   /** Human cleric creation: Inflict Wounds instead of Healing Word, then a cellar cast. */
   clericInflictWounds: 'e2e/cleric-inflict-wounds.spec.ts',
@@ -274,6 +276,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.echoWardSilence]: 480_000,
   [DEDICATED_SPECS.echoWardFight]: 480_000,
   [DEDICATED_SPECS.clericEchoWardBind]: 360_000,
+  [DEDICATED_SPECS.wizardEchoWardBind]: 360_000,
   [DEDICATED_SPECS.rogueFighterEchoWardBind]: 360_000,
   [DEDICATED_SPECS.clericInflictWounds]: 240_000,
   [DEDICATED_SPECS.wizardSleep]: 240_000,
@@ -382,6 +385,7 @@ export const JOURNEY_WIZARD_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.wizardCantripFinish, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1WizardBind, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1WizardSilence, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardEchoWardBind, '--retries=0'),
 ];
 export const JOURNEY_ALT_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.chapterOneAlternatePath, '--retries=0'),
