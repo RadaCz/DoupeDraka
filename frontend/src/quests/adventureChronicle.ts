@@ -599,6 +599,16 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
           statusLabelKey: STATUS_LABEL.actionable,
         };
       }
+      if (flags.waterway_brass_invent_scheme_done) {
+        return {
+          id: 'lead.waterway_brass_invent',
+          titleKey: 'Brass chalk trail cased',
+          bodyKey:
+            'You mapped the runner cache behind Nib\'s fence — Chapter One\'s brass road stays closed, but travel chips and free-text schemes still resolve in the world you earned.',
+          status: 'complete',
+          statusLabelKey: STATUS_LABEL.complete,
+        };
+      }
       return {
         id: 'lead.waterway_gossip_sealed',
         titleKey: 'Market gossip sealed',
