@@ -175,7 +175,11 @@ export function resolveCryptRelicChips(
   t: (value: string) => string,
 ): SuggestedAction[] {
   const quests = character.quest_flags ?? {};
-  if (character.location !== 'The Forgotten Crypt' || quests.crypt_relic_claimed) {
+  if (
+    character.location !== 'The Forgotten Crypt'
+    || quests.crypt_relic_claimed
+    || quests.echo_ward_complete
+  ) {
     return [];
   }
   const chips: SuggestedAction[] = [];
