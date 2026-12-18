@@ -103,6 +103,26 @@ def test_flee_surfaces_scene_continuity_quest_chips_and_reload():
     assert not any(r.get("risk_id") == "post_combat_breath" for r in cooled_pkg["risks"])
 
 
+def test_travel_clears_post_combat_survey_echo():
+    game = GameEngine(random.Random(17))
+    hero = game.create_character(9103, "Travel Clears Breath", "human", "rogue")
+    _accept_bell_quest(game, hero)
+    _, monster = _enter_cellar_encounter(game, hero)
+    hero.hp = max(1, hero.max_hp // 2)
+    game.rng.randint = lambda a, b: 20 if a == 1 and b == 20 else 5
+    game.resolve_action(hero, "attack", monster)
+    assert hero.exploration_cooldown == 1
+
+    hero.location = "The Whispering Cellar"
+    travel, _ = game.resolve_action(hero, "travel to The Sunken Corridor", None)
+    assert travel.state_changed
+    assert hero.location == "The Sunken Corridor"
+    assert hero.exploration_cooldown == 0
+    pkg = build_scene_package(hero)
+    assert POST_COMBAT_WON_FACT not in pkg["description_facts"]
+    assert not any(r.get("risk_id") == "post_combat_breath" for r in pkg["risks"])
+
+
 def test_win_surfaces_scene_continuity_and_reload():
     game = GameEngine(random.Random(13))
     hero = game.create_character(9102, "Win Continuity", "human", "fighter")

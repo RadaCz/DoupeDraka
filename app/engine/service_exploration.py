@@ -64,6 +64,12 @@ class ExplorationSurface:
         if character.location not in character.visited_locations:
             character.visited_locations.append(character.location)
         character.location = destination
+        # Leaving the fight scene — post-combat survey pause is location-bound.
+        if character.exploration_cooldown:
+            from .combat_continuity import clear_post_combat_continuity
+
+            character.exploration_cooldown = 0
+            clear_post_combat_continuity(character)
         first_visit = destination not in character.visited_locations
         if first_visit:
             character.visited_locations.append(destination)
