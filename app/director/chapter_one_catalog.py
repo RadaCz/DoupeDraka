@@ -3699,6 +3699,62 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "The Shrine goods ledger still waits for Caldus — show it to him for Bell Chorus preparation."
             )
+        if flags.get("echo_ward_complete"):
+            inv_folded = {str(item).casefold() for item in (character.inventory or [])}
+            if flags.get("echo_ward_bound"):
+                if flags.get("echo_charm_shrine_blessing"):
+                    if not flags.get("soft_ledger_pilgrim_door"):
+                        facts.append(
+                            "Caldus sealed your Echo warning charm into a pilgrim blessing — "
+                            "on Play, carry the hush-sign to the Soft Ledger when brass rumors run hot."
+                        )
+                    elif not flags.get("mara_pilgrim_pier_tip"):
+                        facts.append(
+                            "Your shrine blessing still rides the Soft Ledger hush-mark — "
+                            "ask Mara in the Sunken Corridor about the pilgrim pier ferry tip."
+                        )
+                elif "echo warning charm" in inv_folded:
+                    facts.append(
+                        "On Play, present the Echo warning charm to Caldus — "
+                        "binding left pilgrims a warning hum he can still shape into mercy."
+                    )
+                else:
+                    facts.append(
+                        "Talk to Caldus about the Echo Ward you bound — "
+                        "the returned bell still carries the warning mercy spared."
+                    )
+            elif flags.get("echo_ward_silenced"):
+                if flags.get("muted_brass_dust_spent") or flags.get("muted_brass_stealth_ready"):
+                    facts.append(
+                        "Caldus tends the shrine in a hollow quiet — "
+                        "you erased the crypt warning and already spent muted brass dust downstream."
+                    )
+                elif "muted brass dust" in inv_folded:
+                    facts.append(
+                        "The shrine feels emptier after you silenced the Echo Ward — "
+                        "talk to Caldus, then use muted brass dust before the next Stealth beat that cannot echo."
+                    )
+                else:
+                    facts.append(
+                        "Caldus mourns the warning you silenced in the crypt — "
+                        "the haunt is gone, and he will not pretend the cost was nothing."
+                    )
+            elif flags.get("echo_ward_fought"):
+                if flags.get("muted_brass_dust_spent") or flags.get("muted_brass_stealth_ready"):
+                    facts.append(
+                        "Caldus traces steel's nick on the returned bell — "
+                        "you ended the Echo Ward in combat and already spent muted brass dust on a quiet crossing."
+                    )
+                elif "muted brass dust" in inv_folded:
+                    facts.append(
+                        "Caldus heard steel ended the Echo Ward — talk to him at the altar, "
+                        "then spend muted brass dust before the next watchful door."
+                    )
+                else:
+                    facts.append(
+                        "Caldus rubs a gouge on the returned bell — "
+                        "the haunt fell to steel, and pilgrims lost the warning bind would have preserved."
+                    )
         slug = location_slug(SHRINE)
         if flags.get("green_hand_lore"):
             if flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):

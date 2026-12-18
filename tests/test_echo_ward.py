@@ -353,6 +353,7 @@ def test_echo_ward_silence_aftermath_at_shrine_and_market():
     pkg = build_scene_package(hero)
     shrine_text = " ".join(pkg["description_facts"]).casefold()
     assert "went dark" in shrine_text or "missing warning" in shrine_text
+    assert "muted brass dust" in shrine_text or "silenced" in shrine_text
     recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
     assert "story:hero:echo_ward_silenced" in recall_ids
 
@@ -399,6 +400,7 @@ def test_echo_ward_fight_aftermath_at_shrine_and_market():
     pkg = build_scene_package(hero)
     shrine_text = " ".join(pkg["description_facts"]).casefold()
     assert "steel" in shrine_text or "blade" in shrine_text or "nick" in shrine_text
+    assert "muted brass dust" in shrine_text
     recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
     assert "story:hero:echo_ward_fought" in recall_ids
 
@@ -496,6 +498,7 @@ def test_echo_ward_bind_aftermath_at_shrine_and_market():
     pkg = build_scene_package(hero)
     shrine_text = " ".join(pkg["description_facts"]).casefold()
     assert "bound" in shrine_text or "warning" in shrine_text or "hum" in shrine_text
+    assert "present the echo warning charm" in shrine_text
     recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
     assert "story:hero:echo_ward_bound" in recall_ids
 
