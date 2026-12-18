@@ -107,6 +107,9 @@ def stalker_challenge_resolved(flags: dict) -> bool:
     return bool(flags.get(FLAG_STALKER_TRAIL_FOUND) or flags.get(FLAG_CORRIDOR_STALKER_SPOOKED))
 
 
+FLAG_SILT_HEART_NAMED = "waterway_silt_heart_named"
+
+
 def _has_echo_shard(character: CharacterState) -> bool:
     return any(item.casefold() == ECHO_SHARD_LABEL.casefold() for item in character.inventory)
 

@@ -4827,6 +4827,14 @@ def _nib_talk_action_hint(character: CharacterState) -> str:
 def _mara_talk_action_hint(character: CharacterState) -> str:
     """Scene Context Talk prefers brass / tracks / river living OPTIONS over bare hello."""
     flags = character.quest_flags
+    if flags.get("echo_ward_complete") and not flags.get("waterway_silt_heart_named"):
+        return "ask Mara about the deeper pulse"
+    if (
+        flags.get("waterway_silt_heart_named")
+        and flags.get("river_brass_scavenge_known")
+        and not flags.get("river_brass_scavenge_complete")
+    ):
+        return "ask Mara about the silt-heart"
     if (
         flags.get("disc_clue_sunken_corridor")
         and not flags.get("corridor_brass_moon_pressed_on_nib")

@@ -456,6 +456,20 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_silt_heart_named",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_heart_named",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_waterway_silt_heart_name",
+            object_value="underground_river",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",
@@ -1406,6 +1420,9 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "story:hero:mara_pilgrim_pier_tip": (
         "Mara named the low chalk ferry approach — pilgrim pier tip when brass rumors run hot."
+    ),
+    "story:hero:waterway_silt_heart_named": (
+        "Mara named the deeper pulse under the waterway — the silt-heart where Green Hand brass still turns."
     ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."

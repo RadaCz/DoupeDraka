@@ -239,7 +239,16 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
         else:
             hint = " Inspect the stone panel or travel to the Sunken Corridor when ready."
     elif loc == "The Sunken Corridor":
-        if not (flags.get("mara_warned") or flags.get("heard_waterway_danger")):
+        if flags.get("echo_ward_complete") and not flags.get("waterway_silt_heart_named"):
+            hint = " Mara can name the deeper pulse under the water — talk to her before you linger in the flood."
+        elif flags.get("waterway_silt_heart_named") and flags.get(
+            "river_brass_scavenge_known"
+        ) and not flags.get("river_brass_scavenge_complete"):
+            hint = (
+                " The silt-heart still turns in the Underground River — bargain, pay, recover seals, "
+                "or fight the scavengers there."
+            )
+        elif not (flags.get("mara_warned") or flags.get("heard_waterway_danger")):
             hint = " Mara still waits with a lantern — talk to her before the waterway claims another traveler."
         else:
             from .waterway_arc import river_crossing_complete, stalker_challenge_resolved

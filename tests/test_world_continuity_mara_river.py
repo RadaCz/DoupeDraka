@@ -57,6 +57,34 @@ def test_mara_warning_shapes_river_scene_after_travel_and_reload():
     joined = " ".join(again.events).casefold()
     assert "water" in joined or "river" in joined or "ferry" in joined or "stalk" in joined
 
+def test_mara_names_silt_heart_after_echo_silence():
+    game = GameEngine()
+    hero = game.create_character(1, "Vela", "human", "rogue")
+    hero.location = CORRIDOR
+    hero.quest_flags.update(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "mara_warned": True,
+            "echo_ward_complete": True,
+            "echo_ward_silenced": True,
+            "green_hand_camp_fallout_complete": True,
+        }
+    )
+    talk, _ = game.resolve_action(hero, "ask Mara about the deeper pulse", None)
+    joined = " ".join(talk.events).casefold()
+    assert talk.state_changed
+    assert hero.quest_flags.get("waterway_silt_heart_named")
+    assert "silt-heart" in joined or "silt heart" in joined
+    assert "not yet named" not in joined
+    assert hero.quest_flags.get("river_brass_scavenge_known")
+
+    again, _ = game.resolve_action(hero, "talk to Mara", None)
+    again_joined = " ".join(again.events).casefold()
+    assert "not yet named" not in again_joined
+    assert "silt-heart" in again_joined or "scavenger" in again_joined
+
+
 def test_mara_chapter_coda_after_warden_report():
     game = GameEngine()
     hero = game.create_character(1, "Coda", "human", "fighter")
