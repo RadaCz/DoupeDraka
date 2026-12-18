@@ -538,6 +538,46 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
         statusLabelKey: STATUS_LABEL.actionable,
       };
     }
+    if (flags.waterway_market_gossip_sealed) {
+      return {
+        id: 'lead.waterway_gossip_sealed',
+        titleKey: 'Market gossip sealed',
+        bodyKey:
+          'Caldus burned Nib\'s wet brass chalk in the shrine ledger — pilgrims stop paying rumor tax until a real threat names itself.',
+        status: 'complete',
+        statusLabelKey: STATUS_LABEL.complete,
+      };
+    }
+    if (flags.waterway_fence_chalk_secured && !flags.waterway_market_gossip_sealed) {
+      return {
+        id: 'lead.waterway_gossip_chalk',
+        titleKey: 'Wet brass chalk',
+        bodyKey:
+          'You hold proof that Nib still sold post-war rumors — bring the wet brass chalk scrap to Caldus at the shrine before runners copy it.',
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
+    if (!flags.waterway_market_fence_line_heard) {
+      return {
+        id: 'lead.waterway_ledger_closed',
+        titleKey: 'River ledger closed',
+        bodyKey:
+          'Shrine brass stopped moving through the silt — hear what Nib\'s fence whispers now that smugglers lost the river.',
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
+    if (!flags.waterway_fence_chalk_secured) {
+      return {
+        id: 'lead.waterway_fence_chalk',
+        titleKey: 'Fence-board rumor',
+        bodyKey:
+          'Nib named the loose board behind his stall — search it for wet brass chalk before pilgrim gossip hardens into fence tax.',
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
     return {
       id: 'lead.waterway_ledger_closed',
       titleKey: 'River ledger closed',

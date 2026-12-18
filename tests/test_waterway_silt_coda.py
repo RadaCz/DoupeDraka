@@ -130,7 +130,7 @@ def test_collect_silt_hush_via_nib_talk():
     )
     assert routed.state_changed
     overlay = chapter_one_objective_overlay(hero)
-    assert overlay == {}
+    assert overlay["objective_label"] == "Recover Nib's wet brass chalk"
 
 
 def test_hear_fence_line_after_hush_collected():
@@ -153,4 +153,45 @@ def test_hear_fence_line_after_hush_collected():
     )
     assert result is not None and hero.quest_flags.get(FLAG_FENCE_HEARD)
     overlay = chapter_one_objective_overlay(hero)
-    assert overlay == {}
+    assert overlay["objective_label"] == "Recover Nib's wet brass chalk"
+
+
+def test_fence_chalk_search_and_gossip_seal_objectives(monkeypatch):
+    from app.engine.waterway_silt_coda import (
+        FLAG_CHALK_SECURED,
+        FLAG_GOSSIP_SEALED,
+        try_search_waterway_fence_chalk,
+        try_seal_waterway_gossip_at_caldus,
+    )
+
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_crossing_hush=True,
+        soft_ledger_silt_market_hush_collected=True,
+        waterway_market_fence_line_heard=True,
+    )
+    hero.location = "The Goblin Market"
+    hero.inventory.append("thieves' tools")
+
+    def _always_pass(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    result = try_search_waterway_fence_chalk(
+        game, hero, "pick the fence board for wet brass chalk with thieves' tools"
+    )
+    assert result is not None and hero.quest_flags.get(FLAG_CHALK_SECURED)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Seal the market gossip with Caldus"
+
+    hero.location = "The Shrine of the Forgotten"
+    seal = try_seal_waterway_gossip_at_caldus(
+        hero,
+        "tell Caldus to seal the market gossip with the wet brass chalk",
+        engine=game,
+    )
+    assert seal is not None and hero.quest_flags.get(FLAG_GOSSIP_SEALED)
+    assert chapter_one_objective_overlay(hero) == {}

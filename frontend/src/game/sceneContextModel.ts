@@ -71,7 +71,7 @@ const OBJECT_ACTION_IDS: Record<string, string[]> = {
   cellar_stone_panel: ['cellar.inspect_panel'],
   shrine_offering_bowl: ['shrine.inspect_bowl'],
   market_nib_stall: ['market.inspect_stall'],
-  market_fence_board: ['market.search_runner_cache'],
+  market_fence_board: ['market.search_runner_cache', 'market.search_waterway_fence_chalk'],
   bandit_bounty_notice: ['bandit.read_bounty'],
   bandit_wounded_runner: ['bandit.help_wounded'],
   bandit_captain_stash: ['bandit.search_captain_stash'],
