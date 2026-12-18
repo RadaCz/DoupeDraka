@@ -200,7 +200,7 @@ def test_e2e_pin_next_skill_success_flag(client, monkeypatch):
     _clear_settings_cache()
 
 
-def test_e2e_echo_spell_prep_refreshes_cleric_rite_spells(client, monkeypatch):
+def test_e2e_echo_fight_hp_floor_only_heals(client, monkeypatch):
     monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
     monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
     monkeypatch.setenv("APP_ENVIRONMENT", "test")
@@ -213,45 +213,42 @@ def test_e2e_echo_spell_prep_refreshes_cleric_rite_spells(client, monkeypatch):
     headers = {"Authorization": f"Bearer {token}"}
     char_id = client.post(
         "/characters",
-        json={"name": "Cleric Prep", "race": "human", "character_class": "cleric"},
+        json={"name": "Wizard HP", "race": "elf", "character_class": "wizard"},
         headers=headers,
     ).json()["id"]
-    prep = client.post(f"/characters/{char_id}/__e2e/wizard-echo-spell-prep", headers=headers)
-    assert prep.status_code == 200
-    body = prep.json()
-    char = body.get("character") or body
-    prepared = char.get("prepared_spells") or []
-    assert "Detect Magic" in prepared
-    assert "Guidance" in prepared
-    _clear_settings_cache()
+    before = client.get(f"/characters/{char_id}", headers=headers).json()
+    before_char = before.get("character") or before
+    known_before = list(before_char.get("known_spells") or [])
+    prepared_before = list(before_char.get("prepared_spells") or [])
+    slots_before = dict(before_char.get("spell_slots") or {})
 
+    async def _hurt_hero() -> None:
+        from dataclasses import asdict
 
-def test_e2e_wizard_echo_spell_prep_refreshes_detect_magic(client, monkeypatch):
-    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
-    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
-    monkeypatch.setenv("APP_ENVIRONMENT", "test")
-    _clear_settings_cache()
-    user = f"e2e-{uuid.uuid4().hex[:8]}"
-    client.post("/auth/register", json={"username": user, "password": "password123"})
-    token = client.post("/auth/login", json={"username": user, "password": "password123"}).json()[
-        "access_token"
-    ]
-    headers = {"Authorization": f"Bearer {token}"}
-    char_id = client.post(
-        "/characters",
-        json={"name": "Wizard Prep", "race": "elf", "character_class": "wizard"},
-        headers=headers,
-    ).json()["id"]
-    prep = client.post(f"/characters/{char_id}/__e2e/wizard-echo-spell-prep", headers=headers)
-    assert prep.status_code == 200
-    body = prep.json()
+        from app.engine.equipment import load_character_state
+
+        async with Session() as session:
+            record = await session.get(CharacterRecord, char_id)
+            assert record is not None
+            character = load_character_state(decode_character_state(record.payload))
+            character.hp = 3
+            character.max_hp = 22
+            record.payload = encode_character_state(asdict(character))
+            await session.commit()
+
+    asyncio.run(_hurt_hero())
+
+    floor = client.post(f"/characters/{char_id}/__e2e/echo-fight-hp-floor", headers=headers)
+    assert floor.status_code == 200
+    body = floor.json()
     char = body.get("character") or body
-    prepared = char.get("prepared_spells") or []
-    known = char.get("known_spells") or []
-    assert "Detect Magic" in known
-    assert "Detect Magic" in prepared
-    slots = char.get("spell_slots") or {}
-    assert int(slots.get(1, slots.get("1", 0)) or 0) >= 2
+    assert int(char.get("hp") or 0) == int(char.get("max_hp") or 0)
+    assert char.get("known_spells") == known_before
+    assert char.get("prepared_spells") == prepared_before
+    assert dict(char.get("spell_slots") or {}) == slots_before
+    # Guidance must not appear on wizards via E2E hook.
+    assert "Guidance" not in (char.get("known_spells") or [])
+    assert "Guidance" not in (char.get("prepared_spells") or [])
     _clear_settings_cache()
 
 

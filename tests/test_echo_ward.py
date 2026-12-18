@@ -682,8 +682,8 @@ def test_fight_echo_victory_grants_muted_dust_not_charm():
     assert any("brass-fed shadow" in line.casefold() for line in events)
 
 
-def test_green_hand_campaign_preserves_wizard_echo_rite_spells_after_level_ups():
-    from app.engine.spells import spell_is_castable
+def test_green_hand_level_ups_do_not_grant_wizard_guidance():
+    from app.engine.spells import _normalize_spell_name, spell_is_castable
 
     game = GameEngine(random.Random(21))
     game.rng.randint = lambda low, high: high
@@ -693,12 +693,15 @@ def test_green_hand_campaign_preserves_wizard_echo_rite_spells_after_level_ups()
         hero.xp = 100
         game._level_up(hero)
     assert hero.level == 4
-    assert spell_is_castable(hero, "Detect Magic")
     assert spell_is_castable(hero, "Mage Hand")
-    assert spell_is_castable(hero, "Guidance")
+    assert not spell_is_castable(hero, "Guidance")
+    known_norms = {_normalize_spell_name(s) for s in (hero.known_spells or [])}
+    prepared_norms = {_normalize_spell_name(s) for s in (hero.prepared_spells or [])}
+    assert _normalize_spell_name("Guidance") not in known_norms
+    assert _normalize_spell_name("Guidance") not in prepared_norms
 
 
-def test_green_hand_campaign_preserves_cleric_echo_rite_spells_after_level_ups():
+def test_green_hand_level_ups_keep_cleric_guidance_without_forcing_detect_magic():
     from app.engine.spells import spell_is_castable
 
     game = GameEngine(random.Random(22))
@@ -710,4 +713,4 @@ def test_green_hand_campaign_preserves_cleric_echo_rite_spells_after_level_ups()
         game._level_up(hero)
     assert hero.level == 4
     assert spell_is_castable(hero, "Guidance")
-    assert spell_is_castable(hero, "Detect Magic")
+    assert spell_is_castable(hero, "Cure Wounds")

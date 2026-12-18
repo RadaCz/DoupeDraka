@@ -20,7 +20,7 @@ from tests.campaign_natural_helpers import (
 )
 
 
-def test_natural_cleric_echo_ward_bind_with_rite_spells():
+def test_natural_cleric_echo_ward_bind():
     game = GameEngine(random.Random(41))
     hero = game.create_character(1, "Heloise", "human", "cleric")
     hero.level = 3
@@ -38,7 +38,6 @@ def test_natural_cleric_echo_ward_bind_with_rite_spells():
     finish_river_scavengers_natural(game, hero)
     run_green_hand_coda_and_echo_offer(game, hero)
     assert spell_is_castable(hero, "Guidance")
-    assert spell_is_castable(hero, "Detect Magic")
 
     pin_echo_skill_success(game)
     travel_to_echo_crypt(game, hero)
@@ -48,4 +47,3 @@ def test_natural_cleric_echo_ward_bind_with_rite_spells():
     assert ITEM_WARNING_CHARM in hero.inventory
     assert main_quest_step_id(hero.quest_flags) is None
     assert spell_is_castable(hero, "Guidance")
-    assert spell_is_castable(hero, "Detect Magic")

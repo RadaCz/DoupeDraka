@@ -84,11 +84,11 @@ test('Ch1 natural closure: wizard GH spine → Echo fight → Caldus steel + bra
   await streamRest;
   await waitForAdventureComposerReady(page);
 
-  const spellPrep = await request.post(
-    `${E2E_API_BASE}/characters/${characterId}/__e2e/wizard-echo-spell-prep`,
+  const hpFloor = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/echo-fight-hp-floor`,
     { headers: { Authorization: `Bearer ${token}` } },
   );
-  expect(spellPrep.ok(), await spellPrep.text()).toBeTruthy();
+  expect(hpFloor.ok(), await hpFloor.text()).toBeTruthy();
 
   const rested = await fetchCharacterState(request, token, characterId);
   expect((rested.hp ?? 0) / (rested.max_hp ?? 1)).toBeGreaterThan(0.85);
