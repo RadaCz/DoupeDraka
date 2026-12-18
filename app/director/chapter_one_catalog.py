@@ -1544,6 +1544,44 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary=chalk_summary,
                 )
             )
+        from app.engine.waterway_silt_breach import (
+            ferry_rumormonger_pending,
+            preferred_ferry_rumormonger_action,
+        )
+
+        if ferry_rumormonger_pending(flags):
+            sting_action = preferred_ferry_rumormonger_action(character)
+            rogue_l5 = (
+                (character.character_class or "").casefold() == "rogue"
+                and int(character.level or 1) >= 5
+            )
+            sting_summary = (
+                "Stealth or Deception DC 12 — ferry grease Expertise proves the fake claw chalk; "
+                "coin and rumor heat move on success."
+                if rogue_l5
+                else "Class skill vs the hawker — rogues at fifth rank use the ferry grease read; "
+                "success seizes rumor coin at Nib's fence."
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.sting_ferry_rumormonger",
+                    label="Sting the ferry rumormonger",
+                    category="talk",
+                    suggested_action_text=sting_action,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "waterway_market_gossip_sealed",
+                            "waterway_silt_breach_complete",
+                            "waterway_ferry_quiet_standing_acknowledged",
+                        ],
+                        "quest_flags_absent": ["waterway_ferry_rumormonger_stung"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    requires_roll=True,
+                    outcomes_summary=sting_summary,
+                )
+            )
         if (
             flags.get("bandit_shrine_evidence")
             and not flags.get("nib_ledger_bargain_resolved")

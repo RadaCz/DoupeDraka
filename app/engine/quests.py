@@ -372,7 +372,9 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 }
         from .waterway_silt_breach import (
             breach_report_pending,
+            ferry_rumormonger_pending,
             ferry_standing_pending,
+            waterway_brass_road_closed,
         )
 
         if breach_report_pending(flags):
@@ -393,6 +395,32 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     "braid your class into what you invent."
                 ),
                 "objective_location": "The Underground River",
+            }
+        if ferry_rumormonger_pending(flags):
+            cls = (character.character_class or "").casefold()
+            if cls == "rogue" and int(character.level or 1) >= 5:
+                hint = (
+                    "At the Goblin Market, sting the hawker selling fake claw fright — your ferry-watch "
+                    "grease read counts as real L5 expertise on Stealth or Deception."
+                )
+            else:
+                hint = (
+                    "At the Goblin Market, confront the hawker still selling ferry claw rumors after Caldus "
+                    "sealed gossip — class skills apply; rogues at fifth rank read the grease scrape."
+                )
+            return {
+                "objective_label": "Sting the ferry rumormonger",
+                "objective_hint": hint,
+                "objective_location": _MARKET,
+            }
+        if waterway_brass_road_closed(flags):
+            return {
+                "objective_label": "Invent your next move",
+                "objective_hint": (
+                    "Chapter One's brass road is closed. On Normal billing, describe schemes in free text "
+                    "and the engine still resolves checks and outcomes — Lite uses prepared chips only."
+                ),
+                "objective_location": character.location or _MARKET,
             }
         return {}
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):

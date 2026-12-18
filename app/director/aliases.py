@@ -1280,6 +1280,14 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "market.sting_ferry_rumormonger",
+        (
+            re.compile(r"sting.{0,40}(?:rumormonger|rumor hawker|claw rumor)", re.I),
+            re.compile(r"(?:confront|expose|catch).{0,40}(?:rumor|claw|grease).{0,32}(?:hawker|fence|nib)", re.I),
+            re.compile(r"claw grease.{0,32}(?:rumor|hawker|fence)", re.I),
+        ),
+    ),
+    (
         "market.search_waterway_fence_chalk",
         (
             re.compile(r"wet brass chalk", re.I),

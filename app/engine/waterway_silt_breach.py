@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 RIVER = "The Underground River"
 SHRINE = "The Shrine of the Forgotten"
 CORRIDOR = "The Sunken Corridor"
+MARKET = "The Goblin Market"
 
 FLAG_BREACH_KNOWN = "waterway_silt_breach_known"
 FLAG_MARA_BRIEFED = "waterway_silt_breach_mara_briefed"
@@ -35,6 +36,8 @@ FLAG_STORY_XP = "story_xp_waterway_silt_breach_awarded"
 FLAG_BREACH_REPORTED = "waterway_silt_breach_reported_caldus"
 FLAG_STORY_XP_REPORT = "story_xp_waterway_silt_breach_report_awarded"
 FLAG_FERRY_STANDING = "waterway_ferry_quiet_standing_acknowledged"
+FLAG_RUMORMONGER_STUNG = "waterway_ferry_rumormonger_stung"
+FLAG_STORY_XP_STING = "story_xp_waterway_ferry_rumormonger_awarded"
 FLAG_FERRY_HEAT_SOFTENED = "waterway_ferry_breach_heat_softened"
 
 KOBOID_TEMPLATE = "kobold"
@@ -44,6 +47,8 @@ PAYOFF_BASE = 14
 PAYOFF_QUIET = 8
 PAYOFF_STEEL = 20
 CACHE_GP = 15
+STING_XP = 45
+STING_GP = 18
 
 
 def _folded(action: str) -> str:
@@ -127,6 +132,89 @@ def breach_report_pending(flags: dict) -> bool:
 
 def ferry_standing_pending(flags: dict) -> bool:
     return bool(flags.get(FLAG_BREACH_REPORTED) and not flags.get(FLAG_FERRY_STANDING))
+
+
+def ferry_rumormonger_pending(flags: dict) -> bool:
+    return bool(
+        flags.get(FLAG_GOSSIP_SEALED)
+        and flags.get(FLAG_BREACH_COMPLETE)
+        and flags.get(FLAG_FERRY_STANDING)
+        and not flags.get(FLAG_RUMORMONGER_STUNG)
+    )
+
+
+def waterway_brass_road_closed(flags: dict) -> bool:
+    """Post-coda retention — gossip sealed, breach slept, watch held, rumormonger caught."""
+    return bool(
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("silt_heart_echo_settled")
+        and flags.get(FLAG_GOSSIP_SEALED)
+        and flags.get(FLAG_BREACH_COMPLETE)
+        and flags.get(FLAG_FERRY_STANDING)
+        and flags.get(FLAG_RUMORMONGER_STUNG)
+    )
+
+
+def preferred_ferry_rumormonger_action(character: CharacterState) -> str:
+    cls = (character.character_class or "").casefold()
+    if cls == "rogue":
+        return "sting the rumormonger with the claw grease scrape from the ferry chain"
+    if cls == "fighter":
+        return "intimidate the claw rumor hawker behind Nib's fence"
+    if cls == "cleric":
+        return "expose the claw rumor hawker to pilgrims at Nib's stall"
+    if cls == "wizard":
+        return "prove the claw rumor hawker faked the ferry grease marks"
+    return "confront the claw rumor hawker at the market fence"
+
+
+def _rumormonger_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
+    cls = (character.character_class or "").casefold()
+    level = int(character.level or 1)
+    if cls == "rogue":
+        skill = (
+            "Deception"
+            if re.search(r"\b(bluff|deceive|deception|lie|klam|lži|lzi)\b", folded)
+            else "Stealth"
+        )
+        dc = 12 if level >= 5 else 14
+    elif cls == "fighter":
+        skill = "Intimidation"
+        dc = 13
+    elif cls == "cleric":
+        skill = (
+            "Persuasion"
+            if re.search(r"\b(persuade|bless|pilgrim|přesvědč|presvedc)\b", folded)
+            else "Insight"
+        )
+        dc = 13
+    elif cls == "wizard":
+        skill = "Investigation"
+        dc = 14
+    else:
+        skill = "Persuasion"
+        dc = 15
+    if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
+        dc = max(10, dc - 1)
+    return skill, dc
+
+
+def _is_rumormonger_action(folded: str) -> bool:
+    if re.search(
+        r"\b(rumormonger|rumor seller|rumor hawker|claw rumor|fence hawker|fake claw)\b",
+        folded,
+    ):
+        return True
+    if re.search(r"\b(sting|expose|confront|catch|unmask|odhal|chyt)\b", folded) and re.search(
+        r"\b(rumor|gossip|chalk|claw|ferry|grease|hawker|fence|nib)\b",
+        folded,
+    ):
+        return True
+    return bool(
+        re.search(r"\b(grease|chain scrape|third link|claw grease)\b", folded)
+        and re.search(r"\b(rumor|hawker|seller|fence|nib|market)\b", folded)
+    )
 
 
 def _breach_path_tail(flags: dict) -> str:
@@ -241,6 +329,98 @@ def try_quiet_ferry_standing(
             "to braid class strengths into what you invent next."
         )
     return TurnResult(action, events, True, costs_adventure_mana=False)
+
+
+def try_sting_ferry_rumormonger(
+    engine: "GameEngine", character: CharacterState, action: str
+) -> TurnResult | None:
+    """L5 class-shaped beat — rogues weaponize the ferry grease read; skill check moves coin and rumor heat."""
+    if character.location != MARKET or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not ferry_rumormonger_pending(flags):
+        return None
+    folded = _folded(action)
+    if not _is_rumormonger_action(folded):
+        return None
+
+    skill, dc = _rumormonger_skill_dc(character, flags, folded)
+    roll, success, detail = engine.skill_check(character, skill, dc)
+    skill_facts = {
+        "skill": skill,
+        "dc": dc,
+        "total": roll.total,
+        "success": success,
+        "challenge_id": "waterway_ferry_rumormonger_sting",
+    }
+    events = [
+        f"{skill} check: {roll.total} vs DC {dc} — {'success' if success else 'failure'}.{detail}",
+    ]
+    if not success:
+        events.append(
+            "The hawker ducks behind Nib's boards — you still know the grease scrape from the ferry watch; try again."
+        )
+        return TurnResult(
+            action,
+            events,
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_RUMORMONGER_STUNG] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_RUMORMONGER_STUNG)
+    character.gold = int(getattr(character, "gold", 0) or 0) + STING_GP
+
+    cls = (character.character_class or "").casefold()
+    level = int(character.level or 1)
+    if cls == "rogue" and level >= 5:
+        events.append(
+            "Your Expertise doubles the tell — wet chalk on his cuff matches the third ferry link you memorized. "
+            f"Nib confiscates the rumor coin ({STING_GP} gp) and runners stop selling fake claw fright."
+        )
+    elif cls == "fighter":
+        events.append(
+            f"Steel in your voice empties his chalk tray — Nib pays you the confiscated rumor coin ({STING_GP} gp) "
+            "and the fence goes cold on claw talk."
+        )
+    elif cls == "cleric":
+        events.append(
+            f"Pilgrims hear you name the lie aloud — Nib slides you {STING_GP} gp of seized rumor tax "
+            "and the hawker vanishes from the fence line."
+        )
+    elif cls == "wizard":
+        events.append(
+            f"You chalk the false grease pattern beside his real smear — Nib hands you {STING_GP} gp "
+            "and the fake claw stories die on the board."
+        )
+    else:
+        events.append(
+            f"The hawker folds when caught — Nib gives you {STING_GP} gp of rumor coin and the market stops "
+            "taxing pilgrims with ferry claw fiction."
+        )
+
+    xp_events, _, _ = grant_idempotent_story_xp(
+        character,
+        STING_XP,
+        FLAG_STORY_XP_STING,
+        engine._level_up,
+        f"You gain {STING_XP} XP for stinging the ferry rumormonger.",
+    )
+    events.extend(xp_events)
+    events.append(
+        "Chapter One's brass road is closed — on Normal billing, free text still resolves through the engine "
+        "if you invent schemes; Lite stays on prepared chips."
+    )
+    return TurnResult(
+        action,
+        events,
+        True,
+        save_facts={"skill": skill_facts},
+        costs_adventure_mana=False,
+    )
 
 
 def breach_payoff_gp(flags: dict) -> int:
@@ -588,6 +768,9 @@ def _complete_breach(character: CharacterState, level_up, *, path: str) -> list[
 def try_waterway_silt_breach_arc(
     engine: "GameEngine", character: CharacterState, action: str, monster
 ):
+    sting = try_sting_ferry_rumormonger(engine, character, action)
+    if sting is not None:
+        return sting, monster
     report = try_report_silt_breach_at_caldus(engine, character, action)
     if report is not None:
         return report, monster

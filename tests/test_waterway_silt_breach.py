@@ -10,11 +10,13 @@ from app.engine.waterway_silt_breach import (
     FLAG_BREACH_SCOUTED,
     FLAG_FERRY_STANDING,
     FLAG_GOSSIP_SEALED,
+    FLAG_RUMORMONGER_STUNG,
     try_hush_silt_breach,
     try_mara_brief_silt_breach,
     try_name_silt_breach_at_caldus,
     try_quiet_ferry_standing,
     try_report_silt_breach_at_caldus,
+    try_sting_ferry_rumormonger,
     try_scout_silt_breach,
     try_waterway_silt_breach_arc,
 )
@@ -135,4 +137,16 @@ def test_scout_hush_completes_breach(monkeypatch):
     hero.location = "The Underground River"
     watch = try_quiet_ferry_standing(game, hero, "stand watch at the quiet ferry crossing")
     assert watch is not None and hero.quest_flags.get(FLAG_FERRY_STANDING)
-    assert chapter_one_objective_overlay(hero) == {}
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Sting the ferry rumormonger"
+
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    sting = try_sting_ferry_rumormonger(
+        game,
+        hero,
+        "sting the rumormonger with the claw grease scrape from the ferry chain",
+    )
+    assert sting is not None and hero.quest_flags.get(FLAG_RUMORMONGER_STUNG)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Invent your next move"
