@@ -143,6 +143,7 @@ RATE_LIMIT_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/admin/stats"),
         ("GET", "/admin/funnel"),
         ("GET", "/admin/funnel/view"),
+        ("POST", "/admin/economy/stars/refund"),
         # Privacy wipe (authenticated; abuse surface smaller than public auth)
         ("DELETE", "/account/game-data"),
         # E2E-only seeds (gated by e2e hooks / environment)
