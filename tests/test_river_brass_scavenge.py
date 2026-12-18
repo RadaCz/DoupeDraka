@@ -8,9 +8,12 @@ from app.engine.quests import main_quest_step_id
 from app.engine.river_brass_scavenge import (
     FLAG_RIVER_COMPLETE,
     FLAG_RIVER_DEAL,
+    FLAG_RIVER_DEAL_FAILED,
     FLAG_RIVER_KNOWN,
     RIVER,
+    river_payoff_gp,
 )
+from app.engine.models import RollResult
 from app.engine.service import GameEngine
 
 
@@ -87,6 +90,28 @@ def test_river_deal_completes():
     assert hero.quest_flags.get(FLAG_RIVER_COMPLETE)
     assert hero.quest_flags.get("green_hand_coda_ready")
     assert main_quest_step_id(hero.quest_flags) == "green_hand_campaign_complete"
+
+
+def test_bargain_failure_then_short_gold_pay_blocked(monkeypatch):
+    game = GameEngine(random.Random(31))
+    hero = _river_ready(game)
+    hero.gold = 4
+    cost = river_payoff_gp(hero.quest_flags)
+
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda *_a, **_k: (RollResult("1d20", (2,), 0, 2), False, ""),
+    )
+    fail, _ = game.resolve_action(hero, "negotiate a deal about the river brass", None)
+    assert fail.state_changed
+    assert hero.quest_flags.get(FLAG_RIVER_DEAL_FAILED)
+
+    pay, _ = game.resolve_action(hero, "pay the scavengers off", None)
+    assert not pay.state_changed
+    assert hero.gold == 4
+    assert not hero.quest_flags.get(FLAG_RIVER_COMPLETE)
+    assert str(cost) in " ".join(pay.events)
 
 
 def test_heat_path_ambushes_on_river_arrival():
