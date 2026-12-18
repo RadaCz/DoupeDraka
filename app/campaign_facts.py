@@ -660,6 +660,17 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_brass_invent_scheme_done",
+        CampaignFact(
+            fact_id="story:hero:waterway_brass_invent_scheme_done",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="cased_brass_chalk_runners",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",

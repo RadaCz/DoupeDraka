@@ -10,8 +10,12 @@ from app.engine.waterway_silt_breach import (
     FLAG_BREACH_SCOUTED,
     FLAG_FERRY_STANDING,
     FLAG_GOSSIP_SEALED,
+    FLAG_INVENT_SCHEME_DONE,
     FLAG_RUMORMONGER_STUNG,
     try_hush_silt_breach,
+    INVENT_SCHEME_GP,
+    STING_GP,
+    try_invent_post_brass_scheme,
     try_mara_brief_silt_breach,
     try_name_silt_breach_at_caldus,
     try_quiet_ferry_standing,
@@ -150,3 +154,11 @@ def test_scout_hush_completes_breach(monkeypatch):
     assert sting is not None and hero.quest_flags.get(FLAG_RUMORMONGER_STUNG)
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Invent your next move"
+
+    invent = try_invent_post_brass_scheme(
+        game,
+        hero,
+        "trace the brass chalk smugglers at Nib's fence using my ferry grease read",
+    )
+    assert invent is not None and hero.quest_flags.get(FLAG_INVENT_SCHEME_DONE)
+    assert hero.gold >= STING_GP + INVENT_SCHEME_GP - 5

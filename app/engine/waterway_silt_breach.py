@@ -38,6 +38,8 @@ FLAG_STORY_XP_REPORT = "story_xp_waterway_silt_breach_report_awarded"
 FLAG_FERRY_STANDING = "waterway_ferry_quiet_standing_acknowledged"
 FLAG_RUMORMONGER_STUNG = "waterway_ferry_rumormonger_stung"
 FLAG_STORY_XP_STING = "story_xp_waterway_ferry_rumormonger_awarded"
+FLAG_INVENT_SCHEME_DONE = "waterway_brass_invent_scheme_done"
+FLAG_STORY_XP_INVENT = "story_xp_waterway_brass_invent_scheme_awarded"
 FLAG_FERRY_HEAT_SOFTENED = "waterway_ferry_breach_heat_softened"
 
 KOBOID_TEMPLATE = "kobold"
@@ -49,6 +51,8 @@ PAYOFF_STEEL = 20
 CACHE_GP = 15
 STING_XP = 45
 STING_GP = 18
+INVENT_SCHEME_XP = 20
+INVENT_SCHEME_GP = 12
 
 
 def _folded(action: str) -> str:
@@ -423,6 +427,127 @@ def try_sting_ferry_rumormonger(
     )
 
 
+def _is_invent_scheme_action(folded: str) -> bool:
+    """Free-text schemes after the brass coda — not travel/rest, not bell-era chips."""
+    if re.search(r"^\s*(?:travel to|rest|take a short rest|attack |cast )", folded):
+        return False
+    has_verb = bool(
+        re.search(
+            r"\b(invent|scheme|trace|track|case|tail|follow|map|sniff|read|study)\b",
+            folded,
+        )
+    )
+    has_topic = bool(
+        re.search(
+            r"\b(brass|chalk|smuggl|fence|grease|rumor|runner|ferry|hawker|board)\b",
+            folded,
+        )
+    )
+    return has_topic and (has_verb or re.search(r"\b(smuggl|runner|hawker|fence board)\b", folded))
+
+
+def _invent_scheme_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
+    cls = (character.character_class or "").casefold()
+    level = int(character.level or 1)
+    if cls == "rogue":
+        skill = (
+            "Stealth"
+            if re.search(r"\b(stealth|tail|shadow|sled|stalk|hide)\b", folded)
+            else "Investigation"
+        )
+        dc = 12 if level >= 5 else 14
+    elif cls == "fighter":
+        skill = "Intimidation"
+        dc = 13
+    elif cls == "cleric":
+        skill = "Insight"
+        dc = 13
+    elif cls == "wizard":
+        skill = "Investigation"
+        dc = 14
+    else:
+        skill = "Investigation"
+        dc = 15
+    if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
+        dc = max(10, dc - 1)
+    return skill, dc
+
+
+def try_invent_post_brass_scheme(
+    engine: "GameEngine", character: CharacterState, action: str
+) -> TurnResult | None:
+    """One-shot post-coda invent — Normal free text maps to a class skill in the existing market world."""
+    if character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not waterway_brass_road_closed(flags) or flags.get(FLAG_INVENT_SCHEME_DONE):
+        return None
+    if character.location not in {MARKET, SHRINE}:
+        return None
+    folded = _folded(action)
+    if not _is_invent_scheme_action(folded):
+        return None
+
+    skill, dc = _invent_scheme_skill_dc(character, flags, folded)
+    roll, success, detail = engine.skill_check(character, skill, dc)
+    skill_facts = {
+        "skill": skill,
+        "dc": dc,
+        "total": roll.total,
+        "success": success,
+        "challenge_id": "waterway_brass_invent_scheme",
+    }
+    events = [
+        f"{skill} check: {roll.total} vs DC {dc} — {'success' if success else 'failure'}.{detail}",
+    ]
+    if not success:
+        events.append(
+            "The wet chalk trail frays behind Nib's boards — your ferry read still matters; try another angle."
+        )
+        return TurnResult(
+            action,
+            events,
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_INVENT_SCHEME_DONE] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_INVENT_SCHEME_DONE)
+    character.gold = int(getattr(character, "gold", 0) or 0) + INVENT_SCHEME_GP
+    cls = (character.character_class or "").casefold()
+    if cls == "rogue":
+        events.append(
+            "Your grease read maps the runner cache under the third fence nail — Nib slides you "
+            f"{INVENT_SCHEME_GP} gp hush coin and names which lantern path they use after dark."
+        )
+    else:
+        events.append(
+            f"You tie the brass chalk smear to a repeat runner — Nib pays {INVENT_SCHEME_GP} gp to keep "
+            "the fence quiet and points you at the lantern path they use after dark."
+        )
+    xp_events, _, _ = grant_idempotent_story_xp(
+        character,
+        INVENT_SCHEME_XP,
+        FLAG_STORY_XP_INVENT,
+        engine._level_up,
+        f"You gain {INVENT_SCHEME_XP} XP for casing the brass chalk trail.",
+    )
+    events.extend(xp_events)
+    events.append(
+        "Invent your next move still holds — travel chips stay honest, or keep describing schemes in free text."
+    )
+    return TurnResult(
+        action,
+        events,
+        True,
+        save_facts={"skill": skill_facts},
+        costs_adventure_mana=False,
+    )
+
+
 def breach_payoff_gp(flags: dict) -> int:
     if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
         return PAYOFF_QUIET
@@ -768,6 +893,9 @@ def _complete_breach(character: CharacterState, level_up, *, path: str) -> list[
 def try_waterway_silt_breach_arc(
     engine: "GameEngine", character: CharacterState, action: str, monster
 ):
+    invent = try_invent_post_brass_scheme(engine, character, action)
+    if invent is not None:
+        return invent, monster
     sting = try_sting_ferry_rumormonger(engine, character, action)
     if sting is not None:
         return sting, monster
