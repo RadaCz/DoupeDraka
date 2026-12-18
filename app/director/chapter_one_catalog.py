@@ -1295,7 +1295,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "attack"},
                 )
             )
-        if not flags.get("crypt_relic_claimed"):
+        if not flags.get("crypt_relic_claimed") and not flags.get("echo_ward_complete"):
             if not flags.get("crypt_sarcophagus_inspected"):
                 out.append(
                     interaction_to_dict(
@@ -2264,6 +2264,29 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "engine_intent", "intent_kind": "travel"},
                     outcomes_summary="The logged footprints climb under the shrine doors.",
+                )
+            )
+        if (
+            flags.get("echo_ward_complete")
+            and not flags.get("waterway_silt_heart_named")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.ask_mara_deeper_pulse",
+                    label="Ask Mara about the deeper pulse",
+                    category="talk",
+                    suggested_action_text="ask Mara about the deeper pulse",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["echo_ward_complete"],
+                        "quest_flags_absent": ["waterway_silt_heart_named"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Mara names the silt-heart under the ferry stones and points toward "
+                        "the Underground River."
+                    ),
                 )
             )
         if not flags.get("mara_warned") and not flags.get("heard_waterway_danger"):

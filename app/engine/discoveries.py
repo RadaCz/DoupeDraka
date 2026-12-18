@@ -372,7 +372,9 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
         else:
             hint = " The chapter's toll is paid; the vault corridor remains open behind you."
     elif loc == "The Forgotten Crypt":
-        if flags.get("crypt_relic_claimed"):
+        if flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
+            hint = " The haunt is spent — only the vault descent or the river crossing still pull forward."
+        elif flags.get("crypt_relic_claimed"):
             hint = " The relic is claimed — the vault or river routes can take you onward."
         elif flags.get("crypt_sarcophagus_inspected"):
             if flags.get("crypt_echo_shadow_spawned"):
@@ -448,6 +450,12 @@ def exploration_discovery_message(
         from app.engine.crypt_relic import FLAG_CLAIMED, FLAG_SARCOPHAGUS_INSPECTED
 
         record_fact_for_quest_flag(character, key)
+        if flags.get("echo_ward_complete") and not flags.get(FLAG_CLAIMED):
+            return (
+                "New discovery: Bone dust swirls in a draft from deeper niches — "
+                "the Echo Ward's brass is gone, and nothing here still offers a relic hunt.",
+                True,
+            )
         if not flags.get(FLAG_CLAIMED) and not flags.get(FLAG_SARCOPHAGUS_INSPECTED):
             flags[FLAG_SARCOPHAGUS_INSPECTED] = True
             record_fact_for_quest_flag(character, FLAG_SARCOPHAGUS_INSPECTED)
