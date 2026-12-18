@@ -539,11 +539,41 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
       };
     }
     if (flags.waterway_market_gossip_sealed) {
+      if (!flags.waterway_silt_breach_complete) {
+        if (!flags.waterway_silt_breach_known) {
+          return {
+            id: 'lead.waterway_silt_breach_unnamed',
+            titleKey: 'Ferry threat stirring',
+            bodyKey:
+              'Burning the gossip chalk woke claws under the ferry stones — ask Caldus what names itself in the silt.',
+            status: 'actionable',
+            statusLabelKey: STATUS_LABEL.actionable,
+          };
+        }
+        if (!flags.waterway_silt_breach_scouted) {
+          return {
+            id: 'lead.waterway_silt_breach_scout',
+            titleKey: 'Silt breach under the ferry',
+            bodyKey:
+              'Kobolds dug behind the rumor board — scout the tunnel at the Underground River before pilgrims cross blind.',
+            status: 'actionable',
+            statusLabelKey: STATUS_LABEL.actionable,
+          };
+        }
+        return {
+          id: 'lead.waterway_silt_breach_active',
+          titleKey: 'Quell the silt breach',
+          bodyKey:
+            'The ferry chain hides a kobold nest — bargain, pay, hush with stealth, or fight; Mara\'s chalk map softens the read.',
+          status: 'actionable',
+          statusLabelKey: STATUS_LABEL.actionable,
+        };
+      }
       return {
         id: 'lead.waterway_gossip_sealed',
         titleKey: 'Market gossip sealed',
         bodyKey:
-          'Caldus burned Nib\'s wet brass chalk in the shrine ledger — pilgrims stop paying rumor tax until a real threat names itself.',
+          'Caldus burned Nib\'s wet brass chalk and you quelled the ferry silt breach — pilgrims cross without rumor tax or claw heat.',
         status: 'complete',
         statusLabelKey: STATUS_LABEL.complete,
       };
