@@ -288,6 +288,19 @@ export function visibleQuestTimeline(
   const next = nextId ? steps.find(step => step.id === nextId) ?? scannedNext : null;
   const done = steps.filter(step => step.status === 'done');
   if (!next) {
+    const packaged = openingBellCopy(objectiveSource);
+    if (objectiveSource?.objective_label?.trim() && objectiveSource?.objective_hint?.trim()) {
+      return {
+        done,
+        active: {
+          id: objectiveSource.main_quest_step_id ?? 'engine_objective',
+          label: packaged.label,
+          hint: packaged.hint,
+          location: packaged.location,
+        },
+        teaser: null,
+      };
+    }
     return { done, active: null as QuestStep | null, teaser: null as string | null };
   }
   const quests = flags;

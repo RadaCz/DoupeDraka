@@ -71,6 +71,39 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('shows packaged objective after continuation spine is complete', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_complete: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_complete: true,
+        green_hand_coda_ready: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+        echo_ward_complete: true,
+        silt_heart_echo_settled: true,
+        waterway_river_ledger_closed: true,
+        waterway_pilgrim_watch_complete: true,
+        soft_ledger_silt_crossing_hush: true,
+      },
+      undefined,
+      {
+        objective_label: "Collect the Soft Ledger hush at Nib's stall",
+        objective_hint: 'Talk to Nib at the Goblin Market.',
+        objective_location: 'The Goblin Market',
+      },
+    );
+    expect(active?.label).toMatch(/Soft Ledger hush/i);
+    expect(active?.hint).toMatch(/Nib/i);
+  });
+
   it('prefers ScenePackage objective copy over the cellar fallback', () => {
     const { active } = visibleQuestTimeline({}, undefined, {
       location: 'The Shrine of the Forgotten',
