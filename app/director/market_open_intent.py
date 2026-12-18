@@ -111,10 +111,11 @@ _PRESS_REFUSE_IOU_RE = re.compile(
 )
 
 _SEARCH_RUNNER_RE = re.compile(
-    r"(?:search|look|check|prohled|prohléd|prohledám|prohledam|hledej|hledám|hledam)."
-    r"{0,56}(?:fence|board|plank|prkno|desk[aouye]|plot|skrýš|skrys|cache)|"
-    r"(?:fence|board|plank|prkno|desk[aouye]|plot).{0,40}"
-    r"(?:behind|za|nib|stall|stánk\w*|stanek|runner|packing|lístk\w*|listek)|"
+    r"(?:search|look|check|prohled|prohléd|prohledám|prohledam|hledej|hledám|hledam)"
+    r".{0,56}(?:fence|board|plank|prkno|desk[aouye]|plot|skrýš|skrys|cache|runner|packing)|"
+    r"(?:loose|voln[éa]|volne).{0,24}(?:fence|board|plank|prkno|desk[aouye]|plot)|"
+    r"(?:fence|board|plank|prkno|desk[aouye]|plot).{0,40}(?:behind|za).{0,24}"
+    r"(?:nib|stall|stánk\w*|stanek)|"
     r"(?:behind|za).{0,24}(?:nib).{0,32}(?:fence|board|prkno|desk[aouye]|plot)|"
     r"search the loose fence board behind nib",
     re.I,
