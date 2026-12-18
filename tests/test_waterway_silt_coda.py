@@ -48,6 +48,21 @@ def test_pilgrim_watch_after_ledger_close():
     assert any("Survival check" in line for line in result.events)
 
 
+def test_green_hand_router_returns_pilgrim_watch_tuple():
+    from app.engine.green_hand_arc import try_green_hand_arc
+
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+    )
+    hero.location = "The Sunken Corridor"
+    routed = try_green_hand_arc(game, hero, "walk the pilgrim watch in the corridor", None)
+    assert routed is not None
+    result, monster = routed
+    assert result is not None
+    assert hero.quest_flags.get(FLAG_PILGRIM_WATCH_COMPLETE)
+
+
 def test_objective_chain_after_silt_settle():
     _game, hero = _post_silt_hero()
     overlay = chapter_one_objective_overlay(hero)

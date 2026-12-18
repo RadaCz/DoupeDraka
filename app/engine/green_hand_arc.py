@@ -597,7 +597,7 @@ def try_green_hand_arc(
 
     pilgrim_watch = try_pilgrim_watch_patrol(engine, character, action)
     if pilgrim_watch is not None:
-        return pilgrim_watch
+        return pilgrim_watch, monster
 
     silt_echo = try_silt_heart_echo(engine, character, action, monster)
     if silt_echo is not None:
