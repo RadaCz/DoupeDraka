@@ -1116,10 +1116,98 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
                else "you won without spending that insight on your first strike against the Warden.")
         )
 
-    lines.append(
-        "A deeper pulse still moves under the waterway — not yet named. Stay sharp if you linger here."
-    )
+    if not flags.get("echo_ward_complete"):
+        lines.append(
+            "A deeper pulse still moves under the waterway — not yet named. Stay sharp if you linger here."
+        )
     return lines
+
+
+def _mara_deep_pulse_after_echo(
+    character: CharacterState,
+    flags: dict[str, bool],
+) -> tuple[list[str], bool]:
+    """Post–Echo Ward: name the silt-heart and open a playable river hook when eligible."""
+    if not flags.get("echo_ward_complete"):
+        return [], False
+    from .waterway_arc import FLAG_SILT_HEART_NAMED
+
+    if flags.get(FLAG_SILT_HEART_NAMED):
+        from .river_brass_scavenge import (
+            FLAG_RIVER_COMPLETE,
+            FLAG_RIVER_KNOWN,
+        )
+
+        if (
+            flags.get(FLAG_RIVER_KNOWN)
+            and not flags.get(FLAG_RIVER_COMPLETE)
+        ):
+            return [
+                "Mara still hears the silt-heart under the ferry stones — "
+                "kobold scavengers turn shrine brass in the black water until you finish there.",
+            ], False
+        inv = {str(i).casefold() for i in (character.inventory or [])}
+        if flags.get("echo_ward_silenced") and "muted brass dust" in inv and not (
+            flags.get("muted_brass_dust_spent") or flags.get("muted_brass_stealth_ready")
+        ):
+            return [
+                "She listens past the silt-heart — your muted brass dust still waits for the next "
+                "Stealth beat that cannot echo.",
+            ], False
+        return [
+            "She listens past the quiet crypt — the silt-heart still turns, slower now that your Echo rite is done.",
+        ], False
+
+    flags[FLAG_SILT_HEART_NAMED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_SILT_HEART_NAMED)
+    from .river_brass_scavenge import (
+        FLAG_FALLOUT_COMPLETE,
+        FLAG_RIVER_COMPLETE,
+        FLAG_RIVER_KNOWN,
+        note_river_brass_after_camp,
+    )
+
+    out: list[str] = []
+    if (
+        flags.get(FLAG_FALLOUT_COMPLETE)
+        and not flags.get(FLAG_RIVER_COMPLETE)
+    ):
+        if not flags.get(FLAG_RIVER_KNOWN):
+            out.extend(note_river_brass_after_camp(character))
+        out.append(
+            "Mara names what she hears at last: the silt-heart — kobold scavengers picking "
+            "shrine marks from the black water."
+        )
+        out.append(
+            "Travel the Sunken Corridor to the Underground River when you are ready to bargain, "
+            "pay them off, recover seals for Caldus, or fight."
+        )
+        return out, True
+
+    inv = {str(i).casefold() for i in (character.inventory or [])}
+    if flags.get("echo_ward_silenced") and "muted brass dust" in inv and not (
+        flags.get("muted_brass_dust_spent") or flags.get("muted_brass_stealth_ready")
+    ):
+        out.append(
+            "Mara names the pulse at last: a silt-heart under the ferry stones — jealous of the "
+            "warning you silenced in the crypt."
+        )
+        out.append(
+            "Spend muted brass dust on Play before the next Stealth beat that cannot echo, "
+            "or walk the waterway if something still stirs in the silt."
+        )
+        return out, True
+
+    out.append(
+        "Mara names the pulse at last: the silt-heart under the ferry stones — slower now that "
+        "the crypt warning is gone."
+    )
+    out.append(
+        "Walk the corridor to the Underground River if you want the water to remember what you did in the crypt."
+    )
+    return out, True
 
 
 def _mara_waterway_outcome_lines(flags: dict[str, bool]) -> list[str]:
@@ -1210,11 +1298,59 @@ def _caldus_bandit_ledger_talk(action: str) -> bool:
 
 
 def _caldus_ledger_prep_eligible(flags: dict[str, bool]) -> bool:
-    return bool(
-        flags.get(BANDIT_SHRINE_EVIDENCE_FLAG)
-        and flags.get("bell_quest_complete")
-        and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+    from .chapter_one_prep import caldus_ledger_prep_eligible
+
+    return caldus_ledger_prep_eligible(flags)
+
+
+def _caldus_post_pit_campaign(flags: dict[str, bool]) -> bool:
+    return bool(flags.get("chapter_one_complete") or flags.get("echo_ward_complete"))
+
+
+def _caldus_ledger_repeat_line(flags: dict[str, bool]) -> str:
+    if flags.get("echo_ward_silenced"):
+        return (
+            "Caldus nods at the ledger you already shared. He will not reopen Bell Chorus coaching — "
+            "the Warden is gone, and you silenced the crypt warning he once feared."
+        )
+    if flags.get("echo_ward_fought"):
+        return (
+            "Caldus nods at the ledger you already shared. The rhythm he taught is memory now — "
+            "steel ended the Echo Ward, and the pit will not ring that chorus again."
+        )
+    if flags.get("echo_ward_bound"):
+        return (
+            "Caldus nods at the ledger you already shared. The Bell Chorus coaching still matters as shrine "
+            "history — the warning you bound carries farther than these fence pages."
+        )
+    return (
+        "Caldus nods at the ledger you already shared. The Bell Chorus rhythm he taught is shrine history now — "
+        "the Bell Warden's pit is behind you."
     )
+
+
+def _caldus_ledger_first_share_lines(flags: dict[str, bool]) -> list[str]:
+    if flags.get("echo_ward_silenced"):
+        return [
+            "Caldus studies the stolen brass entries without hurry.",
+            "He files the Green Hand fences beside your silence rite — the haunt is gone, and he will not pretend "
+            "the missing crypt warning cost nothing.",
+            "He offers no chorus lesson for a pit already crossed; the ledger closes what the Warden's fall settled.",
+        ]
+    if flags.get("echo_ward_fought"):
+        return [
+            "Caldus studies the shrine goods ledger and ties each fence line to the market trail you broke.",
+            "Steel ended the Echo Ward — he keeps the accounting, not another chorus lesson for a Warden who fell.",
+        ]
+    if flags.get("echo_ward_bound"):
+        return [
+            "Caldus studies the ledger and matches each fence entry to the mercy you kept in the crypt.",
+            "The bound warning hum matters more than fresh Bell Chorus coaching for a pit already crossed.",
+        ]
+    return [
+        "Caldus studies the shrine goods ledger line by line and files the Green Hand brass with the Warden's fall.",
+        "The Bell Chorus rhythm he might have taught belongs to memory now — the pit is closed.",
+    ]
 
 
 def _try_caldus_respect_heal(
@@ -1340,6 +1476,44 @@ def resolve_npc_talk(
             if green is not None:
                 lines = prefix + list(green.events) + heal_lines
                 return reply(lines, green.state_changed or healed, memories=range(len(prefix)))
+
+        if _caldus_bandit_ledger_talk(action):
+            if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+                repeat = (
+                    _caldus_ledger_repeat_line(flags)
+                    if _caldus_post_pit_campaign(flags)
+                    else (
+                        "Caldus nods at the ledger you already shared. He reminds you how the Bell Chorus "
+                        "tests your will — hold to the rhythm he described when the Warden rings the bells."
+                    )
+                )
+                lines = prefix + [repeat] + heal_lines
+                return reply(lines, healed, memories=range(len(prefix)))
+            if _caldus_post_pit_campaign(flags):
+                flags[FLAG_VAULT_BRIEFED_BANDITS] = True
+                from app.campaign_facts import record_fact_for_quest_flag
+
+                record_fact_for_quest_flag(character, FLAG_VAULT_BRIEFED_BANDITS)
+                lines = prefix + _caldus_ledger_first_share_lines(flags) + heal_lines
+                return reply(lines, True, memories=range(len(prefix)))
+            if _caldus_ledger_prep_eligible(flags):
+                flags[FLAG_VAULT_BRIEFED_BANDITS] = True
+                from app.campaign_facts import record_fact_for_quest_flag
+
+                record_fact_for_quest_flag(character, FLAG_VAULT_BRIEFED_BANDITS)
+                lines = prefix + [
+                    "Caldus studies the Shrine goods ledger line by line.",
+                    "He traces how stolen shrine brass was fenced through the Goblin Market and ties it to the Vault's bell-magic.",
+                    "He warns that when the Bell Warden rings the chorus, the sound tries to overwhelm your focus — but its rhythm can be anticipated.",
+                    "This should ease your first Wisdom save against the Bell Chorus; it will not guarantee success, only a fairer chance.",
+                    "In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden's first reaction, "
+                    "or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
+                ] + heal_lines
+                return reply(lines, True, memories=range(len(prefix)))
+            lines = prefix + [
+                "Caldus will review the bandit records once the shrine bell is safe and the vault path is known.",
+            ] + heal_lines
+            return reply(lines, healed, memories=range(len(prefix)))
 
         if flags.get("chapter_one_complete"):
             path_echoes = _caldus_chapter_path_echoes(flags)
@@ -1481,32 +1655,6 @@ def resolve_npc_talk(
                 "or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
             ] + heal_lines
             return reply(lines, True, memories=range(len(prefix)))
-
-        if _caldus_bandit_ledger_talk(action):
-            if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
-                lines = prefix + [
-                    "Caldus nods at the ledger you already shared. He reminds you how the Bell Chorus "
-                    "tests your will — hold to the rhythm he described when the Warden rings the bells.",
-                ] + heal_lines
-                return reply(lines, healed, memories=range(len(prefix)))
-            if _caldus_ledger_prep_eligible(flags):
-                flags[FLAG_VAULT_BRIEFED_BANDITS] = True
-                from app.campaign_facts import record_fact_for_quest_flag
-
-                record_fact_for_quest_flag(character, FLAG_VAULT_BRIEFED_BANDITS)
-                lines = prefix + [
-                    "Caldus studies the Shrine goods ledger line by line.",
-                    "He traces how stolen shrine brass was fenced through the Goblin Market and ties it to the Vault's bell-magic.",
-                    "He warns that when the Bell Warden rings the chorus, the sound tries to overwhelm your focus — but its rhythm can be anticipated.",
-                    "This should ease your first Wisdom save against the Bell Chorus; it will not guarantee success, only a fairer chance.",
-                    "In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden's first reaction, "
-                    "or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
-                ] + heal_lines
-                return reply(lines, True, memories=range(len(prefix)))
-            lines = prefix + [
-                "Caldus will review the bandit records once the shrine bell is safe and the vault path is known.",
-            ] + heal_lines
-            return reply(lines, healed, memories=range(len(prefix)))
 
         if flags.get("bell_found") or flags.get("bell_acquired"):
             if not flags.get("bell_quest_complete"):
@@ -1836,7 +1984,10 @@ def resolve_npc_talk(
                 True,
             )
         if flags.get("chapter_one_complete"):
-            return reply(_mara_chapter_coda_lines(flags), False)
+            lines = _mara_chapter_coda_lines(flags)
+            pulse_lines, pulse_changed = _mara_deep_pulse_after_echo(character, flags)
+            lines.extend(pulse_lines)
+            return reply(lines, pulse_changed)
         asking_memory = any(
             token in folded
             for token in ("remember", "recall", "pamatu", "vzpom")

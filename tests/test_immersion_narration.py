@@ -179,6 +179,36 @@ def test_combat_opening_skipped_once_attack_roll_present():
     assert combat_opening_prose(ctx, language="en") is None
 
 
+def test_caldus_offline_talk_echo_silence_uses_engine_dossier_flags():
+    from app.engine.service import GameEngine
+    from app.narration_dossier import scene_dossier_for_character
+
+    game = GameEngine()
+    hero = game.create_character(1, "Hero", "human", "fighter")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags.update(
+        {
+            "echo_ward_silenced": True,
+            "echo_ward_complete": True,
+            "chapter_one_complete": True,
+            "bell_quest_complete": True,
+        }
+    )
+    dossier = scene_dossier_for_character(hero)
+    assert dossier.get("quest_flags", {}).get("echo_ward_silenced")
+    ctx = _ctx(
+        action="talk to Caldus about the bandit ledger",
+        events=("Caldus studies the ledger.",),
+        location="The Shrine of the Forgotten",
+        scene_kind="talk",
+        resolution={"intent_kind": "talk", "target_refs": ["caldus"]},
+        scene_dossier=dossier,
+    )
+    text = narrate_offline(ctx)
+    assert "gave this place its voice back" not in text.lower()
+    assert "missed that sound" in text.lower() or "warning is gone" in text.lower()
+
+
 def test_caldus_offline_talk_echo_silence_never_claims_voice_restored():
     ctx = _ctx(
         action="talk to Caldus",

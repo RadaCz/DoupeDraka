@@ -215,6 +215,11 @@ def narrate_offline(context: NarrationContext) -> str:
                         '“The haunt is gone,” Caldus says, “but so is the brass hum pilgrims counted on.”',
                     ))
                 if CALDUS_RELATIONSHIP_KEY.get(relationship) in {"grateful", "vault"}:
+                    if flags.get("chapter_one_complete") or flags.get("echo_ward_complete"):
+                        return choose((
+                            'Caldus rests a hand on the altar. “The warning is gone, and I will not pretend the shrine feels whole.”',
+                            '“Listen,” Caldus murmurs. “I missed that sound.”',
+                        ))
                     return choose((
                         '“Listen,” Caldus murmurs. “I missed that sound.”',
                         'Caldus rests a hand on the altar. “You gave this place its voice back.”',
