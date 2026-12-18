@@ -164,6 +164,28 @@ def test_scout_hush_completes_breach(monkeypatch):
     assert hero.gold >= STING_GP + INVENT_SCHEME_GP - 5
 
 
+def test_post_brass_market_read_defers_until_invent_one_shot_done():
+    """Repeatable market reads must not swallow the one-shot invent scheme beat."""
+    from app.engine.waterway_silt_breach import try_post_brass_creative_intent
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+        },
+    )
+    hero.character_class = "wizard"
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    assert try_post_brass_creative_intent(
+        game,
+        hero,
+        "trace the brass chalk smugglers at Nib's fence using my ferry grease read",
+    ) is None
+
+
 def test_invent_scheme_class_skill_wizard(monkeypatch):
     """Non-rogue invent path must hit Investigation, not a narration dead end."""
     game, hero = _post_gossip_hero(

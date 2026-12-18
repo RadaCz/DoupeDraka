@@ -632,6 +632,9 @@ def try_post_brass_creative_intent(
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
     if character.location in {MARKET, SHRINE} and _is_post_brass_creative_market(folded):
+        # One-shot invent scheme owns the first brass-coda casing beat; repeatable reads come after.
+        if not flags.get(FLAG_INVENT_SCHEME_DONE) and _is_invent_scheme_action(folded):
+            return None
         skill, dc = _invent_scheme_skill_dc(character, flags, folded)
         if re.search(r"\b(listen|overhear|eavesdrop|gossip|rumor|whisper)\b", folded):
             skill = "Insight" if skill == "Investigation" else skill
