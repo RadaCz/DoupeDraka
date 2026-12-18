@@ -1920,6 +1920,9 @@ def e2e_refresh_wizard_echo_rite_spells(character) -> None:
         slots = dict(character.spell_slots or {})
         slots[1] = max(int(slots.get(1, 0) or 0), 2)
         character.spell_slots = slots
+    # GH marathon can leave the hero hurt — Echo fight E2E needs a fair HP floor.
+    character.max_hp = max(int(character.max_hp or 1), int(character.hp or 1))
+    character.hp = character.max_hp
 
 
 @app.post("/characters/{character_id}/__e2e/bandit-ledger-evidence")
