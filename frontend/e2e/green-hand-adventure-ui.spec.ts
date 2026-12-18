@@ -14,6 +14,7 @@ import {
 import {
   assertEchoWarningCharmResiduePayoff,
   bindEchoWardPreserveWarning,
+  clickSuggestedChip,
   countInventoryItem,
   disarmEchoGlyphTrap,
   travelEchoWardGraphToShrine,
@@ -28,25 +29,6 @@ import {
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 import { playGreenHandCampaignSpineToEchoAccept } from './campaign-ch1-green-hand-spine-ui-helpers.ts';
-
-async function dismissExploreTipIfPresent(page: import('@playwright/test').Page) {
-  const tip = page.getByRole('button', { name: /Got it|Rozumím|Rozumim/i });
-  if (await tip.isVisible().catch(() => false)) {
-    await tip.click();
-  }
-}
-
-async function clickSuggestedChip(page: import('@playwright/test').Page, pattern: RegExp) {
-  await waitForAdventureComposerReady(page);
-  await dismissExploreTipIfPresent(page);
-  await resolveAbilityChoiceIfPresent(page);
-  const chip = page.locator('button.suggested-chip').filter({ hasText: pattern });
-  await expect(chip.first()).toBeVisible({ timeout: 45_000 });
-  const stream = playStreamResponse(page);
-  await chip.first().click();
-  await stream;
-  await waitForAdventureComposerReady(page);
-}
 
 test('Green Hand: UI chips through Echo bind to Mara pilgrim pier', async ({ page, request }, testInfo) => {
   test.setTimeout(600_000);
