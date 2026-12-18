@@ -11,7 +11,7 @@ from .encounters import build_monster, filter_encounter_pool, monster_template_k
 from .locations import (
     LOCATIONS,
     travel_allowed,
-    travel_destination,
+    travel_destination_or_first_hop,
     travel_lock_reason,
     visible_connections,
 )
@@ -38,7 +38,9 @@ class ExplorationSurface:
     def travel(
         self, character: CharacterState, action: str
     ) -> tuple[TurnResult, MonsterState | None]:
-        destination = travel_destination(character.location, action)
+        destination = travel_destination_or_first_hop(
+            character.location, action, character.quest_flags or {}
+        )
         current = LOCATIONS.get(character.location)
         if destination is None:
             open_routes = visible_connections(character.location, character.quest_flags)

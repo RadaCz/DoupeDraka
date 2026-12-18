@@ -254,8 +254,15 @@ def first_hop_toward(start: str, goal: str, quest_flags: dict) -> str | None:
     return None
 
 
-def travel_destination(current_location: str, action: str) -> str | None:
-    """Return a connected destination for explicit 'travel/go/head to' / 'leave for' actions."""
+def _travel_location_key(name: str) -> str:
+    """Case- and article-insensitive key for matching player travel phrases to graph nodes."""
+    normalized = re.sub(r"\s+", " ", name.strip()).casefold()
+    if normalized.startswith("the "):
+        return normalized[4:]
+    return normalized
+
+
+def _travel_phrase_tail(action: str) -> str | None:
     match = re.match(
         r"^\s*(?:(?:travel|go|head|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+(.+?)\s*[.!?]*\s*$",
         action,
@@ -263,15 +270,48 @@ def travel_destination(current_location: str, action: str) -> str | None:
     )
     if not match:
         return None
+    return re.sub(r"\s+", " ", match.group(1)).strip()
+
+
+def resolve_travel_goal_name(requested: str) -> str | None:
+    """Map a travel phrase tail to a single canonical location name, if unambiguous."""
+    key = _travel_location_key(requested)
+    matches = [name for name in LOCATIONS if _travel_location_key(name) == key]
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
+def travel_destination(current_location: str, action: str) -> str | None:
+    """Return a connected destination for explicit 'travel/go/head to' / 'leave for' actions."""
+    requested = _travel_phrase_tail(action)
+    if not requested:
+        return None
 
     current = LOCATIONS.get(current_location)
     if current is None:
         return None
-    requested = re.sub(r"\s+", " ", match.group(1)).casefold()
-    for destination in current.connections:
-        if requested == destination.casefold():
-            return destination
+    requested_key = _travel_location_key(requested)
+    matches = [dest for dest in current.connections if _travel_location_key(dest) == requested_key]
+    if len(matches) == 1:
+        return matches[0]
     return None
+
+
+def travel_destination_or_first_hop(
+    current_location: str, action: str, quest_flags: dict
+) -> str | None:
+    """Direct adjacent travel, else the next hop on the shortest open route to a named goal."""
+    direct = travel_destination(current_location, action)
+    if direct is not None:
+        return direct
+    tail = _travel_phrase_tail(action)
+    if not tail:
+        return None
+    goal = resolve_travel_goal_name(tail)
+    if goal is None:
+        return None
+    return first_hop_toward(current_location, goal, quest_flags)
 
 
 def is_travel_action(action: str) -> bool:

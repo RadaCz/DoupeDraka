@@ -7,6 +7,7 @@ from app.engine.locations import (
     is_travel_action,
     travel_allowed,
     travel_destination,
+    travel_destination_or_first_hop,
     travel_lock_reason,
 )
 from app.engine.models import CharacterState, RollResult
@@ -52,6 +53,27 @@ def test_travel_destination_parsing(action, expected):
         assert is_travel_action(action)
     elif action.startswith("leave him"):
         assert not is_travel_action(action)
+
+
+def test_travel_destination_ignores_missing_the_article():
+    assert travel_destination(
+        "The Shrine of the Forgotten",
+        "travel to Vault of Echoes",
+    ) == "The Vault of Echoes"
+    assert travel_destination(
+        "The Forgotten Crypt",
+        "travel to underground river",
+    ) == "The Underground River"
+
+
+def test_travel_first_hop_when_goal_not_adjacent():
+    flags = {"vault_unlocked": True}
+    hop = travel_destination_or_first_hop(
+        "The Bell Warden's Pit",
+        "travel to Shrine of the Forgotten",
+        flags,
+    )
+    assert hop == "The Vault of Echoes"
 
 
 def test_vault_route_requires_story_unlock():
