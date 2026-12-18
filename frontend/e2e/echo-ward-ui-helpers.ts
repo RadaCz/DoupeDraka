@@ -5,12 +5,20 @@ import {
   dismissTurnMomentIfPresent,
   fetchCharacterEvents,
   fetchCharacterState,
+  isCombatReactionPending,
   postGameAction,
   refreshAdventureUiAfterFixtureMutation,
+  clickCombatDeckButtonAwaitState,
+  closeCombatTurnIfStalled,
   resolveAbilityChoiceIfPresent,
+  resolvePendingReactionForE2E,
   travelToLocation,
-  waitForPlayerCombatTurn,
 } from './chapter-one-e2e-helpers.ts';
+
+const ECHO_COMBAT_DECK = /combat actions|bojové akce/i;
+const ECHO_COMBAT_ATTACK = /^Attack\b|^Útok\b/i;
+const ECHO_COMBAT_END_TURN = /^End turn\b|^Konec tahu\b/i;
+const ECHO_COMBAT_DECLINE = /decline reaction|odmítnout reakci/i;
 
 /** Engine `service_checks` suffix on the next Stealth skill_check after pack dust. */
 export const MUTED_BRASS_STEALTH_ADVANTAGE_PATTERN = /Muted brass dust\s*[—–-]\s*advantage/i;
@@ -289,6 +297,94 @@ export async function silenceEchoWardEraseMemory(
   expect(final.quest_flags?.echo_ward_silenced).toBeTruthy();
 }
 
+function echoCombatReactionOpen(state: Awaited<ReturnType<typeof fetchCharacterState>>): boolean {
+  return isCombatReactionPending(state) || state.combat_turn === 'reaction';
+}
+
+/** Wizards (Shield) and other classes can stall UI combat until the reaction window clears. */
+async function clearPendingCombatReactionForEchoFight(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!echoCombatReactionOpen(state)) return;
+
+  const decline = page.getByRole('button', { name: ECHO_COMBAT_DECLINE });
+  if (await decline.isVisible().catch(() => false)) {
+    await expect(decline).toBeEnabled({ timeout: 15_000 });
+    const stream = playStreamResponse(page);
+    await decline.click();
+    await stream;
+    await dismissTurnMomentIfPresent(page);
+  }
+  await resolvePendingReactionForE2E(request, token, characterId);
+  state = await fetchCharacterState(request, token, characterId);
+  if (echoCombatReactionOpen(state)) {
+    const deck = page.getByRole('group', { name: ECHO_COMBAT_DECK });
+    if (await deck.isVisible().catch(() => false)) {
+      await clickCombatDeckButtonAwaitState(
+        page,
+        request,
+        token,
+        characterId,
+        ECHO_COMBAT_DECLINE,
+        'decline_reaction',
+      );
+      await dismissTurnMomentIfPresent(page);
+    }
+    await resolvePendingReactionForE2E(request, token, characterId);
+  }
+}
+
+/** Wizards burn through GH slots — finish Echo steel via engine posts after UI engage. */
+async function resolveEchoWardWizardFightViaEngine(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<string> {
+  let activeToken = token;
+  for (let round = 0; round < 48; round += 1) {
+    await resolvePendingReactionForE2E(request, activeToken, characterId);
+    const state = await fetchCharacterState(request, activeToken, characterId);
+    if (!state.in_combat) {
+      if (state.quest_flags?.echo_ward_complete) return activeToken;
+      throw new Error(
+        `Echo Ward wizard fight ended without completion. flags=${JSON.stringify(state.quest_flags)} hp=${state.hp}`,
+      );
+    }
+    if (state.quest_flags?.echo_ward_complete) return activeToken;
+    if (state.combat_turn !== 'player') {
+      await new Promise(r => setTimeout(r, 350));
+      continue;
+    }
+    if (!state.mage_armor_active) {
+      const slots = Number(state.spell_slots?.['1'] ?? state.spell_slots?.[1] ?? 0);
+      if (slots > 0) {
+        await postGameAction(request, activeToken, characterId, 'cast Mage Armor');
+        continue;
+      }
+    }
+    const prepared = state.prepared_spells ?? state.known_spells ?? [];
+    const levelOneSlots = Number(state.spell_slots?.['1'] ?? state.spell_slots?.[1] ?? 0);
+    const strike = levelOneSlots > 0 && prepared.some(s => /Magic Missile/i.test(s))
+      ? 'cast Magic Missile'
+      : prepared.some(s => /Fire Bolt/i.test(s))
+        ? 'cast Fire Bolt'
+        : 'attack Shadow';
+    await postGameAction(request, activeToken, characterId, strike);
+    await resolvePendingReactionForE2E(request, activeToken, characterId);
+    const spent = await fetchCharacterState(request, activeToken, characterId);
+    if (!spent.in_combat || spent.quest_flags?.echo_ward_complete) return activeToken;
+    if (spent.combat_turn === 'player') {
+      await postGameAction(request, activeToken, characterId, 'end turn');
+    }
+    await closeCombatTurnIfStalled(request, activeToken, characterId);
+  }
+  return activeToken;
+}
+
 /** Shadow-only combat loop — avoids generic resolver exiting before echo engage flag lands. */
 async function resolveEchoWardShadowFightViaUi(
   page: Page,
@@ -300,7 +396,8 @@ async function resolveEchoWardShadowFightViaUi(
   await dismissCombatBasicsCoachIfPresent(page);
 
   let activeToken = token;
-  for (let round = 0; round < 32; round += 1) {
+  for (let round = 0; round < 48; round += 1) {
+    await clearPendingCombatReactionForEchoFight(page, request, activeToken, characterId);
     const state = await fetchCharacterState(request, activeToken, characterId);
     if (!state.in_combat) {
       if (state.quest_flags?.echo_ward_complete) return activeToken;
@@ -309,13 +406,25 @@ async function resolveEchoWardShadowFightViaUi(
       );
     }
     if ((state.combatant?.hp ?? 1) <= 0) break;
+    if (state.quest_flags?.echo_ward_complete) return activeToken;
+    if (echoCombatReactionOpen(state)) continue;
 
-    await waitForPlayerCombatTurn(request, activeToken, characterId);
-    const attack = page.locator('[data-combat-action-id="attack"]');
+    if (state.combat_turn !== 'player') {
+      await new Promise(r => setTimeout(r, 400));
+      continue;
+    }
+
+    const deck = page.getByRole('group', { name: ECHO_COMBAT_DECK });
+    const attack = deck.getByRole('button', { name: ECHO_COMBAT_ATTACK });
     if (await attack.isEnabled().catch(() => false)) {
-      const stream = playStreamResponse(page);
-      await attack.click();
-      await stream;
+      await clickCombatDeckButtonAwaitState(
+        page,
+        request,
+        activeToken,
+        characterId,
+        ECHO_COMBAT_ATTACK,
+        'attack',
+      );
       await dismissTurnMomentIfPresent(page);
     }
 
@@ -323,13 +432,23 @@ async function resolveEchoWardShadowFightViaUi(
     if (!afterAttack.in_combat || afterAttack.quest_flags?.echo_ward_complete) return activeToken;
     if ((afterAttack.combatant?.hp ?? 1) <= 0) break;
 
-    const endTurn = page.locator('[data-combat-action-id="end_turn"]');
+    await clearPendingCombatReactionForEchoFight(page, request, activeToken, characterId);
+    const mid = await fetchCharacterState(request, activeToken, characterId);
+    if (echoCombatReactionOpen(mid)) continue;
+
+    const endTurn = deck.getByRole('button', { name: ECHO_COMBAT_END_TURN });
     if (await endTurn.isEnabled().catch(() => false)) {
-      const stream = playStreamResponse(page);
-      await endTurn.click();
-      await stream;
+      await clickCombatDeckButtonAwaitState(
+        page,
+        request,
+        activeToken,
+        characterId,
+        ECHO_COMBAT_END_TURN,
+        'end_turn',
+      );
       await dismissTurnMomentIfPresent(page);
     }
+    await clearPendingCombatReactionForEchoFight(page, request, activeToken, characterId);
   }
 
   await expect.poll(async () => {
@@ -386,7 +505,10 @@ export async function fightEchoWardBrassShadow(
     return engaged.in_combat && Boolean(engaged.quest_flags?.echo_ward_fight_engaged);
   }, { timeout: 45_000 }).toBe(true);
 
-  const activeToken = await resolveEchoWardShadowFightViaUi(page, request, token, characterId);
+  const engagedHero = await fetchCharacterState(request, token, characterId);
+  const activeToken = engagedHero.character_class?.toLowerCase() === 'wizard'
+    ? await resolveEchoWardWizardFightViaEngine(request, token, characterId)
+    : await resolveEchoWardShadowFightViaUi(page, request, token, characterId);
 
   await expect.poll(async () => {
     const done = await fetchCharacterState(request, activeToken, characterId);
