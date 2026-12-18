@@ -56,6 +56,30 @@ def test_crypt_inspect_after_echo_silence_does_not_reopen_relic_hunt():
     assert not hero.quest_flags.get(FLAG_CLAIMED)
 
 
+def test_crypt_ui_suggestions_after_echo_silence_omit_relic_hunt():
+    from app.director.chapter_one_scenes import suggestions_for_crypt
+    from app.director.scene_package import build_scene_package
+
+    game = GameEngine()
+    hero = game.create_character(1, "Vela", "halfling", "rogue")
+    hero.location = "The Forgotten Crypt"
+    hero.quest_flags.update(
+        {
+            "echo_ward_complete": True,
+            "echo_ward_silenced": True,
+            "crypt_sarcophagus_inspected": True,
+            "chapter_one_complete": True,
+        }
+    )
+    iids = {chip.interaction_id for chip in suggestions_for_crypt(hero)}
+    assert "crypt.investigate_relic" not in iids
+    assert "crypt.revisit_claw_marks_after_echo" in iids
+    assert "crypt.revisit_sarcophagus_after_echo" in iids
+    pkg = build_scene_package(hero)
+    ui = {row["interaction_id"] for row in pkg["ui_suggestions"]}
+    assert "crypt.investigate_relic" not in ui
+
+
 def test_crypt_scene_after_echo_silence_does_not_advertise_relic_hunt():
     from app.director.chapter_one_catalog import build_available_interactions, build_description_facts
     from app.director.scene_package import build_scene_package
