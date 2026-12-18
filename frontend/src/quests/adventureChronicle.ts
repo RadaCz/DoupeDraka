@@ -518,13 +518,19 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
       statusLabelKey: STATUS_LABEL.complete,
     };
   }
-  const bodyKey = flags.echo_ward_bound
-    ? 'The crate is gone but the silt-heart churns — at the Underground River listen for the pulse; bound warning memory or your Echo charm may calm it.'
-    : flags.echo_ward_silenced
-      ? 'The crate is gone but the silt-heart churns — listen at the ferry stones; Stealth and muted brass dust can hush the pulse without steel.'
-      : flags.echo_ward_fought
-        ? 'The crate is gone but brass foam gathers — listen or attack the echo-touched remnant rising from the mud.'
-        : 'The crate is gone but the named pulse still turns — listen at the Underground River and study how your Echo rite changed the water.';
+  const attuned = Boolean(flags.silt_heart_echo_attuned);
+  const agitated = Boolean(flags.silt_heart_echo_agitated);
+  const bodyKey = attuned
+    ? agitated
+      ? 'The silt-heart doubled when your first listen slipped — at the ferry stones answer with bound memory, muted brass, or steel before the remnant climbs.'
+      : 'You caught the rhythm under the ferry stones — answer the echo-touched remnant with memory, a hushed step, or steel.'
+    : flags.echo_ward_bound
+      ? 'The crate is gone but the silt-heart churns — listen once to name the pulse, then bound warning memory or your Echo charm may calm it.'
+      : flags.echo_ward_silenced
+        ? 'The crate is gone but the silt-heart churns — listen to name the rhythm; then Stealth and muted brass dust can hush it without steel.'
+        : flags.echo_ward_fought
+          ? 'The crate is gone but brass foam gathers — listen to name the surge, or attack the echo-touched remnant rising from the mud.'
+          : 'The crate is gone but the named pulse still turns — listen at the Underground River and study how your Echo rite changed the water.';
   return {
     id: 'lead.silt_heart_echo',
     titleKey: 'Silt-heart pulse',
