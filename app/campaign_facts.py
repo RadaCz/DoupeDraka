@@ -591,6 +591,42 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_silt_breach_known",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_waterway_silt_breach",
+            object_value="underground_river",
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "waterway_silt_breach_mara_briefed",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_mara_briefed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="mara_briefed_silt_breach",
+            object_value="sunken_corridor",
+            scene_locations=("The Sunken Corridor",),
+        ),
+    ),
+    (
+        "waterway_silt_breach_complete",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="quelled_waterway_silt_breach",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",

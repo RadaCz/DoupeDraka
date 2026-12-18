@@ -811,8 +811,147 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 outcomes_summary="Reach the Echo Ward haunt beyond the river tunnel.",
             )
         )
-    out.append(survey_ix(RIVER, exhausted=bool(flags.get(FLAG_RIVER_COMPLETE))))
+    from app.engine.waterway_silt_breach import (
+        breach_needs_caldus_naming,
+        breach_needs_river_resolution,
+        breach_needs_scout,
+        silt_breach_eligible,
+    )
+
+    if silt_breach_eligible(flags) and not character.in_combat:
+        if breach_needs_scout(flags):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.scout_silt_breach",
+                    label="Scout the ferry silt breach",
+                    category="inspect",
+                    suggested_action_text="scout the ferry silt breach under the chain",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_silt_breach_known"],
+                        "quest_flags_absent": ["waterway_silt_breach_scouted"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "explore"},
+                    outcomes_summary="Survival or Investigation under the ferry chain; Mara briefing softens the read.",
+                )
+            )
+        if breach_needs_river_resolution(flags):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.bargain_silt_breach",
+                    label="Bargain with the tunnel kobolds",
+                    category="talk",
+                    suggested_action_text="negotiate with the kobolds about the silt breach",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_silt_breach_scouted"],
+                        "quest_flags_absent": ["waterway_silt_breach_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.pay_silt_breach",
+                    label="Pay off the tunnel kobolds",
+                    category="talk",
+                    suggested_action_text="pay off the kobolds at the silt breach",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_silt_breach_scouted"],
+                        "quest_flags_absent": ["waterway_silt_breach_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.hush_silt_breach",
+                    label="Hush the silt tunnel",
+                    category="explore",
+                    suggested_action_text="hush the kobold tunnel with stealth",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_silt_breach_scouted"],
+                        "quest_flags_absent": ["waterway_silt_breach_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "explore"},
+                    outcomes_summary="Stealth DC — echo silence and Mara chalk lower the odds; softens ferry heat when it works.",
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.fight_silt_breach",
+                    label="Fight the tunnel kobolds",
+                    category="combat",
+                    suggested_action_text="attack the kobolds at the silt breach",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_silt_breach_scouted"],
+                        "quest_flags_absent": ["waterway_silt_breach_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "attack"},
+                )
+            )
+        out.append(
+            survey_ix(
+                RIVER,
+                exhausted=bool(flags.get("waterway_silt_breach_complete") and flags.get(FLAG_RIVER_COMPLETE)),
+            )
+        )
+    else:
+        out.append(survey_ix(RIVER, exhausted=bool(flags.get(FLAG_RIVER_COMPLETE))))
     return out
+
+
+def shrine_silt_breach_interactions(character: CharacterState) -> list[dict[str, Any]]:
+    from app.engine.waterway_silt_breach import breach_needs_caldus_naming
+
+    flags = character.quest_flags
+    if character.location != SHRINE or character.in_combat:
+        return []
+    if not breach_needs_caldus_naming(flags):
+        return []
+    return [
+        interaction_to_dict(
+            interaction_id="shrine.ask_silt_breach_threat",
+            label="Ask Caldus about the ferry threat",
+            category="talk",
+            suggested_action_text="ask Caldus about the kobold threat under the ferry stones",
+            preconditions={
+                "not_in_combat": True,
+                "quest_flags_required": ["waterway_market_gossip_sealed"],
+                "quest_flags_absent": ["waterway_silt_breach_known"],
+            },
+            resolution={"type": "engine_intent", "intent_kind": "talk"},
+            outcomes_summary="Names the silt breach the burned gossip chalk woke under the crossing.",
+        )
+    ]
+
+
+def corridor_silt_breach_interactions(character: CharacterState) -> list[dict[str, Any]]:
+    flags = character.quest_flags
+    if character.location != CORRIDOR or character.in_combat:
+        return []
+    if not flags.get("waterway_silt_breach_known") or flags.get("waterway_silt_breach_mara_briefed"):
+        return []
+    if flags.get("waterway_silt_breach_complete"):
+        return []
+    return [
+        interaction_to_dict(
+            interaction_id="corridor.mara_brief_silt_breach",
+            label="Ask Mara about the ferry claws",
+            category="talk",
+            suggested_action_text="ask Mara about the kobold claws on the ferry chain",
+            preconditions={
+                "not_in_combat": True,
+                "quest_flags_required": ["waterway_silt_breach_known"],
+                "quest_flags_absent": ["waterway_silt_breach_mara_briefed"],
+            },
+            resolution={"type": "engine_intent", "intent_kind": "talk"},
+            outcomes_summary="Marks the tunnel mouth on your river scout.",
+        )
+    ]
 
 
 def bandit_camp_fallout_interactions(character: CharacterState) -> list[dict[str, Any]]:

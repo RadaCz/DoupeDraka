@@ -1,0 +1,499 @@
+"""Underground River — kobold silt breach after market gossip is sealed.
+
+Burning the wet brass chalk wakes a nest under the ferry stones. Multiple beats:
+Caldus names the threat, Mara briefs the ferry run, the river offers deal / pay / hush / fight.
+Echo silence and pilgrim watch change DCs; quelling the breach softens later river heat.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import TYPE_CHECKING
+
+from .chapter_one_progression import grant_idempotent_story_xp
+from .models import CharacterState, TurnResult
+from .waterway_silt_coda import FLAG_GOSSIP_SEALED
+
+if TYPE_CHECKING:
+    from .service import GameEngine
+
+RIVER = "The Underground River"
+SHRINE = "The Shrine of the Forgotten"
+CORRIDOR = "The Sunken Corridor"
+
+FLAG_BREACH_KNOWN = "waterway_silt_breach_known"
+FLAG_MARA_BRIEFED = "waterway_silt_breach_mara_briefed"
+FLAG_BREACH_SCOUTED = "waterway_silt_breach_scouted"
+FLAG_BREACH_COMPLETE = "waterway_silt_breach_complete"
+FLAG_BREACH_DEAL = "waterway_silt_breach_deal"
+FLAG_BREACH_PAID = "waterway_silt_breach_paid"
+FLAG_BREACH_HUSHED = "waterway_silt_breach_hushed"
+FLAG_BREACH_FOUGHT = "waterway_silt_breach_fought"
+FLAG_BREACH_FIGHT_ENGAGED = "waterway_silt_breach_fight_engaged"
+FLAG_BREACH_DEAL_FAILED = "waterway_silt_breach_deal_failed"
+FLAG_STORY_XP = "story_xp_waterway_silt_breach_awarded"
+FLAG_FERRY_HEAT_SOFTENED = "waterway_ferry_breach_heat_softened"
+
+KOBOID_TEMPLATE = "kobold"
+BREACH_XP = 55
+PAYOFF_BASE = 14
+PAYOFF_QUIET = 8
+PAYOFF_STEEL = 20
+CACHE_GP = 15
+
+
+def _folded(action: str) -> str:
+    return " ".join((action or "").casefold().split())
+
+
+def silt_breach_eligible(flags: dict) -> bool:
+    return bool(
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("silt_heart_echo_settled")
+        and flags.get(FLAG_GOSSIP_SEALED)
+        and not flags.get(FLAG_BREACH_COMPLETE)
+    )
+
+
+def breach_resolved(flags: dict) -> bool:
+    return bool(
+        flags.get(FLAG_BREACH_DEAL)
+        or flags.get(FLAG_BREACH_PAID)
+        or flags.get(FLAG_BREACH_HUSHED)
+        or flags.get(FLAG_BREACH_FOUGHT)
+        or flags.get(FLAG_BREACH_COMPLETE)
+    )
+
+
+def breach_needs_caldus_naming(flags: dict) -> bool:
+    return silt_breach_eligible(flags) and not flags.get(FLAG_BREACH_KNOWN)
+
+
+def breach_needs_scout(flags: dict) -> bool:
+    return (
+        silt_breach_eligible(flags)
+        and flags.get(FLAG_BREACH_KNOWN)
+        and not flags.get(FLAG_BREACH_SCOUTED)
+    )
+
+
+def breach_needs_river_resolution(flags: dict) -> bool:
+    return (
+        silt_breach_eligible(flags)
+        and flags.get(FLAG_BREACH_SCOUTED)
+        and not breach_resolved(flags)
+    )
+
+
+def persuade_breach_dc(flags: dict) -> int:
+    dc = 13
+    if flags.get(FLAG_MARA_BRIEFED) or flags.get("waterway_pilgrim_watch_complete"):
+        dc -= 2
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        dc -= 1
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        dc += 2
+    if flags.get("soft_ledger_cut_heat"):
+        dc += 1
+    return max(8, dc)
+
+
+def hush_breach_dc(flags: dict) -> int:
+    dc = 14
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        dc -= 3
+    if flags.get(FLAG_MARA_BRIEFED):
+        dc -= 2
+    if flags.get("waterway_pilgrim_watch_complete"):
+        dc -= 1
+    return max(9, dc)
+
+
+def breach_payoff_gp(flags: dict) -> int:
+    if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
+        return PAYOFF_QUIET
+    if flags.get("echo_ward_fought") or flags.get("silt_heart_echo_steel"):
+        return PAYOFF_STEEL
+    return PAYOFF_BASE
+
+
+def note_breach_after_gossip_seal(character: CharacterState) -> list[str]:
+    if not silt_breach_eligible(character.quest_flags):
+        return []
+    if character.quest_flags.get(FLAG_BREACH_KNOWN):
+        return []
+    character.quest_flags[FLAG_BREACH_KNOWN] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_BREACH_KNOWN)
+    return [
+        "Ash from the burned chalk drifts toward the ferry stones — Caldus hears kobold claws "
+        "scratching silt under the crossing where rumor tax hid their nest.",
+        "Objective: travel to the Underground River and scout the breach before pilgrims cross blind.",
+    ]
+
+
+def try_name_silt_breach_at_caldus(
+    character: CharacterState,
+    action: str,
+    *,
+    engine: "GameEngine | None" = None,
+) -> TurnResult | None:
+    """Retroactive naming for saves that sealed gossip before breach shipped."""
+    if character.location != SHRINE or character.in_combat:
+        return None
+    if not breach_needs_caldus_naming(character.quest_flags):
+        return None
+    folded = _folded(action)
+    if "caldus" not in folded:
+        return None
+    if not re.search(
+        r"\b(breach|ferry|kobold|silt|claw|threat|danger|scratch|nest|crossing|real)\b",
+        folded,
+    ):
+        return None
+    character.quest_flags[FLAG_BREACH_KNOWN] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_BREACH_KNOWN)
+    events = [
+        "Caldus admits the burned chalk stirred a kobold nest under the ferry stones — "
+        "pilgrims still cross while claws rake the silt.",
+        "Scout the breach at the Underground River before the crossing claims another rumor victim.",
+    ]
+    if character.quest_flags.get("echo_ward_silenced"):
+        events.append(
+            "He notes your crypt silence — hush may work where steel would flood the tunnels."
+        )
+    return TurnResult(action, events, True, costs_adventure_mana=False)
+
+
+def try_mara_brief_silt_breach(character: CharacterState, action: str) -> TurnResult | None:
+    if character.location != CORRIDOR or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_BREACH_KNOWN) or flags.get(FLAG_MARA_BRIEFED):
+        return None
+    if flags.get(FLAG_BREACH_COMPLETE):
+        return None
+    folded = _folded(action)
+    if not re.search(r"\b(mara|ferry|breach|kobold|silt|claw|crossing)\b", folded):
+        return None
+    flags[FLAG_MARA_BRIEFED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_MARA_BRIEFED)
+    events = [
+        "Mara traces wet claw marks along the chain stones — kobolds dug behind the gossip board "
+        "while Nib sold fence chalk.",
+        "She marks which ferry link still hides their tunnel mouth; your next river scout should read easier.",
+    ]
+    if flags.get("waterway_pilgrim_watch_complete"):
+        events.append("Your pilgrim watch already logged runner gossip — she folds that into her chalk map.")
+    return TurnResult(action, events, True, costs_adventure_mana=False)
+
+
+def try_scout_silt_breach(engine: "GameEngine", character: CharacterState, action: str) -> TurnResult | None:
+    if character.location != RIVER or character.in_combat:
+        return None
+    if not breach_needs_scout(character.quest_flags):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(scout|listen|search|inspect|study|examine|prohledej|prozkoumej|poslouchej)\b",
+        folded,
+    ):
+        return None
+    if not re.search(r"\b(breach|ferry|chain|kobold|silt|claw|nest|tunnel|crossing)\b", folded):
+        return None
+    dc = 12
+    flags = character.quest_flags
+    if flags.get(FLAG_MARA_BRIEFED):
+        dc -= 2
+    if flags.get("echo_ward_silenced"):
+        dc -= 1
+    skill = "Survival"
+    if re.search(r"\b(investigation|investigate|prozkoumej)\b", folded):
+        skill = "Investigation"
+    check, success, lucky = engine.skill_check(character, skill, dc)
+    skill_facts = {
+        "skill": skill,
+        "dc": dc,
+        "total": check.total,
+        "success": success,
+        "challenge_id": "waterway_silt_breach_scout",
+    }
+    if not success:
+        return TurnResult(
+            action,
+            [
+                f"{skill} check: {check.total} vs DC {dc} — failure.{lucky}",
+                "Silt clouds the tunnel mouth — try again when Mara or Caldus briefed you better.",
+            ],
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+    flags[FLAG_BREACH_SCOUTED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_BREACH_SCOUTED)
+    events = [
+        f"{skill} check: {check.total} vs DC {dc} — success.{lucky}",
+        "Under the ferry chain you find a silt tunnel — kobolds hiss over shrine chalk they stole "
+        "when market gossip masked their digging.",
+        "Deal, buy them off, hush the nest with stealth, or fight before pilgrims cross.",
+    ]
+    return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
+
+
+def _spawn_kobolds(character: CharacterState, *, ambush: bool, engine) -> tuple[object, list[str]]:
+    from .story_beat_common import begin_story_combat
+
+    lead = (
+        "Kobolds burst from the silt tunnel under the ferry chain — the burned chalk woke their nest!"
+        if ambush
+        else "Kobolds rake the tunnel mouth with rusted picks over stolen shrine chalk."
+    )
+    return begin_story_combat(
+        character,
+        template=KOBOID_TEMPLATE,
+        engaged_flag=FLAG_BREACH_FIGHT_ENGAGED,
+        lead=lead,
+        engine=engine,
+    )
+
+
+def try_fight_silt_breach(character: CharacterState, action: str, engine) -> tuple[TurnResult, object | None] | None:
+    if character.location != RIVER or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not breach_needs_river_resolution(flags):
+        return None
+    folded = _folded(action)
+    if not re.search(r"\b(attack|fight|strike|stab|kill|zautoc|boj)\b", folded):
+        return None
+    if "kobold" not in folded and "breach" not in folded and "tunnel" not in folded and "scavenger" not in folded:
+        folded = _folded(action + " kobold breach")
+    monster, events = _spawn_kobolds(character, ambush=False, engine=engine)
+    return TurnResult(action, events, True, costs_adventure_mana=False), monster
+
+
+def try_deal_silt_breach(engine: "GameEngine", character: CharacterState, action: str) -> TurnResult | None:
+    from .story_beat_common import one_shot_skill_check
+
+    if character.location != RIVER or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not breach_needs_river_resolution(flags):
+        return None
+    folded = _folded(action)
+    if not re.search(r"\b(deal|negotiate|persuade|bargain|přesvědč|presvedc)\b", folded):
+        return None
+    if re.search(r"\b(pay|attack|fight|hush|stealth|hide)\b", folded):
+        return None
+    dc = persuade_breach_dc(flags)
+    share = CACHE_GP // 2
+    result = one_shot_skill_check(
+        engine,
+        character,
+        action,
+        skill="Persuasion",
+        dc=dc,
+        challenge_id="waterway_silt_breach_deal",
+        fail_flag=FLAG_BREACH_DEAL_FAILED,
+        already_failed_lines=[
+            "The kobolds already refused your words — coin, hush, or steel remain.",
+        ],
+        failure_lines=[
+            "Claws tighten on the stolen chalk. Coin, stealth, or steel may still move them.",
+        ],
+        success_lines=[
+            "You trade quiet crossing rights for scrap brass — the kobolds melt deeper under the ferry.",
+            f"You gain {share} gp from their silt hoard.",
+        ],
+    )
+    skill = (result.save_facts or {}).get("skill") or {}
+    if skill.get("success"):
+        flags[FLAG_BREACH_DEAL] = True
+        character.gold = int(getattr(character, "gold", 0) or 0) + share
+        events = list(result.events)
+        events.extend(_complete_breach(character, engine._level_up, path="deal"))
+        return TurnResult(action, events, True, save_facts=result.save_facts, costs_adventure_mana=False)
+    return result
+
+
+def try_pay_silt_breach(character: CharacterState, action: str, level_up) -> TurnResult | None:
+    from .story_beat_common import quote_or_pay_gold
+
+    if character.location != RIVER or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not breach_needs_river_resolution(flags):
+        return None
+    cost = breach_payoff_gp(flags)
+    result = quote_or_pay_gold(
+        character,
+        action,
+        cost=cost,
+        quote_line=f"The kobolds want {cost} gp to abandon the tunnel. Say you pay if you agree.",
+        paid_events=[
+            f"You count out {cost} gp. The kobolds drag stolen chalk deeper — the ferry chain stops rattling.",
+        ],
+        subjects=("kobold", "breach", "ferry", "silt", "tunnel"),
+    )
+    if result is None:
+        return None
+    if not result.state_changed:
+        return result
+    flags[FLAG_BREACH_PAID] = True
+    events = list(result.events)
+    events.extend(_complete_breach(character, level_up, path="paid"))
+    return TurnResult(action, events, True, costs_adventure_mana=False)
+
+
+def try_hush_silt_breach(engine: "GameEngine", character: CharacterState, action: str) -> TurnResult | None:
+    if character.location != RIVER or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not breach_needs_river_resolution(flags):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(hush|quiet|stealth|hide|sneak|mute|tiše|tise|plíž|pliz)\b",
+        folded,
+    ):
+        return None
+    dc = hush_breach_dc(flags)
+    check, success, lucky = engine.skill_check(character, "Stealth", dc)
+    skill_facts = {
+        "skill": "Stealth",
+        "dc": dc,
+        "total": check.total,
+        "success": success,
+        "challenge_id": "waterway_silt_breach_hush",
+    }
+    if not success:
+        return TurnResult(
+            action,
+            [
+                f"Stealth check: {check.total} vs DC {dc} — failure.{lucky}",
+                "A chain link squeals — kobolds stir. Deal, pay, or fight before pilgrims arrive.",
+            ],
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+    flags[FLAG_BREACH_HUSHED] = True
+    flags[FLAG_FERRY_HEAT_SOFTENED] = True
+    events = [
+        f"Stealth check: {check.total} vs DC {dc} — success.{lucky}",
+        "You drag chalk dust over the tunnel mouth and lash the chain — kobolds nest in silence again.",
+        "Ferry crossings run cooler until another brass rumor stirs the silt.",
+    ]
+    if flags.get("echo_ward_silenced"):
+        events.append("Crypt-quiet steps let you hush the nest without a single claw finding your heel.")
+    events.extend(_complete_breach(character, engine._level_up, path="hushed"))
+    return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
+
+
+def note_breach_fight_victory(
+    character: CharacterState, defeated_key: str | None, level_up
+) -> list[str]:
+    flags = character.quest_flags
+    if character.location != RIVER or not flags.get(FLAG_BREACH_FIGHT_ENGAGED):
+        return []
+    if defeated_key != KOBOID_TEMPLATE:
+        return []
+    flags.pop(FLAG_BREACH_FIGHT_ENGAGED, None)
+    flags[FLAG_BREACH_FOUGHT] = True
+    character.gold = int(getattr(character, "gold", 0) or 0) + CACHE_GP
+    events = [
+        "The kobold nest breaks — stolen shrine chalk spills into the black water.",
+        f"You gain {CACHE_GP} gp from their silt cache.",
+    ]
+    events.extend(_complete_breach(character, level_up, path="fought"))
+    return events
+
+
+def note_breach_fight_fled(character: CharacterState) -> list[str]:
+    if not character.quest_flags.get(FLAG_BREACH_FIGHT_ENGAGED):
+        return []
+    character.quest_flags.pop(FLAG_BREACH_FIGHT_ENGAGED, None)
+    return [
+        "You break from the ferry chain. The silt tunnel still breathes — return with words, coin, hush, or steel."
+    ]
+
+
+def _complete_breach(character: CharacterState, level_up, *, path: str) -> list[str]:
+    flags = character.quest_flags
+    if flags.get(FLAG_BREACH_COMPLETE):
+        return []
+    flags[FLAG_BREACH_COMPLETE] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_BREACH_COMPLETE)
+    for path_flag in (FLAG_BREACH_DEAL, FLAG_BREACH_PAID, FLAG_BREACH_HUSHED, FLAG_BREACH_FOUGHT):
+        if flags.get(path_flag):
+            record_fact_for_quest_flag(character, path_flag)
+    if flags.get(FLAG_BREACH_HUSHED):
+        flags[FLAG_FERRY_HEAT_SOFTENED] = True
+    events, _, _ = grant_idempotent_story_xp(
+        character,
+        BREACH_XP,
+        FLAG_STORY_XP,
+        level_up,
+        f"You gain {BREACH_XP} XP for quelling the ferry silt breach ({path}).",
+    )
+    events.append(
+        "The Underground River ferry stones go still — Caldus can tell pilgrims the real threat slept."
+    )
+    return events
+
+
+def try_waterway_silt_breach_arc(
+    engine: "GameEngine", character: CharacterState, action: str, monster
+):
+    named = try_name_silt_breach_at_caldus(character, action, engine=engine)
+    if named is not None:
+        return named, monster
+    mara = try_mara_brief_silt_breach(character, action)
+    if mara is not None:
+        return mara, monster
+    scout = try_scout_silt_breach(engine, character, action)
+    if scout is not None:
+        return scout, monster
+    deal = try_deal_silt_breach(engine, character, action)
+    if deal is not None:
+        return deal, monster
+    pay = try_pay_silt_breach(character, action, engine._level_up)
+    if pay is not None:
+        return pay, monster
+    hush = try_hush_silt_breach(engine, character, action)
+    if hush is not None:
+        return hush, monster
+    fight = try_fight_silt_breach(character, action, engine)
+    if fight is not None:
+        return fight
+    return None
+
+
+def _register_breach_combat_hook() -> None:
+    from .story_beat_common import StoryCombatHook, register_story_combat_hook
+
+    register_story_combat_hook(
+        StoryCombatHook(
+            engaged_flag=FLAG_BREACH_FIGHT_ENGAGED,
+            location=RIVER,
+            monster_key=KOBOID_TEMPLATE,
+            on_flee=note_breach_fight_fled,
+            on_player_defeat=lambda c: [
+                "Kobolds leave you bleeding on the ferry stones. Recover, then try words, coin, hush, or steel."
+            ],
+            on_victory=lambda c, lu: note_breach_fight_victory(c, KOBOID_TEMPLATE, lu),
+        )
+    )
+
+
+_register_breach_combat_hook()

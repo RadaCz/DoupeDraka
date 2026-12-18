@@ -1225,6 +1225,44 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.ask_silt_breach_threat",
+        (
+            re.compile(
+                r"caldus.{0,48}(?:kobold|breach|ferry|claw|threat|danger|silt)",
+                re.I,
+            ),
+            re.compile(r"ask caldus about the kobold threat", re.I),
+        ),
+    ),
+    (
+        "corridor.mara_brief_silt_breach",
+        (
+            re.compile(r"mara.{0,48}(?:kobold|breach|ferry|claw|tunnel|silt)", re.I),
+            re.compile(r"ask mara about the kobold claws", re.I),
+        ),
+    ),
+    (
+        "river.scout_silt_breach",
+        (
+            re.compile(r"scout.{0,40}(?:breach|ferry|kobold|silt|tunnel|chain)", re.I),
+            re.compile(r"listen.{0,40}(?:breach|ferry|kobold|silt|tunnel)", re.I),
+        ),
+    ),
+    (
+        "river.hush_silt_breach",
+        (
+            re.compile(r"hush.{0,40}(?:kobold|breach|tunnel|silt|ferry)", re.I),
+            re.compile(r"stealth.{0,40}(?:kobold|breach|tunnel)", re.I),
+        ),
+    ),
+    (
+        "river.fight_silt_breach",
+        (
+            re.compile(r"attack.{0,40}(?:kobold|breach|tunnel)", re.I),
+            re.compile(r"fight.{0,40}(?:kobold|breach|tunnel)", re.I),
+        ),
+    ),
+    (
         "market.search_waterway_fence_chalk",
         (
             re.compile(r"wet brass chalk", re.I),

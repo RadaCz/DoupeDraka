@@ -611,6 +611,12 @@ def try_green_hand_arc(
     if fence_chalk is not None:
         return fence_chalk, monster
 
+    from .waterway_silt_breach import try_waterway_silt_breach_arc
+
+    breach = try_waterway_silt_breach_arc(engine, character, action, monster)
+    if breach is not None:
+        return breach
+
     silt_echo = try_silt_heart_echo(engine, character, action, monster)
     if silt_echo is not None:
         return silt_echo

@@ -331,6 +331,45 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": _SHRINE,
             }
+        from .waterway_silt_breach import (
+            breach_needs_caldus_naming,
+            breach_needs_river_resolution,
+            breach_needs_scout,
+            silt_breach_eligible,
+        )
+
+        if silt_breach_eligible(flags):
+            if breach_needs_caldus_naming(flags):
+                return {
+                    "objective_label": "Ask Caldus about the ferry threat",
+                    "objective_hint": (
+                        "Burning the gossip chalk stirred claws under the ferry stones — "
+                        "ask Caldus at the shrine what woke in the silt."
+                    ),
+                    "objective_location": _SHRINE,
+                }
+            if breach_needs_scout(flags):
+                echo_tail = ""
+                if flags.get("echo_ward_silenced"):
+                    echo_tail = " Crypt silence may let you scout without waking the nest."
+                return {
+                    "objective_label": "Scout the ferry silt breach",
+                    "objective_hint": (
+                        "Travel to the Underground River — listen or search under the ferry chain "
+                        "for the kobold tunnel the burned chalk exposed."
+                        + echo_tail
+                    ),
+                    "objective_location": "The Underground River",
+                }
+            if breach_needs_river_resolution(flags):
+                return {
+                    "objective_label": "Quell the ferry silt breach",
+                    "objective_hint": (
+                        "Under the ferry chain, deal with the kobolds: bargain, pay them off, "
+                        "hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds."
+                    ),
+                    "objective_location": "The Underground River",
+                }
         return {}
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         if character.location == _SHRINE:

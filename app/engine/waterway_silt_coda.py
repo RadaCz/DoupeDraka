@@ -597,4 +597,7 @@ def try_seal_waterway_gossip_at_caldus(
             f"You gain {GOSSIP_SEAL_XP} XP for sealing the market gossip with Caldus.",
         )
         events.extend(xp_events)
+    from .waterway_silt_breach import note_breach_after_gossip_seal
+
+    events.extend(note_breach_after_gossip_seal(character))
     return TurnResult(action, events, True, costs_adventure_mana=False)

@@ -194,4 +194,6 @@ def test_fence_chalk_search_and_gossip_seal_objectives(monkeypatch):
         engine=game,
     )
     assert seal is not None and hero.quest_flags.get(FLAG_GOSSIP_SEALED)
-    assert chapter_one_objective_overlay(hero) == {}
+    assert hero.quest_flags.get("waterway_silt_breach_known")
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Scout the ferry silt breach"

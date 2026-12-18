@@ -1,0 +1,99 @@
+"""Ferry silt breach — linked adventure after market gossip is sealed."""
+
+from app.engine.quests import chapter_one_objective_overlay
+from app.engine.service import GameEngine
+from app.engine.waterway_silt_breach import (
+    FLAG_BREACH_COMPLETE,
+    FLAG_BREACH_KNOWN,
+    FLAG_BREACH_SCOUTED,
+    FLAG_GOSSIP_SEALED,
+    try_hush_silt_breach,
+    try_mara_brief_silt_breach,
+    try_name_silt_breach_at_caldus,
+    try_scout_silt_breach,
+)
+from app.engine.waterway_silt_coda import try_seal_waterway_gossip_at_caldus
+from app.engine.waterway_silt_coda import (
+    FLAG_CHALK_SECURED,
+    try_search_waterway_fence_chalk,
+)
+
+
+def _post_gossip_hero(**extra):
+    game = GameEngine()
+    hero = game.create_character(1, "Vela", "halfling", "rogue")
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "echo_ward_silenced": True,
+            "silt_heart_echo_settled": True,
+            "waterway_river_ledger_closed": True,
+            "waterway_pilgrim_watch_complete": True,
+            "soft_ledger_silt_market_hush_collected": True,
+            "waterway_market_fence_line_heard": True,
+            FLAG_CHALK_SECURED: True,
+            FLAG_GOSSIP_SEALED: True,
+        }
+    )
+    hero.quest_flags.update(extra)
+    return game, hero
+
+
+def test_seal_sets_breach_known_and_objective(monkeypatch):
+    from app.engine.waterway_silt_coda import FLAG_GOSSIP_SEALED as SEALED
+
+    game, hero = _post_gossip_hero()
+    hero.quest_flags.pop(FLAG_GOSSIP_SEALED, None)
+    hero.quest_flags.pop(FLAG_BREACH_KNOWN, None)
+    hero.location = "The Shrine of the Forgotten"
+    seal = try_seal_waterway_gossip_at_caldus(
+        hero,
+        "tell Caldus to seal the market gossip with the wet brass chalk",
+        engine=game,
+    )
+    assert seal is not None and hero.quest_flags.get(SEALED)
+    assert hero.quest_flags.get(FLAG_BREACH_KNOWN)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Scout the ferry silt breach"
+
+
+def test_retroactive_caldus_naming_for_legacy_saves():
+    _game, hero = _post_gossip_hero()
+    hero.location = "The Shrine of the Forgotten"
+    named = try_name_silt_breach_at_caldus(
+        hero, "ask Caldus about the kobold threat under the ferry"
+    )
+    assert named is not None and hero.quest_flags.get(FLAG_BREACH_KNOWN)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Scout the ferry silt breach"
+
+
+def test_scout_hush_completes_breach(monkeypatch):
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+    )
+    hero.location = "The Underground River"
+
+    def _always_pass(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+
+    hero.location = "The Sunken Corridor"
+    mara = try_mara_brief_silt_breach(hero, "ask Mara about the kobold claws on the ferry chain")
+    assert mara is not None and hero.quest_flags.get("waterway_silt_breach_mara_briefed")
+
+    hero.location = "The Underground River"
+    scout = try_scout_silt_breach(game, hero, "scout the ferry silt breach under the chain")
+    assert scout is not None and hero.quest_flags.get(FLAG_BREACH_SCOUTED)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Quell the ferry silt breach"
+
+    hush = try_hush_silt_breach(
+        game, hero, "hush the kobold tunnel with stealth at the silt breach"
+    )
+    assert hush is not None and hero.quest_flags.get(FLAG_BREACH_COMPLETE)
+    assert chapter_one_objective_overlay(hero) == {}

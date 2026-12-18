@@ -563,9 +563,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
-        from .green_hand_catalog import shrine_green_hand_interactions
+        from .green_hand_catalog import (
+            shrine_green_hand_interactions,
+            shrine_silt_breach_interactions,
+        )
 
         out.extend(shrine_green_hand_interactions(character))
+        out.extend(shrine_silt_breach_interactions(character))
         choice = get_moral_choice_for_location(SHRINE)
         if choice and _moral_choice_surface_eligible(character, choice):
             out.extend(
@@ -2304,9 +2308,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 resolution={"type": "engine_intent", "intent_kind": "talk"},
             )
         )
-        from .green_hand_catalog import corridor_green_hand_routing_interactions
+        from .green_hand_catalog import (
+            corridor_green_hand_routing_interactions,
+            corridor_silt_breach_interactions,
+        )
 
         out.extend(corridor_green_hand_routing_interactions(character))
+        out.extend(corridor_silt_breach_interactions(character))
         slug = location_slug(CORRIDOR)
         if not flags.get(clue_flag(slug)):
             out.append(
@@ -4892,6 +4900,10 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
 def _caldus_talk_action_hint(character: CharacterState) -> str:
     """Scene Context Talk must match the living Caldus chip, not a stale bell default."""
     flags = character.quest_flags
+    from app.engine.waterway_silt_breach import breach_needs_caldus_naming
+
+    if breach_needs_caldus_naming(flags):
+        return "ask Caldus about the kobold threat under the ferry stones"
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         return "talk to Caldus about the Bell Warden"
     if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get(
