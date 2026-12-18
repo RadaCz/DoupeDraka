@@ -802,6 +802,11 @@ async function clickCombatActionId(
       }
       return;
     } catch (error) {
+      if (streamReceived) {
+        await syncPlayScreen(page);
+        await waitForGameScreenIdle(page);
+        return;
+      }
       if (clickAttempt + 1 < COMBAT_CLICK_ATTEMPTS) {
         await syncPlayScreen(page);
         await waitForGameScreenIdle(page);

@@ -11,6 +11,31 @@ import {
 import { clickSuggestedChip, pinNextE2eSkillSuccess } from './echo-ward-ui-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
 
+/** Try the skill chip without a pin; pin and retry once only if the engine beat did not land. */
+async function clickSkillChipPreferNaturalPass(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  chipPattern: RegExp,
+  success: () => Promise<boolean>,
+  timeoutMs = 90_000,
+) {
+  await clickSuggestedChip(page, chipPattern);
+  const passedQuick = await (async () => {
+    const deadline = Date.now() + 20_000;
+    while (Date.now() < deadline) {
+      if (await success()) return true;
+      await new Promise(resolve => setTimeout(resolve, 400));
+    }
+    return false;
+  })();
+  if (passedQuick) return;
+  await pinNextE2eSkillSuccess(request, token, characterId);
+  await clickSuggestedChip(page, chipPattern);
+  await expect.poll(success, { timeout: timeoutMs }).toBe(true);
+}
+
 export async function travelToGoblinMarket(page: Page) {
   await resolveAbilityChoiceIfPresent(page);
   const returnChip = page.locator('button.suggested-chip').filter({
@@ -71,16 +96,31 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Moonbroken Landing|Přístavišt/i);
 
-  await clickSuggestedChip(page, /Survey the Moonbroken|Survey|Prohlédni|prozkoumej/i);
-  await pinNextE2eSkillSuccess(request, token, characterId);
-  await clickSuggestedChip(page, /Persuade Rell|přesvědč|persuade Rell/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return Boolean(
-      s.quest_flags?.green_hand_quest_complete
-        && (s.quest_flags?.green_hand_toll_persuaded || s.quest_flags?.green_hand_toll_paid),
-    );
-  }, { timeout: 90_000 }).toBe(true);
+  await clickSkillChipPreferNaturalPass(
+    page,
+    request,
+    token,
+    characterId,
+    /Survey the Moonbroken|Survey|Prohlédni|prozkoumej/i,
+    async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.moonbroken_landing_surveyed);
+    },
+  );
+  await clickSkillChipPreferNaturalPass(
+    page,
+    request,
+    token,
+    characterId,
+    /Persuade Rell|přesvědč|persuade Rell/i,
+    async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(
+        s.quest_flags?.green_hand_quest_complete
+          && (s.quest_flags?.green_hand_toll_persuaded || s.quest_flags?.green_hand_toll_paid),
+      );
+    },
+  );
 
   await travelToGoblinMarket(page);
   await clickSuggestedChip(page, /Green Hand courier|kurýr|kuryr|courier/i);
@@ -107,12 +147,18 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/North Brass Yard|mosazn/i);
 
-  await pinNextE2eSkillSuccess(request, token, characterId);
-  await clickSuggestedChip(page, /Investigate brass manifests|Investigate|Vyšetři|manifest/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return Boolean(s.quest_flags?.green_hand_vex_exposed);
-  }, { timeout: 120_000 }).toBe(true);
+  await clickSkillChipPreferNaturalPass(
+    page,
+    request,
+    token,
+    characterId,
+    /Investigate brass manifests|Investigate|Vyšetři|manifest/i,
+    async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.green_hand_vex_exposed);
+    },
+    120_000,
+  );
 
   await travelToGoblinMarket(page);
   await travelToShrine(page);
@@ -129,12 +175,18 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Broken Moon Wharf|Rozbit/i);
 
-  await pinNextE2eSkillSuccess(request, token, characterId);
-  await clickSuggestedChip(page, /Investigate crate|Investigate|Vyšetři|crate seals/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return Boolean(s.quest_flags?.broken_moon_sera_exposed);
-  }, { timeout: 120_000 }).toBe(true);
+  await clickSkillChipPreferNaturalPass(
+    page,
+    request,
+    token,
+    characterId,
+    /Investigate crate|Investigate|Vyšetři|crate seals/i,
+    async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.broken_moon_sera_exposed);
+    },
+    120_000,
+  );
 
   await travelToGoblinMarket(page);
   await travelToShrine(page);
@@ -164,14 +216,19 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Bandit Camp|Bandit/i);
 
-  await pinNextE2eSkillSuccess(request, token, characterId);
-  await clickSuggestedChip(page, /Cut a Green Hand brass deal|brass deal|Vyjedná.*deal|fallout deal/i);
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return Boolean(
-      s.quest_flags?.green_hand_camp_fallout_complete && s.quest_flags?.river_brass_scavenge_known,
-    );
-  }, { timeout: 90_000 }).toBe(true);
+  await clickSkillChipPreferNaturalPass(
+    page,
+    request,
+    token,
+    characterId,
+    /Cut a Green Hand brass deal|brass deal|Vyjedná.*deal|fallout deal/i,
+    async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(
+        s.quest_flags?.green_hand_camp_fallout_complete && s.quest_flags?.river_brass_scavenge_known,
+      );
+    },
+  );
 
   await travelToGoblinMarket(page);
   await clickSuggestedChip(page, /Underground River via the shrine|Reach the Underground River|shrine.*river|řeka.*svatyn/i);
@@ -195,23 +252,17 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   const river = await fetchCharacterState(request, token, characterId);
   expect(river.quest_flags?.river_brass_scavenge_known).toBeTruthy();
 
-  await pinNextE2eSkillSuccess(request, token, characterId);
-  const recoverChip = page.locator('button.suggested-chip').filter({
-    hasText: /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i,
-  });
-  if (await recoverChip.first().isVisible().catch(() => false)) {
-    await clickSuggestedChip(page, /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i);
-  } else {
-    const streamScav = playStreamResponse(page);
-    await page.getByRole('textbox').fill('recover the river seals');
-    await page.getByRole('textbox').press('Enter');
-    await streamScav;
-    await waitForAdventureComposerReady(page);
-  }
-  await expect.poll(async () => {
-    const s = await fetchCharacterState(request, token, characterId);
-    return Boolean(s.quest_flags?.river_brass_scavenge_recovered);
-  }, { timeout: 90_000 }).toBe(true);
+  await clickSkillChipPreferNaturalPass(
+    page,
+    request,
+    token,
+    characterId,
+    /Recover silt seals|recover the river seals|Recover|Obnov|seals for Caldus/i,
+    async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.river_brass_scavenge_recovered);
+    },
+  );
 
   const streamCorridor = playStreamResponse(page);
   await page.getByRole('textbox').fill('travel to The Sunken Corridor');
