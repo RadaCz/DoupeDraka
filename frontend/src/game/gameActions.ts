@@ -8,7 +8,13 @@ import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import { chapterOneQuestProgress, questObjectiveSource, visibleQuestTimelineForCharacter } from '../questProgress';
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
-import { crateHushGp, GREEN_HAND_LANDING_TOLL_GP, vexHushGp } from './greenHandPayCosts';
+import {
+  crateHushGp,
+  falloutPayoffGp,
+  GREEN_HAND_LANDING_TOLL_GP,
+  riverPayoffGp,
+  vexHushGp,
+} from './greenHandPayCosts';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
 export const SAFE_LONG_REST_LOCATIONS = new Set([
@@ -427,6 +433,18 @@ function decorateGreenHandPayAfford(chip: PlayActionChip, character: Character):
     }
     return chip;
   }
+  if (chip.key === 'river.pay_scavengers') {
+    if (gold < riverPayoffGp(flags)) {
+      return { ...chip, afford: false };
+    }
+    return chip;
+  }
+  if (chip.key === 'bandit.fallout_pay') {
+    if (gold < falloutPayoffGp(flags)) {
+      return { ...chip, afford: false };
+    }
+    return chip;
+  }
   return chip;
 }
 
@@ -797,6 +815,26 @@ export function scorePlayChip(
   if (flags.green_hand_vex_persuade_failed && key === 'brass_yard.investigate') {
     const gold = character.gold ?? 0;
     if (gold < vexHushGp(flags)) {
+      return 948;
+    }
+  }
+  if (flags.green_hand_camp_fallout_deal_failed && key === 'bandit.fallout_pay') {
+    return 946;
+  }
+  if (flags.green_hand_camp_fallout_deal_failed && key === 'bandit.fallout_fight') {
+    const gold = character.gold ?? 0;
+    return gold < falloutPayoffGp(flags) ? 949 : 947;
+  }
+  if (flags.river_brass_scavenge_deal_failed && key === 'river.pay_scavengers') {
+    return 946;
+  }
+  if (flags.river_brass_scavenge_deal_failed && key === 'river.fight_scavengers') {
+    const gold = character.gold ?? 0;
+    return gold < riverPayoffGp(flags) ? 949 : 947;
+  }
+  if (flags.river_brass_scavenge_deal_failed && key === 'river.recover_seals') {
+    const gold = character.gold ?? 0;
+    if (gold < riverPayoffGp(flags)) {
       return 948;
     }
   }

@@ -1204,6 +1204,77 @@ describe('playActionChips quest priority contract', () => {
     expect(fightIdx).toBeLessThan(payIdx);
   });
 
+  it('ranks river recover and fight ahead of scavenger pay when bargain failed and purse is short', () => {
+    const character = stub({
+      location: 'The Underground River',
+      gold: 4,
+      quest_flags: {
+        river_brass_scavenge_known: true,
+        river_brass_scavenge_deal_failed: true,
+        green_hand_camp_fallout_complete: true,
+      },
+      scene_package: pkgFor('The Underground River', [
+        {
+          interaction_id: 'river.pay_scavengers',
+          label_key: 'Buy scavengers off',
+          action: 'pay the scavengers off',
+          priority: 50,
+        },
+        {
+          interaction_id: 'river.recover_seals',
+          label_key: 'Recover silt seals for Caldus',
+          action: 'recover the river seals',
+          priority: 50,
+        },
+        {
+          interaction_id: 'river.fight_scavengers',
+          label_key: 'Attack the scavengers',
+          action: 'attack the scavengers',
+          priority: 50,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    const pay = chips.find(c => c.key === 'river.pay_scavengers');
+    expect(pay?.afford).toBe(false);
+    const payIdx = chips.findIndex(c => c.key === 'river.pay_scavengers');
+    const recoverIdx = chips.findIndex(c => c.key === 'river.recover_seals');
+    const fightIdx = chips.findIndex(c => c.key === 'river.fight_scavengers');
+    expect(recoverIdx).toBeLessThan(payIdx);
+    expect(fightIdx).toBeLessThan(payIdx);
+  });
+
+  it('ranks bandit fallout fight ahead of heat pay when deal failed and purse is short', () => {
+    const character = stub({
+      location: 'The Bandit Camp',
+      gold: 4,
+      quest_flags: {
+        green_hand_camp_fallout_known: true,
+        green_hand_camp_fallout_deal_failed: true,
+      },
+      scene_package: pkgFor('The Bandit Camp', [
+        {
+          interaction_id: 'bandit.fallout_pay',
+          label_key: 'Pay camp heat gold',
+          action: 'pay camp heat gold',
+          priority: 50,
+        },
+        {
+          interaction_id: 'bandit.fallout_fight',
+          label_key: 'Fight camp runners',
+          action: 'attack the bandit runners',
+          priority: 50,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    const pay = chips.find(c => c.key === 'bandit.fallout_pay');
+    expect(pay?.afford).toBe(false);
+    const payIdx = chips.findIndex(c => c.key === 'bandit.fallout_pay');
+    const fightIdx = chips.findIndex(c => c.key === 'bandit.fallout_fight');
+    expect(fightIdx).toBeLessThan(payIdx);
+  });
+
   it('ranks wharf investigate and fight ahead of hush pay when persuade failed and purse is short', () => {
     const character = stub({
       location: 'The Broken Moon Wharf',

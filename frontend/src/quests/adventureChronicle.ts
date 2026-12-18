@@ -1,5 +1,11 @@
 import type { Character } from '../types';
-import { crateHushGp, GREEN_HAND_LANDING_TOLL_GP, vexHushGp } from '../game/greenHandPayCosts';
+import {
+  crateHushGp,
+  falloutPayoffGp,
+  GREEN_HAND_LANDING_TOLL_GP,
+  riverPayoffGp,
+  vexHushGp,
+} from '../game/greenHandPayCosts';
 import { questObjectiveSource } from '../questProgress';
 
 export type ChronicleCardStatus = 'pending' | 'actionable' | 'complete' | 'consumed' | 'story';
@@ -319,6 +325,24 @@ function greenHandVexResolved(flags: Record<string, boolean>): boolean {
   );
 }
 
+function greenHandCampFalloutResolved(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.green_hand_camp_fallout_deal
+      || flags.green_hand_camp_fallout_paid
+      || flags.green_hand_camp_fallout_fought
+      || flags.green_hand_camp_fallout_complete,
+  );
+}
+
+function riverBrassScavengeResolved(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.river_brass_scavenge_deal
+      || flags.river_brass_scavenge_paid
+      || flags.river_brass_scavenge_fought
+      || flags.river_brass_scavenge_complete,
+  );
+}
+
 function greenHandBrassProofLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
   if (!flags.green_hand_quest_accepted || flags.green_hand_campaign_complete) {
     return null;
@@ -343,6 +367,62 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
       titleKey,
       bodyKey:
         'You lifted silt-stained crate seals from the Underground River. Report them to Caldus at the Shrine of the Forgotten — shrine coin and the coda follow the proof.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (
+    flags.river_brass_scavenge_known
+    && !riverBrassScavengeResolved(flags)
+    && !flags.river_brass_scavenge_recovered
+  ) {
+    const payGp = riverPayoffGp(flags);
+    const gold = character.gold ?? 0;
+    if (flags.river_brass_scavenge_deal_failed) {
+      const bodyKey =
+        gold < payGp
+          ? `Scavengers already refused a bargain and your purse holds only ${gold} gp — recover seals for Caldus or draw steel; the ${payGp} gp payoff waits until you have coin.`
+          : `River scavengers already refused a bargain. Pay ${payGp} gp, recover seals for Caldus, or fight — words will not work again.`;
+      return {
+        id: 'lead.green_hand_brass_proof',
+        titleKey,
+        bodyKey,
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'Kobold scavengers guard Green Hand brass in the Underground River silt — bargain once, buy them off, recover shrine seals for Caldus, or fight.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (flags.green_hand_camp_fallout_known && !greenHandCampFalloutResolved(flags)) {
+    const payGp = falloutPayoffGp(flags);
+    const gold = character.gold ?? 0;
+    if (flags.green_hand_camp_fallout_deal_failed) {
+      const bodyKey =
+        gold < payGp
+          ? `Bandit runners already refused a brass deal and your purse holds only ${gold} gp — fight at the camp or wait until you have ${payGp} gp heat gold.`
+          : `Bandit runners already refused a brass deal. Pay ${payGp} gp camp heat or fight — words will not work again.`;
+      return {
+        id: 'lead.green_hand_brass_proof',
+        titleKey,
+        bodyKey,
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'Green Hand collapse hit the Bandit Camp — cut a brass deal, pay heat gold, or fight before the river silt wakes.',
       status: 'actionable',
       statusLabelKey: STATUS_LABEL.actionable,
     };

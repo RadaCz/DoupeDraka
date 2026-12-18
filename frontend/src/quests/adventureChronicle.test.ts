@@ -411,6 +411,42 @@ describe('optionalLeads Green Hand brass proof', () => {
     expect(lead?.bodyKey).toMatch(/crate seals/i);
   });
 
+  it('surfaces steel-only river lead when bargain failed and purse is short', () => {
+    const leads = optionalLeads(
+      hero({
+        gold: 4,
+        quest_flags: {
+          ...ghBase,
+          river_brass_scavenge_known: true,
+          river_brass_scavenge_deal_failed: true,
+          green_hand_camp_fallout_complete: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.bodyKey).toMatch(/recover seals for Caldus or draw steel/i);
+    expect(lead?.bodyKey).toMatch(/only 4 gp/i);
+    expect(lead?.bodyKey).toMatch(/10 gp payoff/i);
+  });
+
+  it('surfaces steel-only camp fallout lead when deal failed and purse is short', () => {
+    const leads = optionalLeads(
+      hero({
+        gold: 5,
+        quest_flags: {
+          ...ghBase,
+          green_hand_camp_fallout_known: true,
+          green_hand_camp_fallout_deal_failed: true,
+          broken_moon_wharf_complete: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.bodyKey).toMatch(/fight at the camp or wait/i);
+    expect(lead?.bodyKey).toMatch(/only 5 gp/i);
+    expect(lead?.bodyKey).toMatch(/12 gp heat gold/i);
+  });
+
   it('surfaces river seal report before campaign coda', () => {
     const leads = optionalLeads(
       hero({
