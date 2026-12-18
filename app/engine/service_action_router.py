@@ -142,6 +142,22 @@ class ActionRouter:
                 return altar_aftermath, None
 
         if monster is None and not character.in_combat:
+            from .waterway_silt_coda import (
+                try_collect_silt_market_hush_at_nib,
+                try_hear_waterway_market_fence_line_at_nib,
+            )
+
+            silt_hush = try_collect_silt_market_hush_at_nib(
+                character, action, level_up=self._engine._level_up
+            )
+            if silt_hush is not None:
+                return silt_hush, monster
+            fence_line = try_hear_waterway_market_fence_line_at_nib(
+                character, action, level_up=self._engine._level_up
+            )
+            if fence_line is not None:
+                return fence_line, monster
+
             from .nib_ledger_bargain import try_nib_ledger_bargain
 
             ledger_bargain = try_nib_ledger_bargain(character, action)

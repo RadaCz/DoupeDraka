@@ -78,6 +78,28 @@ def test_objective_chain_after_silt_settle():
     assert overlay["objective_label"] == "Hear the market fence line"
 
 
+def test_resolve_action_hush_beats_stale_bandit_ledger_bargain():
+    """Router must not let early nib_ledger_bargain swallow post-coda hush chips."""
+    from app.engine.srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
+    from app.engine.waterway_silt_coda import FLAG_HUSH_COLLECTED
+
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_crossing_hush=True,
+        **{BANDIT_SHRINE_EVIDENCE_FLAG: True},
+    )
+    hero.location = "The Goblin Market"
+    hero.inventory.extend(["Shrine goods ledger", "healing potion"])
+    result, _ = game.resolve_action(
+        hero, "talk to Nib about the Soft Ledger hush", None
+    )
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_HUSH_COLLECTED)
+    assert not any("spread the Shrine goods ledger" in line for line in result.events)
+
+
 def test_collect_silt_hush_via_nib_talk():
     from app.engine.npc_interactions import resolve_npc_talk
     from app.engine.waterway_silt_coda import (

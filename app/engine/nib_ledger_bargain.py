@@ -54,6 +54,8 @@ def nib_ledger_bargain_eligible(character: CharacterState) -> bool:
     if character.in_combat or character.location != MARKET:
         return False
     flags = character.quest_flags
+    if flags.get("waterway_river_ledger_closed"):
+        return False
     if flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED):
         return False
     if flags.get(FLAG_NIB_BELL_DECEPTION_USED) or flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
@@ -68,6 +70,16 @@ def _mentions_nib(folded: str) -> bool:
 
 
 def _ledger_context(folded: str) -> bool:
+    if any(
+        phrase in folded
+        for phrase in (
+            "soft ledger hush",
+            "soft ledger cut",
+            "market fence line",
+            "silt crossing hush",
+        )
+    ):
+        return False
     if "ledger" in folded:
         return True
     if any(token in folded for token in ("bandit camp", "shrine goods", "stolen shrine", "fenced")):
