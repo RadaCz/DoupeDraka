@@ -179,6 +179,26 @@ def test_combat_opening_skipped_once_attack_roll_present():
     assert combat_opening_prose(ctx, language="en") is None
 
 
+def test_caldus_offline_talk_echo_silence_never_claims_voice_restored():
+    ctx = _ctx(
+        action="talk to Caldus",
+        events=("Caldus nods.",),
+        location="The Shrine of the Forgotten",
+        scene_kind="talk",
+        resolution={"intent_kind": "talk", "target_refs": ["caldus"]},
+        scene_dossier={
+            "location": {"name": "The Shrine of the Forgotten", "first_visit_here": False, "times_visited": 8},
+            "npcs_present": [
+                {"id": "caldus", "name": "Caldus", "relationship_to_hero": "vault_trusted"},
+            ],
+            "quest_flags": {"echo_ward_silenced": True, "echo_ward_complete": True},
+        },
+    )
+    text = narrate_offline(ctx)
+    assert "gave this place its voice back" not in text.lower()
+    assert "missed that sound" in text.lower() or "warning is gone" in text.lower()
+
+
 def test_generic_fallback_avoids_forbidden_phrases_en():
     for kind in ("general", "explore", "rest", "travel", "talk"):
         text = generic_scene_prose(_ctx(scene_kind=kind), language="en")

@@ -172,6 +172,7 @@ def narrate_offline(context: NarrationContext) -> str:
     # present speaker the resolver confirmed, never a name in the question.
     if context.scene_kind == "talk" and (context.resolution or {}).get("intent_kind") == "talk":
         from .offline_cs_catalog import CALDUS_RELATIONSHIP_KEY, MARA_RELATIONSHIP_KEY, NIB_RELATIONSHIP_KEY
+        from .offline_cs_narration import _quest_flags
 
         targets = context.resolution.get("target_refs") or []
         for npc in (context.scene_dossier or {}).get("npcs_present") or []:
@@ -197,6 +198,22 @@ def narrate_offline(context: NarrationContext) -> str:
                     '“Watch the water,” Mara says. “I’ll mind the light.”',
                 ))
             if speaker == "caldus":
+                flags = _quest_flags(context)
+                if flags.get("echo_ward_silenced"):
+                    return choose((
+                        '“Listen,” Caldus murmurs. “I missed that sound.”',
+                        'Caldus rests a hand on the altar. “The warning is gone, and I will not pretend the shrine feels whole.”',
+                    ))
+                if flags.get("echo_ward_bound"):
+                    return choose((
+                        'Caldus rests a hand on the altar. “You gave this place its voice back.”',
+                        '“The bell hums with mercy now,” Caldus says softly.',
+                    ))
+                if flags.get("echo_ward_fought"):
+                    return choose((
+                        'Caldus traces a fresh gouge on the returned bell. “Steel answered where binding might have spared the warning.”',
+                        '“The haunt is gone,” Caldus says, “but so is the brass hum pilgrims counted on.”',
+                    ))
                 if CALDUS_RELATIONSHIP_KEY.get(relationship) in {"grateful", "vault"}:
                     return choose((
                         '“Listen,” Caldus murmurs. “I missed that sound.”',
