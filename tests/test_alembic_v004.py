@@ -57,6 +57,16 @@ def test_v007_ledger_ref_unique_index_in_model_metadata() -> None:
     assert "ledger_ref" in {c.name for c in ledger_idx.columns}
 
 
+def test_v008_stars_charge_id_unique_index_in_model_metadata() -> None:
+    from app.db import TelegramStarsInvoice
+
+    indexes = {idx.name: idx for idx in TelegramStarsInvoice.__table__.indexes}
+    charge_idx = indexes.get("ix_telegram_stars_invoices_telegram_payment_charge_id")
+    assert charge_idx is not None
+    assert charge_idx.unique is True
+    assert "telegram_payment_charge_id" in {c.name for c in charge_idx.columns}
+
+
 def test_sqlite_create_all_stamped_head_passes_alembic_check(tmp_path: Path) -> None:
     """SQLite dev bootstrap uses create_all; stamped head must match models."""
     import asyncio

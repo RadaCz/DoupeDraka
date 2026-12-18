@@ -76,9 +76,18 @@ class TelegramStarsInvoice(Base):
     user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), index=True)
     package_key: Mapped[str] = mapped_column(String(32))
     stars_amount: Mapped[int] = mapped_column(Integer)
-    status: Mapped[str] = mapped_column(String(16), default="pending")
-    telegram_payment_charge_id: Mapped[str | None] = mapped_column(String(128), unique=True, nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(16), default="pending", server_default="pending", nullable=False
+    )
+    telegram_payment_charge_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False, index=True)
+    __table_args__ = (
+        Index(
+            "ix_telegram_stars_invoices_telegram_payment_charge_id",
+            "telegram_payment_charge_id",
+            unique=True,
+        ),
+    )
 
 
 class ApiKey(Base):
