@@ -1277,6 +1277,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:talk|speak|mluv|promluv|zept|tell).{0,40}caldus"
                 r"(?!.*(?:bell|zvon|vault|krypt|ech|zelen|green hand|útržek|utrzek|fragment|"
                 r"ledger|doklad|důkaz|dukaz|bandit|lupič|lupi|tábor|tabor|"
+                r"stolen shrine|shrine goods|shrine brass|goods proof|ukraden|zbož|zbozi|svatyn|"
                 r"warden|str[aá][zž]ce|strazce|pit|j[aá]m|report|ohl[aá]s|victory|fell|padl|"
                 r"gossip|rumou?r|chalk|scrap|seal|burn))",
                 re.I,
