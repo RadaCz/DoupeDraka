@@ -159,6 +159,11 @@ export const E2E_TELEGRAM_ID = {
    */
   campaignCh1ClericSilence: 781_132_005,
   /**
+   * Ch1 natural closure (cleric) → GH spine → Echo fight + Caldus/recall (cleric seed 2).
+   * Human cleric Heloise. Name must stay Heloise.
+   */
+  campaignCh1ClericFight: 781_132_008,
+  /**
    * Ch1 natural closure (wizard) → GH spine → Echo bind + shrine charm payoff.
    * Elf wizard Orin. Name must stay Orin.
    */
