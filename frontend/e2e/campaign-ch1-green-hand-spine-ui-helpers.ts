@@ -11,7 +11,7 @@ import {
 import { clickSuggestedChip, pinNextE2eSkillSuccess } from './echo-ward-ui-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
 
-/** Try the skill chip without a pin; pin and retry once only if the engine beat did not land. */
+/** One chip click with a full natural poll; pin and retry only if the beat never lands. */
 async function clickSkillChipPreferNaturalPass(
   page: Page,
   request: APIRequestContext,
@@ -22,18 +22,14 @@ async function clickSkillChipPreferNaturalPass(
   timeoutMs = 90_000,
 ) {
   await clickSuggestedChip(page, chipPattern);
-  const passedQuick = await (async () => {
-    const deadline = Date.now() + 20_000;
-    while (Date.now() < deadline) {
-      if (await success()) return true;
-      await new Promise(resolve => setTimeout(resolve, 400));
-    }
-    return false;
-  })();
-  if (passedQuick) return;
-  await pinNextE2eSkillSuccess(request, token, characterId);
-  await clickSuggestedChip(page, chipPattern);
-  await expect.poll(success, { timeout: timeoutMs }).toBe(true);
+  try {
+    await expect.poll(success, { timeout: timeoutMs }).toBe(true);
+    return;
+  } catch {
+    await pinNextE2eSkillSuccess(request, token, characterId);
+    await clickSuggestedChip(page, chipPattern);
+    await expect.poll(success, { timeout: timeoutMs }).toBe(true);
+  }
 }
 
 export async function travelToGoblinMarket(page: Page) {
