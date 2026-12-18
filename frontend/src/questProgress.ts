@@ -360,7 +360,6 @@ export function visibleQuestTimelineForCharacter(
         id: 'optional_play_lead',
         label: playLead.label,
         hint: playLead.hint,
-        status: 'open',
       };
     }
   }
