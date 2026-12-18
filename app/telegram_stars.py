@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 PAYLOAD_PREFIX = "rdstars:v1:"
 STATUS_PENDING = "pending"
 STATUS_PAID = "paid"
+STATUS_REFUNDED = "refunded"
 
 
 class StarsPaymentError(ValueError):
@@ -37,6 +38,10 @@ def stars_payments_enabled(settings: Settings | None = None) -> bool:
 
 def _ledger_ref(charge_id: str) -> str:
     return f"tg_stars:{charge_id}"
+
+
+def _refund_ledger_ref(charge_id: str) -> str:
+    return f"tg_stars_refund:{charge_id}"
 
 
 def build_invoice_payload(user_id: int, package_key: str) -> str:
@@ -112,12 +117,30 @@ async def create_stars_invoice_for_user(
     return InvoiceLinkResult(invoice_url=invoice_url, payload=payload, stars_amount=package.price_stars)
 
 
-async def validate_pre_checkout_payload(payload: str, telegram_user_id: int) -> bool:
+async def validate_pre_checkout_payload(
+    payload: str,
+    telegram_user_id: int,
+    *,
+    currency: str,
+    total_amount: int,
+) -> bool:
+    """Reject forged or tampered checkout before Telegram charges the player."""
+    if currency != "XTR":
+        logger.warning("Rejected pre_checkout: currency=%s payload=%s", currency, payload[:48])
+        return False
     if not payload.startswith(PAYLOAD_PREFIX):
         return False
     async with _session_for_stars() as session:
         invoice = await session.get(TelegramStarsInvoice, payload)
         if invoice is None or invoice.status != STATUS_PENDING:
+            return False
+        if invoice.stars_amount != total_amount:
+            logger.warning(
+                "Rejected pre_checkout amount mismatch payload=%s expected=%s got=%s",
+                payload[:48],
+                invoice.stars_amount,
+                total_amount,
+            )
             return False
         user = await session.get(User, invoice.user_id)
         if user is None or user.telegram_id != telegram_user_id:
@@ -200,6 +223,100 @@ async def fulfill_successful_stars_payment(
             "balance": economy.to_units(user.energy_tenths),
             "package": invoice.package_key,
         }
+
+
+async def reverse_stars_fulfillment(
+    telegram_payment_charge_id: str,
+    *,
+    call_telegram: bool = True,
+    settings: Settings | None = None,
+) -> dict | None:
+    """Operator refund: reverse narrator credits once, then call Telegram refundStarPayment."""
+    settings = settings or get_settings()
+    charge_id = (telegram_payment_charge_id or "").strip()
+    if not charge_id:
+        return None
+    refund_ref = _refund_ledger_ref(charge_id)
+    catalog_ref = _ledger_ref(charge_id)
+    async with _session_for_stars() as session:
+        existing_refund = await session.scalar(
+            select(EnergyTransaction).where(EnergyTransaction.ledger_ref == refund_ref)
+        )
+        if existing_refund is not None:
+            user = await session.get(User, existing_refund.user_id)
+            if user is None:
+                return None
+            return {
+                "duplicate": True,
+                "balance_tenths": user.energy_tenths,
+                "balance": economy.to_units(user.energy_tenths),
+            }
+        invoice = await session.scalar(
+            select(TelegramStarsInvoice).where(
+                TelegramStarsInvoice.telegram_payment_charge_id == charge_id
+            )
+        )
+        if invoice is None or invoice.status != STATUS_PAID:
+            logger.warning("Stars refund: no paid invoice for charge %s", charge_id)
+            return None
+        topup = await session.scalar(
+            select(EnergyTransaction).where(EnergyTransaction.ledger_ref == catalog_ref)
+        )
+        if topup is None:
+            logger.warning("Stars refund: missing top-up ledger for charge %s", charge_id)
+            return None
+        user = await session.get(User, invoice.user_id)
+        if user is None:
+            return None
+        debit_tenths = topup.amount_tenths
+        user.energy_tenths = max(0, user.energy_tenths - debit_tenths)
+        invoice.status = STATUS_REFUNDED
+        session.add(
+            EnergyTransaction(
+                user_id=user.id,
+                amount_tenths=-debit_tenths,
+                reason="stars_refund",
+                detail=invoice.package_key,
+                balance_after=user.energy_tenths,
+                ledger_ref=refund_ref,
+            )
+        )
+        await session.commit()
+        telegram_user_id = user.telegram_id
+        package_key = invoice.package_key
+        balance_tenths = user.energy_tenths
+
+    if call_telegram and telegram_user_id and settings.bot_token.strip():
+        try:
+            await telegram_api_call(
+                "refundStarPayment",
+                {
+                    "user_id": telegram_user_id,
+                    "telegram_payment_charge_id": charge_id,
+                },
+                settings=settings,
+            )
+        except Exception:
+            logger.exception(
+                "Telegram refundStarPayment failed charge=%s user_id=%s",
+                charge_id,
+                telegram_user_id,
+            )
+            return {
+                "duplicate": False,
+                "telegram_refund_submitted": False,
+                "balance_tenths": balance_tenths,
+                "balance": economy.to_units(balance_tenths),
+                "package": package_key,
+            }
+
+    return {
+        "duplicate": False,
+        "telegram_refund_submitted": bool(call_telegram and telegram_user_id),
+        "balance_tenths": balance_tenths,
+        "balance": economy.to_units(balance_tenths),
+        "package": package_key,
+    }
 
 
 def record_stars_telemetry(event: str, **fields: object) -> None:

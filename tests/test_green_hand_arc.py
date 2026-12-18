@@ -6,6 +6,7 @@ import pytest
 
 from app.engine.green_hand_arc import (
     FLAG_COURIER_MET,
+    FLAG_LANDING_SURVEYED,
     FLAG_QUEST_ACCEPTED,
     FLAG_QUEST_COMPLETE,
     FLAG_SOFT_LEDGER_READ,
@@ -74,6 +75,22 @@ def test_persuasion_dc_uses_authoritative_helped_bandit_flag():
     assert persuasion_dc({"mc_helped_wounded_bandit": True}) == 14  # wrong flag — no mercy DC
     assert persuasion_dc({"mc_abandoned_prisoner": True}) == 16
     assert persuasion_dc({}) == 14
+
+
+def test_moonbroken_cz_survey_free_text():
+    """Representative CZ free-text agency at the landing (no per-class matrix)."""
+    game = GameEngine(random.Random(3))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(
+        hero,
+        "prohlédni si přístaviště a hledej stopy po falešných výběrech",
+        None,
+    )
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_LANDING_SURVEYED)
+    assert any("toll" in line.casefold() or "mýt" in line.casefold() for line in result.events)
 
 
 def test_accept_quest_and_pay_toll():

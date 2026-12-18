@@ -93,6 +93,10 @@ class StarsInvoiceRequest(BaseModel):
     package: str = Field(default="starter", max_length=32)
 
 
+class StarsRefundRequest(BaseModel):
+    telegram_payment_charge_id: str = Field(min_length=8, max_length=128)
+
+
 class DeleteGameDataRequest(BaseModel):
     confirm: str = Field(max_length=64)
 

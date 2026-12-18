@@ -108,6 +108,7 @@ from .schemas import (
     TelegramAuthRequest,
     Token,
     StarsInvoiceRequest,
+    StarsRefundRequest,
     TopUpRequest,
     UserCreate,
     UserResponse,
@@ -115,6 +116,7 @@ from .schemas import (
 from .telegram_stars import (
     StarsPaymentError,
     create_stars_invoice_for_user,
+    reverse_stars_fulfillment,
     stars_payments_enabled,
 )
 from .settings import get_settings
@@ -937,6 +939,19 @@ async def create_stars_invoice(
         "stars_amount": invoice.stars_amount,
         "package": body.package,
     }
+
+
+@app.post("/admin/economy/stars/refund")
+async def admin_stars_refund(
+    body: StarsRefundRequest,
+    x_admin_token: str = Header(default="", alias="X-Admin-Token"),
+) -> dict:
+    """Reverse narrator credits and request Telegram Stars refund (operator, idempotent)."""
+    require_admin(x_admin_token)
+    result = await reverse_stars_fulfillment(body.telegram_payment_charge_id)
+    if result is None:
+        raise HTTPException(404, "No paid Stars invoice for that charge id")
+    return result
 
 
 @app.post("/economy/topup")

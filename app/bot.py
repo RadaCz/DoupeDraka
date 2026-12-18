@@ -67,14 +67,22 @@ async def pay_support(message: Message) -> None:
         "Platby za narrator credits probihaji pres Telegram Stars (XTR) v Mini App.\n\n"
         "Pokud je platba strzena ale kredity nedorazily, napis operatorovi s casem platby "
         f"a screenshotem z Telegramu. Operator: {support}\n\n"
-        "Refund lze resit pres Telegram podle pravidel Stars pro digitalni sluzby."
+        "Refund: v Telegramu otevri historii plateb u dane transakce, nebo operatorovi posli "
+        "`telegram_payment_charge_id` z potvrzeni (bot ho vidi po uspesnem pripsani). "
+        "Operator spusti serverovy refund (XTR pres Telegram + odečtení narrator credits); "
+        "opakovane volani je bezpecne."
     )
 
 
 @dp.pre_checkout_query()
 async def on_pre_checkout(query: PreCheckoutQuery) -> None:
     user_id = query.from_user.id if query.from_user else 0
-    ok = await validate_pre_checkout_payload(query.invoice_payload, user_id)
+    ok = await validate_pre_checkout_payload(
+        query.invoice_payload,
+        user_id,
+        currency=query.currency,
+        total_amount=query.total_amount,
+    )
     if not ok:
         logger.warning("Rejected pre_checkout payload=%s user=%s", query.invoice_payload[:48], user_id)
     await query.answer(ok=ok)
