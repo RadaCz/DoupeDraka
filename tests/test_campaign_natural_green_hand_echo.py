@@ -131,3 +131,33 @@ def test_natural_chapter_one_bridge_to_echo_fight_and_caldus():
     assert "story:hero:echo_ward_fought" in recall_ids
     run_echo_muted_brass_economy_beat(game, hero)
 
+
+def test_natural_chapter_one_cleric_bridge_to_echo_fight_and_caldus():
+    """Ch1 natural closure (cleric seed 2) → Green Hand → Echo steel without quest flag seeding."""
+    game, hero = run_natural_chapter_closure("cleric", 2)
+    assert hero.quest_flags.get("chapter_one_complete")
+    assert not hero.quest_flags.get("green_hand_quest_accepted")
+    assert hero.location == "The Shrine of the Forgotten"
+
+    run_green_hand_quiet_spine_from_shrine(game, hero)
+    finish_river_scavengers_natural(game, hero)
+    run_green_hand_coda_and_echo_offer(game, hero)
+    travel_to_echo_crypt(game, hero)
+
+    resolve_echo_fight(game, hero)
+    assert hero.quest_flags.get(FLAG_FOUGHT)
+    assert hero.quest_flags.get(FLAG_COMPLETE)
+    assert ITEM_MUTED_DUST in hero.inventory
+    assert main_quest_step_id(hero.quest_flags) is None
+
+    return_from_echo_crypt_to_shrine(game, hero)
+    line = _caldus_echo_ward_line(hero, hero.quest_flags)
+    result = act(game, hero, "talk to Caldus")
+    joined = " ".join([line, *result.events]).casefold()
+    assert "steel" in joined or "gouge" in joined or "warning pilgrims" in joined
+
+    pkg = build_scene_package(hero)
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:echo_ward_fought" in recall_ids
+    run_echo_muted_brass_economy_beat(game, hero)
+
