@@ -1019,4 +1019,70 @@ describe('playActionChips quest priority contract', () => {
     });
     expect(preferredBanditSocialAction(rogue)).toBe('bluff the bandit captain');
   });
+
+  it('surfaces Green Hand investigate/deal chips ahead of pay hush on Wharf', () => {
+    const character = stub({
+      location: 'The Broken Moon Wharf',
+      quest_flags: { green_hand_adventure_complete: true },
+      scene_package: pkgFor('The Broken Moon Wharf', [
+        {
+          interaction_id: 'wharf.buy_hush',
+          label_key: 'Pay Sera crate hush gold',
+          action: 'pay Sera crate hush gold',
+          priority: 50,
+        },
+        {
+          interaction_id: 'wharf.investigate',
+          label_key: 'Investigate crate seals',
+          action: 'investigate the crate seals',
+          priority: 50,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Broken Moon Wharf',
+          priority: 5,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'wharf.investigate')).toBe(true);
+    expect(chips.some(c => c.key === 'wharf.buy_hush')).toBe(true);
+    const invIdx = chips.findIndex(c => c.key === 'wharf.investigate');
+    const payIdx = chips.findIndex(c => c.key === 'wharf.buy_hush');
+    expect(invIdx).toBeLessThan(payIdx);
+  });
+
+  it('surfaces bandit fallout deal alongside pay heat outside the contextual cap', () => {
+    const character = stub({
+      location: 'The Bandit Camp',
+      quest_flags: { green_hand_camp_fallout_known: true },
+      scene_package: pkgFor('The Bandit Camp', [
+        {
+          interaction_id: 'bandit.fallout_pay',
+          label_key: 'Pay camp heat gold',
+          action: 'pay camp heat gold',
+          priority: 50,
+        },
+        {
+          interaction_id: 'bandit.fallout_deal',
+          label_key: 'Cut a Green Hand brass deal',
+          action: 'negotiate a deal about the Green Hand brass',
+          priority: 50,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Bandit Camp',
+          priority: 5,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'bandit.fallout_deal')).toBe(true);
+    expect(chips.some(c => c.key === 'bandit.fallout_pay')).toBe(true);
+    const dealIdx = chips.findIndex(c => c.key === 'bandit.fallout_deal');
+    const payIdx = chips.findIndex(c => c.key === 'bandit.fallout_pay');
+    expect(dealIdx).toBeLessThan(payIdx);
+  });
 });

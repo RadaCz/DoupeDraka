@@ -621,17 +621,57 @@ function isMoralAftermathPlayChip(chip: { key: string }): boolean {
   }
 }
 
+function isGreenHandPayChip(key: string): boolean {
+  return (
+    key === 'landing.pay_toll'
+    || key === 'brass_yard.buy_hush'
+    || key === 'wharf.buy_hush'
+    || key === 'bandit.fallout_pay'
+    || key === 'river.pay_scavengers'
+  );
+}
+
+/** Proof, persuade, investigate, and shrine report beats — not gold hush paths. */
+function isGreenHandEvidenceChip(key: string): boolean {
+  return (
+    key === 'landing.survey'
+    || key === 'landing.persuade_rell'
+    || key === 'soft_ledger.read'
+    || key === 'brass_yard.investigate'
+    || key === 'brass_yard.persuade_vex'
+    || key === 'brass_yard.disable_alarm'
+    || key === 'wharf.investigate'
+    || key === 'wharf.persuade_sera'
+    || key === 'bandit.fallout_deal'
+    || key === 'river.recover_seals'
+    || key === 'river.bargain_scavengers'
+    || key === 'shrine.report_brass_manifests'
+    || key === 'shrine.report_crate_seals'
+    || key === 'shrine.report_river_seals'
+    || key === 'shrine.close_green_hand_war'
+  );
+}
+
 function isGreenHandPlayChip(chip: { key: string }): boolean {
   const key = chip.key.toLowerCase();
   return (
     key.startsWith('landing.')
     || key.startsWith('soft_ledger.')
     || key.startsWith('brass_yard.')
+    || key.startsWith('wharf.')
+    || key.startsWith('river.')
+    || key.startsWith('bandit.fallout_')
     || key === 'shrine.accept_green_hand_toll'
     || key === 'shrine.report_brass_manifests'
+    || key === 'shrine.report_crate_seals'
+    || key === 'shrine.report_river_seals'
+    || key === 'shrine.close_green_hand_war'
     || key === 'market.green_hand_courier'
     || key === 'market.travel_moonbroken_landing'
     || key === 'market.travel_soft_ledger_cut'
+    || key === 'market.travel_broken_moon_wharf'
+    || key === 'market.travel_bandit_camp_fallout'
+    || key === 'market.travel_shrine_for_river'
   );
 }
 
@@ -707,7 +747,13 @@ export function scorePlayChip(
   if (isMoralAftermathPlayChip(chip)) {
     return 925;
   }
-  // Green Hand adventure verbs — Landing toll / Soft Ledger / Brass Yard climax.
+  // Green Hand — surface proof/deal/report before pay hush (still uncapped via isGreenHandPlayChip).
+  if (isGreenHandEvidenceChip(key)) {
+    return 945;
+  }
+  if (isGreenHandPayChip(key)) {
+    return 922;
+  }
   if (isGreenHandPlayChip(chip)) {
     return 935;
   }
