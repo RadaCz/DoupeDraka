@@ -509,7 +509,7 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
   if (!flags.river_brass_scavenge_complete) {
     return null;
   }
-  if (flags.silt_heart_echo_settled) {
+  if (flags.silt_heart_echo_settled && !flags.waterway_river_ledger_closed) {
     const bodyKey = flags.soft_ledger_silt_crossing_hush
       ? 'The silt-heart went quiet under your muted steps — Nib\'s Soft Ledger cut cooled, and his stall should shave a little heat off honest potions.'
       : flags.silt_heart_echo_memory
@@ -525,6 +525,26 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
       bodyKey,
       status: 'complete',
       statusLabelKey: STATUS_LABEL.complete,
+    };
+  }
+  if (flags.silt_heart_echo_settled && flags.waterway_river_ledger_closed) {
+    if (!flags.waterway_pilgrim_watch_complete) {
+      return {
+        id: 'lead.waterway_pilgrim_watch',
+        titleKey: 'Pilgrim watch',
+        bodyKey:
+          'Caldus closed the river ledger — walk a quiet watch in the Sunken Corridor before Nib\'s fence rumor hardens at market.',
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
+    return {
+      id: 'lead.waterway_ledger_closed',
+      titleKey: 'River ledger closed',
+      bodyKey:
+        'Shrine brass stopped moving through the silt — hear what Nib\'s fence whispers now that smugglers lost the river.',
+      status: 'story',
+      statusLabelKey: STATUS_LABEL.story,
     };
   }
   const attuned = Boolean(flags.silt_heart_echo_attuned);
