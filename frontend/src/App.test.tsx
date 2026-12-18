@@ -612,9 +612,8 @@ describe('Telegram Mini App', () => {
 
     const travelButtons = screen.getAllByRole('button', { name: 'Travel' });
     fireEvent.click(travelButtons[travelButtons.length - 1]);
-    fireEvent.click(await screen.findByRole('button', { name: 'The Sunken Corridor' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Set out' }));
-
+    fireEvent.click(await screen.findByRole('button', { name: /The Sunken Corridor · Available route/i }));
+    // Adjacent legal hops travel on one map tap — no separate confirm sheet.
     await waitFor(() => {
       expect(requests.some(item =>
         item.url.endsWith('/actions/stream') && item.body?.action === 'travel to The Sunken Corridor',
