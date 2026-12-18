@@ -1377,8 +1377,13 @@ export async function expandAdventureSceneContext(page: Page) {
   }
 }
 
+async function adventureComposerInputVisible(page: Page): Promise<boolean> {
+  const input = page.getByRole('textbox', { name: /your action|tvoje akce/i });
+  return input.isVisible().catch(() => false);
+}
+
 export async function ensureAdventureScreen(page: Page) {
-  if (await adventurePlaySurfaceVisible(page)) {
+  if (await adventureComposerInputVisible(page)) {
     await waitForAdventureComposerReady(page);
     return;
   }
@@ -1388,7 +1393,7 @@ export async function ensureAdventureScreen(page: Page) {
   if (await continueBtn.first().isVisible().catch(() => false)) {
     await continueBtn.first().click();
     await expect
-      .poll(async () => adventurePlaySurfaceVisible(page), { timeout: 15_000 })
+      .poll(async () => adventureComposerInputVisible(page), { timeout: 15_000 })
       .toBe(true);
     await waitForAdventureComposerReady(page);
     return;
@@ -1396,7 +1401,7 @@ export async function ensureAdventureScreen(page: Page) {
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
   await expect
-    .poll(async () => adventurePlaySurfaceVisible(page), { timeout: 15_000 })
+    .poll(async () => adventureComposerInputVisible(page), { timeout: 15_000 })
     .toBe(true);
   await waitForAdventureComposerReady(page);
 }
