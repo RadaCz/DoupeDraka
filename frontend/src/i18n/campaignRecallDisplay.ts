@@ -72,6 +72,8 @@ const CAMPAIGN_RECALL_CS: Record<string, string> = {
   'story:hero:echo_charm_shrine_blessing':
     'Poutnický amulet varování ozvěny jsi předložil ve svatyni — Caldus jeho hučení zapečetil do požehnání '
     + 'a naučil tě značku mlčení u Měkké účetní knihy.',
+  'story:hero:soft_ledger_read':
+    'Přečetl jsi kurýrovu měkkou účetní knihu — odtud se otevřely trasy mosazi zelené ruky z tržiště.',
   'story:hero:soft_ledger_pilgrim_door':
     'Značku poutnického mlčení jsi utratil v Měkké účetní knize — křídovou postranní cestu k tišším říčním lidem po ochladnutí mosazi zelené ruky.',
   'story:hero:mara_pilgrim_pier_tip':

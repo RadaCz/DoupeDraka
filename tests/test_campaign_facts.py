@@ -98,6 +98,20 @@ def test_backward_compat_old_payload_without_campaign_facts_field():
     assert any(r["fact_id"] == "moral:caldus:respected_altar" for r in recall)
 
 
+def test_soft_ledger_read_recall_uses_player_voice_not_double_hero():
+    fact = {
+        "fact_id": "story:hero:soft_ledger_read",
+        "kind": "story_resolution",
+        "subject_id": "hero",
+        "predicate": "read_soft_ledger_cut",
+        "object_value": "soft_ledger_cut",
+        "status": "active",
+    }
+    line = fact_recall_line(fact)
+    assert "hero recalls that the hero" not in line.casefold()
+    assert "soft ledger" in line.casefold()
+
+
 def test_warden_report_recall_localization_keeps_legacy_identity_and_npc_scope():
     from dataclasses import asdict
 

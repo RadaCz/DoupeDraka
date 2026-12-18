@@ -1414,6 +1414,9 @@ _RECALL_LINES: dict[str, str] = {
         "You presented the Echo warning charm at the shrine — Caldus sealed its hum into a pilgrim "
         "blessing and taught the Soft Ledger hush-sign."
     ),
+    "story:hero:soft_ledger_read": (
+        "You read the courier's soft ledger cut — Green Hand brass routes opened from the market culvert."
+    ),
     "story:hero:soft_ledger_pilgrim_door": (
         "You spent Caldus's pilgrim hush-sign at the Soft Ledger Cut — a chalk side door opened "
         "toward quieter river folk after Green Hand brass cooled."
@@ -1747,9 +1750,12 @@ def fact_recall_line(fact_row: dict[str, Any]) -> str:
     fact_id = str(fact_row.get("fact_id", ""))
     if fact_id in _RECALL_LINES:
         return _RECALL_LINES[fact_id]
-    subject = fact_row.get("subject_id", "someone")
+    subject = str(fact_row.get("subject_id", "someone"))
     predicate = fact_row.get("predicate", "acted")
-    return f"{subject} recalls that the hero {str(predicate).replace('_', ' ')}."
+    pred_text = str(predicate).replace("_", " ")
+    if subject == "hero":
+        return f"You {pred_text}."
+    return f"{subject} recalls that the hero {pred_text}."
 
 
 def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
