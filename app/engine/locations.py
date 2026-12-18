@@ -320,3 +320,14 @@ def is_travel_action(action: str) -> bool:
         action,
         re.IGNORECASE,
     ) is not None
+
+
+def travel_targets_current_location(current_location: str, action: str) -> bool:
+    """True when the travel phrase names the hero's present place (article-insensitive)."""
+    tail = _travel_phrase_tail(action)
+    if not tail:
+        return False
+    goal = resolve_travel_goal_name(tail)
+    if goal is None:
+        return False
+    return _travel_location_key(goal) == _travel_location_key(current_location)

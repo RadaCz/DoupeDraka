@@ -13,6 +13,7 @@ from .locations import (
     travel_allowed,
     travel_destination_or_first_hop,
     travel_lock_reason,
+    travel_targets_current_location,
     visible_connections,
 )
 from .models import CharacterState, MonsterState, TurnResult
@@ -38,6 +39,9 @@ class ExplorationSurface:
     def travel(
         self, character: CharacterState, action: str
     ) -> tuple[TurnResult, MonsterState | None]:
+        if travel_targets_current_location(character.location, action):
+            return TurnResult(action, ["You are already here."], False), None
+
         destination = travel_destination_or_first_hop(
             character.location, action, character.quest_flags or {}
         )
