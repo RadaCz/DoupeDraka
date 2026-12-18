@@ -686,7 +686,8 @@ function AppContent() {
   };
 
   const takeAction = async (action: string, retryHeld: StoredPendingAction | null = null) => {
-    if (!character || busy) return;
+    // React state can lag one frame — ref gate prevents silent no-op stream misses on combat deck taps.
+    if (!character || busyRef.current) return;
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
     const resolvesPendingAbilityChoice = character.pending_ability_score_improvement === true;
     if (character.hp <= 0 && !resolvesPendingAbilityChoice) {
@@ -694,6 +695,7 @@ function AppContent() {
       return;
     }
     if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(true);
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     setLastRetryableAction(null);
@@ -946,13 +948,14 @@ function AppContent() {
         }
       }
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };
 
   const resumePendingTurn = () => {
     const pending = readPendingAction();
-    if (!pending || !character || pending.characterId !== character.id || busy) return;
+    if (!pending || !character || pending.characterId !== character.id || busyRef.current) return;
     void takeAction(pending.action, pending);
   };
 
