@@ -142,6 +142,8 @@ export const E2E_TELEGRAM_ID = {
   echoShardWardenAdvantage: 781_110_001,
   /** Green Hand post-coda UI playpass through Soft Ledger → North Brass Yard. */
   greenHandAdventure: 781_130_001,
+  /** Main RC: UI Ch1 → GH → Echo — one session, no story-seed hooks. */
+  campaignContinuousSameHero: 781_131_500,
   /** Ch1 engine-natural closure → UI Green Hand campaign entry (not post-coda seed). */
   campaignCh1Entry: 781_132_001,
   /** Ch1 natural closure → GH spine → Echo silence + Caldus/recall (rogue seed 2). */

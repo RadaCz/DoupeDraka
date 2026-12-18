@@ -107,6 +107,8 @@ export const DEDICATED_SPECS = {
   echoShardWardenAdvantage: 'e2e/echo-shard-warden-advantage.spec.ts',
   /** Green Hand post-coda: Soft Ledger → North Brass Yard hush via UI chips. */
   greenHandAdventure: 'e2e/green-hand-adventure-ui.spec.ts',
+  /** Main RC: one session UI Ch1 → GH → Echo bind → shrine continue (no story-seed). */
+  campaignContinuousSameHero: 'e2e/campaign-continuous-same-hero-ui.spec.ts',
   /** Ch1 natural closure hook → UI GH spine → Echo accept → crypt bind. */
   campaignCh1Entry: 'e2e/campaign-ch1-entry-ui.spec.ts',
   /** Ch1 natural closure → GH spine → Echo silence → Caldus recall + muted brass economy. */
@@ -266,6 +268,7 @@ export const PHASE_TIMEOUT_MS = {
     600_000,
   [DEDICATED_SPECS.echoShardWardenAdvantage]: CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS,
   [DEDICATED_SPECS.greenHandAdventure]: 600_000,
+  [DEDICATED_SPECS.campaignContinuousSameHero]: 900_000,
   [DEDICATED_SPECS.campaignCh1Entry]: 660_000,
   [DEDICATED_SPECS.campaignCh1Silence]: 660_000,
   [DEDICATED_SPECS.campaignCh1Fight]: 660_000,
@@ -365,6 +368,7 @@ export const CRITICAL_PHASES = [
  * Do not fold back into regression (wall-clock).
  */
 export const JOURNEY_SPINE_PHASES = [
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignContinuousSameHero, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.chapterOneSpine, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageCellar, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageMarket, '--retries=0'),

@@ -67,7 +67,7 @@ export async function travelToGoblinMarket(page: Page) {
   }, { timeout: 90_000 }).toMatch(/Goblin Market|Gobliní/i);
 }
 
-async function travelToShrine(page: Page) {
+export async function travelToShrineViaComposer(page: Page) {
   const stream = playStreamResponse(page);
   await page.getByRole('textbox').fill('travel to The Shrine of the Forgotten');
   await page.getByRole('textbox').press('Enter');
@@ -172,7 +172,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   );
 
   await travelToGoblinMarket(page);
-  await travelToShrine(page);
+  await travelToShrineViaComposer(page);
   await clickSuggestedChip(page, /Show Caldus the brass manifests|brass manifests|Caldus.*manifest/i);
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
@@ -200,7 +200,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   );
 
   await travelToGoblinMarket(page);
-  await travelToShrine(page);
+  await travelToShrineViaComposer(page);
   await clickSuggestedChip(page, /Show Caldus the broken-moon crate|crate seals|Caldus.*crate/i);
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
@@ -242,7 +242,27 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   );
 
   await travelToGoblinMarket(page);
-  await clickSuggestedChip(page, /Underground River via the shrine|Reach the Underground River|shrine.*river|řeka.*svatyn/i);
+  await resolveAbilityChoiceIfPresent(page);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return /Goblin Market|Gobliní/i.test(s.location ?? '');
+  }, { timeout: 90_000 }).toBe(true);
+  const riverViaShrineChip = page.locator('button.suggested-chip').filter({
+    hasText: /Underground River via the shrine|Reach the Underground River|shrine.*river|řeka.*svatyn/i,
+  });
+  if (await riverViaShrineChip.first().isVisible().catch(() => false)) {
+    await clickSuggestedChip(
+      page,
+      /Underground River via the shrine|Reach the Underground River|shrine.*river|řeka.*svatyn/i,
+    );
+  } else {
+    const snap = await fetchCharacterState(request, token, characterId);
+    expect(
+      snap.quest_flags?.river_brass_scavenge_known,
+      'River objective should open after Bandit Camp fallout settles',
+    ).toBeTruthy();
+    await travelToShrineViaComposer(page);
+  }
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
     return s.location ?? '';
@@ -284,7 +304,7 @@ export async function playGreenHandCampaignSpineToEchoAccept(
     return s.location ?? '';
   }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
 
-  await travelToShrine(page);
+  await travelToShrineViaComposer(page);
   await clickSuggestedChip(
     page,
     /Show Caldus the river silt seals|river silt seals|Show Caldus the river seals|river seals|report.*seals/i,
