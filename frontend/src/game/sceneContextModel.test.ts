@@ -318,6 +318,35 @@ describe('buildSceneContextView', () => {
     expect(view?.objective?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('surfaces post-Echo optional lead on scene objective when engine timeline is idle', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Forgotten Crypt',
+      inventory: ['Muted brass dust'],
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        caldus_warden_victory_reported: true,
+        echo_ward_complete: true,
+        echo_ward_silenced: true,
+      },
+      scene_package: fullPkg('The Forgotten Crypt', {
+        quest_context: {
+          main_quest_step_id: null,
+          completed_step_ids: ['chapter_one_complete', 'echo_ward_complete'],
+        },
+        description_facts: [
+          'The niche is empty — claw marks and river routes still pull you onward.',
+        ],
+      }),
+    });
+    const view = buildSceneContextView(character);
+    expect(view?.objective?.label).toMatch(/Muted brass dust|Echo Ward silence/i);
+    expect(view?.objective?.hint).toMatch(/muted brass dust|Caldus|shrine/i);
+  });
+
   it('surfaces GH-to-Echo coaching on adventure objective without Quests tab', () => {
     const character = characterStub({
       id: '1',

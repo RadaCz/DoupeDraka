@@ -12,6 +12,7 @@ import {
   visibleQuestTimelineForCharacter,
   type QuestStep,
 } from '../questProgress';
+import { firstActionablePlayLead } from '../quests/playAftermathCoaching';
 import { QUEST_RESUME_RECALL_PRIORITY } from '../i18n/campaignRecallDisplay';
 import { scenePackageForCharacter } from './scenePackage';
 
@@ -150,6 +151,14 @@ function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestSte
     return {
       id: stepId ?? 'echo_ward_transition',
       ...echoCoach,
+    };
+  }
+  const playLead = firstActionablePlayLead(character);
+  if (playLead) {
+    return {
+      id: stepId ?? 'optional_play_lead',
+      label: playLead.label,
+      hint: playLead.hint,
     };
   }
   const { active } = visibleQuestTimelineForCharacter(character);

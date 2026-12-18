@@ -1,6 +1,7 @@
 import { levelGateXpQuestTarget } from './chapterOneMap';
 import chapterOneQuestStepsJson from './game/chapterOneQuestSteps.json';
-import type { QuestCatalog, ScenePackageQuestContext } from './types';
+import { firstActionablePlayLead } from './quests/playAftermathCoaching';
+import type { Character, QuestCatalog, ScenePackageQuestContext } from './types';
 
 export type QuestStepId =
   | 'bell_quest_accepted'
@@ -346,10 +347,22 @@ export function visibleQuestTimelineForCharacter(
   character: QuestTimelineCharacter,
   stepSource?: QuestStep[],
 ) {
-  return visibleQuestTimeline(
+  const timeline = visibleQuestTimeline(
     character.quest_flags ?? {},
     stepSource,
     questObjectiveSource(character),
     character.level ?? 1,
   );
+  if (!timeline.active && 'inventory' in character) {
+    const playLead = firstActionablePlayLead(character as Character);
+    if (playLead) {
+      timeline.active = {
+        id: 'optional_play_lead',
+        label: playLead.label,
+        hint: playLead.hint,
+        status: 'open',
+      };
+    }
+  }
+  return timeline;
 }

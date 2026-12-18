@@ -171,6 +171,9 @@ function cryptRelicLead(flags: Record<string, boolean>): ChronicleCard | null {
       statusLabelKey: STATUS_LABEL.complete,
     };
   }
+  if (flags.echo_ward_complete && !flags.crypt_relic_claimed) {
+    return null;
+  }
   if (!flags.crypt_sarcophagus_inspected) return null;
   return {
     id: 'lead.crypt_relic',
@@ -454,6 +457,23 @@ function echoWardShrineAftermathLead(character: Character, flags: Record<string,
       'The crypt ward is answered — return to the Shrine of the Forgotten and talk to Caldus about how the bell\'s echo changed.',
     status: 'story',
     statusLabelKey: STATUS_LABEL.story,
+  };
+}
+
+function echoWaterwayAftermathLead(flags: Record<string, boolean>): ChronicleCard | null {
+  if (!flags.green_hand_campaign_complete || !flags.echo_ward_complete) {
+    return null;
+  }
+  if (flags.waterway_silt_heart_named) {
+    return null;
+  }
+  return {
+    id: 'lead.echo_waterway_silt',
+    titleKey: 'River silt still turns',
+    bodyKey:
+      'The Echo Ward is answered — in the Sunken Corridor or Underground River, ask Mara about the deeper pulse where Green Hand brass still washes.',
+    status: 'actionable',
+    statusLabelKey: STATUS_LABEL.actionable,
   };
 }
 
@@ -741,6 +761,7 @@ export function optionalLeads(character: Character): ChronicleCard[] {
     echoWardShrineAftermathLead(character, flags),
     echoPilgrimCharmLead(character, flags),
     echoMutedBrassLead(character, flags),
+    echoWaterwayAftermathLead(flags),
     cryptRelicLead(flags),
     vaultPrisonerLead(flags),
   ].filter((card): card is ChronicleCard => Boolean(card));

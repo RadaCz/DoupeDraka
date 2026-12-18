@@ -161,6 +161,33 @@ describe('adventureChronicle optional leads', () => {
     expect(lead?.bodyKey).toMatch(/Stealth advantage/i);
   });
 
+  it('does not reopen crypt relic hunt after Echo Ward is complete', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          crypt_sarcophagus_inspected: true,
+        },
+      }),
+    );
+    expect(leads.some(l => l.id === 'lead.crypt_relic')).toBe(false);
+  });
+
+  it('surfaces Mara silt-heart coaching after Echo when the pulse is not named yet', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          green_hand_campaign_complete: true,
+          echo_ward_complete: true,
+          echo_ward_silenced: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.echo_waterway_silt');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/deeper pulse/i);
+  });
+
   it('marks silence path brass lead complete after dust spend', () => {
     const leads = optionalLeads(
       hero({
