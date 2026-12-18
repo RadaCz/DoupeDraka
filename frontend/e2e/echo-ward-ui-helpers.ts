@@ -457,14 +457,19 @@ export async function travelGraphToBanditCamp(
   }
   const mid = await fetchCharacterState(request, token, characterId);
   const midLoc = mid.location ?? '';
-  if (!/Bandit Camp|Tábor banditů/i.test(midLoc)) {
-    if (!/Sunken Corridor|Potopen/i.test(midLoc)) {
-      await travelToLocation(request, token, characterId, 'The Sunken Corridor');
-    }
-    await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
-    await travelToLocation(request, token, characterId, 'The Goblin Market');
-    await travelToLocation(request, token, characterId, 'The Bandit Camp');
+  if (/Bandit Camp|Tábor banditů/i.test(midLoc)) {
+    return;
   }
+  if (/Goblin Market|Gobliní/i.test(midLoc)) {
+    await travelToLocation(request, token, characterId, 'The Bandit Camp');
+    return;
+  }
+  if (!/Sunken Corridor|Potopen/i.test(midLoc)) {
+    await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  }
+  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+  await travelToLocation(request, token, characterId, 'The Goblin Market');
+  await travelToLocation(request, token, characterId, 'The Bandit Camp');
 }
 
 /**
