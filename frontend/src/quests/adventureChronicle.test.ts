@@ -306,6 +306,7 @@ describe('optionalLeads Green Hand brass proof', () => {
   it('surfaces toll fallback lead after persuade fails', () => {
     const leads = optionalLeads(
       hero({
+        gold: 12,
         quest_flags: {
           green_hand_quest_accepted: true,
           green_hand_toll_persuade_failed: true,
@@ -316,6 +317,21 @@ describe('optionalLeads Green Hand brass proof', () => {
     expect(lead?.status).toBe('actionable');
     expect(lead?.bodyKey).toMatch(/Pay the 8 gp toll|cut the false toll rope/i);
     expect(lead?.bodyKey).toMatch(/will not work again/i);
+  });
+
+  it('surfaces steel-only toll lead when persuade failed and purse is short', () => {
+    const leads = optionalLeads(
+      hero({
+        gold: 2,
+        quest_flags: {
+          green_hand_quest_accepted: true,
+          green_hand_toll_persuade_failed: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.bodyKey).toMatch(/cut the false toll rope with steel/i);
+    expect(lead?.bodyKey).toMatch(/only 2 gp/i);
   });
 
   it('surfaces north yard paths when manifests are still hidden', () => {

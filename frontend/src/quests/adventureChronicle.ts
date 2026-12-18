@@ -318,7 +318,9 @@ function greenHandVexResolved(flags: Record<string, boolean>): boolean {
   );
 }
 
-function greenHandBrassProofLead(flags: Record<string, boolean>): ChronicleCard | null {
+const GREEN_HAND_LANDING_TOLL_GP = 8;
+
+function greenHandBrassProofLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
   if (!flags.green_hand_quest_accepted || flags.green_hand_campaign_complete) {
     return null;
   }
@@ -407,8 +409,11 @@ function greenHandBrassProofLead(flags: Record<string, boolean>): ChronicleCard 
   }
 
   if (!greenHandTollCleared(flags) && !flags.green_hand_quest_complete) {
+    const gold = character.gold ?? 0;
     const bodyKey = flags.green_hand_toll_persuade_failed
-      ? 'Rell already refused persuasion at Moonbroken Landing. Pay the 8 gp toll or cut the false toll rope with steel — words will not work again.'
+      ? gold < GREEN_HAND_LANDING_TOLL_GP
+        ? `Rell already refused persuasion and your purse holds only ${gold} gp — cut the false toll rope with steel; the ${GREEN_HAND_LANDING_TOLL_GP} gp buy-in waits until you have coin.`
+        : 'Rell already refused persuasion at Moonbroken Landing. Pay the 8 gp toll or cut the false toll rope with steel — words will not work again.'
       : flags.moonbroken_landing_surveyed
         ? 'Rell holds a false Green Hand toll at Moonbroken Landing. Persuade him once, pay 8 gp, or cut the rope to open the courier trail.'
         : 'Caldus sent you toward Moonbroken Landing — survey the pier for Rell\'s false toll before the Green Hand courier slips away.';
@@ -459,7 +464,7 @@ export function optionalLeads(character: Character): ChronicleCard[] {
   const cards = [
     shrineBellReturnLead(character, flags),
     banditEvidenceLead(character, flags),
-    greenHandBrassProofLead(flags),
+    greenHandBrassProofLead(character, flags),
     echoPilgrimCharmLead(character, flags),
     echoMutedBrassLead(character, flags),
     cryptRelicLead(flags),

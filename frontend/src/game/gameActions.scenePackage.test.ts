@@ -1130,4 +1130,37 @@ describe('playActionChips quest priority contract', () => {
     expect(payIdx).toBeLessThan(askIdx);
     expect(ropeIdx).toBeLessThan(askIdx);
   });
+
+  it('ranks rope ahead of toll pay when persuade failed and purse is short', () => {
+    const character = stub({
+      location: 'The Moonbroken Landing',
+      gold: 2,
+      quest_flags: {
+        green_hand_quest_accepted: true,
+        green_hand_toll_persuade_failed: true,
+        moonbroken_landing_surveyed: true,
+      },
+      scene_package: pkgFor('The Moonbroken Landing', [
+        {
+          interaction_id: 'landing.pay_toll',
+          label_key: 'Pay the Green Hand toll (8 gp)',
+          action: 'pay the green hand toll',
+          priority: 50,
+        },
+        {
+          interaction_id: 'landing.cut_toll_rope',
+          label_key: 'Cut the false toll rope',
+          action: 'cut the toll rope',
+          priority: 50,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    const pay = chips.find(c => c.key === 'landing.pay_toll');
+    const rope = chips.find(c => c.key === 'landing.cut_toll_rope');
+    expect(pay?.afford).toBe(false);
+    const payIdx = chips.findIndex(c => c.key === 'landing.pay_toll');
+    const ropeIdx = chips.findIndex(c => c.key === 'landing.cut_toll_rope');
+    expect(ropeIdx).toBeLessThan(payIdx);
+  });
 });

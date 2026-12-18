@@ -397,11 +397,26 @@ export function contextualChips(
   }).slice(0, 4);
 }
 
+const GREEN_HAND_LANDING_TOLL_GP = 8;
+
 export interface PlayActionChip {
   key: string;
   label: string;
   action?: string;
   run?: 'map' | 'focus';
+  afford?: boolean;
+}
+
+function decorateGreenHandTollPayAfford(
+  chip: PlayActionChip,
+  character: Character,
+): PlayActionChip {
+  if (chip.key !== 'landing.pay_toll') return chip;
+  const gold = character.gold ?? 0;
+  if (gold < GREEN_HAND_LANDING_TOLL_GP) {
+    return { ...chip, afford: false };
+  }
+  return chip;
 }
 
 /** Horizontal quick chips for the text-first composer (replaces the old 2×2 grid). */
@@ -602,7 +617,8 @@ export function playActionChips(
   const selected = [...moral, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
-  return [...selected, ...marketTrade, ...recovery, ...explorePinned.slice(0, 1), ...mapTravel];
+  const row = [...selected, ...marketTrade, ...recovery, ...explorePinned.slice(0, 1), ...mapTravel];
+  return row.map(chip => decorateGreenHandTollPayAfford(chip, character));
 }
 
 function isMoralAftermathPlayChip(chip: { key: string }): boolean {
@@ -751,11 +767,12 @@ export function scorePlayChip(
   if (isGreenHandEvidenceChip(key)) {
     return 945;
   }
-  if (
-    flags.green_hand_toll_persuade_failed
-    && (key === 'landing.pay_toll' || key === 'landing.cut_toll_rope')
-  ) {
-    return 947;
+  if (flags.green_hand_toll_persuade_failed && key === 'landing.cut_toll_rope') {
+    const gold = character.gold ?? 0;
+    return gold < GREEN_HAND_LANDING_TOLL_GP ? 949 : 947;
+  }
+  if (flags.green_hand_toll_persuade_failed && key === 'landing.pay_toll') {
+    return 946;
   }
   if (isGreenHandPayChip(key)) {
     return 922;

@@ -383,9 +383,14 @@ def note_green_hand_toll_fight_fled(character: CharacterState) -> list[str]:
         return []
     flags.pop(FLAG_TOLL_FIGHT_ENGAGED, None)
     flags[FLAG_TOLL_FLED] = True
+    if flags.get(FLAG_TOLL_PERSUADE_FAILED):
+        return [
+            "You leave Rell's hired blade behind. The false toll rope still bars the pier — "
+            f"pay {TOLL_GOLD_GP} gp if you have it, or return to cut the rope with steel."
+        ]
     return [
         "You leave Rell's hired blade behind. The false toll rope still bars the pier — "
-        "persuade (if you have not already failed), pay the toll, or return to cut the rope."
+        "persuade him, pay the toll, or return to cut the rope."
     ]
 
 
@@ -396,6 +401,11 @@ def note_green_hand_toll_fight_defeated(character: CharacterState) -> list[str]:
         return []
     flags.pop(FLAG_TOLL_FIGHT_ENGAGED, None)
     flags[FLAG_TOLL_FLED] = True
+    if flags.get(FLAG_TOLL_PERSUADE_FAILED):
+        return [
+            "Rell's blade left you broken. The Moonbroken Landing toll still stands — "
+            f"return when you can pay {TOLL_GOLD_GP} gp or cut the rope again."
+        ]
     return [
         "Rell's blade left you broken. The Moonbroken Landing toll still stands — "
         "return when you can pay, persuade, or fight again."
