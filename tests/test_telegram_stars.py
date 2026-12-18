@@ -22,13 +22,6 @@ from app.telegram_stars import (
 def setup_db():
     asyncio.run(init_db())
     yield
-    async def cleanup():
-        async with Session() as session:
-            await session.execute(text("DELETE FROM telegram_stars_invoices"))
-            await session.execute(text("DELETE FROM energy_transactions"))
-            await session.execute(text("DELETE FROM users"))
-            await session.commit()
-    asyncio.run(cleanup())
 
 
 @pytest.fixture
@@ -40,7 +33,24 @@ def stars_user(setup_db):
             await session.commit()
             await session.refresh(user)
             return user.id
-    return asyncio.run(create())
+
+    user_id = asyncio.run(create())
+    yield user_id
+
+    async def cleanup():
+        async with Session() as session:
+            await session.execute(
+                text("DELETE FROM telegram_stars_invoices WHERE user_id = :uid"),
+                {"uid": user_id},
+            )
+            await session.execute(
+                text("DELETE FROM energy_transactions WHERE user_id = :uid"),
+                {"uid": user_id},
+            )
+            await session.execute(text("DELETE FROM users WHERE id = :uid"), {"uid": user_id})
+            await session.commit()
+
+    asyncio.run(cleanup())
 
 
 def _seed_pending_invoice(user_id: int, package_key: str = "starter") -> str:
