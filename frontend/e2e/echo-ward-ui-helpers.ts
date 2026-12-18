@@ -44,6 +44,9 @@ export async function clickSuggestedChip(page: Page, pattern: RegExp) {
   await dismissTurnMomentIfPresent(page);
   const chip = page.locator('button.suggested-chip').filter({ hasText: pattern });
   await expect(chip.first()).toBeVisible({ timeout: 45_000 });
+  // River-seals report / coda chips can grant XP in the prior stream; growth may land after the chip paints.
+  await resolveAbilityChoiceIfPresent(page);
+  await dismissTurnMomentIfPresent(page);
   const stream = playStreamResponse(page);
   await chip.first().click();
   await stream;
