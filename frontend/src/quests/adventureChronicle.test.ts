@@ -18,6 +18,22 @@ function ghPayChip(interactionId: string, priceGp: number, gold: number): SceneP
   };
 }
 
+function withGhPayStubs(
+  overrides: Partial<Character> & { gold: number },
+  pay: ScenePackageUiSuggestion,
+): Partial<Character> {
+  return {
+    ...overrides,
+    scene_package: {
+      schema_version: 1,
+      content_version: 'test',
+      scene_id: 'test',
+      location_id: overrides.location ?? 'The Goblin Market',
+      ui_suggestions: [pay],
+    },
+  };
+}
+
 function hero(overrides: Partial<Character> = {}): Character {
   const quest_flags = { ...(overrides.quest_flags ?? {}) };
   const { scene_package: scenePackageOverride, quest_flags: _ignored, ...rest } = overrides;
@@ -357,14 +373,13 @@ describe('optionalLeads Green Hand brass proof', () => {
 
   it('surfaces toll fallback lead after persuade fails', () => {
     const leads = optionalLeads(
-      hero({
+      hero(withGhPayStubs({
         gold: 12,
         quest_flags: {
           green_hand_quest_accepted: true,
           green_hand_toll_persuade_failed: true,
         },
-        scene_package: { ui_suggestions: [ghPayChip('landing.pay_toll', 8, 12)] },
-      }),
+      }, ghPayChip('landing.pay_toll', 8, 12))),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
     expect(lead?.status).toBe('actionable');
@@ -374,14 +389,13 @@ describe('optionalLeads Green Hand brass proof', () => {
 
   it('surfaces steel-only toll lead when persuade failed and purse is short', () => {
     const leads = optionalLeads(
-      hero({
+      hero(withGhPayStubs({
         gold: 2,
         quest_flags: {
           green_hand_quest_accepted: true,
           green_hand_toll_persuade_failed: true,
         },
-        scene_package: { ui_suggestions: [ghPayChip('landing.pay_toll', 8, 2)] },
-      }),
+      }, ghPayChip('landing.pay_toll', 8, 2))),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
     expect(lead?.bodyKey).toMatch(/cut the false toll rope with steel/i);
@@ -390,15 +404,14 @@ describe('optionalLeads Green Hand brass proof', () => {
 
   it('surfaces steel-only yard lead when Vex persuade failed and purse is short', () => {
     const leads = optionalLeads(
-      hero({
+      hero(withGhPayStubs({
         gold: 8,
         quest_flags: {
           ...ghBase,
           green_hand_north_yard_known: true,
           green_hand_vex_persuade_failed: true,
         },
-        scene_package: { ui_suggestions: [ghPayChip('brass_yard.buy_hush', 20, 8)] },
-      }),
+      }, ghPayChip('brass_yard.buy_hush', 20, 8))),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
     expect(lead?.bodyKey).toMatch(/investigate the north brass manifests or draw steel/i);
@@ -408,15 +421,14 @@ describe('optionalLeads Green Hand brass proof', () => {
 
   it('surfaces steel-only wharf lead when Sera persuade failed and purse is short', () => {
     const leads = optionalLeads(
-      hero({
+      hero(withGhPayStubs({
         gold: 5,
         quest_flags: {
           ...ghBase,
           green_hand_adventure_complete: true,
           broken_moon_sera_persuade_failed: true,
         },
-        scene_package: { ui_suggestions: [ghPayChip('wharf.buy_hush', 16, 5)] },
-      }),
+      }, ghPayChip('wharf.buy_hush', 16, 5))),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
     expect(lead?.bodyKey).toMatch(/investigate the crate seals or draw steel/i);
@@ -469,7 +481,7 @@ describe('optionalLeads Green Hand brass proof', () => {
 
   it('surfaces steel-only river lead when bargain failed and purse is short', () => {
     const leads = optionalLeads(
-      hero({
+      hero(withGhPayStubs({
         gold: 4,
         quest_flags: {
           ...ghBase,
@@ -477,8 +489,7 @@ describe('optionalLeads Green Hand brass proof', () => {
           river_brass_scavenge_deal_failed: true,
           green_hand_camp_fallout_complete: true,
         },
-        scene_package: { ui_suggestions: [ghPayChip('river.pay_scavengers', 10, 4)] },
-      }),
+      }, ghPayChip('river.pay_scavengers', 10, 4))),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
     expect(lead?.bodyKey).toMatch(/recover seals for Caldus or draw steel/i);
@@ -488,7 +499,7 @@ describe('optionalLeads Green Hand brass proof', () => {
 
   it('surfaces steel-only camp fallout lead when deal failed and purse is short', () => {
     const leads = optionalLeads(
-      hero({
+      hero(withGhPayStubs({
         gold: 5,
         quest_flags: {
           ...ghBase,
@@ -496,8 +507,7 @@ describe('optionalLeads Green Hand brass proof', () => {
           green_hand_camp_fallout_deal_failed: true,
           broken_moon_wharf_complete: true,
         },
-        scene_package: { ui_suggestions: [ghPayChip('bandit.fallout_pay', 12, 5)] },
-      }),
+      }, ghPayChip('bandit.fallout_pay', 12, 5))),
     );
     const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
     expect(lead?.bodyKey).toMatch(/fight at the camp or wait/i);
