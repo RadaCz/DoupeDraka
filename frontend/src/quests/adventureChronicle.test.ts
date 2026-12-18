@@ -190,6 +190,24 @@ describe('adventureChronicle optional leads', () => {
     expect(lead?.bodyKey).toMatch(/listen/i);
   });
 
+  it('completes silt-heart echo lead with ledger hush copy', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          echo_ward_complete: true,
+          waterway_silt_heart_named: true,
+          river_brass_scavenge_complete: true,
+          silt_heart_echo_settled: true,
+          silt_heart_echo_quiet: true,
+          soft_ledger_silt_crossing_hush: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.silt_heart_echo');
+    expect(lead?.status).toBe('complete');
+    expect(lead?.bodyKey).toMatch(/Soft Ledger/i);
+  });
+
   it('updates silt-heart echo lead after attunement', () => {
     const leads = optionalLeads(
       hero({

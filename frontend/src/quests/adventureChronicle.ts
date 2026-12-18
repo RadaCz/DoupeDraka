@@ -510,10 +510,19 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
     return null;
   }
   if (flags.silt_heart_echo_settled) {
+    const bodyKey = flags.soft_ledger_silt_crossing_hush
+      ? 'The silt-heart went quiet under your muted steps — Nib\'s Soft Ledger cut cooled, and his stall should shave a little heat off honest potions.'
+      : flags.silt_heart_echo_memory
+        ? 'Bound warning memory sealed the silt-heart — Caldus hears pilgrim bell hum at the ferry stones again.'
+        : flags.silt_heart_echo_steel
+          ? 'Steel ended the echo-touched remnant — the river foamed once, then still; market gossip still tastes of wet brass.'
+          : flags.silt_heart_echo_quiet
+            ? 'Crypt silence bought the crossing — the silt-heart matched your muted ward without waking kobold claws.'
+            : 'The Underground River matched your Echo rite — the named pulse under the ferry stones is still.';
     return {
       id: 'lead.silt_heart_echo',
       titleKey: 'Silt-heart answered',
-      bodyKey: 'The Underground River matched your Echo rite — the named pulse under the ferry stones is still.',
+      bodyKey,
       status: 'complete',
       statusLabelKey: STATUS_LABEL.complete,
     };
