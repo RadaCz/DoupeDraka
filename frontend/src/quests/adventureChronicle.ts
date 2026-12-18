@@ -604,7 +604,7 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
           id: 'lead.waterway_brass_invent',
           titleKey: 'Brass chalk trail cased',
           bodyKey:
-            'You mapped the runner cache behind Nib\'s fence — Chapter One\'s brass road stays closed, but travel chips and free-text schemes still resolve in the world you earned.',
+            'You mapped the runner cache behind Nib\'s fence — ask Mara what pilgrims still fear, search the river for brass buyers, or keep inventing schemes on Normal; travel chips stay honest.',
           status: 'complete',
           statusLabelKey: STATUS_LABEL.complete,
         };
