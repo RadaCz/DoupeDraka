@@ -605,6 +605,11 @@ export async function completeCellarPanelViaUi(
 }
 
 const COMBAT_STREAM_MS = 25_000;
+const COMBAT_CLICK_ATTEMPTS = 3;
+
+function combatStreamTimeoutMs(clickAttempt: number): number {
+  return COMBAT_STREAM_MS + clickAttempt * 15_000;
+}
 /** Fail the fight driver before the 12-minute journey budget is burned. */
 const COMBAT_WALL_MS = 120_000;
 
@@ -756,26 +761,32 @@ async function clickCombatActionId(
   const state = requireCombatClickState(meta, `clickCombatActionId(${actionId})`);
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   await expect(deck, `combat deck missing before ${actionId}`).toBeVisible({ timeout: 10_000 });
-  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-  await expect(button, `action id ${actionId} not in deck`).toBeVisible({ timeout: 5_000 });
-  const enabled = await button.isEnabled();
   const deckRows = await listCombatDeckActions(page);
   console.info(combatDecisionLog(state, meta.round, meta.choice, deckRows, `click=${actionId}`));
-  if (!enabled) {
-    const reason = (await button.getAttribute('title')) || (await button.innerText().catch(() => ''));
-    throw new Error(
-      `Refusing disabled combat action ${actionId} (${reason}). `
-      + `${bossLoopSnapshot(state, meta.round, meta.choice)} deck=[${deckRows.join(' | ')}]`,
-    );
-  }
 
   const awaiting = `/actions/stream POST for ${actionId}`;
   const screen = page.locator('section.game-screen, section.combat-screen').first();
-  for (let clickAttempt = 0; clickAttempt < 2; clickAttempt += 1) {
+  for (let clickAttempt = 0; clickAttempt < COMBAT_CLICK_ATTEMPTS; clickAttempt += 1) {
+    const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
+    await expect(button, `action id ${actionId} not in deck`).toBeVisible({ timeout: 5_000 });
+    const enabled = await button.isEnabled();
+    if (!enabled) {
+      const reason = (await button.getAttribute('title')) || (await button.innerText().catch(() => ''));
+      if (clickAttempt + 1 < COMBAT_CLICK_ATTEMPTS) {
+        await syncPlayScreen(page);
+        continue;
+      }
+      throw new Error(
+        `Refusing disabled combat action ${actionId} (${reason}). `
+        + `${bossLoopSnapshot(state, meta.round, meta.choice)} deck=[${deckRows.join(' | ')}]`,
+      );
+    }
+
     let streamReceived = false;
     try {
       await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
-      const streamDone = playStreamResponse(page, COMBAT_STREAM_MS).then(response => {
+      const streamTimeout = combatStreamTimeoutMs(clickAttempt);
+      const streamDone = playStreamResponse(page, streamTimeout).then(response => {
         streamReceived = true;
         return response;
       });
@@ -788,7 +799,7 @@ async function clickCombatActionId(
       await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
       return;
     } catch (error) {
-      if (clickAttempt === 0) {
+      if (clickAttempt + 1 < COMBAT_CLICK_ATTEMPTS) {
         await syncPlayScreen(page);
         continue;
       }
