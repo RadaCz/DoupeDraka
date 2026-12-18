@@ -1434,11 +1434,58 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.append(_survey_ix(CRYPT))
 
     elif loc == MARKET:
+        from app.engine.waterway_silt_coda import (
+            silt_market_hush_pending,
+            waterway_fence_line_pending,
+        )
+
+        if silt_market_hush_pending(flags):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.collect_silt_ledger_hush",
+                    label="Collect the Soft Ledger hush",
+                    category="talk",
+                    suggested_action_text="talk to Nib about the Soft Ledger hush",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "silt_heart_echo_settled",
+                            "waterway_river_ledger_closed",
+                            "soft_ledger_silt_crossing_hush",
+                        ],
+                        "quest_flags_absent": ["soft_ledger_silt_market_hush_collected"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Nib names the discounted potion chalk — buy a healing potion or talk the hush through."
+                    ),
+                )
+            )
+        if waterway_fence_line_pending(flags):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.waterway_fence_line",
+                    label="Hear Nib's fence-line gossip",
+                    category="talk",
+                    suggested_action_text="talk to Nib about the market fence line",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "waterway_pilgrim_watch_complete",
+                            "waterway_river_ledger_closed",
+                        ],
+                        "quest_flags_absent": ["waterway_market_fence_line_heard"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary="Runners and pilgrims still trade rumors behind Nib's boards after the river ledger closed.",
+                )
+            )
         if (
             flags.get("bandit_shrine_evidence")
             and not flags.get("nib_ledger_bargain_resolved")
             and not flags.get(FLAG_NIB_BELL_DECEPTION_USED)
             and not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED)
+            and not flags.get("waterway_river_ledger_closed")
         ):
             ledger_pre = {
                 "quest_flags_required": ["bandit_shrine_evidence"],

@@ -1471,6 +1471,7 @@ def resolve_npc_talk(
     npc_id: str,
     *,
     roll_heal: Callable[[], int] | None = None,
+    level_up: Callable[..., tuple[list[str], dict]] | None = None,
 ) -> TurnResult:
     """Engine-only dialogue; quest advances stay in quests.resolve_main_quest_step."""
     if character.in_combat:
@@ -1797,7 +1798,22 @@ def resolve_npc_talk(
         return reply(lines, healed, memories=range(len(prefix)))
 
     if npc_id == "nib":
+        from .waterway_silt_coda import (
+            try_collect_silt_market_hush_at_nib,
+            try_hear_waterway_market_fence_line_at_nib,
+        )
         from .nib_ledger_bargain import nib_ledger_talk_hint, try_nib_ledger_bargain
+
+        hush_beat = try_collect_silt_market_hush_at_nib(
+            character, action, level_up=level_up
+        )
+        if hush_beat is not None:
+            return hush_beat
+        fence_beat = try_hear_waterway_market_fence_line_at_nib(
+            character, action, level_up=level_up
+        )
+        if fence_beat is not None:
+            return fence_beat
 
         bargain = try_nib_ledger_bargain(character, action)
         if bargain is not None:

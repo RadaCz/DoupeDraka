@@ -83,9 +83,30 @@ class ShopSurface:
         from .shop import record_nib_shop_purchase
 
         recorded = record_nib_shop_purchase(character, listing.key, price_gp)
+        events = [f"You buy {listing.shelf_name} from Nib for {price_gp} gp."]
+        if listing.key == HEALING_POTION_ITEM_KEY:
+            from .waterway_silt_coda import (
+                HUSH_COLLECT_XP,
+                FLAG_STORY_XP_HUSH,
+                mark_silt_market_hush_collected,
+            )
+            from .chapter_one_progression import grant_idempotent_story_xp
+
+            if mark_silt_market_hush_collected(character):
+                events.append(
+                    "Nib taps the Soft Ledger hush-mark — the crossing quiet shows on his potion chalk."
+                )
+                xp_events, _, _ = grant_idempotent_story_xp(
+                    character,
+                    HUSH_COLLECT_XP,
+                    FLAG_STORY_XP_HUSH,
+                    self._engine._level_up,
+                    f"You gain {HUSH_COLLECT_XP} XP for collecting Nib's Soft Ledger hush.",
+                )
+                events.extend(xp_events)
         return TurnResult(
             action,
-            [f"You buy {listing.shelf_name} from Nib for {price_gp} gp."],
+            events,
             True,
             purchase_facts={
                 "item_name": listing.shelf_name,

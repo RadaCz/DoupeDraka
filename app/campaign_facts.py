@@ -547,6 +547,28 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "soft_ledger_silt_market_hush_collected",
+        CampaignFact(
+            fact_id="story:hero:soft_ledger_silt_market_hush_collected",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="collected_soft_ledger_silt_market_hush",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
+        "waterway_market_fence_line_heard",
+        CampaignFact(
+            fact_id="story:hero:waterway_market_fence_line_heard",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="heard_waterway_market_fence_line",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",
@@ -1524,6 +1546,12 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "story:hero:waterway_pilgrim_watch_complete": (
         "You walked Caldus's pilgrim watch and read wet chalk where runners still cross the flood."
+    ),
+    "story:hero:soft_ledger_silt_market_hush_collected": (
+        "Nib honored the Soft Ledger crossing hush on his potion counter at the Goblin Market."
+    ),
+    "story:hero:waterway_market_fence_line_heard": (
+        "You heard Nib's fence-line gossip after the river ledger closed — runners still trade rumors behind his boards."
     ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."

@@ -597,7 +597,16 @@ class ActionRouter:
             npc_id = npc_id_from_action(action)
             if npc_id:
                 roll_heal = lambda: self._engine.roll("1d4").total
-                return resolve_npc_talk(character, action, npc_id, roll_heal=roll_heal), monster
+                return (
+                    resolve_npc_talk(
+                        character,
+                        action,
+                        npc_id,
+                        roll_heal=roll_heal,
+                        level_up=self._engine._level_up,
+                    ),
+                    monster,
+                )
             return TurnResult(
                 action,
                 [

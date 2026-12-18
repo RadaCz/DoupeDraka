@@ -23,6 +23,10 @@ def test_settled_silt_points_at_nib_when_ledger_hush_active():
     _game, hero = _post_echo_hero(soft_ledger_silt_crossing_hush=True)
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Collect the Soft Ledger hush at Nib's stall"
+    hero.quest_flags["waterway_river_ledger_closed"] = True
+    hero.quest_flags["waterway_pilgrim_watch_complete"] = True
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Collect the Soft Ledger hush at Nib's stall"
     assert overlay["objective_location"] == "The Goblin Market"
 
 
@@ -33,6 +37,10 @@ def test_settled_silt_points_at_shrine_without_hush():
 
 
 def test_quest_context_not_empty_after_full_campaign_and_silt():
-    _game, hero = _post_echo_hero(soft_ledger_silt_crossing_hush=True)
+    _game, hero = _post_echo_hero(
+        soft_ledger_silt_crossing_hush=True,
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+    )
     ctx = build_quest_context(hero)
     assert ctx.get("objective_label") == "Collect the Soft Ledger hush at Nib's stall"

@@ -285,23 +285,27 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": character.location or _SHRINE,
             }
-        if flags.get("soft_ledger_silt_crossing_hush"):
+        from .waterway_silt_coda import silt_market_hush_pending, waterway_fence_line_pending
+
+        if silt_market_hush_pending(flags):
             return {
                 "objective_label": "Collect the Soft Ledger hush at Nib's stall",
                 "objective_hint": (
-                    "Travel to the Goblin Market — healing potions should run 5 gp softer "
-                    "while the crossing hush rides your Soft Ledger mark."
+                    "At the Goblin Market, talk to Nib or buy a healing potion — the Soft Ledger "
+                    "hush should read 5 gp softer on his counter while the crossing stays quiet."
                 ),
                 "objective_location": _MARKET,
             }
-        return {
-            "objective_label": "Hear the market fence line",
-            "objective_hint": (
-                "The Green Hand river is closed — at the Goblin Market, talk to Nib about what "
-                "pilgrims and runners whisper now that shrine brass stopped moving through the silt."
-            ),
-            "objective_location": _MARKET,
-        }
+        if waterway_fence_line_pending(flags):
+            return {
+                "objective_label": "Hear the market fence line",
+                "objective_hint": (
+                    "The Green Hand river is closed — at the Goblin Market, talk to Nib about what "
+                    "pilgrims and runners whisper now that shrine brass stopped moving through the silt."
+                ),
+                "objective_location": _MARKET,
+            }
+        return {}
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         if character.location == _SHRINE:
             return {

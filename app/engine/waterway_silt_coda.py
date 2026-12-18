@@ -25,6 +25,12 @@ FLAG_PILGRIM_WATCH_NAMED = "waterway_pilgrim_watch_named"
 FLAG_PILGRIM_WATCH_COMPLETE = "waterway_pilgrim_watch_complete"
 FLAG_STORY_XP_CLOSE = "story_xp_waterway_ledger_close_awarded"
 FLAG_STORY_XP_WATCH = "story_xp_waterway_pilgrim_watch_awarded"
+FLAG_HUSH_COLLECTED = "soft_ledger_silt_market_hush_collected"
+FLAG_FENCE_HEARD = "waterway_market_fence_line_heard"
+FLAG_STORY_XP_HUSH = "story_xp_silt_market_hush_collected"
+FLAG_STORY_XP_FENCE = "story_xp_waterway_market_fence_heard"
+
+MARKET = "The Goblin Market"
 
 CLOSE_XP = 60
 WATCH_XP = 45
@@ -32,6 +38,8 @@ QUIET_BOUNTY_GP = 15
 STEEL_BOUNTY_GP = 10
 MEMORY_BOUNTY_GP = 14
 WATCH_SCRAP_GP = 8
+HUSH_COLLECT_XP = 20
+FENCE_LINE_XP = 25
 
 
 def _folded(action: str) -> str:
@@ -218,3 +226,133 @@ def try_pilgrim_watch_patrol(engine: "GameEngine", character: CharacterState, ac
         save_facts={"skill": skill_facts},
         costs_adventure_mana=False,
     )
+
+
+def silt_market_hush_pending(flags: dict) -> bool:
+    return bool(
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("silt_heart_echo_settled")
+        and flags.get(FLAG_LEDGER_CLOSED)
+        and flags.get("soft_ledger_silt_crossing_hush")
+        and not flags.get(FLAG_HUSH_COLLECTED)
+    )
+
+
+def waterway_fence_line_pending(flags: dict) -> bool:
+    return bool(
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("silt_heart_echo_settled")
+        and flags.get(FLAG_LEDGER_CLOSED)
+        and flags.get(FLAG_PILGRIM_WATCH_COMPLETE)
+        and not flags.get(FLAG_FENCE_HEARD)
+        and not silt_market_hush_pending(flags)
+    )
+
+
+def _nib_talkish(folded: str) -> bool:
+    if "nib" not in folded:
+        return False
+    return bool(
+        re.search(r"\b(talk|speak|ask|promluv|mluv|collect|hush|fence|gossip|runner|pilgrim)\b", folded)
+        or folded.strip() in {"talk to nib", "speak with nib", "speak to nib"}
+    )
+
+
+def mark_silt_market_hush_collected(character: CharacterState) -> bool:
+    if not silt_market_hush_pending(character.quest_flags):
+        return False
+    character.quest_flags[FLAG_HUSH_COLLECTED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_HUSH_COLLECTED)
+    return True
+
+
+def try_collect_silt_market_hush_at_nib(
+    character: CharacterState,
+    action: str,
+    *,
+    level_up=None,
+) -> TurnResult | None:
+    """Acknowledge the Soft Ledger crossing hush at Nib's stall (buy or talk)."""
+    if character.location != MARKET or character.in_combat:
+        return None
+    if not silt_market_hush_pending(character.quest_flags):
+        return None
+    folded = _folded(action)
+    from .economy_balance import SILT_HEART_LEDGER_HUSH_DISCOUNT_GP, healing_potion_price_gp
+    from .shop import HEALING_POTION_ITEM_KEY, match_shop_listing
+
+    listing = match_shop_listing(action)
+    if listing and listing.key == HEALING_POTION_ITEM_KEY:
+        return None  # shop resolver owns purchase + hush flag
+    if not _nib_talkish(folded):
+        return None
+
+    flags = character.quest_flags
+    price = healing_potion_price_gp(flags)
+    inv = {str(i).casefold() for i in (character.inventory or [])}
+    has_potion = "healing potion" in inv
+    mark_silt_market_hush_collected(character)
+    events = [
+        "Nib traces the Soft Ledger hush-mark you bought at the silt crossing — "
+        f"his potion chalk reads {price} gp ({SILT_HEART_LEDGER_HUSH_DISCOUNT_GP} gp softer) while that quiet holds.",
+    ]
+    if has_potion:
+        events.append(
+            "You already carry a healing potion; he names the counter price anyway — the hush is collected, not another vial."
+        )
+    else:
+        events.append("Buy a healing potion from his shelf if you want the discount in your pack before the mark fades from gossip.")
+    if level_up is not None:
+        xp_events, _, _ = grant_idempotent_story_xp(
+            character,
+            HUSH_COLLECT_XP,
+            FLAG_STORY_XP_HUSH,
+            level_up,
+            f"You gain {HUSH_COLLECT_XP} XP for collecting Nib's Soft Ledger hush.",
+        )
+        events.extend(xp_events)
+    return TurnResult(action, events, True, costs_adventure_mana=False)
+
+
+def try_hear_waterway_market_fence_line_at_nib(
+    character: CharacterState,
+    action: str,
+    *,
+    level_up=None,
+) -> TurnResult | None:
+    if character.location != MARKET or character.in_combat:
+        return None
+    if not waterway_fence_line_pending(character.quest_flags):
+        return None
+    if not _nib_talkish(folded := _folded(action)):
+        return None
+
+    flags = character.quest_flags
+    flags[FLAG_FENCE_HEARD] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_FENCE_HEARD)
+    events = [
+        "Nib leans close over the stall — pilgrim-watch gossip still rides the market air.",
+        "Runners whisper that shrine brass stopped moving through the silt, but loose fence chalk "
+        "behind his boards still sells rumors to anyone with coin.",
+    ]
+    if flags.get(FLAG_PILGRIM_WATCH_COMPLETE):
+        events.append(
+            "He heard you walked Caldus's corridor watch — his claws still, but not surprised "
+            "you traced wet chalk before asking him."
+        )
+    if level_up is not None:
+        xp_events, _, _ = grant_idempotent_story_xp(
+            character,
+            FENCE_LINE_XP,
+            FLAG_STORY_XP_FENCE,
+            level_up,
+            f"You gain {FENCE_LINE_XP} XP for hearing Nib's market fence line.",
+        )
+        events.extend(xp_events)
+    return TurnResult(action, events, True, costs_adventure_mana=False)

@@ -76,3 +76,59 @@ def test_objective_chain_after_silt_settle():
     hero.quest_flags["waterway_pilgrim_watch_complete"] = True
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Hear the market fence line"
+
+
+def test_collect_silt_hush_via_nib_talk():
+    from app.engine.npc_interactions import resolve_npc_talk
+    from app.engine.waterway_silt_coda import (
+        FLAG_HUSH_COLLECTED,
+        try_collect_silt_market_hush_at_nib,
+    )
+
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_named=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_crossing_hush=True,
+    )
+    hero.location = "The Goblin Market"
+    hero.inventory.append("healing potion")
+    result = try_collect_silt_market_hush_at_nib(
+        hero, "talk to Nib about the Soft Ledger hush", level_up=game._level_up
+    )
+    assert result is not None and result.state_changed
+    assert hero.quest_flags.get(FLAG_HUSH_COLLECTED)
+    assert any("hush" in line.casefold() for line in result.events)
+
+    routed = resolve_npc_talk(
+        hero,
+        "talk to Nib about the market fence line",
+        "nib",
+        level_up=game._level_up,
+    )
+    assert routed.state_changed
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay == {}
+
+
+def test_hear_fence_line_after_hush_collected():
+    from app.engine.waterway_silt_coda import (
+        FLAG_FENCE_HEARD,
+        FLAG_HUSH_COLLECTED,
+        try_hear_waterway_market_fence_line_at_nib,
+    )
+
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_crossing_hush=True,
+        soft_ledger_silt_market_hush_collected=True,
+    )
+    hero.location = "The Goblin Market"
+    assert hero.quest_flags.get(FLAG_HUSH_COLLECTED)
+    result = try_hear_waterway_market_fence_line_at_nib(
+        hero, "talk to Nib about the market fence line", level_up=game._level_up
+    )
+    assert result is not None and hero.quest_flags.get(FLAG_FENCE_HEARD)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay == {}
