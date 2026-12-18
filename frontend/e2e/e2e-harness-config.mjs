@@ -111,6 +111,8 @@ export const DEDICATED_SPECS = {
   campaignCh1Entry: 'e2e/campaign-ch1-entry-ui.spec.ts',
   /** Ch1 natural closure → GH spine → Echo silence → Caldus recall + muted brass economy. */
   campaignCh1Silence: 'e2e/campaign-ch1-silence-ui.spec.ts',
+  /** Ch1 natural closure → GH spine → Echo fight → Caldus recall + muted brass economy. */
+  campaignCh1Fight: 'e2e/campaign-ch1-fight-ui.spec.ts',
   /** Echo Ward campaign: accept → crypt → Detect Magic → bind → inventory. */
   echoWardCampaign: 'e2e/echo-ward-campaign-ui.spec.ts',
   echoCharmConsequence: 'e2e/echo-charm-consequence-ui.spec.ts',
@@ -252,6 +254,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.greenHandAdventure]: 600_000,
   [DEDICATED_SPECS.campaignCh1Entry]: 660_000,
   [DEDICATED_SPECS.campaignCh1Silence]: 660_000,
+  [DEDICATED_SPECS.campaignCh1Fight]: 660_000,
   [DEDICATED_SPECS.echoWardCampaign]: 360_000,
   [DEDICATED_SPECS.echoCharmConsequence]: 360_000,
   [DEDICATED_SPECS.echoFightConsequence]: 180_000,
@@ -350,6 +353,7 @@ export const JOURNEY_ROGUE_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.rogueSparkImbue, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Entry, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Silence, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Fight, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Rogue Echo'),
 ];
 export const JOURNEY_FIGHTER_PHASES = [

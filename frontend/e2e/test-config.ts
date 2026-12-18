@@ -146,6 +146,8 @@ export const E2E_TELEGRAM_ID = {
   campaignCh1Entry: 781_132_001,
   /** Ch1 natural closure → GH spine → Echo silence + Caldus/recall (rogue seed 2). */
   campaignCh1Silence: 781_132_002,
+  /** Ch1 natural closure → GH spine → Echo fight + Caldus/recall (rogue seed 2). */
+  campaignCh1Fight: 781_132_003,
   /**
    * Echo Ward campaign UI: accept at shrine → Forgotten Crypt → Detect Magic study.
    * Elf wizard. Name must stay Echo Ward UI.
