@@ -67,6 +67,20 @@ class EnergyTransaction(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False, index=True)
     __table_args__ = (Index("ix_energy_transactions_ledger_ref", "ledger_ref", unique=True),)
 
+
+class TelegramStarsInvoice(Base):
+    """Pending / settled Telegram Stars invoice (XTR) for narrator credit packs."""
+
+    __tablename__ = "telegram_stars_invoices"
+    payload: Mapped[str] = mapped_column(String(128), primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), index=True)
+    package_key: Mapped[str] = mapped_column(String(32))
+    stars_amount: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    telegram_payment_charge_id: Mapped[str | None] = mapped_column(String(128), unique=True, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False, index=True)
+
+
 class ApiKey(Base):
     __tablename__ = "api_keys"
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)

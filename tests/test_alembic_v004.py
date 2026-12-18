@@ -40,8 +40,11 @@ def test_v004_follows_v003_in_revision_chain():
     v007 = script.get_revision("v007")
     assert v007 is not None
     assert v007.down_revision == "v006"
+    v008 = script.get_revision("v008")
+    assert v008 is not None
+    assert v008.down_revision == "v007"
     heads = script.get_heads()
-    assert heads == ["v007"]
+    assert heads == ["v008"]
 
 
 def test_v007_ledger_ref_unique_index_in_model_metadata() -> None:

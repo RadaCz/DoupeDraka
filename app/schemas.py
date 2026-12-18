@@ -89,6 +89,10 @@ class TopUpRequest(BaseModel):
     package: str = Field(default="starter", max_length=32)
 
 
+class StarsInvoiceRequest(BaseModel):
+    package: str = Field(default="starter", max_length=32)
+
+
 class DeleteGameDataRequest(BaseModel):
     confirm: str = Field(max_length=64)
 

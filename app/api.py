@@ -107,9 +107,15 @@ from .schemas import (
     PlaytestFeedbackResponse,
     TelegramAuthRequest,
     Token,
+    StarsInvoiceRequest,
     TopUpRequest,
     UserCreate,
     UserResponse,
+)
+from .telegram_stars import (
+    StarsPaymentError,
+    create_stars_invoice_for_user,
+    stars_payments_enabled,
 )
 from .settings import get_settings
 from .logging import logger
@@ -837,12 +843,14 @@ async def get_economy(user: User = Depends(get_user_by_token)) -> dict:
                 record.model_tier = "lite"
                 await session.commit()
                 tier = "lite"
+    stars_on = stars_payments_enabled(settings)
     return {
         "balance": economy.to_units(user.energy_tenths),
         "balance_tenths": user.energy_tenths,
         "tier": tier,
         "tiers": _available_narration_tiers(),
-        "packages": economy.package_list(),
+        "packages": economy.package_list(include_stars=stars_on),
+        "stars_payments_enabled": stars_on,
     }
 
 @app.post("/economy/tier")
@@ -899,6 +907,36 @@ async def admin_funnel_view(x_admin_token: str = Header(default="", alias="X-Adm
     async with Session() as session:
         stats = await aggregate_funnel_stats(session)
     return HTMLResponse(render_funnel_dashboard(stats))
+
+
+@app.post("/economy/stars/invoice")
+@limiter.limit(get_settings().economy_tier_rate_limit, key_func=session_or_client_ip_key)
+async def create_stars_invoice(
+    request: Request,
+    body: StarsInvoiceRequest,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Create a Telegram Stars invoice link for narrator credits (XTR). Fulfillment is bot-authoritative."""
+    if not stars_payments_enabled():
+        raise HTTPException(503, "Telegram Stars purchases are not enabled on this deployment.")
+    try:
+        economy.package_for_stars(body.package)
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from error
+    async with Session() as session:
+        record = await session.get(User, user.id)
+        if not record:
+            raise HTTPException(404, "User not found")
+        try:
+            invoice = await create_stars_invoice_for_user(session, record, body.package)
+        except StarsPaymentError as error:
+            raise HTTPException(422, str(error)) from error
+    return {
+        "invoice_url": invoice.invoice_url,
+        "payload": invoice.payload,
+        "stars_amount": invoice.stars_amount,
+        "package": body.package,
+    }
 
 
 @app.post("/economy/topup")

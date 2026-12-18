@@ -913,6 +913,20 @@ const cs: Record<string, string> = {
   'About Adventure Mana': 'O dobrodružné mane',
   'Adventure Mana pays for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.': 'Dobrodružná mana: v closed betě hraješ na Lite, změněné tahy jsou zdarma.',
   'Top-ups are not available yet': 'Dobití zatím není dostupné',
+  'Buy narrator credits': 'Koupit narrator credits',
+  'Buy with Telegram Stars': 'Koupit přes Telegram Stars',
+  'Narrator credits purchase': 'Nákup narrator credits',
+  'Stars are only for narrator credits — never for gold, HP, or spell slots.':
+    'Stars platí jen narrator credits — nikdy za zlato, HP ani spell sloty.',
+  'Payment cancelled.': 'Platba zrušena.',
+  'Payment failed. Try again or contact /paysupport in the bot.':
+    'Platba selhala. Zkus znovu nebo kontaktuj /paysupport v botovi.',
+  'Credits added after Telegram confirms payment. Reopen Settings if balance looks stale.':
+    'Kredity přibydou po potvrzení platby Telegramem. Když zůstatek nesedí, znovu otevři Nastavení.',
+  'Purchasing…': 'Platím…',
+  'Open Settings to buy credits': 'Otevři Nastavení pro nákup kreditů',
+  'Open this purchase inside the Telegram Mini App.':
+    'Nákup otevři uvnitř Telegram Mini App.',
   'Your spells': 'Tvoje kouzla',
   'Mana (historical)': 'Mana (historická)',
   'This legacy character resource does not power spells or Adventure Mana.': 'Tento historicky zdroj postavy nepohani kouzla ani dobrodružnou manu.',

@@ -1,10 +1,20 @@
 import asyncio
+import logging
 
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
 from aiogram.filters import Command
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
+from aiogram.types import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+    PreCheckoutQuery,
+    WebAppInfo,
+)
 
 from .settings import get_settings
+from .telegram_stars import fulfill_successful_stars_payment, validate_pre_checkout_payload
+
+logger = logging.getLogger(__name__)
 
 dp = Dispatcher()
 
@@ -42,9 +52,58 @@ async def help_command(message: Message) -> None:
     await message.answer(
         "DoupeDraka bezi v Telegram Mini App.\n\n"
         "/start — otevrit hru\n"
-        "/help — tento navod\n\n"
+        "/help — tento navod\n"
+        "/paysupport — pomoc s platbami Stars\n\n"
         "Postavu, tahy a kampan resis v aplikaci. Bot zatim neposila notifikace ani "
         "pozvanky do druziny (prijdou v dalsi fazi)."
+    )
+
+
+@dp.message(Command("paysupport"))
+async def pay_support(message: Message) -> None:
+    settings = get_settings()
+    support = settings.mini_app_url.strip() or "https://t.me/"
+    await message.answer(
+        "Platby za narrator credits probihaji pres Telegram Stars (XTR) v Mini App.\n\n"
+        "Pokud je platba strzena ale kredity nedorazily, napis operatorovi s casem platby "
+        f"a screenshotem z Telegramu. Operator: {support}\n\n"
+        "Refund lze resit pres Telegram podle pravidel Stars pro digitalni sluzby."
+    )
+
+
+@dp.pre_checkout_query()
+async def on_pre_checkout(query: PreCheckoutQuery) -> None:
+    user_id = query.from_user.id if query.from_user else 0
+    ok = await validate_pre_checkout_payload(query.invoice_payload, user_id)
+    if not ok:
+        logger.warning("Rejected pre_checkout payload=%s user=%s", query.invoice_payload[:48], user_id)
+    await query.answer(ok=ok)
+
+
+@dp.message(F.successful_payment)
+async def on_successful_payment(message: Message) -> None:
+    payment = message.successful_payment
+    if payment is None or message.from_user is None:
+        return
+    result = await fulfill_successful_stars_payment(
+        payload=payment.invoice_payload,
+        telegram_user_id=message.from_user.id,
+        telegram_payment_charge_id=payment.telegram_payment_charge_id,
+        total_amount=payment.total_amount,
+        currency=payment.currency,
+    )
+    if result is None:
+        await message.answer(
+            "Platba dorazila, ale server ji nedokazal priradit. Kontaktuj /paysupport s casem platby."
+        )
+        return
+    balance = result.get("balance", "?")
+    if result.get("duplicate"):
+        await message.answer(f"Kredity uz byly pripsany drive. Aktualni zustatek: {balance} ⚡.")
+        return
+    await message.answer(
+        f"Narrator credits pripsany (+{result.get('package', 'pack')}). Aktualni zustatek: {balance} ⚡. "
+        "Otevri Mini App a prepni na Normal, pokud mas nakonfigurovaneho external narratora."
     )
 
 

@@ -26,6 +26,7 @@ import type {
 } from './types';
 import { ApiError } from './apiErrors';
 import { isLiteOnlyNarration } from './economy/narratorAvailability';
+import { purchaseNarratorCreditsWithStars } from './economy/starsPurchase';
 import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
   type AuthFailureKind,
@@ -283,6 +284,8 @@ function AppContent() {
   const [showDefeatOverlay, setShowDefeatOverlay] = useState(false);
   const [combatVictory, setCombatVictory] = useState<CombatVictoryRewards | null>(null);
   const [showEnergyExhaustedModal, setShowEnergyExhaustedModal] = useState(false);
+  const [starsPurchaseBusy, setStarsPurchaseBusy] = useState(false);
+  const [starsPurchaseNotice, setStarsPurchaseNotice] = useState<string | null>(null);
   const [showHardcoreDefeat, setShowHardcoreDefeat] = useState(false);
 
   const refreshEvents = useCallback(async (characterId: string) => {
@@ -994,6 +997,37 @@ function AppContent() {
     }
   };
 
+  const refreshEconomy = useCallback(async () => {
+    const economyData = await request<Economy>('/economy');
+    setEconomy(economyData);
+  }, []);
+
+  const purchaseStarsPackage = async (packageKey: string) => {
+    setStarsPurchaseBusy(true);
+    setStarsPurchaseNotice(null);
+    try {
+      const status = await purchaseNarratorCreditsWithStars(request, packageKey);
+      if (status === 'paid') {
+        setStarsPurchaseNotice(t('Credits added after Telegram confirms payment. Reopen Settings if balance looks stale.'));
+        await refreshEconomy();
+      } else if (status === 'cancelled') {
+        setStarsPurchaseNotice(t('Payment cancelled.'));
+      } else if (status === 'unsupported') {
+        setStarsPurchaseNotice(t('Open this purchase inside the Telegram Mini App.'));
+      } else {
+        setStarsPurchaseNotice(t('Payment failed. Try again or contact /paysupport in the bot.'));
+      }
+    } catch (reason) {
+      setStarsPurchaseNotice(
+        reason instanceof Error
+          ? presentError(reason.message)
+          : t('Payment failed. Try again or contact /paysupport in the bot.'),
+      );
+    } finally {
+      setStarsPurchaseBusy(false);
+    }
+  };
+
   const syncNarrationLanguage = useCallback((language: 'en' | 'cs'): Promise<boolean> => {
     const activeCharacter = characterRef.current ?? character;
     if (!activeCharacter) return Promise.resolve(false);
@@ -1466,6 +1500,9 @@ function AppContent() {
             telegramLinkBusy={telegramLinkBusy}
             telegramLinkNotice={telegramLinkNotice}
             onLinkTelegram={() => void linkTelegramFromSettings()}
+            onPurchaseStarsPackage={economy?.stars_payments_enabled ? key => void purchaseStarsPackage(key) : undefined}
+            purchaseBusy={starsPurchaseBusy}
+            purchaseNotice={starsPurchaseNotice}
           />
         )}
         {screen === 'privacy' && (
@@ -1528,6 +1565,14 @@ function AppContent() {
             setShowEnergyExhaustedModal(false);
             void changeTier('lite');
           }}
+          onOpenPurchase={
+            economy?.stars_payments_enabled
+              ? () => {
+                  setShowEnergyExhaustedModal(false);
+                  navigate('settings');
+                }
+              : undefined
+          }
         />
       )}
     </div>

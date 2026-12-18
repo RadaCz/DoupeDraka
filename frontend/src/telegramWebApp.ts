@@ -292,3 +292,26 @@ export function __resetTelegramChromeForTests() {
   teardownTelegramMainButton();
   teardownTelegramBackButton();
 }
+
+/** Open a Telegram Stars invoice link inside the Mini App (XTR). */
+export function openTelegramStarsInvoice(invoiceUrl: string): Promise<'paid' | 'cancelled' | 'failed' | 'unsupported'> {
+  return new Promise(resolve => {
+    const open = window.Telegram?.WebApp?.openInvoice;
+    if (!open) {
+      resolve('unsupported');
+      return;
+    }
+    open(invoiceUrl, status => {
+      if (status === 'paid') {
+        haptic('success');
+        resolve('paid');
+        return;
+      }
+      if (status === 'cancelled') {
+        resolve('cancelled');
+        return;
+      }
+      resolve('failed');
+    });
+  });
+}

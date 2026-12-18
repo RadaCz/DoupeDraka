@@ -138,6 +138,7 @@ RATE_LIMIT_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
         # Economy reads / admin-gated topup
         ("GET", "/economy"),
         ("POST", "/economy/topup"),
+        ("POST", "/economy/stars/invoice"),
         # Admin token-gated
         ("GET", "/admin/stats"),
         ("GET", "/admin/funnel"),

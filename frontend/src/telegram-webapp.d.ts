@@ -37,6 +37,7 @@ declare global {
         };
         onEvent?: (event: string, handler: () => void) => void;
         offEvent?: (event: string, handler: () => void) => void;
+        openInvoice?: (url: string, callback?: (status: string) => void) => void;
       };
     };
   }
