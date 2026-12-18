@@ -20,6 +20,15 @@ describe('questStory', () => {
     expect(questStakesMessage({ chapter_one_complete: true })).toMatch(/cellar/i);
   });
 
+  it('names Echo Ward after Green Hand campaign closes', () => {
+    expect(
+      questStakesMessage({
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+      }),
+    ).toMatch(/Echo Ward/i);
+  });
+
   it('differentiates echo fight and silence stakes', () => {
     expect(
       questStakesMessage({

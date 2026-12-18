@@ -343,6 +343,64 @@ function riverBrassScavengeResolved(flags: Record<string, boolean>): boolean {
   );
 }
 
+function greenHandBrassWarClosedBody(flags: Record<string, boolean>): string {
+  if (flags.green_hand_lasting_quiet_favor) {
+    return (
+      'Caldus closed the Green Hand brass war and named you a quiet hand — '
+      + 'Nib softens, the shrine bounty is paid, and the pilgrim draught is in your pack.'
+    );
+  }
+  if (flags.green_hand_lasting_steel_heat) {
+    return (
+      'Caldus closed the Green Hand brass war after a steel-heavy road — '
+      + 'camp heat and market wariness linger, but the false tolls are dead.'
+    );
+  }
+  if (flags.green_hand_lasting_mixed_standing) {
+    return (
+      'Caldus closed the Green Hand brass war on a mixed ledger — '
+      + 'quiet deals and steel both show in shrine standing and the bounty he paid.'
+    );
+  }
+  return 'Caldus closed the Green Hand brass war — false tolls and shrine-brass smuggling end at the river.';
+}
+
+function echoWardCampaignTransitionLead(flags: Record<string, boolean>): ChronicleCard | null {
+  if (!flags.green_hand_campaign_complete) {
+    return null;
+  }
+  if (flags.echo_ward_complete) {
+    return null;
+  }
+  if (flags.echo_ward_quest_accepted) {
+    return {
+      id: 'lead.echo_ward_journey',
+      titleKey: 'Echo Ward charge',
+      bodyKey:
+        'You swore to face the Echo Ward — travel through the Sunken Corridor to the Forgotten Crypt, study the haunt, disarm its glyph, then bind or silence the echo (not another hush-gold beat).',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+  if (flags.echo_ward_quest_offered) {
+    return {
+      id: 'lead.echo_ward_offer',
+      titleKey: 'Echo Ward offer',
+      bodyKey:
+        'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+  return {
+    id: 'lead.green_hand_brass_war_closed',
+    titleKey: 'Green Hand brass war',
+    bodyKey: greenHandBrassWarClosedBody(flags),
+    status: 'complete',
+    statusLabelKey: STATUS_LABEL.complete,
+  };
+}
+
 function greenHandBrassProofLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
   if (!flags.green_hand_quest_accepted || flags.green_hand_campaign_complete) {
     return null;
@@ -574,6 +632,7 @@ export function optionalLeads(character: Character): ChronicleCard[] {
     shrineBellReturnLead(character, flags),
     banditEvidenceLead(character, flags),
     greenHandBrassProofLead(character, flags),
+    echoWardCampaignTransitionLead(flags),
     echoPilgrimCharmLead(character, flags),
     echoMutedBrassLead(character, flags),
     cryptRelicLead(flags),

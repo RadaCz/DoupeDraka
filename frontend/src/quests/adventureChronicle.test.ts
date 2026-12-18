@@ -529,6 +529,75 @@ describe('optionalLeads Green Hand brass proof', () => {
   });
 });
 
+describe('optionalLeads Green Hand to Echo Ward', () => {
+  const ghClosed = {
+    ...{
+      green_hand_quest_accepted: true,
+      chapter_one_complete: true,
+    },
+    green_hand_campaign_complete: true,
+  };
+
+  it('surfaces Echo Ward offer after brass war closes', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghClosed,
+          echo_ward_quest_offered: true,
+        },
+      }),
+    );
+    expect(leads.some(l => l.id === 'lead.green_hand_brass_proof')).toBe(false);
+    const offer = leads.find(l => l.id === 'lead.echo_ward_offer');
+    expect(offer?.status).toBe('actionable');
+    expect(offer?.bodyKey).toMatch(/Ask Caldus about the Echo Ward/i);
+  });
+
+  it('names quiet standing on the closed brass war card', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghClosed,
+          green_hand_lasting_quiet_favor: true,
+        },
+      }),
+    );
+    const closed = leads.find(l => l.id === 'lead.green_hand_brass_war_closed');
+    expect(closed?.status).toBe('complete');
+    expect(closed?.bodyKey).toMatch(/quiet hand/i);
+  });
+
+  it('surfaces crypt journey lead after Echo Ward is accepted', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghClosed,
+          echo_ward_quest_offered: true,
+          echo_ward_quest_accepted: true,
+        },
+      }),
+    );
+    const journey = leads.find(l => l.id === 'lead.echo_ward_journey');
+    expect(journey?.status).toBe('actionable');
+    expect(journey?.bodyKey).toMatch(/Forgotten Crypt/i);
+  });
+
+  it('defers to aftermath leads after Echo Ward completes', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghClosed,
+          echo_ward_complete: true,
+          echo_ward_fought: true,
+        },
+        inventory: ['Muted brass dust'],
+      }),
+    );
+    expect(leads.some(l => l.id === 'lead.echo_ward_offer')).toBe(false);
+    expect(leads.some(l => l.id === 'lead.echo_muted_brass')).toBe(true);
+  });
+});
+
 describe('optionalLeads shrine bell return', () => {
   it('surfaces actionable return lead when the bell is in pack', () => {
     const leads = optionalLeads(
