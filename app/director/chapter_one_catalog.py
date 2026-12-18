@@ -4923,6 +4923,7 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
 
 
 def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
+    from app.director.ui_suggestion_pay import with_pay_affordance
     """Merge specialized Vault/Crypt/Shrine chips with catalog travel + demoted survey.
 
     Specialized chapter_one_scenes chips keep their authored priorities. Catalog
@@ -4991,4 +4992,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
                 priority=1 if (exhausted and has_forward) else (5 if has_forward else 10),
             )
         )
-    return sorted(suggestions, key=lambda s: -s.priority)
+    return sorted(
+        [with_pay_affordance(character, s) for s in suggestions],
+        key=lambda s: -s.priority,
+    )

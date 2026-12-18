@@ -28,14 +28,21 @@ class UiSuggestion:
     label_key: str
     action: str
     priority: int
+    price_gp: int | None = None
+    afford: bool | None = None
 
     def as_dict(self) -> dict:
-        return {
+        row = {
             "interaction_id": self.interaction_id,
             "label_key": self.label_key,
             "action": self.action,
             "priority": self.priority,
         }
+        if self.price_gp is not None:
+            row["price_gp"] = self.price_gp
+        if self.afford is not None:
+            row["afford"] = self.afford
+        return row
 
 
 def _survey_suggestion(location: str) -> UiSuggestion:
