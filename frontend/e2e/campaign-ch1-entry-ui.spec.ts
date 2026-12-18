@@ -3,7 +3,8 @@
  * then Mini App Green Hand spine through river scavengers and Echo Ward offer.
  *
  * Mirrors pytest `run_green_hand_quiet_spine_from_shrine`, `finish_river_scavengers_natural`,
- * `run_green_hand_coda_and_echo_offer`, rogue crypt bind on seed 2, Mara pilgrim pier payoff.
+ * `run_green_hand_coda_and_echo_offer`, rogue crypt bind on seed 2, bind aftermath Caldus/Nib,
+ * Mara pilgrim pier payoff.
  */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -11,8 +12,10 @@ import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
   resolveAbilityChoiceIfPresent,
+  travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  assertEchoWardAftermathVisible,
   assertEchoWarningCharmInInventoryUi,
   assertEchoWarningCharmResiduePayoff,
   bindEchoWardPreserveWarning,
@@ -21,6 +24,7 @@ import {
   disarmEchoGlyphTrap,
   pinNextE2eSkillSuccess,
   travelEchoWardGraphToCrypt,
+  travelEchoWardGraphToShrine,
 } from './echo-ward-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -358,6 +362,25 @@ test('Ch1 natural closure: UI GH spine → Echo accept → crypt bind (no post-c
   expect(countInventoryItem(reloaded.inventory, 'Echo warning charm')).toBeGreaterThanOrEqual(1);
 
   await assertEchoWarningCharmInInventoryUi(page);
+
+  await travelEchoWardGraphToShrine(request, token, characterId);
+  const shrineReloadInit = signedTelegramInitData(telegramId);
+  const shrineTokenRef = { current: token };
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Shrine of the Forgotten|Svatyn/i,
+    initData: shrineReloadInit,
+    tokenRef: shrineTokenRef,
+  });
+  token = shrineTokenRef.current;
+  await assertEchoWardAftermathVisible(request, token, characterId, 'bind');
+
+  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Shrine of the Forgotten|Svatyn/i,
+    initData: shrineReloadInit,
+    tokenRef: shrineTokenRef,
+  });
+  token = shrineTokenRef.current;
 
   await assertEchoWarningCharmResiduePayoff(page, request, token, characterId);
 
