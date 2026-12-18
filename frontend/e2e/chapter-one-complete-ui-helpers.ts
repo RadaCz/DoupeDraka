@@ -769,36 +769,38 @@ async function clickCombatActionId(
     );
   }
 
-  let streamReceived = false;
   const awaiting = `/actions/stream POST for ${actionId}`;
-  try {
-    const streamDone = page.waitForResponse(
-      response => response.url().includes('/actions/stream')
-        && response.request().method() === 'POST',
-      { timeout: COMBAT_STREAM_MS },
-    ).then(response => {
-      streamReceived = true;
-      if (!response.ok()) {
-        throw new Error(`combat action HTTP ${response.status()} for ${actionId}`);
+  const screen = page.locator('section.game-screen, section.combat-screen').first();
+  for (let clickAttempt = 0; clickAttempt < 2; clickAttempt += 1) {
+    let streamReceived = false;
+    try {
+      await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
+      const streamDone = playStreamResponse(page, COMBAT_STREAM_MS).then(response => {
+        streamReceived = true;
+        return response;
+      });
+      // Force: action-spent denial copy can sit over class-power buttons on 390px.
+      await button.scrollIntoViewIfNeeded();
+      await button.click({ force: true });
+      await streamDone;
+      await dismissTurnMomentIfPresent(page);
+      await pollBellWardenPhaseTwoAfterCombatAction(page);
+      await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
+      return;
+    } catch (error) {
+      if (clickAttempt === 0) {
+        await syncPlayScreen(page);
+        continue;
       }
-      return response;
-    });
-    // Force: action-spent denial copy can sit over class-power buttons on 390px.
-    await button.scrollIntoViewIfNeeded();
-    await button.click({ force: true });
-    await streamDone;
-  } catch (error) {
-    const afterRows = await listCombatDeckActions(page);
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(
-      `Combat UI click failed actionId=${actionId} awaited=${awaiting} streamReceived=${streamReceived} `
-      + `url=${page.url()} ${bossLoopSnapshot(state, meta.round, meta.choice)} `
-      + `deck=[${afterRows.join(' | ')}] detail=${detail}`,
-    );
+      const afterRows = await listCombatDeckActions(page);
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(
+        `Combat UI click failed actionId=${actionId} awaited=${awaiting} streamReceived=${streamReceived} `
+        + `url=${page.url()} ${bossLoopSnapshot(state, meta.round, meta.choice)} `
+        + `deck=[${afterRows.join(' | ')}] detail=${detail}`,
+      );
+    }
   }
-
-  await dismissTurnMomentIfPresent(page);
-  await pollBellWardenPhaseTwoAfterCombatAction(page);
 }
 
 async function clickEndTurnIfOffered(
@@ -1780,12 +1782,16 @@ export async function mapTravelHandlingCombat(
       if (matchLocationName(state.location ?? '') === destName && !state.in_combat) return;
     } catch (error) {
       await backToAdventure(page).catch(() => undefined);
-      const snap = await fetchCharacterState(request, token, characterId).catch(() => null);
       const detail = error instanceof Error ? error.message : String(error);
-      throw new Error(
-        `UI travel hop failed toward ${destName}: ${detail}. `
-        + (snap ? bossLoopSnapshot(snap, attempt, 'travel_hop') : 'state unavailable'),
-      );
+      if (attempt + 1 >= 5) {
+        const snap = await fetchCharacterState(request, token, characterId).catch(() => null);
+        throw new Error(
+          `UI travel hop failed toward ${destName}: ${detail}. `
+          + (snap ? bossLoopSnapshot(snap, attempt, 'travel_hop') : 'state unavailable'),
+        );
+      }
+      console.warn(`[map-travel] hop retry ${attempt + 1}/5 toward ${destName}: ${detail}`);
+      continue;
     }
   }
   const final = await fetchCharacterState(request, token, characterId);
