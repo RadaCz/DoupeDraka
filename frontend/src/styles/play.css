@@ -760,6 +760,51 @@
     linear-gradient(170deg, #152028 0%, #0a1014 52%, #12161a 100%);
 }
 
+/* Green Hand continuation hubs — painted plates pending; match Chapter One plate band. */
+.play-scene-illustration[data-scene-kind='landing'],
+.play-scene-illustration[data-location-key*='moonbroken'] {
+  background:
+    radial-gradient(62% 48% at 78% 18%, rgba(170, 185, 210, 0.32) 0%, transparent 62%),
+    radial-gradient(55% 40% at 22% 72%, rgba(70, 100, 120, 0.2) 0%, transparent 68%),
+    linear-gradient(168deg, #1a2430 0%, #0a1018 52%, #141820 100%);
+}
+
+.play-scene-illustration[data-scene-kind='ledger'],
+.play-scene-illustration[data-location-key*='ledger'] {
+  background:
+    radial-gradient(58% 45% at 28% 38%, rgba(200, 170, 90, 0.22) 0%, transparent 65%),
+    linear-gradient(165deg, #1e1a14 0%, #0e0c0a 50%, #181410 100%);
+}
+
+.play-scene-illustration[data-scene-kind='brass'],
+.play-scene-illustration[data-location-key*='brass'] {
+  background:
+    radial-gradient(60% 50% at 55% 62%, rgba(210, 140, 60, 0.32) 0%, transparent 65%),
+    linear-gradient(166deg, #2a2016 0%, #120e0a 52%, #1c160f 100%);
+}
+
+.play-scene-illustration[data-scene-kind='wharf'],
+.play-scene-illustration[data-location-key*='wharf'],
+.play-scene-illustration[data-location-key*='broken moon'] {
+  background:
+    radial-gradient(70% 55% at 50% 85%, rgba(50, 90, 110, 0.28) 0%, transparent 62%),
+    radial-gradient(45% 35% at 85% 25%, rgba(140, 155, 175, 0.18) 0%, transparent 68%),
+    linear-gradient(172deg, #142028 0%, #080c10 54%, #101820 100%);
+}
+
+.play-scene-illustration[data-scene-kind='landing'] .play-scene-silhouette.play-scene-plate,
+.play-scene-illustration[data-scene-kind='wharf'] .play-scene-silhouette.play-scene-plate {
+  color: #b7c8de;
+}
+
+.play-scene-illustration[data-scene-kind='ledger'] .play-scene-silhouette.play-scene-plate {
+  color: #d4c49a;
+}
+
+.play-scene-illustration[data-scene-kind='brass'] .play-scene-silhouette.play-scene-plate {
+  color: #d8b078;
+}
+
 .play-scene-illustration-wash {
   position: absolute;
   inset: 0;

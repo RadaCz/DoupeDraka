@@ -25,6 +25,10 @@ CORRIDOR = "The Sunken Corridor"
 VAULT = "The Vault of Echoes"
 CRYPT = "The Forgotten Crypt"
 RIVER = "The Underground River"
+LANDING = "The Moonbroken Landing"
+SOFT_LEDGER = "The Soft Ledger Cut"
+BRASS_YARD = "The North Brass Yard"
+WHARF = "The Broken Moon Wharf"
 
 
 def location_arrival_atmosphere(character: CharacterState) -> str:
@@ -500,6 +504,133 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "The underground current slides past mossy stone — the shrine bell's trail "
                 "has already left this waterway behind."
+            )
+        return baseline
+
+    if location == LANDING:
+        if flags.get("green_hand_campaign_complete"):
+            return (
+                "Broken moon tokens still glitter in the silt, but the toll rope is gone — "
+                "Rell's booth stays shuttered after Caldus closed the brass war."
+            )
+        if flags.get("green_hand_toll_fought"):
+            return (
+                "Cracked shrine bells lie scattered in the mud where you cut Rell's rope. "
+                "The crooked pier breathes easier without the false toll."
+            )
+        if flags.get("green_hand_toll_persuaded") or flags.get("green_hand_toll_paid"):
+            return (
+                "The toll rope sags slack — Rell let you pass, whether by words or gold. "
+                "Green-hand chalk still marks crates bound for the ledger cut."
+            )
+        if flags.get("green_hand_toll_fled"):
+            return (
+                "The toll rope is still strung with cracked bells. Rell's hired blade "
+                "already chased you once — pay, persuade, or steel still waits."
+            )
+        if flags.get("green_hand_toll_persuade_failed"):
+            return (
+                "Rell keeps one hand on the rope. Your last persuasion failed — "
+                "only gold or steel will clear the Moonbroken pier now."
+            )
+        if flags.get("moonbroken_landing_surveyed"):
+            return (
+                "You mapped the crooked pier: green-hand chalk, broken moon tokens, "
+                "and a toll rope ringing cracked shrine bells for the Green Hand."
+            )
+        if flags.get("green_hand_quest_accepted"):
+            return (
+                "Broken moon tokens glitter in the silt. Rell watches the toll rope — "
+                "survey the pier, talk him down, pay, or cut the rope with steel."
+            )
+        return baseline
+
+    if location == SOFT_LEDGER:
+        if flags.get("green_hand_campaign_complete"):
+            return (
+                "The culvert air is damp but quiet — no fresh chalk marks the soft ledger "
+                "since Caldus closed the brass war."
+            )
+        if flags.get("soft_ledger_cut_heat"):
+            return (
+                "Chalk arrows jerk toward ambush alcoves. The soft ledger left heat on you — "
+                "the North Brass Yard will answer with steel if you linger."
+            )
+        if flags.get("soft_ledger_cut_read"):
+            if flags.get("green_hand_north_yard_known"):
+                return (
+                    "The culvert still smells of ink and brass dust. The ledger named Vex's yard — "
+                    "wagon ruts packed with green-hand chalk lead north."
+                )
+            return (
+                "Soft-bound pages dried in the damp air. Shrine brass moves here without bells — "
+                "the ledger hints at a north yard fence."
+            )
+        if flags.get("green_hand_courier_met"):
+            return (
+                "Damp culvert air; a courier's chalk still frames the narrow cut. "
+                "The soft-bound ledger waits if you mean to read it."
+            )
+        return baseline
+
+    if location == BRASS_YARD:
+        if flags.get("green_hand_adventure_complete"):
+            return (
+                "Stacked shrine brass cools in the yard — Vex's racket is done, and chalk alarms "
+                "no longer answer your boots."
+            )
+        if flags.get("green_hand_vex_exposed"):
+            return (
+                "Manifest scraps still flutter from your pack. Vex's yard smells of copper — "
+                "Caldus still waits for proof if you have not reported."
+            )
+        if flags.get("green_hand_yard_alarm_disabled"):
+            return (
+                "Chalk trip-lines hang harmless. Thieves' work bought you a quieter yard — "
+                "persuade, pay, investigate, or steel against Vex still waits."
+            )
+        if flags.get("green_hand_brass_yard_ambush_done"):
+            return (
+                "Scorched chalk marks where enforcers tried an ambush. Stacked brass still hums "
+                "with fenced shrine metal — Vex is not finished."
+            )
+        if flags.get("green_hand_vex_persuade_failed"):
+            return (
+                "Vex's hobgoblin grin hardens. Persuasion already failed — pay hush gold, "
+                "copy manifests for Caldus, or call steel."
+            )
+        if flags.get("green_hand_north_yard_known"):
+            return (
+                "Wagon ruts pack green-hand chalk around stacked shrine brass. "
+                "Vex watches alarms and manifests — disable, deal, investigate, or fight."
+            )
+        return baseline
+
+    if location == WHARF:
+        if flags.get("broken_moon_wharf_complete"):
+            return (
+                "Black water slaps pilings under a faded broken-moon mark. Sera's crate is gone — "
+                "the last Green Hand pier run closed."
+            )
+        if flags.get("broken_moon_sera_exposed"):
+            return (
+                "Wax seals match the Soft Ledger scrap in your notes. The warehouse crate waits "
+                "for Caldus unless you already reported."
+            )
+        if flags.get("broken_moon_wharf_ambush_done"):
+            return (
+                "Wet boot prints circle the warehouse door. Ambush steel already met you — "
+                "Sera still guards the last crate by pay, words, or proof."
+            )
+        if flags.get("broken_moon_sera_persuade_failed"):
+            return (
+                "Sera keeps her hand on the crate nails. Persuasion failed — pay pier gold, "
+                "investigate seals, or fight for the broken-moon proof."
+            )
+        if flags.get("broken_moon_wharf_known"):
+            return (
+                "Broken-moon chalk marks a warehouse above black water. Sera guards shrine brass "
+                "in a pier crate — bargain, buy, investigate, or steel."
             )
         return baseline
 
