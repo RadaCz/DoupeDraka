@@ -38,6 +38,20 @@ def _folded(action: str) -> str:
     return fold_action(action)
 
 
+def reconcile_silt_heart_ledger_hush(character: CharacterState) -> bool:
+    """Backfill hush for saves that settled quiet before FLAG_SOFT_LEDGER_HUSH shipped."""
+    flags = character.quest_flags
+    if (
+        flags.get(FLAG_SETTLED)
+        and flags.get(FLAG_QUIET)
+        and flags.get("soft_ledger_cut_read")
+        and not flags.get(FLAG_SOFT_LEDGER_HUSH)
+    ):
+        flags[FLAG_SOFT_LEDGER_HUSH] = True
+        return True
+    return False
+
+
 def silt_heart_echo_eligible(flags: dict) -> bool:
     return bool(
         flags.get("echo_ward_complete")

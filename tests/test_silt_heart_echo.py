@@ -190,6 +190,24 @@ def test_silt_heart_echo_aftermath_at_shrine_and_market():
     assert "silt" in nib_text
 
 
+def test_reconcile_backfills_ledger_hush_for_legacy_quiet_settle():
+    from app.engine.silt_heart_echo import (
+        FLAG_QUIET,
+        FLAG_SETTLED,
+        FLAG_SOFT_LEDGER_HUSH,
+        reconcile_silt_heart_ledger_hush,
+    )
+
+    game = GameEngine()
+    hero = game.create_character(1, "Hero", "halfling", "rogue")
+    hero.quest_flags[FLAG_SETTLED] = True
+    hero.quest_flags[FLAG_QUIET] = True
+    hero.quest_flags["soft_ledger_cut_read"] = True
+    assert reconcile_silt_heart_ledger_hush(hero)
+    assert hero.quest_flags.get(FLAG_SOFT_LEDGER_HUSH)
+    assert not reconcile_silt_heart_ledger_hush(hero)
+
+
 def test_silt_quiet_path_softens_nib_potion_via_ledger_hush():
     from app.engine.economy_balance import (
         HEALING_POTION_PRICE_GP,

@@ -1944,6 +1944,9 @@ def hydrate_campaign_facts_on_load(character: CharacterState) -> None:
         rows[:] = cleaned
     reconcile_quest_flags_from_campaign_facts(character)
     reconcile_legacy_campaign_facts(character)
+    from app.engine.silt_heart_echo import reconcile_silt_heart_ledger_hush
+
+    reconcile_silt_heart_ledger_hush(character)
 
 
 def stamp_campaign_fact_provenance(character: CharacterState, event_id: int) -> None:

@@ -232,6 +232,37 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
     from .nib_ledger_bargain import nib_ledger_bargain_eligible
 
     flags = character.quest_flags or {}
+    if (
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("silt_heart_echo_settled")
+    ):
+        if flags.get("soft_ledger_pilgrim_door") and not flags.get("mara_pilgrim_pier_tip"):
+            return {
+                "objective_label": "Ask Mara about the pilgrim pier",
+                "objective_hint": (
+                    "In the Sunken Corridor, ask Mara about the pilgrim pier — "
+                    "her chalk ferry tip softens the river chain when you cross again."
+                ),
+                "objective_location": "The Sunken Corridor",
+            }
+        if flags.get("soft_ledger_silt_crossing_hush"):
+            return {
+                "objective_label": "Collect the Soft Ledger hush at Nib's stall",
+                "objective_hint": (
+                    "Travel to the Goblin Market — healing potions should run 5 gp softer "
+                    "while the crossing hush rides your Soft Ledger mark."
+                ),
+                "objective_location": _MARKET,
+            }
+        return {
+            "objective_label": "Tell Caldus the silt-heart stilled",
+            "objective_hint": (
+                "Return to the Shrine of the Forgotten — Caldus closes the river ledger "
+                "and names how your Echo rite still echoes in the mud."
+            ),
+            "objective_location": _SHRINE,
+        }
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         if character.location == _SHRINE:
             return {

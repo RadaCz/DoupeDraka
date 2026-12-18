@@ -1,0 +1,38 @@
+"""Quest overlay after the silt-heart echo settles — no dead objective screen."""
+
+from app.director.chapter_one_catalog import build_quest_context
+from app.engine.quests import chapter_one_objective_overlay
+from app.engine.service import GameEngine
+
+
+def _post_echo_hero(**extra):
+    game = GameEngine()
+    hero = game.create_character(1, "Vela", "halfling", "rogue")
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "silt_heart_echo_settled": True,
+        }
+    )
+    hero.quest_flags.update(extra)
+    return game, hero
+
+
+def test_settled_silt_points_at_nib_when_ledger_hush_active():
+    _game, hero = _post_echo_hero(soft_ledger_silt_crossing_hush=True)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Collect the Soft Ledger hush at Nib's stall"
+    assert overlay["objective_location"] == "The Goblin Market"
+
+
+def test_settled_silt_points_at_shrine_without_hush():
+    _game, hero = _post_echo_hero()
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Tell Caldus the silt-heart stilled"
+
+
+def test_quest_context_not_empty_after_full_campaign_and_silt():
+    _game, hero = _post_echo_hero(soft_ledger_silt_crossing_hush=True)
+    ctx = build_quest_context(hero)
+    assert ctx.get("objective_label")
