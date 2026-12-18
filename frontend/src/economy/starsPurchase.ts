@@ -1,6 +1,6 @@
 import { openTelegramStarsInvoice } from '../telegramWebApp';
 
-type RequestFn = <T>(path: string, init?: RequestInit & { body?: unknown }) => Promise<T>;
+type RequestFn = <T>(path: string, init?: RequestInit) => Promise<T>;
 
 export async function purchaseNarratorCreditsWithStars(
   request: RequestFn,
@@ -12,7 +12,8 @@ export async function purchaseNarratorCreditsWithStars(
     package: string;
   }>('/economy/stars/invoice', {
     method: 'POST',
-    body: { package: packageKey },
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ package: packageKey }),
   });
   return openTelegramStarsInvoice(invoice.invoice_url);
 }
