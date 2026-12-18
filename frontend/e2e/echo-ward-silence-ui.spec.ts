@@ -25,7 +25,7 @@ import {
 } from './echo-ward-ui-helpers.ts';
 import {
   apiTelegramToken,
-  completeWizardWizardCaster,
+  completeWizardCleric,
   mockTelegramWebApp,
   signedTelegramInitData,
   waitForAdventureComposerReady,
@@ -39,7 +39,7 @@ test('Echo Ward: accept → crypt → silence → muted brass dust in pack', asy
 
   await mockTelegramWebApp(page, signedTelegramInitData(telegramId));
   await page.goto('/');
-  await completeWizardWizardCaster(page, 'Echo Silence UI');
+  await completeWizardCleric(page, 'Echo Silence UI');
 
   const createResponse = await request.get(`${E2E_API_BASE}/characters`, {
     headers: { Authorization: `Bearer ${token}` },
