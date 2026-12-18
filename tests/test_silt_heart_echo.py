@@ -134,6 +134,23 @@ def test_steel_fight_settles_silt_heart_echo():
     assert result.state_changed
 
 
+def test_steel_fight_victory_settles_pulse():
+    from app.engine.silt_heart_echo import FLAG_FIGHT_ENGAGED, FLAG_SETTLED, FLAG_STEEL
+
+    game = GameEngine(random.Random(3))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags.pop("echo_ward_bound", None)
+    hero.quest_flags["echo_ward_fought"] = True
+    _, monster = game.resolve_action(hero, "attack the silt-heart surge", None)
+    assert monster is not None
+    assert hero.quest_flags.get(FLAG_FIGHT_ENGAGED)
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, monster, events)
+    assert hero.quest_flags.get(FLAG_SETTLED)
+    assert hero.quest_flags.get(FLAG_STEEL)
+    assert not hero.quest_flags.get(FLAG_FIGHT_ENGAGED)
+
+
 def test_steel_fight_chip_uses_silt_handler_on_resolve_action():
     """Mini App fight chip text must not fall through to empty combat attack."""
     game = GameEngine(random.Random(9))

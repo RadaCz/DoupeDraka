@@ -390,7 +390,7 @@ def _register_combat_hook() -> None:
             monster_key=ECHO_TOUCHED_TEMPLATE,
             on_flee=note_silt_heart_echo_fled,
             on_player_defeat=note_silt_heart_echo_defeated,
-            on_victory=note_silt_heart_echo_victory,
+            on_victory=lambda c, lu: note_silt_heart_echo_victory(c, ECHO_TOUCHED_TEMPLATE, lu),
         )
     )
 
