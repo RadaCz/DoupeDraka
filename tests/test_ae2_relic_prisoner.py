@@ -56,6 +56,34 @@ def test_crypt_inspect_after_echo_silence_does_not_reopen_relic_hunt():
     assert not hero.quest_flags.get(FLAG_CLAIMED)
 
 
+def test_crypt_scene_after_echo_silence_does_not_advertise_relic_hunt():
+    from app.director.chapter_one_catalog import build_available_interactions, build_description_facts
+    from app.director.scene_package import build_scene_package
+
+    game = GameEngine()
+    hero = game.create_character(1, "Vela", "halfling", "rogue")
+    hero.location = "The Forgotten Crypt"
+    hero.quest_flags.update(
+        {
+            "echo_ward_complete": True,
+            "echo_ward_silenced": True,
+            "crypt_sarcophagus_inspected": True,
+            "chapter_one_complete": True,
+        }
+    )
+    facts = " ".join(build_description_facts(hero)).casefold()
+    assert "echo shard glows" not in facts
+    assert "study them before taking" not in facts
+    assert "empty" in facts or "gone" in facts or "spent" in facts
+    labels = {row["label"] for row in build_available_interactions(hero)}
+    assert "Study the echo relic" not in labels
+    assert "Study the claw marks on the lid" in labels
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    sarc = next(o for o in pkg["objects"] if o["object_id"] == "crypt_sarcophagus")
+    assert sarc["state"] == "spent"
+
+
 def test_crypt_skill_success_grants_rewards():
     game = GameEngine()
     hero = game.create_character(1, "Sage", "human", "wizard")

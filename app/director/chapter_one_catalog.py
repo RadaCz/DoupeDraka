@@ -1295,6 +1295,45 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "attack"},
                 )
             )
+        if (
+            flags.get("echo_ward_complete")
+            and not flags.get("crypt_relic_claimed")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="crypt.revisit_claw_marks_after_echo",
+                    label="Study the claw marks on the lid",
+                    category="inspect",
+                    suggested_action_text="inspect the claw marks on the sarcophagus lid",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["echo_ward_complete"],
+                        "quest_flags_absent": ["crypt_relic_claimed"],
+                    },
+                    resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                    outcomes_summary=(
+                        "The niche is spent — claw marks remain, but no relic hunt restarts after the Echo Ward."
+                    ),
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="crypt.revisit_sarcophagus_after_echo",
+                    label="Inspect the cracked sarcophagus",
+                    category="inspect",
+                    suggested_action_text="inspect the cracked sarcophagus",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["echo_ward_complete"],
+                        "quest_flags_absent": ["crypt_relic_claimed"],
+                    },
+                    resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                    outcomes_summary=(
+                        "Confirm the empty niche — vault or river routes still pull onward."
+                    ),
+                )
+            )
         if not flags.get("crypt_relic_claimed") and not flags.get("echo_ward_complete"):
             if not flags.get("crypt_sarcophagus_inspected"):
                 out.append(
@@ -4268,6 +4307,17 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "or spend it on the river if the crossing still blocks you."
                 )
             # The leading arrival fact already describes the claimed niche and actual inventory.
+        elif flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
+            from app.engine.crypt_relic import echo_ward_crypt_aftermath_description
+
+            facts.append(
+                echo_ward_crypt_aftermath_description(
+                    silenced=bool(flags.get("echo_ward_silenced"))
+                )
+            )
+            facts.append(
+                "The vault stairs and the river crossing still offer routes back into the underways."
+            )
         elif flags.get("crypt_sarcophagus_inspected"):
             if flags.get("crypt_echo_shadow_spawned"):
                 facts.append(
@@ -4508,6 +4558,8 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
     elif loc == CRYPT:
         if flags.get("crypt_relic_claimed"):
             sarcophagus_state = "claimed"
+        elif flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
+            sarcophagus_state = "spent"
         elif flags.get("crypt_sarcophagus_inspected"):
             sarcophagus_state = "warded"
         elif flags.get(clue_flag(location_slug(CRYPT))):
