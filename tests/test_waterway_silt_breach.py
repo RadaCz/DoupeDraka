@@ -164,6 +164,37 @@ def test_scout_hush_completes_breach(monkeypatch):
     assert hero.gold >= STING_GP + INVENT_SCHEME_GP - 5
 
 
+def test_invent_scheme_class_skill_wizard(monkeypatch):
+    """Non-rogue invent path must hit Investigation, not a narration dead end."""
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+        },
+    )
+    hero.character_class = "wizard"
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    captured: list[str] = []
+
+    def _capture(self, character, skill, dc):
+        captured.append(skill)
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=18), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    result = try_invent_post_brass_scheme(
+        game,
+        hero,
+        "trace the brass chalk smugglers at Nib's fence with arcane study",
+    )
+    assert result is not None and captured == ["Investigation"]
+    assert hero.quest_flags.get(FLAG_INVENT_SCHEME_DONE)
+
+
 def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
     """Second free-text intents still resolve mechanically once the invent scheme flag is set."""
     from app.engine.waterway_silt_breach import try_post_brass_creative_intent
