@@ -94,6 +94,23 @@ def test_price_inquiry_does_not_spend_wharf_hush():
     assert any("gp" in e.casefold() for e in result.events)
 
 
+def test_persuade_vex_one_shot_blocks_retry():
+    game = GameEngine(random.Random(7))
+    hero = game.create_character(1, "Yard", "human", "bard")
+    hero.location = "The North Brass Yard"
+    hero.quest_flags = {"green_hand_north_yard_known": True}
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 2, "natural": 1, "modifier": 0})(),
+        False,
+        "",
+    )
+    game.resolve_action(hero, "persuade Vex to stand down", None)
+    assert hero.quest_flags.get("green_hand_vex_persuade_failed")
+    result, _ = game.resolve_action(hero, "persuade Vex to stand down", None)
+    assert not result.state_changed
+    assert any("already refused" in e.casefold() for e in result.events)
+
+
 def test_persuade_sera_one_shot_blocks_retry():
     game = GameEngine(random.Random(5))
     hero = game.create_character(1, "Retry", "human", "bard")

@@ -32,6 +32,7 @@ FLAG_YARD_FIGHT_ENGAGED = "green_hand_vex_fight_engaged"
 FLAG_VEX_DEFEATED = "green_hand_vex_defeated"
 FLAG_VEX_BOUGHT_OFF = "green_hand_vex_bought_off"
 FLAG_VEX_PERSUADED = "green_hand_vex_persuaded"
+FLAG_VEX_PERSUADE_FAILED = "green_hand_vex_persuade_failed"
 FLAG_VEX_EXPOSED = "green_hand_vex_exposed"  # investigation → report path
 FLAG_ADVENTURE_COMPLETE = "green_hand_adventure_complete"
 FLAG_STORY_XP = "story_xp_green_hand_adventure_awarded"
@@ -312,6 +313,15 @@ def try_persuade_vex(
             False,
             costs_adventure_mana=False,
         )
+    if flags.get(FLAG_VEX_PERSUADE_FAILED):
+        return TurnResult(
+            action,
+            [
+                "Vex already refused your words once — hush gold, manifests, or steel remain.",
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
     dc = persuade_vex_dc(flags)
     check, success, lucky = engine.skill_check(character, "Persuasion", dc)
     skill_facts = {
@@ -322,6 +332,7 @@ def try_persuade_vex(
         "challenge_id": "green_hand_vex_persuade",
     }
     if not success:
+        flags[FLAG_VEX_PERSUADE_FAILED] = True
         return TurnResult(
             action,
             [
