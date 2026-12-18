@@ -3,7 +3,7 @@
  * then Mini App Green Hand spine through river scavengers and Echo Ward offer.
  *
  * Mirrors pytest `run_green_hand_quiet_spine_from_shrine`, `finish_river_scavengers_natural`,
- * `run_green_hand_coda_and_echo_offer`, and rogue crypt bind on seed 2.
+ * `run_green_hand_coda_and_echo_offer`, rogue crypt bind on seed 2, Mara pilgrim pier payoff.
  */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -14,6 +14,7 @@ import {
 } from './chapter-one-e2e-helpers.ts';
 import {
   assertEchoWarningCharmInInventoryUi,
+  assertEchoWarningCharmResiduePayoff,
   bindEchoWardPreserveWarning,
   clickSuggestedChip,
   countInventoryItem,
@@ -357,4 +358,11 @@ test('Ch1 natural closure: UI GH spine → Echo accept → crypt bind (no post-c
   expect(countInventoryItem(reloaded.inventory, 'Echo warning charm')).toBeGreaterThanOrEqual(1);
 
   await assertEchoWarningCharmInInventoryUi(page);
+
+  await assertEchoWarningCharmResiduePayoff(page, request, token, characterId);
+
+  const charmPayoff = await fetchCharacterState(request, token, characterId);
+  expect(charmPayoff.quest_flags?.mara_pilgrim_pier_tip).toBeTruthy();
+  expect(charmPayoff.quest_flags?.echo_charm_shrine_blessing).toBeTruthy();
+  expect(charmPayoff.quest_flags?.soft_ledger_pilgrim_door).toBeTruthy();
 });
