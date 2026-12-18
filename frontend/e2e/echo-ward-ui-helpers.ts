@@ -23,9 +23,10 @@ export function countInventoryItem(inventory: string[] | undefined, label: strin
 
 export async function dismissExploreTipIfPresent(page: Page) {
   const tip = page.getByRole('button', { name: /Got it|Rozumím|Rozumim/i });
-  if (await tip.isVisible().catch(() => false)) {
-    await tip.click();
-  }
+  if (!(await tip.isVisible().catch(() => false))) return;
+  const combatDeck = page.locator('[data-testid="combat-action-deck"]');
+  const force = await combatDeck.isVisible().catch(() => false);
+  await tip.click({ force });
 }
 
 export async function clickSuggestedChip(page: Page, pattern: RegExp) {
@@ -294,10 +295,8 @@ async function resolveEchoWardShadowFightViaUi(
   token: string,
   characterId: string,
 ): Promise<string> {
-  const gotIt = page.getByRole('button', { name: /Got it|Rozumím|Rozumim/i });
-  if (await gotIt.isVisible().catch(() => false)) {
-    await gotIt.click();
-  }
+  await dismissTurnMomentIfPresent(page);
+  await dismissExploreTipIfPresent(page);
 
   let activeToken = token;
   for (let round = 0; round < 32; round += 1) {
