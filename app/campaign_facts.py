@@ -569,6 +569,28 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_fence_chalk_secured",
+        CampaignFact(
+            fact_id="story:hero:waterway_fence_chalk_secured",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="secured_waterway_fence_chalk",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
+        "waterway_market_gossip_sealed",
+        CampaignFact(
+            fact_id="story:hero:waterway_market_gossip_sealed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="sealed_waterway_market_gossip",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",
@@ -1552,6 +1574,12 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "story:hero:waterway_market_fence_line_heard": (
         "You heard Nib's fence-line gossip after the river ledger closed — runners still trade rumors behind his boards."
+    ),
+    "story:hero:waterway_fence_chalk_secured": (
+        "You recovered wet brass chalk from the loose fence board behind Nib's stall — rumor that shrine brass died in the silt."
+    ),
+    "story:hero:waterway_market_gossip_sealed": (
+        "Caldus burned the wet brass chalk rumor in the shrine ledger — pilgrims stop paying Nib's post-war fence tax."
     ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."

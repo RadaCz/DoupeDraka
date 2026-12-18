@@ -1504,6 +1504,14 @@ def resolve_npc_talk(
         )
 
     if npc_id == "caldus":
+        from .waterway_silt_coda import try_seal_waterway_gossip_at_caldus
+
+        gossip_seal = try_seal_waterway_gossip_at_caldus(
+            character, action, level_up=level_up
+        )
+        if gossip_seal is not None:
+            return gossip_seal
+
         heal_lines, healed = _try_caldus_respect_heal(character, flags, roll_heal)
         altar_tone = _caldus_altar_tone(flags)
         mercy_line = _caldus_bandit_mercy_line(flags)

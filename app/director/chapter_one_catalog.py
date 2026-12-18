@@ -820,6 +820,27 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 and not flags.get("caldus_warden_victory_reported")
             )
         )
+        from app.engine.waterway_silt_coda import waterway_gossip_seal_pending
+
+        if waterway_gossip_seal_pending(flags):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.seal_waterway_gossip",
+                    label="Seal the market gossip with Caldus",
+                    category="talk",
+                    suggested_action_text="tell Caldus to seal the market gossip with the wet brass chalk",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_fence_chalk_secured"],
+                        "quest_flags_absent": ["waterway_market_gossip_sealed"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Caldus burns the rumor line in the shrine ledger and pays coffer gold — "
+                        "the post-war fence chalk dies here."
+                    ),
+                )
+            )
         if not quest_talk_pending:
             out.append(
                 interaction_to_dict(
@@ -1478,6 +1499,45 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                     outcomes_summary="Runners and pilgrims still trade rumors behind Nib's boards after the river ledger closed.",
+                )
+            )
+        from app.engine.waterway_silt_coda import (
+            preferred_waterway_fence_chalk_action,
+            waterway_fence_chalk_pending,
+        )
+
+        if waterway_fence_chalk_pending(flags):
+            chalk_action = preferred_waterway_fence_chalk_action(character)
+            from app.engine.cellar_passage import carries_thieves_tools, knows_guidance
+
+            tools_help = carries_thieves_tools(character)
+            fighter_force = (character.character_class or "").casefold() == "fighter" and not tools_help
+            cleric_guide = knows_guidance(character) and not tools_help and not fighter_force
+            if tools_help:
+                chalk_summary = "Investigation DC 10 with thieves' tools — wet brass chalk scrap; miss avoids the nail snag."
+            elif fighter_force:
+                chalk_summary = "Athletics DC 12 — wet brass chalk scrap; miss can snag a nail (−1 HP)."
+            elif cleric_guide:
+                chalk_summary = "Guidance then Investigation DC 12 — wet brass chalk scrap."
+            else:
+                chalk_summary = "Investigation DC 12 — wet brass chalk scrap; miss can snag a nail (−1 HP)."
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.search_waterway_fence_chalk",
+                    label="Search the fence board for wet brass chalk",
+                    category="inspect",
+                    suggested_action_text=chalk_action,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_market_fence_line_heard"],
+                        "quest_flags_absent": ["waterway_fence_chalk_secured"],
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "waterway_silt_coda.try_search_waterway_fence_chalk",
+                    },
+                    requires_roll=True,
+                    outcomes_summary=chalk_summary,
                 )
             )
         if (
@@ -4443,7 +4503,9 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 "state": stall_state,
             }
         )
-        if (
+        from app.engine.waterway_silt_coda import waterway_fence_chalk_pending
+
+        if waterway_fence_chalk_pending(flags) or (
             flags.get("mc_helped_bandit")
             and not flags.get("mc_bandit_runner_cache_found")
             and not flags.get("chapter_one_complete")
@@ -4453,7 +4515,7 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                     "object_id": "market_fence_board",
                     "label": "Loose fence board behind the stall",
                     "inspectable": True,
-                    "state": "loose",
+                    "state": "chalk" if waterway_fence_chalk_pending(flags) else "loose",
                 }
             )
     elif loc == BANDIT_CAMP:

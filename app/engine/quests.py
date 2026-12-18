@@ -305,6 +305,32 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": _MARKET,
             }
+        from .waterway_silt_coda import waterway_fence_chalk_pending, waterway_gossip_seal_pending
+
+        if waterway_fence_chalk_pending(flags):
+            echo_tail = ""
+            if flags.get("silt_heart_echo_quiet") or flags.get("echo_ward_silenced"):
+                echo_tail = " Crypt silence should let you lift the chalk without market steel."
+            elif flags.get("silt_heart_echo_steel"):
+                echo_tail = " Rust on the chalk still smells of the steel that ended your Echo Ward."
+            return {
+                "objective_label": "Recover Nib's wet brass chalk",
+                "objective_hint": (
+                    "At the Goblin Market, search the loose fence board behind Nib's stall — "
+                    "runners still copy rumors that shrine brass died in the silt."
+                    + echo_tail
+                ),
+                "objective_location": _MARKET,
+            }
+        if waterway_gossip_seal_pending(flags):
+            return {
+                "objective_label": "Seal the market gossip with Caldus",
+                "objective_hint": (
+                    "Return to the Shrine of the Forgotten with the wet brass chalk scrap — "
+                    "Caldus must burn the rumor line before pilgrims pay fence tax again."
+                ),
+                "objective_location": _SHRINE,
+            }
         return {}
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         if character.location == _SHRINE:

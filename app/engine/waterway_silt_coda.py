@@ -27,8 +27,12 @@ FLAG_STORY_XP_CLOSE = "story_xp_waterway_ledger_close_awarded"
 FLAG_STORY_XP_WATCH = "story_xp_waterway_pilgrim_watch_awarded"
 FLAG_HUSH_COLLECTED = "soft_ledger_silt_market_hush_collected"
 FLAG_FENCE_HEARD = "waterway_market_fence_line_heard"
+FLAG_CHALK_SECURED = "waterway_fence_chalk_secured"
+FLAG_GOSSIP_SEALED = "waterway_market_gossip_sealed"
 FLAG_STORY_XP_HUSH = "story_xp_silt_market_hush_collected"
 FLAG_STORY_XP_FENCE = "story_xp_waterway_market_fence_heard"
+FLAG_STORY_XP_CHALK = "story_xp_waterway_fence_chalk_secured"
+FLAG_STORY_XP_GOSSIP = "story_xp_waterway_market_gossip_sealed"
 
 MARKET = "The Goblin Market"
 
@@ -40,6 +44,10 @@ MEMORY_BOUNTY_GP = 14
 WATCH_SCRAP_GP = 8
 HUSH_COLLECT_XP = 20
 FENCE_LINE_XP = 25
+CHALK_SEARCH_XP = 30
+GOSSIP_SEAL_XP = 45
+CHALK_ITEM = "Wet brass chalk scrap"
+CHALK_GP = 12
 
 
 def _folded(action: str) -> str:
@@ -251,6 +259,25 @@ def waterway_fence_line_pending(flags: dict) -> bool:
     )
 
 
+def waterway_fence_chalk_pending(flags: dict) -> bool:
+    return bool(
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("silt_heart_echo_settled")
+        and flags.get(FLAG_FENCE_HEARD)
+        and not flags.get(FLAG_CHALK_SECURED)
+        and not flags.get(FLAG_GOSSIP_SEALED)
+    )
+
+
+def waterway_gossip_seal_pending(flags: dict) -> bool:
+    return bool(
+        flags.get(FLAG_CHALK_SECURED)
+        and not flags.get(FLAG_GOSSIP_SEALED)
+        and flags.get(FLAG_FENCE_HEARD)
+    )
+
+
 def _nib_talkish(folded: str) -> bool:
     if "nib" not in folded:
         return False
@@ -346,6 +373,9 @@ def try_hear_waterway_market_fence_line_at_nib(
             "He heard you walked Caldus's corridor watch — his claws still, but not surprised "
             "you traced wet chalk before asking him."
         )
+    events.append(
+        "He taps the loose fence board behind his stall — post-war pilgrims still buy rumors written in wet brass chalk."
+    )
     if level_up is not None:
         xp_events, _, _ = grant_idempotent_story_xp(
             character,
@@ -353,6 +383,218 @@ def try_hear_waterway_market_fence_line_at_nib(
             FLAG_STORY_XP_FENCE,
             level_up,
             f"You gain {FENCE_LINE_XP} XP for hearing Nib's market fence line.",
+        )
+        events.extend(xp_events)
+    return TurnResult(action, events, True, costs_adventure_mana=False)
+
+
+def _has_chalk_item(character: CharacterState) -> bool:
+    return any(CHALK_ITEM.casefold() in str(i).casefold() for i in (character.inventory or []))
+
+
+def _add_chalk_item(character: CharacterState) -> None:
+    if not _has_chalk_item(character):
+        character.inventory.append(CHALK_ITEM)
+        from .equipment import sync_item_instances
+
+        sync_item_instances(character)
+
+
+def preferred_waterway_fence_chalk_action(character: CharacterState) -> str:
+    from .cellar_passage import carries_thieves_tools, knows_guidance
+
+    if carries_thieves_tools(character):
+        return "pick the fence board for wet brass chalk with thieves' tools"
+    if (character.character_class or "").casefold() == "fighter":
+        return "pry the fence board for wet brass chalk"
+    if knows_guidance(character):
+        return "search the fence board for wet brass chalk with Guidance"
+    return "search the loose fence board for wet brass chalk"
+
+
+def _is_waterway_fence_chalk_search(folded: str) -> bool:
+    if "wet brass chalk" in folded:
+        return True
+    if "post-war chalk" in folded or "fence chalk" in folded:
+        return True
+    fence = any(token in folded for token in ("fence", "board", "plank", "prkno", "deska"))
+    chalk = "chalk" in folded or "křída" in folded or "krida" in folded
+    search = any(
+        token in folded
+        for token in (
+            "search",
+            "inspect",
+            "examine",
+            "pick",
+            "pry",
+            "prohledej",
+            "prohléd",
+            "vypáč",
+            "vypac",
+        )
+    )
+    tools = "thieves" in folded or "zloděj" in folded or "zlodej" in folded
+    return fence and (chalk or (search and "nib" in folded) or tools)
+
+
+def try_search_waterway_fence_chalk(
+    engine: "GameEngine", character: CharacterState, action: str
+) -> TurnResult | None:
+    """Post–river-war beat: recover rumor chalk Nib still sells behind the stall."""
+    if character.location != MARKET or character.in_combat:
+        return None
+    if not waterway_fence_chalk_pending(character.quest_flags):
+        return None
+    folded = _folded(action)
+    if not _is_waterway_fence_chalk_search(folded):
+        return None
+
+    from .cellar_passage import carries_thieves_tools, knows_guidance
+
+    approach = "investigation"
+    if carries_thieves_tools(character) and (
+        "thieves" in folded or "pick" in folded or approach == "investigation"
+    ):
+        approach = "thieves_tools"
+    elif (character.character_class or "").casefold() == "fighter" and any(
+        token in folded for token in ("pry", "force", "wrench", "vypáč", "vypac")
+    ):
+        approach = "athletics"
+    elif knows_guidance(character) and "guidance" in folded:
+        approach = "guidance"
+
+    flags = character.quest_flags
+    if approach == "thieves_tools":
+        dc = 10
+        skill = "Investigation"
+    elif approach == "athletics":
+        dc = 12
+        skill = "Athletics"
+    elif approach == "guidance":
+        dc = 12
+        skill = "Investigation"
+    else:
+        dc = 12
+        skill = "Investigation"
+
+    if flags.get("silt_heart_echo_quiet") or flags.get("soft_ledger_silt_crossing_hush"):
+        dc = max(8, dc - 1)
+    if flags.get("waterway_pilgrim_watch_complete"):
+        dc = max(8, dc - 1)
+
+    roll, success, detail = engine.skill_check(character, skill, dc)
+    skill_facts = {
+        "skill": skill,
+        "dc": dc,
+        "total": roll.total,
+        "success": success,
+        "challenge_id": "waterway_fence_chalk",
+    }
+
+    events = [f"{skill} check: {roll.total} vs DC {dc} — {'success' if success else 'failure'}.{detail}"]
+    if success:
+        character.quest_flags[FLAG_CHALK_SECURED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_CHALK_SECURED)
+        _add_chalk_item(character)
+        events.append(
+            "Behind Nib's stall you peel a sliver of wet brass chalk — still warm with pilgrim gossip "
+            "that shrine brass died in the silt, even though the Green Hand river is closed."
+        )
+        if flags.get("silt_heart_echo_steel"):
+            events.append("Rust flakes on the chalk smell like the steel that ended your Echo Ward.")
+        elif flags.get("silt_heart_echo_memory") or flags.get("echo_ward_bound"):
+            events.append("Bound warning memory makes the chalk hum faintly — Caldus should read it before market runners copy it.")
+        elif flags.get("silt_heart_echo_quiet") or flags.get("echo_ward_silenced"):
+            events.append("Crypt-quiet steps let you lift the chalk without a nail snag — pilgrims will not hear you prying.")
+        character.gold = int(getattr(character, "gold", 0) or 0) + CHALK_GP
+        events.append(f"Honest brass dust in the groove is worth {CHALK_GP} gp to a shrine clerk.")
+        xp_events, _, _ = grant_idempotent_story_xp(
+            character,
+            CHALK_SEARCH_XP,
+            FLAG_STORY_XP_CHALK,
+            engine._level_up,
+            f"You gain {CHALK_SEARCH_XP} XP for securing Nib's wet brass chalk.",
+        )
+        events.extend(xp_events)
+    else:
+        if approach != "thieves_tools":
+            damage = 1
+            character.hp = max(0, int(character.hp) - damage)
+            events.append(
+                f"A rusted nail bites your glove (−{damage} HP) — the chalk smears unread, but you know it is still there."
+            )
+        else:
+            events.append("The pick slips — the chalk stays hidden until you try again with a steadier hand.")
+
+    changed = success or (not success and approach != "thieves_tools")
+    return TurnResult(
+        action,
+        events,
+        changed,
+        save_facts={"skill": skill_facts},
+        costs_adventure_mana=False,
+    )
+
+
+def try_seal_waterway_gossip_at_caldus(
+    character: CharacterState,
+    action: str,
+    *,
+    level_up=None,
+    engine: "GameEngine | None" = None,
+):
+    if character.location != SHRINE or character.in_combat:
+        return None
+    if not waterway_gossip_seal_pending(character.quest_flags):
+        return None
+    if not _has_chalk_item(character) and not character.quest_flags.get(FLAG_CHALK_SECURED):
+        return None
+    folded = _folded(action)
+    if "caldus" not in folded:
+        return None
+    if not re.search(r"\b(chalk|gossip|rumor|rumour|fence|market|scrap|seal|ledger)\b", folded):
+        return None
+
+    flags = character.quest_flags
+    flags[FLAG_GOSSIP_SEALED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_GOSSIP_SEALED)
+
+    events = [
+        "Caldus scrapes the wet brass chalk into the shrine ledger and burns the rumor line pilgrims were copying.",
+    ]
+    if flags.get("silt_heart_echo_memory") or flags.get("echo_ward_bound"):
+        events.append(
+            "Bound warning memory matches the chalk scrape — he notes your Echo mercy kept the fence board from waking kobold claws twice."
+        )
+    elif flags.get("silt_heart_echo_quiet") or flags.get("echo_ward_silenced"):
+        events.append(
+            "He hears how crypt silence let you lift the chalk without market steel — Nib's runners lose their headline by morning."
+        )
+    elif flags.get("silt_heart_echo_steel"):
+        events.append(
+            "Steel that ended the Echo Ward still tastes in the chalk — Caldus pays the gossip bounty without asking whose blade warmed the foam."
+        )
+    else:
+        events.append("The Green Hand river is closed; the last fence chalk dies here so honest pilgrims stop paying rumor tax.")
+    bounty = 18
+    character.gold = int(getattr(character, "gold", 0) or 0) + bounty
+    events.append(
+        f"Caldus pays {bounty} gp from the coffer and tells you the shrine road is yours until a real threat names itself — not another brass ledger."
+    )
+    lu = level_up
+    if lu is None and engine is not None:
+        lu = engine._level_up
+    if lu is not None:
+        xp_events, _, _ = grant_idempotent_story_xp(
+            character,
+            GOSSIP_SEAL_XP,
+            FLAG_STORY_XP_GOSSIP,
+            lu,
+            f"You gain {GOSSIP_SEAL_XP} XP for sealing the market gossip with Caldus.",
         )
         events.extend(xp_events)
     return TurnResult(action, events, True, costs_adventure_mana=False)

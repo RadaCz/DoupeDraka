@@ -1211,13 +1211,36 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.seal_waterway_gossip",
+        (
+            re.compile(
+                r"(?:seal|burn|close).{0,48}(?:market\s+)?(?:gossip|rumou?r).{0,32}(?:chalk|scrap)",
+                re.I,
+            ),
+            re.compile(
+                r"caldus.{0,40}(?:seal|burn).{0,40}(?:gossip|rumou?r|chalk|scrap)",
+                re.I,
+            ),
+            re.compile(r"wet brass chalk.{0,40}caldus", re.I),
+        ),
+    ),
+    (
+        "market.search_waterway_fence_chalk",
+        (
+            re.compile(r"wet brass chalk", re.I),
+            re.compile(r"(?:fence|board|prkno).{0,32}chalk", re.I),
+            re.compile(r"pick the fence board for wet brass chalk", re.I),
+        ),
+    ),
+    (
         "shrine.speak_caldus",
         (
             re.compile(
-                r"(?:talk|speak|mluv|promluv|zept).{0,40}caldus"
+                r"(?:talk|speak|mluv|promluv|zept|tell).{0,40}caldus"
                 r"(?!.*(?:bell|zvon|vault|krypt|ech|zelen|green hand|útržek|utrzek|fragment|"
                 r"ledger|doklad|důkaz|dukaz|bandit|lupič|lupi|tábor|tabor|"
-                r"warden|str[aá][zž]ce|strazce|pit|j[aá]m|report|ohl[aá]s|victory|fell|padl))",
+                r"warden|str[aá][zž]ce|strazce|pit|j[aá]m|report|ohl[aá]s|victory|fell|padl|"
+                r"gossip|rumou?r|chalk|scrap|seal|burn))",
                 re.I,
             ),
             re.compile(r"^talk to caldus$", re.I),

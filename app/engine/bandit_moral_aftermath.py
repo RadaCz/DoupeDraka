@@ -310,6 +310,10 @@ def try_bandit_moral_aftermath(
     flags = character.quest_flags
 
     if _is_runner_cache_search(folded):
+        from .waterway_silt_coda import waterway_fence_chalk_pending
+
+        if waterway_fence_chalk_pending(flags):
+            return None
         if character.location != MARKET:
             return None
         if not flags.get(FLAG_HELPED):

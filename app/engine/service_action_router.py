@@ -145,6 +145,7 @@ class ActionRouter:
             from .waterway_silt_coda import (
                 try_collect_silt_market_hush_at_nib,
                 try_hear_waterway_market_fence_line_at_nib,
+                try_search_waterway_fence_chalk,
             )
 
             silt_hush = try_collect_silt_market_hush_at_nib(
@@ -157,6 +158,9 @@ class ActionRouter:
             )
             if fence_line is not None:
                 return fence_line, monster
+            fence_chalk = try_search_waterway_fence_chalk(self._engine, character, action)
+            if fence_chalk is not None:
+                return fence_chalk, monster
 
             from .nib_ledger_bargain import try_nib_ledger_bargain
 
