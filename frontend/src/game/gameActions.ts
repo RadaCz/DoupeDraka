@@ -461,12 +461,17 @@ export function playActionChips(
 
   const maxSceneSuggestions = 8;
   if (useScenePackage && scenePkg) {
-    let added = 0;
+    let nonGreenHandAdded = 0;
     for (const suggestion of orderedSceneSuggestions(scenePkg)) {
-      if (added >= maxSceneSuggestions) break;
+      const greenHandChip = isGreenHandPlayChip({ key: suggestion.interaction_id });
+      if (!greenHandChip) {
+        if (nonGreenHandAdded >= maxSceneSuggestions) continue;
+        nonGreenHandAdded += 1;
+      }
       // takeAction no-ops at hp<=0 — never show catalog rest chips that cannot POST.
       const iid = suggestion.interaction_id.toLowerCase();
       if ((iid === 'rest.short' || iid === 'rest.long' || iid.startsWith('rest.')) && character.hp <= 0) {
+        if (!greenHandChip) nonGreenHandAdded -= 1;
         continue;
       }
       const translatedLabel = t(suggestion.label_key);
@@ -474,7 +479,6 @@ export function playActionChips(
         ? presentEngineEventLine(suggestion.label_key, locale)
         : translatedLabel;
       push(suggestion.interaction_id, label, suggestion.action);
-      added += 1;
     }
     const questTravel = resolveQuestTravelAction(character, locations, t);
     if (questTravel) {

@@ -1250,6 +1250,30 @@ describe('playActionChips quest priority contract', () => {
     expect(fightIdx).toBeLessThan(payIdx);
   });
 
+  it('keeps market river-via-shrine travel when ScenePackage has more than eight suggestions', () => {
+    const crowded: ScenePackage['ui_suggestions'] = [
+      { interaction_id: 'market.travel_moonbroken_landing', label_key: 'Travel to the Moonbroken Landing', action: 'travel to The Moonbroken Landing', priority: 90 },
+      { interaction_id: 'market.travel_soft_ledger_cut', label_key: 'Travel to the Soft Ledger Cut', action: 'travel to The Soft Ledger Cut', priority: 85 },
+      { interaction_id: 'market.travel_broken_moon_wharf', label_key: 'Travel to the Broken Moon Wharf', action: 'travel to The Broken Moon Wharf', priority: 80 },
+      { interaction_id: 'market.travel_bandit_camp_fallout', label_key: 'Travel to the Bandit Camp fallout', action: 'travel to The Bandit Camp', priority: 75 },
+      { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Goblin Market', priority: 70 },
+      { interaction_id: 'cellar.listen', label_key: 'Listen at the stalls', action: 'listen at the stalls', priority: 65 },
+      { interaction_id: 'market.press_runner_slip', label_key: 'Press the runner slip', action: 'press the runner slip', priority: 60 },
+      { interaction_id: 'market.claim_pilgrim_favor', label_key: 'Claim pilgrim favor', action: 'claim pilgrim favor', priority: 55 },
+      { interaction_id: 'market.travel_shrine_for_river', label_key: 'Reach the Underground River via the shrine', action: 'travel to The Shrine of the Forgotten', priority: 50 },
+    ];
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: {
+        river_brass_scavenge_known: true,
+        green_hand_camp_fallout_complete: true,
+      },
+      scene_package: pkgFor('The Goblin Market', crowded),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'market.travel_shrine_for_river')).toBe(true);
+  });
+
   it('ranks bandit fallout fight ahead of heat pay when deal failed and purse is short', () => {
     const character = stub({
       location: 'The Bandit Camp',
