@@ -150,6 +150,47 @@ describe('adventureChronicle optional leads', () => {
 });
 
 describe('adventureChronicle preparations', () => {
+  it('surfaces vault travel prep when the route is open but descent is pending', () => {
+    const prep = bellWardenPreparations(
+      hero({
+        location: 'The Shrine of the Forgotten',
+        quest_flags: {
+          bell_quest_complete: true,
+          vault_unlocked: true,
+        },
+      }),
+    );
+    const route = prep.find(p => p.id === 'prep.vault_route');
+    expect(route?.status).toBe('actionable');
+    expect(route?.bodyKey).toMatch(/Travel chip/i);
+  });
+
+  it('marks vault route prep complete once the hero is inside the vault', () => {
+    const prep = bellWardenPreparations(
+      hero({
+        location: 'The Vault of Echoes',
+        quest_flags: {
+          bell_quest_complete: true,
+          vault_unlocked: true,
+        },
+      }),
+    );
+    expect(prep.find(p => p.id === 'prep.vault_route')?.status).toBe('complete');
+  });
+
+  it('hides vault route prep after the first descent story award', () => {
+    const prep = bellWardenPreparations(
+      hero({
+        quest_flags: {
+          bell_quest_complete: true,
+          vault_unlocked: true,
+          vault_first_descent_story_awarded: true,
+        },
+      }),
+    );
+    expect(prep.some(p => p.id === 'prep.vault_route')).toBe(false);
+  });
+
   it('shows Caldus ledger prep when actionable', () => {
     const prep = bellWardenPreparations(
       hero({

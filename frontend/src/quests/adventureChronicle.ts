@@ -593,6 +593,23 @@ export function bellWardenPreparations(character: Character): ChronicleCard[] {
 
   const cards: ChronicleCard[] = [];
 
+  if (
+    flags.vault_unlocked
+    && !flags.chapter_one_complete
+    && !flags.vault_first_descent_story_awarded
+  ) {
+    const atVault = character.location === 'The Vault of Echoes';
+    cards.push({
+      id: 'prep.vault_route',
+      titleKey: 'Vault of Echoes',
+      bodyKey: atVault
+        ? 'You are inside Caldus’s vault — search for optional prep, then reach level 3 before the Bell Warden’s Pit.'
+        : 'Caldus unsealed the route from the shrine. On Play, use the Travel chip to descend into the Vault of Echoes — explore for optional prep before you face the Bell Warden at level 3.',
+      status: atVault ? 'complete' : 'actionable',
+      statusLabelKey: atVault ? STATUS_LABEL.complete : STATUS_LABEL.actionable,
+    });
+  }
+
   if (flags.vault_briefed_bandits) {
     if (flags.vault_briefed_bandits_spent) {
       cards.push({

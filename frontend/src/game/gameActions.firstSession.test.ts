@@ -38,6 +38,16 @@ describe('firstSessionPlayHint', () => {
     const hint = firstSessionPlayHint(cellarHero, t);
     expect(hint).toMatch(/d6/i);
     expect(hint).toMatch(/shrine/i);
+    expect(hint).toMatch(/Travel/i);
+  });
+
+  it('orients corridor heroes toward the shrine on the first glance', () => {
+    const hint = firstSessionPlayHint(
+      { ...cellarHero, location: 'The Sunken Corridor' },
+      t,
+    );
+    expect(hint).toMatch(/Shrine of the Forgotten/i);
+    expect(hint).toMatch(/Travel/i);
   });
 
   it('names Fighter tools on the first cellar glance', () => {

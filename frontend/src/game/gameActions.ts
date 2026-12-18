@@ -983,9 +983,15 @@ export function firstSessionPlayHint(
   if (character.in_combat || character.hp <= 0) return null;
   const quests = character.quest_flags ?? {};
   const classHint = classOpeningAbilityHint(character, t);
+  if (character.location === 'The Sunken Corridor' && !quests.bell_quest_accepted) {
+    const base = t(
+      'The corridor slopes toward Caldus at the Shrine of the Forgotten — use Travel or a scene chip when you are ready.',
+    );
+    return classHint ? `${classHint} ${base}` : base;
+  }
   if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
     const base = t(
-      'The d6 chip can reveal clues, coins or danger on the way to the shrine.',
+      'The d6 chip can reveal clues, coins or danger — follow Travel toward the shrine when the way opens.',
     );
     return classHint ? `${classHint} ${base}` : base;
   }
