@@ -510,6 +510,11 @@ class ActionRouter:
             return result, monster
 
         if intent.kind == ATTACK:
+            from .silt_heart_echo import try_silt_heart_echo
+
+            silt_fight = try_silt_heart_echo(self._engine, character, action, monster)
+            if silt_fight is not None:
+                return silt_fight
             return self._engine._resolve_attack_turn(character, action, monster)
 
         if intent.kind == FLEE:
