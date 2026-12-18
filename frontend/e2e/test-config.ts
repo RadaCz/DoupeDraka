@@ -154,6 +154,11 @@ export const E2E_TELEGRAM_ID = {
    */
   campaignCh1ClericBind: 781_132_004,
   /**
+   * Ch1 natural closure (cleric) → GH spine → Echo silence + Caldus/recall (cleric seed 2).
+   * Human cleric Heloise. Name must stay Heloise.
+   */
+  campaignCh1ClericSilence: 781_132_005,
+  /**
    * Echo Ward campaign UI: accept at shrine → Forgotten Crypt → Detect Magic study.
    * Elf wizard. Name must stay Echo Ward UI.
    */

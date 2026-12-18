@@ -115,6 +115,8 @@ export const DEDICATED_SPECS = {
   campaignCh1Fight: 'e2e/campaign-ch1-fight-ui.spec.ts',
   /** Ch1 natural closure (cleric) → GH spine → Echo bind → shrine charm chain. */
   campaignCh1ClericBind: 'e2e/campaign-ch1-cleric-bind-ui.spec.ts',
+  /** Ch1 natural closure (cleric) → GH spine → Echo silence → Caldus recall + muted brass economy. */
+  campaignCh1ClericSilence: 'e2e/campaign-ch1-cleric-silence-ui.spec.ts',
   /** Echo Ward campaign: accept → crypt → Detect Magic → bind → inventory. */
   echoWardCampaign: 'e2e/echo-ward-campaign-ui.spec.ts',
   echoCharmConsequence: 'e2e/echo-charm-consequence-ui.spec.ts',
@@ -258,6 +260,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.campaignCh1Silence]: 660_000,
   [DEDICATED_SPECS.campaignCh1Fight]: 660_000,
   [DEDICATED_SPECS.campaignCh1ClericBind]: 660_000,
+  [DEDICATED_SPECS.campaignCh1ClericSilence]: 660_000,
   [DEDICATED_SPECS.echoWardCampaign]: 360_000,
   [DEDICATED_SPECS.echoCharmConsequence]: 360_000,
   [DEDICATED_SPECS.echoFightConsequence]: 180_000,
@@ -366,6 +369,7 @@ export const JOURNEY_FIGHTER_PHASES = [
 export const JOURNEY_CLERIC_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericChannelFinish, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1ClericBind, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1ClericSilence, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.clericEchoWardBind, '--retries=0'),
 ];
 export const JOURNEY_WIZARD_PHASES = [
