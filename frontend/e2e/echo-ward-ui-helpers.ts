@@ -41,6 +41,7 @@ export async function dismissExploreTipIfPresent(page: Page) {
 export async function clickSuggestedChip(page: Page, pattern: RegExp) {
   await waitForAdventureComposerReady(page);
   await dismissExploreTipIfPresent(page);
+  await dismissTurnMomentIfPresent(page);
   const chip = page.locator('button.suggested-chip').filter({ hasText: pattern });
   await expect(chip.first()).toBeVisible({ timeout: 45_000 });
   const stream = playStreamResponse(page);
