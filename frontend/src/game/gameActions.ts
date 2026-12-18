@@ -3,7 +3,10 @@ import { backgroundFeatureAvailable, backgroundFeatureFor } from '../character/b
 import { latestStoryBeatForOverview } from '../journal/journalPresentation';
 import type { Character, JournalEvent, LocationReference, NibShopOffer } from '../types';
 import { npcTalkActionHintFromScene, npcTalkChipFromSceneHint } from './npcTalkFromScene';
-import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
+import {
+  playChipRowsFromScenePackage,
+  scenePackageForCharacter,
+} from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import {
   chapterOneQuestProgress,
@@ -461,12 +464,11 @@ export function playActionChips(
   }
 
   const scenePkg = scenePackageForCharacter(character);
-  const useScenePackage = scenePkg !== null && scenePkg.ui_suggestions.length > 0;
 
   const maxSceneSuggestions = 8;
-  if (useScenePackage && scenePkg) {
+  if (scenePkg) {
     let nonGreenHandAdded = 0;
-    for (const suggestion of orderedSceneSuggestions(scenePkg)) {
+    for (const suggestion of playChipRowsFromScenePackage(scenePkg)) {
       const greenHandChip = isGreenHandPlayChip({ key: suggestion.interaction_id });
       if (!greenHandChip) {
         if (nonGreenHandAdded >= maxSceneSuggestions) continue;
@@ -623,7 +625,7 @@ export function playActionChips(
   const scored = contextual
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key));
-  const contextualCap = useScenePackage ? 4 : 3;
+  const contextualCap = scenePkg ? 4 : 3;
   const moral = scored.filter(
     entry => isMoralAftermathPlayChip(entry.chip) || isGreenHandPlayChip(entry.chip),
   );
@@ -889,8 +891,8 @@ export function primaryPlayChipKey(
   if (!chips.length) return null;
   if (character.in_combat) return chips.find(c => c.action?.startsWith('attack '))?.key ?? chips[0].key;
   const scenePkg = scenePackageForCharacter(character);
-  if (scenePkg && scenePkg.ui_suggestions.length > 0) {
-    const ordered = orderedSceneSuggestions(scenePkg);
+  if (scenePkg) {
+    const ordered = playChipRowsFromScenePackage(scenePkg);
     const lead = ordered.find(s => s.interaction_id !== 'explore.survey') ?? ordered[0];
     if (lead) {
       const match = chips.find(c => c.key === lead.interaction_id);

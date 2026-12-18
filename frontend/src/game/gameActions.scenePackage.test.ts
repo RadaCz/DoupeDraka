@@ -984,6 +984,35 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.some(c => c.key === 'rest.short' || c.key === 'rest.long' || c.key.startsWith('rest.'))).toBe(false);
   });
 
+  it('never injects legacy crypt relic chips when ScenePackage is active post-Echo', () => {
+    const character = stub({
+      location: 'The Forgotten Crypt',
+      quest_flags: {
+        echo_ward_complete: true,
+        echo_ward_silenced: true,
+        crypt_sarcophagus_inspected: true,
+      },
+      scene_package: pkgFor('The Forgotten Crypt', [
+        {
+          interaction_id: 'crypt.revisit_claw_marks_after_echo',
+          label_key: 'Study the claw marks on the lid',
+          action: 'inspect the claw marks on the sarcophagus lid',
+          priority: 82,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the crypt',
+          action: 'search The Forgotten Crypt',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => /echo relic|study the echo relic/i.test(c.label))).toBe(false);
+    expect(chips.some(c => c.key === 'crypt.revisit_claw_marks_after_echo')).toBe(true);
+    expect(resolveCryptRelicChips(character, t)).toEqual([]);
+  });
+
   it('crypt relic study prefers History when Investigation is untrained', () => {
     const cleric = stub({
       character_class: 'cleric',
