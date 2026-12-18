@@ -28,6 +28,7 @@ import {
   refreshAdventureUiAfterFixtureMutation,
   settleFreshPlayerTurnAfterEngage,
   syncPlayScreen,
+  waitForCombatDeckReady,
   waitForQuestFlag,
   type CharacterSnapshot,
   type JournalEventSnapshot,
@@ -420,6 +421,12 @@ function moveLeftFt(state: CharacterSnapshot): number {
 
 /** Prefer stream + idle over journal prose (offline narration can cost ~25s/turn). */
 async function waitForUiActionSettled(page: Page) {
+  const combatDeck = page.getByRole('group', { name: /combat actions|bojové akce/i });
+  if (await combatDeck.isVisible().catch(() => false)) {
+    await waitForCombatDeckReady(page);
+    await dismissTurnMomentIfPresent(page);
+    return;
+  }
   // Wait on the same player-facing control the game disables while a turn is
   // committing. The old busy-selector count was trivially zero whenever the
   // send button was absent, and both checks swallowed timeouts before a required
@@ -605,11 +612,7 @@ export async function completeCellarPanelViaUi(
 }
 
 const COMBAT_STREAM_MS = 25_000;
-const COMBAT_CLICK_ATTEMPTS = 3;
-
-function combatStreamTimeoutMs(clickAttempt: number): number {
-  return COMBAT_STREAM_MS + clickAttempt * 15_000;
-}
+const COMBAT_CLICK_ATTEMPTS = 2;
 /** Fail the fight driver before the 12-minute journey budget is burned. */
 const COMBAT_WALL_MS = 120_000;
 
@@ -765,8 +768,9 @@ async function clickCombatActionId(
   console.info(combatDecisionLog(state, meta.round, meta.choice, deckRows, `click=${actionId}`));
 
   const awaiting = `/actions/stream POST for ${actionId}`;
-  const screen = page.locator('section.game-screen, section.combat-screen').first();
+  const combatScreen = page.locator('section.combat-screen').first();
   for (let clickAttempt = 0; clickAttempt < COMBAT_CLICK_ATTEMPTS; clickAttempt += 1) {
+    await waitForCombatDeckReady(page);
     const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
     await expect(button, `action id ${actionId} not in deck`).toBeVisible({ timeout: 5_000 });
     const enabled = await button.isEnabled();
@@ -784,23 +788,23 @@ async function clickCombatActionId(
 
     let streamReceived = false;
     try {
-      await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
-      const streamTimeout = combatStreamTimeoutMs(clickAttempt);
-      const streamDone = playStreamResponse(page, streamTimeout).then(response => {
+      const streamDone = playStreamResponse(page, COMBAT_STREAM_MS).then(response => {
         streamReceived = true;
         return response;
       });
-      // Force: action-spent denial copy can sit over class-power buttons on 390px.
       await button.scrollIntoViewIfNeeded();
-      await button.click({ force: true });
+      await button.click();
       await streamDone;
       await dismissTurnMomentIfPresent(page);
       await pollBellWardenPhaseTwoAfterCombatAction(page);
-      await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
+      if (await combatScreen.isVisible().catch(() => false)) {
+        await expect(combatScreen).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
+      }
       return;
     } catch (error) {
       if (clickAttempt + 1 < COMBAT_CLICK_ATTEMPTS) {
         await syncPlayScreen(page);
+        await waitForGameScreenIdle(page);
         continue;
       }
       const afterRows = await listCombatDeckActions(page);
@@ -945,6 +949,7 @@ export async function resolveOpenCombatViaUi(
     await expect(deck, `combat deck not visible. ${bossLoopSnapshot(state, round, 'no_deck')}`).toBeVisible({
       timeout: 10_000,
     });
+    await waitForCombatDeckReady(page);
 
     const meta = { round, state, choice: 'decide' };
 

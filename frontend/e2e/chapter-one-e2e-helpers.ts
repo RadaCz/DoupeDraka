@@ -112,6 +112,19 @@ export async function dismissCombatBasicsCoachIfPresent(page: Page) {
   await expect(coach).toHaveCount(0, { timeout: 15_000 });
 }
 
+/** Combat stream clicks require deck + scene idle — composer waits do not cover the fight surface. */
+export async function waitForCombatDeckReady(page: Page) {
+  await resolveAbilityChoiceIfPresent(page);
+  await dismissCombatBasicsCoachIfPresent(page);
+  const combatScreen = page.locator('section.combat-screen').first();
+  if (await combatScreen.isVisible().catch(() => false)) {
+    await expect(combatScreen).not.toHaveAttribute('aria-busy', 'true', { timeout: 45_000 });
+  }
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  await expect(deck).toBeVisible({ timeout: 15_000 });
+  await expect(deck).not.toHaveAttribute('data-busy', 'true', { timeout: 45_000 });
+}
+
 /** Resolve the existing queued combat/growth overlays before another screen action. */
 export async function dismissTurnMomentIfPresent(page: Page) {
   // A reload can briefly show Overview before persisted growth/victory moments
@@ -1580,9 +1593,8 @@ export async function clickCombatDeckButtonAwaitState(
   if (await continueAdventure.isVisible().catch(() => false)) {
     return actionLabel; // caller handles defeat modal
   }
-  await resolveAbilityChoiceIfPresent(page);
+  await waitForCombatDeckReady(page);
   const deck = page.getByRole('group', { name: COMBAT_DECK });
-  await expect(deck).toBeVisible({ timeout: 15_000 });
   if (hub) {
     const hubId = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'abilities' : undefined;
     await openCombatHubIfNeeded(page, hub, hubId);
