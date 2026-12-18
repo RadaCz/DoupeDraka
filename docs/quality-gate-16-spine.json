@@ -6,17 +6,17 @@
   "blocks_queue_items": "17-30",
   "blocks_produktova_fronta": "#6 (CPE A/B/C)",
   "primary_spine": {
-    "spec_path": "frontend/e2e/chapter-one-spine-ui.spec.ts",
-    "harness_dedicated_key": "chapterOneSpine",
+    "spec_path": "frontend/e2e/campaign-continuous-same-hero-ui.spec.ts",
+    "harness_dedicated_key": "campaignContinuousSameHero",
     "harness_suite": "journey-spine",
     "ci_matrix_label": "journey spine",
     "ci_job_name": "e2e (journey spine)",
     "playwright_project": "e2e-dedicated",
-    "test_title": "Chapter One spine: crypt, captive, Bell Warden, Caldus echo"
+    "test_title": "continuous same hero: UI Ch1 → GH → Echo bind → continue"
   },
   "machine_acceptance_layer_a": {
-    "description": "Chapter One friend spine start→finish without human intervention in CI; reload persistence in the same spec.",
-    "api_fixture_scope": "Bell quest, vault unlock, descent, heal, falling-stones — not primary player proof; UI proves crypt, captive, Warden, Caldus echo, reload.",
+    "description": "One Mini App session same hero: UI-only Chapter One through Green Hand Echo bind and shrine continue — no story-seed hooks — without human intervention in CI.",
+    "api_fixture_scope": "Skill pins only where spine helpers mirror product parity (persuade/deal chips); no __e2e/chapter-one-natural-closure, post-coda seeds, artificial gold/HP, spell grants, or postGameAction progression on the primary proof path.",
     "playwright_is_not": "Telegram WebView"
   },
   "human_acceptance_layer_b": {
@@ -24,6 +24,7 @@
     "ci_substitute": false
   },
   "companion_specs_not_primary_gate": [
+    "frontend/e2e/chapter-one-spine-ui.spec.ts",
     "frontend/e2e/chapter-one-complete-ui.spec.ts",
     "frontend/e2e/chapter-one-alternate-path.spec.ts",
     "frontend/e2e/alpha-chapter-ui-stage-finale.spec.ts"
