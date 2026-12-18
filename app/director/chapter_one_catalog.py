@@ -33,7 +33,7 @@ from app.engine.waterway_arc import (
     river_crossing_complete,
     stalker_challenge_resolved,
 )
-from app.engine.locations import LOCATIONS, travel_allowed, visible_connections
+from app.engine.locations import LOCATIONS, first_hop_toward, travel_allowed, visible_connections
 from app.engine.models import CharacterState
 from app.engine.moral_choices import get_moral_choice_for_location
 from app.engine.srd_chapter_one_facts import (
@@ -229,49 +229,43 @@ def _report_warden_coda_travel(character: CharacterState) -> list[dict[str, Any]
         return []
     if not flags.get("chapter_one_complete") or flags.get("caldus_warden_victory_reported"):
         return []
+    hop = first_hop_toward(character.location, SHRINE, flags)
+    if not hop:
+        return []
+
+    def _short(place: str) -> str:
+        return place[4:] if place.startswith("The ") else place
+
+    direct = hop == SHRINE
     return [
         interaction_to_dict(
             interaction_id="coda.return_report_caldus",
-            label="Return to the shrine to tell Caldus the Warden fell",
+            label=(
+                "Return to the shrine to tell Caldus the Warden fell"
+                if direct
+                else f"Return toward the shrine via {_short(hop)}"
+            ),
             category="travel",
-            suggested_action_text="travel to The Shrine of the Forgotten",
+            suggested_action_text=f"travel to {hop}",
             preconditions={
                 "not_in_combat": True,
                 "quest_flags_required": ["chapter_one_complete"],
                 "quest_flags_absent": ["caldus_warden_victory_reported"],
             },
             resolution={"type": "engine_intent", "intent_kind": "travel"},
-            outcomes_summary="Chapter coda: report the Warden's fall to Caldus at the shrine.",
+            outcomes_summary=(
+                "Chapter coda: report the Warden's fall to Caldus at the shrine."
+                if direct
+                else (
+                    f"Travel to {_short(hop)} on the way back to Caldus at the shrine — "
+                    "report how the Warden fell."
+                )
+            ),
         )
     ]
 
 
-def _first_hop_toward(
-    start: str, goal: str, quest_flags: dict[str, Any]
-) -> str | None:
-    """Next legal travel stop on the shortest open route toward goal (existing graph only)."""
-    if start == goal or goal not in LOCATIONS or start not in LOCATIONS:
-        return None
-    from collections import deque
-
-    queue: deque[str] = deque([start])
-    parent: dict[str, str | None] = {start: None}
-    while queue:
-        current = queue.popleft()
-        for nxt in visible_connections(current, quest_flags):
-            if nxt in parent:
-                continue
-            parent[nxt] = current
-            if nxt == goal:
-                cursor = nxt
-                while parent[cursor] != start:
-                    prev = parent[cursor]
-                    if prev is None:
-                        return cursor
-                    cursor = prev
-                return cursor
-            queue.append(nxt)
-    return None
+_first_hop_toward = first_hop_toward  # tests + legacy imports
 
 
 def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
@@ -288,7 +282,7 @@ def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
         return place[4:] if place.startswith("The ") else place
 
     if loc != CRYPT and not flags.get("crypt_relic_claimed"):
-        hop = _first_hop_toward(loc, CRYPT, flags)
+        hop = first_hop_toward(loc, CRYPT, flags)
         if hop:
             direct = hop == CRYPT
             rows.append(
@@ -323,7 +317,7 @@ def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
                 )
             )
     if loc != "The Bandit Camp" and not flags.get("bandit_shrine_evidence"):
-        hop = _first_hop_toward(loc, "The Bandit Camp", flags)
+        hop = first_hop_toward(loc, "The Bandit Camp", flags)
         if hop:
             direct = hop == "The Bandit Camp"
             rows.append(

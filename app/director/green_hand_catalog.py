@@ -50,7 +50,22 @@ from app.engine.green_hand_brass_yard import (
 )
 from app.engine.models import CharacterState
 
+from app.engine.locations import first_hop_toward
+
 from .models import interaction_to_dict
+
+
+def _shrine_travel_action(character: CharacterState) -> str | None:
+    hop = first_hop_toward(character.location, SHRINE, character.quest_flags)
+    return f"travel to {hop}" if hop else None
+
+
+def _shrine_travel_label(base: str, character: CharacterState) -> str:
+    hop = first_hop_toward(character.location, SHRINE, character.quest_flags)
+    if not hop or hop == SHRINE:
+        return base
+    short = hop[4:] if hop.startswith("The ") else hop
+    return f"{base} via {short}"
 
 CORRIDOR = "The Sunken Corridor"
 
@@ -546,13 +561,18 @@ def brass_yard_interactions(
                 outcomes_summary="Fight the hobgoblin fence; victory ends the racket with cache gold.",
             )
         )
-    if flags.get(FLAG_VEX_EXPOSED) and not flags.get(FLAG_ADVENTURE_COMPLETE):
+    shrine_travel = _shrine_travel_action(character)
+    if (
+        flags.get(FLAG_VEX_EXPOSED)
+        and not flags.get(FLAG_ADVENTURE_COMPLETE)
+        and shrine_travel
+    ):
         out.append(
             interaction_to_dict(
                 interaction_id="brass_yard.report_caldus",
-                label="Take manifests to Caldus",
+                label=_shrine_travel_label("Take manifests to Caldus", character),
                 category="travel",
-                suggested_action_text="travel to The Shrine of the Forgotten",
+                suggested_action_text=shrine_travel,
                 preconditions={"not_in_combat": True},
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
                 outcomes_summary="Report proof at the shrine to complete the adventure.",
@@ -620,13 +640,18 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 resolution={"type": "engine_intent", "intent_kind": "attack"},
             )
         )
-    if flags.get(FLAG_RIVER_RECOVERED) and not flags.get(FLAG_RIVER_COMPLETE):
+    shrine_travel = _shrine_travel_action(character)
+    if (
+        flags.get(FLAG_RIVER_RECOVERED)
+        and not flags.get(FLAG_RIVER_COMPLETE)
+        and shrine_travel
+    ):
         out.append(
             interaction_to_dict(
                 interaction_id="river.report_caldus",
-                label="Take seals to Caldus",
+                label=_shrine_travel_label("Take seals to Caldus", character),
                 category="travel",
-                suggested_action_text="travel to The Shrine of the Forgotten",
+                suggested_action_text=shrine_travel,
                 preconditions={"not_in_combat": True},
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
             )
@@ -756,13 +781,18 @@ def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str
                 outcomes_summary="Fight for the pier cache; victory ends the crate with gold.",
             )
         )
-    if flags.get(FLAG_SERA_EXPOSED) and not flags.get(FLAG_WHARF_COMPLETE):
+    shrine_travel = _shrine_travel_action(character)
+    if (
+        flags.get(FLAG_SERA_EXPOSED)
+        and not flags.get(FLAG_WHARF_COMPLETE)
+        and shrine_travel
+    ):
         out.append(
             interaction_to_dict(
                 interaction_id="wharf.report_caldus",
-                label="Take seals to Caldus",
+                label=_shrine_travel_label("Take seals to Caldus", character),
                 category="travel",
-                suggested_action_text="travel to The Shrine of the Forgotten",
+                suggested_action_text=shrine_travel,
                 preconditions={"not_in_combat": True},
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
             )

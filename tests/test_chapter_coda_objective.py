@@ -39,6 +39,18 @@ def test_non_shrine_offers_coda_travel_chip():
     assert "coda.return_report_caldus" in ids
 
 
+def test_pit_coda_travel_uses_first_hop_not_direct_shrine():
+    game, hero = _hero_after_warden()
+    hero.quest_flags["vault_unlocked"] = True
+    hero.location = "The Bell Warden's Pit"
+    by_id = {ix["interaction_id"]: ix for ix in build_available_interactions(hero)}
+    coda = by_id["coda.return_report_caldus"]
+    assert coda["suggested_action_text"] == "travel to The Vault of Echoes"
+    result, _ = game.resolve_action(hero, coda["suggested_action_text"], None)
+    assert result.state_changed
+    assert hero.location == "The Vault of Echoes"
+
+
 def test_shrine_offers_report_chip_not_coda_travel():
     _game, hero = _hero_after_warden()
     hero.location = "The Shrine of the Forgotten"

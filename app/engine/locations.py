@@ -228,6 +228,32 @@ def visible_connections(current_location: str, quest_flags: dict) -> tuple[str, 
     return tuple(route for route in location.connections if travel_allowed(route, quest_flags))
 
 
+def first_hop_toward(start: str, goal: str, quest_flags: dict) -> str | None:
+    """Next legal travel stop on the shortest open route toward goal (existing graph only)."""
+    if start == goal or goal not in LOCATIONS or start not in LOCATIONS:
+        return None
+    from collections import deque
+
+    queue: deque[str] = deque([start])
+    parent: dict[str, str | None] = {start: None}
+    while queue:
+        current = queue.popleft()
+        for nxt in visible_connections(current, quest_flags):
+            if nxt in parent:
+                continue
+            parent[nxt] = current
+            if nxt == goal:
+                cursor = nxt
+                while parent[cursor] != start:
+                    prev = parent[cursor]
+                    if prev is None:
+                        return cursor
+                    cursor = prev
+                return cursor
+            queue.append(nxt)
+    return None
+
+
 def travel_destination(current_location: str, action: str) -> str | None:
     """Return a connected destination for explicit 'travel/go/head to' / 'leave for' actions."""
     match = re.match(
