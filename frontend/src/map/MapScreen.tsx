@@ -133,10 +133,33 @@ export function MapScreen({
     : null;
   const selectedPlate = selected && !selectedLock ? locationPlateSrc(selected) : null;
 
+  const travelTo = useCallback(
+    (place: string) => {
+      if (fight || busy) return;
+      const elig = travelEligibility(place, character, locations);
+      if (!elig.canTravel) return;
+      onTravel(buildTravelAction(place));
+      setSelected(null);
+    },
+    [busy, character, fight, locations, onTravel],
+  );
+
   const handleTravel = () => {
     if (!selected || fight || !selectedTravel?.canTravel || busy) return;
-    onTravel(buildTravelAction(selected));
-    setSelected(null);
+    travelTo(selected);
+  };
+
+  /** Legal hops from here travel immediately; distant/locked places open the preview sheet. */
+  const pickDestination = (place: string) => {
+    if (busy) return;
+    if (!fight) {
+      const elig = travelEligibility(place, character, locations);
+      if (elig.canTravel && routesHere.includes(place)) {
+        travelTo(place);
+        return;
+      }
+    }
+    setSelected(place);
   };
 
   const edgeVisible = (from: string, to: string) => {
@@ -233,7 +256,7 @@ export function MapScreen({
                 aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}${questNextStep ? ` · ${t('Next stop')}` : ''}${questMark ? ` · ${t('Quest destination')}` : ''}`}
                 title={displayLocation(place, locale)}
                 data-testid={state === 'current' ? 'map-node-current' : questNextStep ? 'map-node-next-step' : undefined}
-                onClick={() => setSelected(place)}
+                onClick={() => pickDestination(place)}
               >
                 <span className="map-node-glyph" aria-hidden="true">
                   {plate ? (
@@ -391,7 +414,7 @@ export function MapScreen({
           <ol className="map-route-list">
             {routesHere.map(route => (
               <li key={route}>
-                <button type="button" className="text-button" onClick={() => setSelected(route)}>
+                <button type="button" className="text-button" onClick={() => pickDestination(route)}>
                   <span aria-hidden="true">{mapLocationEmoji(route)}</span> {displayLocation(route, locale)}
                   {isQuestDestination(route, active) && (
                     <span className="map-quest-tag">{questTagLabel}</span>
@@ -411,7 +434,7 @@ export function MapScreen({
             const questMark = isQuestDestination(name, active);
             return (
               <li key={name}>
-                <button type="button" className="map-known-row" onClick={() => setSelected(name)}>
+                <button type="button" className="map-known-row" onClick={() => pickDestination(name)}>
                   <span className="map-known-icon" aria-hidden="true">{mapLocationEmoji(name)}</span>
                   <span className="map-known-copy">
                     <strong>{displayLocation(name, locale)}</strong>
@@ -426,8 +449,18 @@ export function MapScreen({
       </details>
 
       {selected && selectedRef && (
-        <div className="map-location-sheet" role="dialog" aria-modal="true" aria-labelledby="map-sheet-title">
-          <article className="map-location-sheet-card" key={selected}>
+        <div
+          className="map-location-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="map-sheet-title"
+          onClick={closeSheet}
+        >
+          <article
+            className="map-location-sheet-card"
+            key={selected}
+            onClick={event => event.stopPropagation()}
+          >
             {selectedPlate && <div className="map-sheet-art" aria-hidden="true" style={{ backgroundImage: `url("${selectedPlate}")` }} />}
             <button type="button" className="icon-button map-sheet-close" aria-label={t('Close')} onClick={closeSheet}>×</button>
             <p className="eyebrow">
@@ -463,6 +496,7 @@ export function MapScreen({
               <button
                 type="button"
                 className="primary"
+                data-testid="map-sheet-set-out"
                 disabled={busy}
                 onClick={handleTravel}
               >
