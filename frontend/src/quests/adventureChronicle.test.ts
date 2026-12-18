@@ -334,6 +334,23 @@ describe('optionalLeads Green Hand brass proof', () => {
     expect(lead?.bodyKey).toMatch(/only 2 gp/i);
   });
 
+  it('surfaces steel-only wharf lead when Sera persuade failed and purse is short', () => {
+    const leads = optionalLeads(
+      hero({
+        gold: 5,
+        quest_flags: {
+          ...ghBase,
+          green_hand_adventure_complete: true,
+          broken_moon_sera_persuade_failed: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.bodyKey).toMatch(/investigate the crate seals or draw steel/i);
+    expect(lead?.bodyKey).toMatch(/only 5 gp/i);
+    expect(lead?.bodyKey).toMatch(/16 gp hush/i);
+  });
+
   it('surfaces north yard paths when manifests are still hidden', () => {
     const leads = optionalLeads(
       hero({

@@ -1,4 +1,5 @@
 import type { Character } from '../types';
+import { crateHushGp, GREEN_HAND_LANDING_TOLL_GP } from '../game/greenHandPayCosts';
 import { questObjectiveSource } from '../questProgress';
 
 export type ChronicleCardStatus = 'pending' | 'actionable' | 'complete' | 'consumed' | 'story';
@@ -318,8 +319,6 @@ function greenHandVexResolved(flags: Record<string, boolean>): boolean {
   );
 }
 
-const GREEN_HAND_LANDING_TOLL_GP = 8;
-
 function greenHandBrassProofLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
   if (!flags.green_hand_quest_accepted || flags.green_hand_campaign_complete) {
     return null;
@@ -387,6 +386,21 @@ function greenHandBrassProofLead(character: Character, flags: Record<string, boo
   }
 
   if (flags.green_hand_adventure_complete && !flags.broken_moon_wharf_complete) {
+    const hushGp = crateHushGp(flags);
+    const gold = character.gold ?? 0;
+    if (flags.broken_moon_sera_persuade_failed) {
+      const bodyKey =
+        gold < hushGp
+          ? `Sera already refused persuasion and your purse holds only ${gold} gp — investigate the crate seals or draw steel; the ${hushGp} gp hush waits until you have coin.`
+          : `Sera already refused persuasion at the pier. Pay ${hushGp} gp crate hush, investigate the seals, or fight — words will not work again.`;
+      return {
+        id: 'lead.green_hand_brass_proof',
+        titleKey,
+        bodyKey,
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
+      };
+    }
     return {
       id: 'lead.green_hand_brass_proof',
       titleKey,

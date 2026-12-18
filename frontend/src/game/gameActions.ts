@@ -8,6 +8,7 @@ import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import { chapterOneQuestProgress, questObjectiveSource, visibleQuestTimelineForCharacter } from '../questProgress';
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
+import { crateHushGp, GREEN_HAND_LANDING_TOLL_GP } from './greenHandPayCosts';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
 export const SAFE_LONG_REST_LOCATIONS = new Set([
@@ -397,8 +398,6 @@ export function contextualChips(
   }).slice(0, 4);
 }
 
-const GREEN_HAND_LANDING_TOLL_GP = 8;
-
 export interface PlayActionChip {
   key: string;
   label: string;
@@ -407,14 +406,20 @@ export interface PlayActionChip {
   afford?: boolean;
 }
 
-function decorateGreenHandTollPayAfford(
-  chip: PlayActionChip,
-  character: Character,
-): PlayActionChip {
-  if (chip.key !== 'landing.pay_toll') return chip;
+function decorateGreenHandPayAfford(chip: PlayActionChip, character: Character): PlayActionChip {
   const gold = character.gold ?? 0;
-  if (gold < GREEN_HAND_LANDING_TOLL_GP) {
-    return { ...chip, afford: false };
+  const flags = character.quest_flags ?? {};
+  if (chip.key === 'landing.pay_toll') {
+    if (gold < GREEN_HAND_LANDING_TOLL_GP) {
+      return { ...chip, afford: false };
+    }
+    return chip;
+  }
+  if (chip.key === 'wharf.buy_hush') {
+    if (gold < crateHushGp(flags)) {
+      return { ...chip, afford: false };
+    }
+    return chip;
   }
   return chip;
 }
@@ -618,7 +623,7 @@ export function playActionChips(
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
   const row = [...selected, ...marketTrade, ...recovery, ...explorePinned.slice(0, 1), ...mapTravel];
-  return row.map(chip => decorateGreenHandTollPayAfford(chip, character));
+  return row.map(chip => decorateGreenHandPayAfford(chip, character));
 }
 
 function isMoralAftermathPlayChip(chip: { key: string }): boolean {
@@ -762,6 +767,19 @@ export function scorePlayChip(
   // The row also keeps these chips outside the contextual cap (see playActionChips).
   if (isMoralAftermathPlayChip(chip)) {
     return 925;
+  }
+  if (flags.broken_moon_sera_persuade_failed && key === 'wharf.buy_hush') {
+    return 946;
+  }
+  if (flags.broken_moon_sera_persuade_failed && key === 'wharf.fight_sera') {
+    const gold = character.gold ?? 0;
+    return gold < crateHushGp(flags) ? 949 : 947;
+  }
+  if (flags.broken_moon_sera_persuade_failed && key === 'wharf.investigate') {
+    const gold = character.gold ?? 0;
+    if (gold < crateHushGp(flags)) {
+      return 948;
+    }
   }
   // Green Hand — surface proof/deal/report before pay hush (still uncapped via isGreenHandPlayChip).
   if (isGreenHandEvidenceChip(key)) {

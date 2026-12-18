@@ -1163,4 +1163,43 @@ describe('playActionChips quest priority contract', () => {
     const ropeIdx = chips.findIndex(c => c.key === 'landing.cut_toll_rope');
     expect(ropeIdx).toBeLessThan(payIdx);
   });
+
+  it('ranks wharf investigate and fight ahead of hush pay when persuade failed and purse is short', () => {
+    const character = stub({
+      location: 'The Broken Moon Wharf',
+      gold: 4,
+      quest_flags: {
+        green_hand_adventure_complete: true,
+        broken_moon_sera_persuade_failed: true,
+      },
+      scene_package: pkgFor('The Broken Moon Wharf', [
+        {
+          interaction_id: 'wharf.buy_hush',
+          label_key: 'Pay Sera crate hush gold',
+          action: 'pay Sera crate hush gold',
+          priority: 50,
+        },
+        {
+          interaction_id: 'wharf.investigate',
+          label_key: 'Investigate crate seals',
+          action: 'investigate the crate seals',
+          priority: 50,
+        },
+        {
+          interaction_id: 'wharf.fight_sera',
+          label_key: 'Fight Sera',
+          action: 'fight Sera',
+          priority: 50,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    const pay = chips.find(c => c.key === 'wharf.buy_hush');
+    expect(pay?.afford).toBe(false);
+    const payIdx = chips.findIndex(c => c.key === 'wharf.buy_hush');
+    const invIdx = chips.findIndex(c => c.key === 'wharf.investigate');
+    const fightIdx = chips.findIndex(c => c.key === 'wharf.fight_sera');
+    expect(invIdx).toBeLessThan(payIdx);
+    expect(fightIdx).toBeLessThan(payIdx);
+  });
 });
