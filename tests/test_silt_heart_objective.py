@@ -35,4 +35,4 @@ def test_settled_silt_points_at_shrine_without_hush():
 def test_quest_context_not_empty_after_full_campaign_and_silt():
     _game, hero = _post_echo_hero(soft_ledger_silt_crossing_hush=True)
     ctx = build_quest_context(hero)
-    assert ctx.get("objective_label")
+    assert ctx.get("objective_label") == "Collect the Soft Ledger hush at Nib's stall"

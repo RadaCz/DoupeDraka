@@ -707,6 +707,12 @@ class ActionRouter:
         if stalker is not None:
             return stalker, monster
 
+        from .waterway_silt_coda import try_pilgrim_watch_patrol
+
+        pilgrim_watch = try_pilgrim_watch_patrol(self._engine, character, action)
+        if pilgrim_watch is not None:
+            return pilgrim_watch, monster
+
         from .skill_challenges import try_skill_challenge
 
         challenge = try_skill_challenge(self._engine, character, action)

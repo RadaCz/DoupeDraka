@@ -514,6 +514,39 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_river_ledger_closed",
+        CampaignFact(
+            fact_id="story:hero:waterway_river_ledger_closed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="closed_waterway_river_ledger",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "waterway_pilgrim_watch_named",
+        CampaignFact(
+            fact_id="story:hero:waterway_pilgrim_watch_named",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="named_waterway_pilgrim_watch",
+            object_value="sunken_corridor",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "waterway_pilgrim_watch_complete",
+        CampaignFact(
+            fact_id="story:hero:waterway_pilgrim_watch_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="completed_waterway_pilgrim_watch",
+            object_value="sunken_corridor",
+            scene_locations=("The Sunken Corridor",),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",
@@ -1482,6 +1515,15 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "story:hero:silt_heart_echo_steel": (
         "Steel ended the echo-touched remnant in the silt-heart — the river foamed once, then still."
+    ),
+    "story:hero:waterway_river_ledger_closed": (
+        "Caldus closed the Underground River ledger after the silt-heart stilled — shrine brass stopped moving through the mud."
+    ),
+    "story:hero:waterway_pilgrim_watch_named": (
+        "Caldus named a pilgrim watch in the Sunken Corridor — smugglers are not the only risk after the river ledger closed."
+    ),
+    "story:hero:waterway_pilgrim_watch_complete": (
+        "You walked Caldus's pilgrim watch and read wet chalk where runners still cross the flood."
     ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."

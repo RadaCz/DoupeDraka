@@ -132,6 +132,35 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
             )
         )
     if (
+        flags.get("silt_heart_echo_settled")
+        and not flags.get("waterway_river_ledger_closed")
+        and flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.report_silt_heart_stilled",
+                label="Tell Caldus the silt-heart stilled",
+                category="talk",
+                suggested_action_text="talk to Caldus about the silt-heart stilled",
+                preconditions={
+                    "quest_flags_required": [
+                        "green_hand_campaign_complete",
+                        "echo_ward_complete",
+                        "silt_heart_echo_settled",
+                    ],
+                    "quest_flags_absent": ["waterway_river_ledger_closed"],
+                    "not_in_combat": True,
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary=(
+                    "Close the river ledger with shrine bounty and story XP — "
+                    "then Caldus names the pilgrim watch in the corridor."
+                ),
+            )
+        )
+    if (
         flags.get("green_hand_coda_ready")
         and not flags.get("green_hand_campaign_complete")
         and not character.in_combat
@@ -415,6 +444,32 @@ def corridor_green_hand_routing_interactions(character: CharacterState) -> list[
                 },
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
                 outcomes_summary="Cross to the Forgotten Crypt from the river tunnel.",
+            )
+        )
+    if (
+        flags.get("waterway_pilgrim_watch_named")
+        and not flags.get("waterway_pilgrim_watch_complete")
+        and flags.get("waterway_river_ledger_closed")
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="corridor.pilgrim_watch_patrol",
+                label="Walk the pilgrim watch",
+                category="explore",
+                suggested_action_text="walk the pilgrim watch in the corridor",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [
+                        "waterway_river_ledger_closed",
+                        "waterway_pilgrim_watch_named",
+                    ],
+                    "quest_flags_absent": ["waterway_pilgrim_watch_complete"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "explore"},
+                outcomes_summary=(
+                    "Survival reads wet chalk and runner gossip — story XP and scrap gold; "
+                    "bind-path heroes may still ask Mara about the pier."
+                ),
             )
         )
     if (

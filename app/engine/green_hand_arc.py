@@ -586,6 +586,19 @@ def try_green_hand_arc(
     if coda is not None:
         return coda
 
+    from .waterway_silt_coda import (
+        try_close_waterway_ledger_at_caldus,
+        try_pilgrim_watch_patrol,
+    )
+
+    ledger_close = try_close_waterway_ledger_at_caldus(engine, character, action)
+    if ledger_close is not None:
+        return ledger_close
+
+    pilgrim_watch = try_pilgrim_watch_patrol(engine, character, action)
+    if pilgrim_watch is not None:
+        return pilgrim_watch
+
     silt_echo = try_silt_heart_echo(engine, character, action, monster)
     if silt_echo is not None:
         return silt_echo

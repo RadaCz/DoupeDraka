@@ -237,6 +237,25 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
         and flags.get("echo_ward_complete")
         and flags.get("silt_heart_echo_settled")
     ):
+        ledger_closed = flags.get("waterway_river_ledger_closed")
+        if not ledger_closed:
+            if flags.get("soft_ledger_silt_crossing_hush"):
+                return {
+                    "objective_label": "Collect the Soft Ledger hush at Nib's stall",
+                    "objective_hint": (
+                        "Travel to the Goblin Market — healing potions should run 5 gp softer "
+                        "while the crossing hush rides your Soft Ledger mark."
+                    ),
+                    "objective_location": _MARKET,
+                }
+            return {
+                "objective_label": "Tell Caldus the silt-heart stilled",
+                "objective_hint": (
+                    "Return to the Shrine of the Forgotten — Caldus closes the river ledger "
+                    "and names how your Echo rite still echoes in the mud."
+                ),
+                "objective_location": _SHRINE,
+            }
         if flags.get("soft_ledger_pilgrim_door") and not flags.get("mara_pilgrim_pier_tip"):
             return {
                 "objective_label": "Ask Mara about the pilgrim pier",
@@ -245,6 +264,26 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     "her chalk ferry tip softens the river chain when you cross again."
                 ),
                 "objective_location": "The Sunken Corridor",
+            }
+        if flags.get("waterway_pilgrim_watch_named") and not flags.get(
+            "waterway_pilgrim_watch_complete"
+        ):
+            return {
+                "objective_label": "Walk the pilgrim watch",
+                "objective_hint": (
+                    "In the Sunken Corridor, walk Caldus's pilgrim watch — Survival reads wet chalk "
+                    "and runner gossip before the fence rumor hardens at the Goblin Market."
+                ),
+                "objective_location": "The Sunken Corridor",
+            }
+        if character.pending_ability_score_improvement:
+            return {
+                "objective_label": "Claim your level training",
+                "objective_hint": (
+                    "Your road earned a rank — on Play, choose an ability score improvement "
+                    "before the next serious fight."
+                ),
+                "objective_location": character.location or _SHRINE,
             }
         if flags.get("soft_ledger_silt_crossing_hush"):
             return {
@@ -256,12 +295,12 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_location": _MARKET,
             }
         return {
-            "objective_label": "Tell Caldus the silt-heart stilled",
+            "objective_label": "Hear the market fence line",
             "objective_hint": (
-                "Return to the Shrine of the Forgotten — Caldus closes the river ledger "
-                "and names how your Echo rite still echoes in the mud."
+                "The Green Hand river is closed — at the Goblin Market, talk to Nib about what "
+                "pilgrims and runners whisper now that shrine brass stopped moving through the silt."
             ),
-            "objective_location": _SHRINE,
+            "objective_location": _MARKET,
         }
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         if character.location == _SHRINE:

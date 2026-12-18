@@ -1,0 +1,220 @@
+"""Close the post–Echo river ledger at Caldus, then walk a pilgrim watch beat.
+
+After GH + Echo + silt-heart, every path needs mechanical forward motion — not only
+bind-path Mara / pilgrim pier chips. Caldus settles the river ledger; the corridor
+watch gives silence and steel heroes a social / skill beat with XP before market loose ends.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import TYPE_CHECKING
+
+from .chapter_one_progression import grant_idempotent_story_xp
+from .models import CharacterState, TurnResult
+from .story_beat_common import fold_action
+
+if TYPE_CHECKING:
+    from .service import GameEngine
+
+SHRINE = "The Shrine of the Forgotten"
+CORRIDOR = "The Sunken Corridor"
+
+FLAG_LEDGER_CLOSED = "waterway_river_ledger_closed"
+FLAG_PILGRIM_WATCH_NAMED = "waterway_pilgrim_watch_named"
+FLAG_PILGRIM_WATCH_COMPLETE = "waterway_pilgrim_watch_complete"
+FLAG_STORY_XP_CLOSE = "story_xp_waterway_ledger_close_awarded"
+FLAG_STORY_XP_WATCH = "story_xp_waterway_pilgrim_watch_awarded"
+
+CLOSE_XP = 60
+WATCH_XP = 45
+QUIET_BOUNTY_GP = 15
+STEEL_BOUNTY_GP = 10
+MEMORY_BOUNTY_GP = 14
+WATCH_SCRAP_GP = 8
+
+
+def _folded(action: str) -> str:
+    return fold_action(action)
+
+
+def silt_ledger_report_eligible(flags: dict) -> bool:
+    return bool(
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("silt_heart_echo_settled")
+        and not flags.get(FLAG_LEDGER_CLOSED)
+    )
+
+
+def _shrine_bounty_gp(flags: dict) -> int:
+    if flags.get("silt_heart_echo_steel"):
+        return STEEL_BOUNTY_GP
+    if flags.get("silt_heart_echo_quiet") or flags.get("soft_ledger_silt_crossing_hush"):
+        return QUIET_BOUNTY_GP
+    if flags.get("silt_heart_echo_memory"):
+        return MEMORY_BOUNTY_GP
+    return 12
+
+
+def _close_narrative(flags: dict) -> list[str]:
+    if flags.get("silt_heart_echo_memory"):
+        tail = (
+            "Bound warning memory matched the ferry stones — he marks the pilgrim bell hum "
+            "in the shrine ledger and refuses another scavenger brawl."
+        )
+    elif flags.get("silt_heart_echo_quiet") or flags.get("soft_ledger_silt_crossing_hush"):
+        tail = (
+            "Crypt hush bought the crossing — he closes the river ledger knowing Nib's cut "
+            "went cold when the silt-heart slept under your muted steps."
+        )
+    elif flags.get("silt_heart_echo_steel"):
+        tail = (
+            "Steel ended the echo-touched remnant — he closes the ledger without asking whose "
+            "blade warmed the foam, and warns that market gossip will taste of wet brass awhile."
+        )
+    else:
+        tail = (
+            "The named silt-heart went still after your Echo Ward — he scratches the last "
+            "Green Hand brass trail from the river pages."
+        )
+    return [
+        "Caldus listens to how the Underground River finally matched your crypt rite.",
+        tail,
+    ]
+
+
+def try_close_waterway_ledger_at_caldus(
+    engine: "GameEngine", character: CharacterState, action: str
+):
+    if character.location != SHRINE or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not silt_ledger_report_eligible(flags):
+        return None
+    folded = _folded(action)
+    if "caldus" not in folded:
+        return None
+    if not re.search(
+        r"\b(silt|heart|pulse|river|ledger|stilled|still|report|close)\b",
+        folded,
+    ):
+        return None
+    if re.search(r"\b(echo\s*ward|green\s*hand|brass\s+war)\b", folded) and not re.search(
+        r"\b(silt|heart|river|ledger|stilled|still|pulse)\b", folded
+    ):
+        return None
+
+    flags[FLAG_LEDGER_CLOSED] = True
+    flags[FLAG_PILGRIM_WATCH_NAMED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_LEDGER_CLOSED)
+    record_fact_for_quest_flag(character, FLAG_PILGRIM_WATCH_NAMED)
+
+    bounty = _shrine_bounty_gp(flags)
+    character.gold = int(getattr(character, "gold", 0) or 0) + bounty
+
+    events = _close_narrative(flags)
+    events.append(f"Caldus pays {bounty} gp for closing the river ledger at the shrine coffer.")
+    events.append(
+        "Smugglers are not the only pilgrims' worry now — walk a quiet watch in the Sunken Corridor "
+        "before Nib's fence rumor hardens. Mara will read wet chalk if you ask about the pier."
+    )
+
+    xp_events, _, _ = grant_idempotent_story_xp(
+        character,
+        CLOSE_XP,
+        FLAG_STORY_XP_CLOSE,
+        engine._level_up,
+        f"You gain {CLOSE_XP} XP for closing the river ledger with Caldus.",
+    )
+    events.extend(xp_events)
+    return TurnResult(action, events, True, costs_adventure_mana=False), None
+
+
+def try_pilgrim_watch_patrol(engine: "GameEngine", character: CharacterState, action: str):
+    if character.location != CORRIDOR or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_PILGRIM_WATCH_NAMED) or flags.get(FLAG_PILGRIM_WATCH_COMPLETE):
+        return None
+    if not flags.get(FLAG_LEDGER_CLOSED):
+        return None
+
+    folded = _folded(action)
+    patrolish = any(
+        token in folded
+        for token in (
+            "pilgrim watch",
+            "walk the watch",
+            "patrol",
+            "watch the corridor",
+            "listen for pilgrims",
+            "chytra",
+            "poutnick",
+            "hlídka",
+            "hlidka",
+        )
+    )
+    if not patrolish and not re.search(r"\b(watch|patrol|listen)\b", folded):
+        return None
+
+    dc = 12
+    if flags.get("folk_hero_mara_bond"):
+        dc = max(8, dc - 1)
+    if flags.get("silt_heart_echo_quiet") or flags.get("soft_ledger_silt_crossing_hush"):
+        dc = max(8, dc - 1)
+
+    roll, success, detail = engine.skill_check(character, "Survival", dc)
+    skill_facts = {
+        "skill": "Survival",
+        "dc": dc,
+        "total": roll.total,
+        "success": success,
+        "challenge_id": "waterway_pilgrim_watch",
+    }
+
+    flags[FLAG_PILGRIM_WATCH_COMPLETE] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_PILGRIM_WATCH_COMPLETE)
+
+    events = [
+        f"Survival check: {roll.total} vs DC {dc} — {'success' if success else 'failure'}.{detail}",
+    ]
+    if success:
+        character.gold = int(getattr(character, "gold", 0) or 0) + WATCH_SCRAP_GP
+        events.append(
+            "You trace fresh wet chalk where pilgrims cut across the flood — a scrap of honest brass "
+            f"and runner gossip ({WATCH_SCRAP_GP} gp) proves the corridor still breathes under the war's end."
+        )
+        if flags.get("soft_ledger_pilgrim_door") and not flags.get("mara_pilgrim_pier_tip"):
+            events.append(
+                "Mara's lantern catches your eye — ask her about the pilgrim pier while the chalk is still wet."
+            )
+        else:
+            events.append(
+                "Nib's fence will want this rumor at the Goblin Market when you are ready for coin, not steel."
+            )
+    else:
+        events.append(
+            "The flood hides who's still using the corridor — you mark the risk, but the chalk stays unread. "
+            "Try the market fence line or ask Mara before the watch hardens."
+        )
+
+    xp_events, _, _ = grant_idempotent_story_xp(
+        character,
+        WATCH_XP,
+        FLAG_STORY_XP_WATCH,
+        engine._level_up,
+        f"You gain {WATCH_XP} XP for walking Caldus's pilgrim watch.",
+    )
+    events.extend(xp_events)
+    return TurnResult(
+        action,
+        events,
+        True,
+        save_facts={"skill": skill_facts},
+        costs_adventure_mana=False,
+    )
