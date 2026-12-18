@@ -102,6 +102,16 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   return true;
 }
 
+/** Dismiss pinned combat Attack/End-turn coaching without global Got-it ambiguity. */
+export async function dismissCombatBasicsCoachIfPresent(page: Page) {
+  const coach = page.getByTestId('combat-basics-onboarding');
+  if (!(await coach.isVisible().catch(() => false))) return;
+  const dismiss = coach.getByRole('button', { name: /Got it|Rozumím|Rozumim/i });
+  await dismiss.scrollIntoViewIfNeeded();
+  await dismiss.click();
+  await expect(coach).toHaveCount(0, { timeout: 15_000 });
+}
+
 /** Resolve the existing queued combat/growth overlays before another screen action. */
 export async function dismissTurnMomentIfPresent(page: Page) {
   // A reload can briefly show Overview before persisted growth/victory moments

@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 import {
+  dismissCombatBasicsCoachIfPresent,
   dismissTurnMomentIfPresent,
   fetchCharacterEvents,
   fetchCharacterState,
@@ -296,7 +297,7 @@ async function resolveEchoWardShadowFightViaUi(
   characterId: string,
 ): Promise<string> {
   await dismissTurnMomentIfPresent(page);
-  await dismissExploreTipIfPresent(page);
+  await dismissCombatBasicsCoachIfPresent(page);
 
   let activeToken = token;
   for (let round = 0; round < 32; round += 1) {
