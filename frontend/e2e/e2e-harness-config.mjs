@@ -353,11 +353,11 @@ export const JOURNEY_ROGUE_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.rogueSparkImbue, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Entry, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Silence, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Fight, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Rogue Echo'),
 ];
 export const JOURNEY_FIGHTER_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.fighterDuelingFinish, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Fight, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Fighter Echo'),
 ];
 export const JOURNEY_CLERIC_PHASES = [

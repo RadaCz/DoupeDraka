@@ -1,6 +1,6 @@
 /**
  * Campaign Ch1 natural closure → Green Hand → Echo fight → Caldus/recall + muted brass economy.
- * Mirrors pytest `test_natural_chapter_one_bridge_to_echo_fight_and_caldus` (rogue seed 2 UI path).
+ * Mirrors pytest `test_natural_chapter_one_bridge_to_echo_fight_and_caldus` (fighter seed 2 UI path).
  */
 import { expect, test } from '@playwright/test';
 import { playGreenHandCampaignSpineToEchoAccept } from './campaign-ch1-green-hand-spine-ui-helpers.ts';
@@ -46,8 +46,8 @@ test('Ch1 natural closure: UI GH spine → Echo fight → Caldus steel + brass d
   await completeCharacterWizard(page, {
     name: HERO_NAME,
     race: 'Human',
-    characterClass: 'Rogue',
-    background: 'Criminal',
+    characterClass: 'Fighter',
+    background: 'Soldier',
   });
 
   const createResponse = await request.get(`${E2E_API_BASE}/characters`, {
@@ -58,7 +58,7 @@ test('Ch1 natural closure: UI GH spine → Echo fight → Caldus steel + brass d
   expect(characterId).toBeTruthy();
 
   const seed = await request.post(
-    `${E2E_API_BASE}/characters/${characterId}/__e2e/chapter-one-natural-closure?character_class=rogue&seed=2`,
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/chapter-one-natural-closure?character_class=fighter&seed=2`,
     { headers: { Authorization: `Bearer ${token}` } },
   );
   expect(seed.ok(), await seed.text()).toBeTruthy();
