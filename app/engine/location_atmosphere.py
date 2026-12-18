@@ -442,6 +442,31 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
     if location == RIVER:
         from .silt_heart_echo import silt_heart_echo_eligible
 
+        if flags.get("silt_heart_echo_settled"):
+            if flags.get("soft_ledger_silt_crossing_hush"):
+                return (
+                    "The silt-heart lies still under the chain anchor — your crypt hush crossed Nib's Soft "
+                    "Ledger cut, and even the black water stopped counting pilgrims aloud."
+                )
+            if flags.get("silt_heart_echo_memory"):
+                return (
+                    "The ferry stones carry a faint bell hum — bound warning memory sealed the silt-heart, "
+                    "and Caldus's pilgrims already whisper about the current that listens back."
+                )
+            if flags.get("silt_heart_echo_steel"):
+                return (
+                    "Brass foam stains the slick stones where steel ended the echo-touched remnant — the "
+                    "silt-heart is still, and Green Hand gossip drifts back toward Nib's stall."
+                )
+            if flags.get("silt_heart_echo_quiet"):
+                return (
+                    "Black water slaps the stones without waking another haunt — the silt-heart matched "
+                    "the silence you bought in the crypt."
+                )
+            return (
+                "The named silt-heart no longer turns below the crossing — only the open crypt route "
+                "and shrine roads still pull travelers onward."
+            )
         if silt_heart_echo_eligible(flags):
             if flags.get("silt_heart_echo_attuned") and not flags.get("silt_heart_echo_agitated"):
                 return (

@@ -831,6 +831,13 @@ def _nib_green_hand_lasting_standing_note(flags: dict[str, bool]) -> str:
             f" Caldus weighed a mixed Green Hand ledger — healing potions sit at {price} gp "
             "while the market still measures your road."
         )
+    if flags.get("soft_ledger_silt_crossing_hush"):
+        from .economy_balance import SILT_HEART_LEDGER_HUSH_DISCOUNT_GP
+
+        return (
+            f" The silt-heart hush crossed his Soft Ledger cut — healing potions run {price} gp "
+            f"({SILT_HEART_LEDGER_HUSH_DISCOUNT_GP} gp softer while that crossing stays quiet)."
+        )
     return ""
 
 
@@ -1181,6 +1188,33 @@ def _mara_deep_pulse_after_echo(
             FLAG_RIVER_COMPLETE,
             FLAG_RIVER_KNOWN,
         )
+        from .silt_heart_echo import FLAG_SETTLED
+
+        if flags.get(FLAG_SETTLED):
+            if flags.get("soft_ledger_silt_crossing_hush"):
+                return [
+                    "Mara presses her ear to the wet stone — the silt-heart is gone, and even Nib's "
+                    "ledger folk stopped shouting about ferry tolls in the culvert.",
+                ], False
+            if flags.get("silt_heart_echo_memory"):
+                return [
+                    "Mara smiles at the bell-hum under the chain — Caldus will feel the bound warning "
+                    "you kept when the silt-heart finally answered.",
+                ], False
+            if flags.get("silt_heart_echo_steel"):
+                return [
+                    "Mara kicks a brass chip into the current — steel settled the silt-heart, and the "
+                    "river carries that gossip toward Nib's fence friends whether you like it or not.",
+                ], False
+            if flags.get("silt_heart_echo_quiet"):
+                return [
+                    "Mara listens past the crypt quiet — the silt-heart matched your muted ward, and "
+                    "pilgrims may still grumble that the warning never reached the stones.",
+                ], False
+            return [
+                "Mara nods at the still crossing — the silt-heart answered your Echo rite; shrine and "
+                "market roads stay open if you want witnesses.",
+            ], False
 
         if (
             flags.get(FLAG_RIVER_KNOWN)

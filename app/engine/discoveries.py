@@ -398,6 +398,17 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
                 " The silt-heart churns under the ferry stones — listen to the pulse; "
                 "your Echo Ward outcome shapes whether memory, stealth, or steel settles it."
             )
+        elif flags.get("silt_heart_echo_settled"):
+            if flags.get("soft_ledger_silt_crossing_hush"):
+                hint = (
+                    " The crossing is still — Nib's Soft Ledger cut cooled with your hush; "
+                    "the Goblin Market should feel it on the next honest potion price."
+                )
+            else:
+                hint = (
+                    " The silt-heart is still — Caldus and Nib both heard how your Echo rite "
+                    "closed the ferry stones; shrine or market loose ends remain if you want them."
+                )
         elif not flags.get(clue_flag(location_slug(loc))):
             hint = " Inspect the broken ferry chain before you trust the crossing."
         elif not river_crossing_complete(flags):

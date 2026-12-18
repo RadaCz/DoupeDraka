@@ -701,6 +701,41 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 outcomes_summary="Steel ends the echo-touched remnant; washed brass and story XP when it falls.",
             )
         )
+    if flags.get("silt_heart_echo_settled") and not character.in_combat:
+        shrine_travel = _shrine_travel_action(character)
+        if shrine_travel:
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.travel_shrine_after_pulse",
+                    label=_shrine_travel_label("Tell Caldus the silt-heart stilled", character),
+                    category="travel",
+                    suggested_action_text=shrine_travel,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["silt_heart_echo_settled"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Caldus already hears the outcome — visit for pilgrim tone and shrine rest.",
+                )
+            )
+        if flags.get("soft_ledger_silt_crossing_hush"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.travel_market_ledger_hush",
+                    label="Travel to the Goblin Market",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "silt_heart_echo_settled",
+                            "soft_ledger_silt_crossing_hush",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Nib's potion counter should honor the Soft Ledger hush you bought at the crossing.",
+                )
+            )
     if (
         flags.get("echo_ward_quest_accepted")
         and not flags.get("echo_ward_complete")

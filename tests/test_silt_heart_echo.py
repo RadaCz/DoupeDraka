@@ -190,6 +190,25 @@ def test_silt_heart_echo_aftermath_at_shrine_and_market():
     assert "silt" in nib_text
 
 
+def test_silt_quiet_path_softens_nib_potion_via_ledger_hush():
+    from app.engine.economy_balance import (
+        HEALING_POTION_PRICE_GP,
+        SILT_HEART_LEDGER_HUSH_DISCOUNT_GP,
+        healing_potion_price_gp,
+    )
+    from app.engine.silt_heart_echo import FLAG_QUIET, FLAG_SETTLED, FLAG_SOFT_LEDGER_HUSH
+
+    base = healing_potion_price_gp({})
+    assert base == HEALING_POTION_PRICE_GP
+    hush_flags = {
+        FLAG_SETTLED: True,
+        FLAG_QUIET: True,
+        FLAG_SOFT_LEDGER_HUSH: True,
+        "soft_ledger_cut_read": True,
+    }
+    assert healing_potion_price_gp(hush_flags) == HEALING_POTION_PRICE_GP - SILT_HEART_LEDGER_HUSH_DISCOUNT_GP
+
+
 def test_echo_bound_softens_river_persuasion_after_silt_named():
     flags = {
         "echo_ward_complete": True,
