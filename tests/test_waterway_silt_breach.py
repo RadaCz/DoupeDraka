@@ -6,11 +6,15 @@ from app.engine.waterway_silt_breach import (
     FLAG_BREACH_COMPLETE,
     FLAG_BREACH_HUSHED,
     FLAG_BREACH_KNOWN,
+    FLAG_BREACH_REPORTED,
     FLAG_BREACH_SCOUTED,
+    FLAG_FERRY_STANDING,
     FLAG_GOSSIP_SEALED,
     try_hush_silt_breach,
     try_mara_brief_silt_breach,
     try_name_silt_breach_at_caldus,
+    try_quiet_ferry_standing,
+    try_report_silt_breach_at_caldus,
     try_scout_silt_breach,
     try_waterway_silt_breach_arc,
 )
@@ -115,4 +119,20 @@ def test_scout_hush_completes_breach(monkeypatch):
         game, hero, "hush the kobold tunnel with stealth at the silt breach"
     )
     assert hush is not None and hero.quest_flags.get(FLAG_BREACH_COMPLETE)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Tell Caldus the ferry is quiet"
+
+    hero.location = "The Shrine of the Forgotten"
+    report = try_report_silt_breach_at_caldus(
+        game,
+        hero,
+        "tell Caldus how you quelled the ferry silt breach with stealth",
+    )
+    assert report is not None and hero.quest_flags.get(FLAG_BREACH_REPORTED)
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Stand watch at the quiet ferry"
+
+    hero.location = "The Underground River"
+    watch = try_quiet_ferry_standing(game, hero, "stand watch at the quiet ferry crossing")
+    assert watch is not None and hero.quest_flags.get(FLAG_FERRY_STANDING)
     assert chapter_one_objective_overlay(hero) == {}

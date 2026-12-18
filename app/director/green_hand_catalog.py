@@ -758,7 +758,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         )
     if flags.get("silt_heart_echo_settled") and not character.in_combat:
         shrine_travel = _shrine_travel_action(character)
-        if shrine_travel:
+        if shrine_travel and not flags.get("waterway_river_ledger_closed"):
             out.append(
                 interaction_to_dict(
                     interaction_id="river.travel_shrine_after_pulse",
@@ -768,12 +768,17 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                     preconditions={
                         "not_in_combat": True,
                         "quest_flags_required": ["silt_heart_echo_settled"],
+                        "quest_flags_absent": ["waterway_river_ledger_closed"],
                     },
                     resolution={"type": "engine_intent", "intent_kind": "travel"},
                     outcomes_summary="Caldus already hears the outcome — visit for pilgrim tone and shrine rest.",
                 )
             )
-        if flags.get("soft_ledger_silt_crossing_hush"):
+        if (
+            flags.get("soft_ledger_silt_crossing_hush")
+            and not flags.get("soft_ledger_silt_market_hush_collected")
+            and not flags.get("waterway_river_ledger_closed")
+        ):
             out.append(
                 interaction_to_dict(
                     interaction_id="river.travel_market_ledger_hush",
@@ -785,6 +790,10 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                         "quest_flags_required": [
                             "silt_heart_echo_settled",
                             "soft_ledger_silt_crossing_hush",
+                        ],
+                        "quest_flags_absent": [
+                            "soft_ledger_silt_market_hush_collected",
+                            "waterway_river_ledger_closed",
                         ],
                     },
                     resolution={"type": "engine_intent", "intent_kind": "travel"},
@@ -815,8 +824,45 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
         breach_needs_caldus_naming,
         breach_needs_river_resolution,
         breach_needs_scout,
+        breach_report_pending,
+        ferry_standing_pending,
         silt_breach_eligible,
     )
+
+    if breach_report_pending(flags) and not character.in_combat:
+        shrine_travel = _shrine_travel_action(character)
+        if shrine_travel:
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.travel_shrine_breach_report",
+                    label="Tell Caldus the ferry is quiet",
+                    category="travel",
+                    suggested_action_text=shrine_travel,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_silt_breach_complete"],
+                        "quest_flags_absent": ["waterway_silt_breach_reported_caldus"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Report how the silt breach slept — Caldus closes the claw rumor in the pilgrim ledger.",
+                )
+            )
+    if ferry_standing_pending(flags) and not character.in_combat:
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.quiet_ferry_watch",
+                label="Stand watch at the quiet ferry",
+                category="explore",
+                suggested_action_text="stand watch at the quiet ferry crossing",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["waterway_silt_breach_reported_caldus"],
+                    "quest_flags_absent": ["waterway_ferry_quiet_standing_acknowledged"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "explore"},
+                outcomes_summary="Class-shaped guard beat — rogues read claw grease; Normal free text can go further.",
+            )
+        )
 
     if silt_breach_eligible(flags) and not character.in_combat:
         if breach_needs_scout(flags):
@@ -905,14 +951,34 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
 
 
 def shrine_silt_breach_interactions(character: CharacterState) -> list[dict[str, Any]]:
-    from app.engine.waterway_silt_breach import breach_needs_caldus_naming
+    from app.engine.waterway_silt_breach import (
+        breach_needs_caldus_naming,
+        breach_report_pending,
+    )
 
     flags = character.quest_flags
     if character.location != SHRINE or character.in_combat:
         return []
+    out: list[dict[str, Any]] = []
+    if breach_report_pending(flags):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.report_silt_breach_quelled",
+                label="Tell Caldus the ferry is quiet",
+                category="talk",
+                suggested_action_text="tell Caldus how you quelled the ferry silt breach",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["waterway_silt_breach_complete"],
+                    "quest_flags_absent": ["waterway_silt_breach_reported_caldus"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Close the claw rumor — then stand one honest watch at the crossing.",
+            )
+        )
     if not breach_needs_caldus_naming(flags):
-        return []
-    return [
+        return out
+    return out + [
         interaction_to_dict(
             interaction_id="shrine.ask_silt_breach_threat",
             label="Ask Caldus about the ferry threat",
@@ -925,7 +991,7 @@ def shrine_silt_breach_interactions(character: CharacterState) -> list[dict[str,
             },
             resolution={"type": "engine_intent", "intent_kind": "talk"},
             outcomes_summary="Names the silt breach the burned gossip chalk woke under the crossing.",
-        )
+        ),
     ]
 
 

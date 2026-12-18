@@ -4900,8 +4900,13 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
 def _caldus_talk_action_hint(character: CharacterState) -> str:
     """Scene Context Talk must match the living Caldus chip, not a stale bell default."""
     flags = character.quest_flags
-    from app.engine.waterway_silt_breach import breach_needs_caldus_naming
+    from app.engine.waterway_silt_breach import (
+        breach_needs_caldus_naming,
+        breach_report_pending,
+    )
 
+    if breach_report_pending(flags):
+        return "tell Caldus how you quelled the ferry silt breach"
     if breach_needs_caldus_naming(flags):
         return "ask Caldus about the kobold threat under the ferry stones"
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):

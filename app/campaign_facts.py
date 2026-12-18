@@ -627,6 +627,28 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "waterway_silt_breach_reported_caldus",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_reported_caldus",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="reported_silt_breach_quelled",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "waterway_ferry_quiet_standing_acknowledged",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_quiet_standing_acknowledged",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="stood_quiet_ferry_watch",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",

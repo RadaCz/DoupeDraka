@@ -32,10 +32,14 @@ FLAG_BREACH_FOUGHT = "waterway_silt_breach_fought"
 FLAG_BREACH_FIGHT_ENGAGED = "waterway_silt_breach_fight_engaged"
 FLAG_BREACH_DEAL_FAILED = "waterway_silt_breach_deal_failed"
 FLAG_STORY_XP = "story_xp_waterway_silt_breach_awarded"
+FLAG_BREACH_REPORTED = "waterway_silt_breach_reported_caldus"
+FLAG_STORY_XP_REPORT = "story_xp_waterway_silt_breach_report_awarded"
+FLAG_FERRY_STANDING = "waterway_ferry_quiet_standing_acknowledged"
 FLAG_FERRY_HEAT_SOFTENED = "waterway_ferry_breach_heat_softened"
 
 KOBOID_TEMPLATE = "kobold"
 BREACH_XP = 55
+REPORT_XP = 30
 PAYOFF_BASE = 14
 PAYOFF_QUIET = 8
 PAYOFF_STEEL = 20
@@ -108,6 +112,135 @@ def hush_breach_dc(flags: dict) -> int:
     if flags.get("waterway_pilgrim_watch_complete"):
         dc -= 1
     return max(9, dc)
+
+
+def breach_report_pending(flags: dict) -> bool:
+    return bool(
+        flags.get(FLAG_BREACH_COMPLETE)
+        and flags.get(FLAG_GOSSIP_SEALED)
+        and flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("silt_heart_echo_settled")
+        and not flags.get(FLAG_BREACH_REPORTED)
+    )
+
+
+def ferry_standing_pending(flags: dict) -> bool:
+    return bool(flags.get(FLAG_BREACH_REPORTED) and not flags.get(FLAG_FERRY_STANDING))
+
+
+def _breach_path_tail(flags: dict) -> str:
+    if flags.get(FLAG_BREACH_HUSHED):
+        return (
+            "You describe hushing the nest without a claw finding stone — he bows because "
+            "pilgrims cross without hearing a fight."
+        )
+    if flags.get(FLAG_BREACH_PAID):
+        return (
+            "You admit the kobolds took coin to drag chalk deeper — he sighs but accepts a quiet chain."
+        )
+    if flags.get(FLAG_BREACH_DEAL):
+        return "You bargained the nest into silence — he marks the deal in the shrine book without sermon."
+    if flags.get(FLAG_BREACH_FOUGHT):
+        return (
+            "You name the steel that broke the nest — he thanks you while remarking how loud claws echoed."
+        )
+    return "You tell him the tunnel sleeps — he closes the claw rumor in the pilgrim ferry ledger."
+
+
+def _class_ferry_standing_line(character: CharacterState, flags: dict) -> str:
+    cls = (character.character_class or "").casefold()
+    if cls == "rogue":
+        tail = (
+            "Your Expertise reads claw grease on the third chain link — pilgrims never see the scrape "
+            "you memorized for the next rumormonger."
+        )
+        if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
+            tail += " Normal narrator can weave quieter schemes here; Lite keeps to prepared chips."
+        return tail
+    if cls == "fighter":
+        return (
+            "You lean on the warmed stone where steel already rang — pilgrims trust the crossing because "
+            "your guard is visible, not hidden."
+        )
+    if cls == "cleric":
+        return (
+            "You murmur a pilgrim blessing over the wet chalk — duty steadies the chain more than another sermon."
+        )
+    if cls == "wizard":
+        return (
+            "You chalk three runes under the ferry lip — proof for yourself that the nest's echo stayed asleep."
+        )
+    return (
+        "You pace the stones once — the crossing holds because someone living still cares to watch it."
+    )
+
+
+def try_report_silt_breach_at_caldus(
+    engine: "GameEngine", character: CharacterState, action: str
+) -> TurnResult | None:
+    if character.location != SHRINE or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not breach_report_pending(flags):
+        return None
+    folded = _folded(action)
+    if "caldus" not in folded:
+        return None
+    if not re.search(
+        r"\b(breach|ferry|kobold|silt|quell|quiet|hush|tunnel|report|crossing|chain|nest|claw)\b",
+        folded,
+    ):
+        return None
+
+    flags[FLAG_BREACH_REPORTED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_BREACH_REPORTED)
+    events = [
+        "Caldus writes how the real claws under the ferry stones slept after the gossip chalk burned.",
+        _breach_path_tail(flags),
+        "He asks you to stand one honest watch at the crossing — pilgrims read fear in empty chains.",
+    ]
+    xp_events, _, _ = grant_idempotent_story_xp(
+        character,
+        REPORT_XP,
+        FLAG_STORY_XP_REPORT,
+        engine._level_up,
+        f"You gain {REPORT_XP} XP for telling Caldus the ferry is quiet.",
+    )
+    events.extend(xp_events)
+    return TurnResult(action, events, True, costs_adventure_mana=False)
+
+
+def try_quiet_ferry_standing(
+    engine: "GameEngine", character: CharacterState, action: str
+) -> TurnResult | None:
+    if character.location != RIVER or character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not ferry_standing_pending(flags):
+        return None
+    folded = _folded(action)
+    if not re.search(
+        r"\b(watch|guard|stand|patrol|keep|vigil|hlíd|hlid|střež|strez|crossing|ferry|chain)\b",
+        folded,
+    ):
+        return None
+    flags[FLAG_FERRY_STANDING] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_FERRY_STANDING)
+    events = [
+        "You hold the ferry stones until a pilgrim bell passes without clutching the rail.",
+        _class_ferry_standing_line(character, flags),
+    ]
+    if (character.level or 1) >= 4:
+        events.append(
+            "Chapter One's road ended — keep playing with free text on Normal if you want the narrator "
+            "to braid class strengths into what you invent next."
+        )
+    return TurnResult(action, events, True, costs_adventure_mana=False)
 
 
 def breach_payoff_gp(flags: dict) -> int:
@@ -455,6 +588,12 @@ def _complete_breach(character: CharacterState, level_up, *, path: str) -> list[
 def try_waterway_silt_breach_arc(
     engine: "GameEngine", character: CharacterState, action: str, monster
 ):
+    report = try_report_silt_breach_at_caldus(engine, character, action)
+    if report is not None:
+        return report, monster
+    standing = try_quiet_ferry_standing(engine, character, action)
+    if standing is not None:
+        return standing, monster
     named = try_name_silt_breach_at_caldus(character, action, engine=engine)
     if named is not None:
         return named, monster

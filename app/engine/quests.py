@@ -370,6 +370,30 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     ),
                     "objective_location": "The Underground River",
                 }
+        from .waterway_silt_breach import (
+            breach_report_pending,
+            ferry_standing_pending,
+        )
+
+        if breach_report_pending(flags):
+            return {
+                "objective_label": "Tell Caldus the ferry is quiet",
+                "objective_hint": (
+                    "Return to the Shrine of the Forgotten — report how you quelled the silt breach "
+                    "so pilgrims stop paying rumor tax for claws that already slept."
+                ),
+                "objective_location": _SHRINE,
+            }
+        if ferry_standing_pending(flags):
+            return {
+                "objective_label": "Stand watch at the quiet ferry",
+                "objective_hint": (
+                    "At the Underground River, guard the crossing once — rogues read claw grease, "
+                    "fighters show steel, clerics bless pilgrims. On Normal, free text lets the narrator "
+                    "braid your class into what you invent."
+                ),
+                "objective_location": "The Underground River",
+            }
         return {}
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         if character.location == _SHRINE:

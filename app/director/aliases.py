@@ -1235,6 +1235,16 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.report_silt_breach_quelled",
+        (
+            re.compile(
+                r"caldus.{0,48}(?:quell|quiet|hush|breach|ferry|kobold|silt|tunnel|report)",
+                re.I,
+            ),
+            re.compile(r"tell caldus (?:how )?you quelled the ferry silt breach", re.I),
+        ),
+    ),
+    (
         "corridor.mara_brief_silt_breach",
         (
             re.compile(r"mara.{0,48}(?:kobold|breach|ferry|claw|tunnel|silt)", re.I),
@@ -1260,6 +1270,13 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"attack.{0,40}(?:kobold|breach|tunnel)", re.I),
             re.compile(r"fight.{0,40}(?:kobold|breach|tunnel)", re.I),
+        ),
+    ),
+    (
+        "river.quiet_ferry_watch",
+        (
+            re.compile(r"stand watch.{0,40}(?:ferry|crossing|chain|quiet)", re.I),
+            re.compile(r"guard.{0,40}(?:ferry|crossing|chain)", re.I),
         ),
     ),
     (
