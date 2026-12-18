@@ -223,7 +223,10 @@ export async function playGreenHandCampaignSpineToEchoAccept(
   }, { timeout: 90_000 }).toMatch(/Sunken Corridor|Potopen/i);
 
   await travelToShrine(page);
-  await clickSuggestedChip(page, /Show Caldus the river seals|river seals|report.*seals/i);
+  await clickSuggestedChip(
+    page,
+    /Show Caldus the river silt seals|river silt seals|Show Caldus the river seals|river seals|report.*seals/i,
+  );
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(
