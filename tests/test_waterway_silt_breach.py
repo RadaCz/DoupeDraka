@@ -162,3 +162,46 @@ def test_scout_hush_completes_breach(monkeypatch):
     )
     assert invent is not None and hero.quest_flags.get(FLAG_INVENT_SCHEME_DONE)
     assert hero.gold >= STING_GP + INVENT_SCHEME_GP - 5
+
+
+def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
+    """Second free-text intents still resolve mechanically once the invent scheme flag is set."""
+    from app.engine.waterway_silt_breach import try_post_brass_creative_intent
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.level = 5
+
+    def _always_pass(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+
+    hero.location = "The Underground River"
+    river = try_post_brass_creative_intent(
+        game, hero, "search the river for leftover brass buyers"
+    )
+    assert river is not None and river.state_changed
+    assert any(" check:" in line.casefold() for line in river.events)
+
+    hero.location = "The Goblin Market"
+    market = try_post_brass_creative_intent(
+        game, hero, "case Nib's fence for another runner angle"
+    )
+    assert market is not None and market.state_changed
+    assert not any("bounty notice" in line for line in market.events)
+
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Invent your next move"
+    assert "Mara" in overlay["objective_hint"]

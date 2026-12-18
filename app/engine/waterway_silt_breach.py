@@ -548,6 +548,157 @@ def try_invent_post_brass_scheme(
     )
 
 
+def _is_post_brass_creative_market(folded: str) -> bool:
+    if _is_invent_scheme_action(folded):
+        return True
+    if re.search(r"\b(listen|overhear|eavesdrop|gossip|rumor|whisper)\b", folded) and re.search(
+        r"\b(nib|fence|stall|market|runner|chalk|brass|board)\b",
+        folded,
+    ):
+        return True
+    return bool(
+        re.search(r"\b(case|tail|watch|shadow|lean|press)\b", folded)
+        and re.search(r"\b(nib|fence|runner|stall|board)\b", folded)
+    )
+
+
+def _is_post_brass_creative_river(folded: str) -> bool:
+    if not re.search(
+        r"\b(search|scout|listen|track|watch|study|investigate|probe|scan)\b",
+        folded,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\b(river|water|ferry|chain|silt|brass|buyer|runner|fence|smuggl|chalk|gossip|hawker)\b",
+            folded,
+        )
+    )
+
+
+def _is_post_brass_creative_mara(folded: str) -> bool:
+    if not re.search(r"\b(mara|pilgrim|shrine|ferry)\b", folded):
+        return False
+    return bool(re.search(r"\b(ask|what|fear|dread|still|whisper|worry)\b", folded))
+
+
+def try_post_brass_creative_intent(
+    engine: "GameEngine", character: CharacterState, action: str
+) -> TurnResult | None:
+    """Repeatable Normal free text after the brass coda — skill checks, not one-shot flags."""
+    if character.in_combat:
+        return None
+    flags = character.quest_flags
+    if not waterway_brass_road_closed(flags):
+        return None
+    folded = _folded(action)
+    if re.search(r"^\s*(?:travel to|take a short rest|attack |cast )", folded):
+        return None
+
+    if character.location == RIVER and _is_post_brass_creative_river(folded):
+        skill = "Investigation"
+        if re.search(r"\b(listen|watch|track|scout)\b", folded):
+            skill = "Perception" if re.search(r"\b(listen|watch)\b", folded) else "Survival"
+        dc = 12
+        if flags.get(FLAG_INVENT_SCHEME_DONE):
+            dc -= 1
+        if flags.get(FLAG_BREACH_HUSHED) or flags.get("echo_ward_silenced"):
+            dc = max(10, dc - 1)
+        roll, success, detail = engine.skill_check(character, skill, dc)
+        skill_facts = {
+            "skill": skill,
+            "dc": dc,
+            "total": roll.total,
+            "success": success,
+            "challenge_id": "waterway_post_brass_river_read",
+        }
+        if not success:
+            return TurnResult(
+                action,
+                [
+                    f"{skill} check: {roll.total} vs DC {dc} — failure.{detail}",
+                    "Black water hides who still trades brass — try another angle or ask Mara what pilgrims fear.",
+                ],
+                True,
+                save_facts={"skill": skill_facts},
+                costs_adventure_mana=False,
+            )
+        events = [
+            f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
+            "No fresh buyers — only silted hoof-prints and a snapped ferry lantern hook where runners quit after "
+            "Caldus burned the gossip chalk.",
+            "Chapter One's brass road stays closed; you still own travel chips and every honest scheme in free text.",
+        ]
+        return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
+
+    if character.location in {MARKET, SHRINE} and _is_post_brass_creative_market(folded):
+        skill, dc = _invent_scheme_skill_dc(character, flags, folded)
+        if re.search(r"\b(listen|overhear|eavesdrop|gossip|rumor|whisper)\b", folded):
+            skill = "Insight" if skill == "Investigation" else skill
+        roll, success, detail = engine.skill_check(character, skill, dc)
+        skill_facts = {
+            "skill": skill,
+            "dc": dc,
+            "total": roll.total,
+            "success": success,
+            "challenge_id": "waterway_post_brass_market_read",
+        }
+        if not success:
+            return TurnResult(
+                action,
+                [
+                    f"{skill} check: {roll.total} vs DC {dc} — failure.{detail}",
+                    "Runners still duck when you lean too obvious — invent a quieter read on Nib's fence.",
+                ],
+                True,
+                save_facts={"skill": skill_facts},
+                costs_adventure_mana=False,
+            )
+        events = [
+            f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
+            "Nib's board only carries pilgrim fear now — no brass moving, just wet chalk ghosts and honest ferry watch.",
+        ]
+        if flags.get(FLAG_INVENT_SCHEME_DONE):
+            events.append(
+                "You already cased the runner cache; today's read still lands — travel chips stay honest, "
+                "or keep inventing in free text."
+            )
+        else:
+            events.append("Trace a tighter scheme if you want Nib's hush coin to name a lantern path.")
+        return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
+
+    if character.location == CORRIDOR and _is_post_brass_creative_mara(folded):
+        skill = "Insight"
+        dc = 12
+        roll, success, detail = engine.skill_check(character, skill, dc)
+        skill_facts = {
+            "skill": skill,
+            "dc": dc,
+            "total": roll.total,
+            "success": success,
+            "challenge_id": "waterway_post_brass_mara_read",
+        }
+        if not success:
+            return TurnResult(
+                action,
+                [
+                    f"{skill} check: {roll.total} vs DC {dc} — failure.{detail}",
+                    "Mara withholds the pilgrim worry — try asking what still frightens them on the shrine road.",
+                ],
+                True,
+                save_facts={"skill": skill_facts},
+                costs_adventure_mana=False,
+            )
+        events = [
+            f"{skill} check: {roll.total} vs DC {dc} — success.{detail}",
+            "Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.",
+            "She says Caldus sealed the real threat — invent your next move on Normal; Lite stays on chips.",
+        ]
+        return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
+
+    return None
+
+
 def breach_payoff_gp(flags: dict) -> int:
     if flags.get("echo_ward_silenced") or flags.get("silt_heart_echo_quiet"):
         return PAYOFF_QUIET

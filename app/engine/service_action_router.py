@@ -186,6 +186,12 @@ class ActionRouter:
             if shard_use is not None:
                 return shard_use, None
 
+            from .waterway_silt_breach import try_post_brass_creative_intent
+
+            post_brass = try_post_brass_creative_intent(self._engine, character, action)
+            if post_brass is not None:
+                return post_brass, None
+
             from .discoveries import try_chapter_spare_finds
 
             spare_find = try_chapter_spare_finds(character, action)
