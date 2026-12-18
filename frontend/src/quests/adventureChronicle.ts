@@ -301,6 +301,60 @@ function echoMutedBrassLead(character: Character, flags: Record<string, boolean>
   };
 }
 
+function greenHandBrassProofLead(flags: Record<string, boolean>): ChronicleCard | null {
+  if (!flags.green_hand_quest_accepted || flags.green_hand_campaign_complete) {
+    return null;
+  }
+
+  const titleKey = 'Green Hand brass proof';
+
+  if (flags.green_hand_coda_ready && !flags.green_hand_campaign_complete) {
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'Caldus has your river seals on record — return to the Shrine of the Forgotten to close the Green Hand brass war and hear what still hums wrong in the crypt.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (flags.river_brass_scavenge_recovered && !flags.river_brass_scavenge_complete) {
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'You lifted silt-stained crate seals from the Underground River. Report them to Caldus at the Shrine of the Forgotten — shrine coin and the coda follow the proof.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (flags.broken_moon_sera_exposed && !flags.broken_moon_wharf_complete) {
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'You copied the broken-moon crate seals at the pier. Caldus at the Shrine of the Forgotten needs them before camp runners price your silence.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  if (flags.green_hand_vex_exposed && !flags.green_hand_adventure_complete) {
+    return {
+      id: 'lead.green_hand_brass_proof',
+      titleKey,
+      bodyKey:
+        'You copied Vex\'s north brass manifests. Return to the Shrine of the Forgotten and report to Caldus — standing, deals, and the wharf tip follow the proof.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+
+  return null;
+}
+
 function vaultPrisonerLead(flags: Record<string, boolean>): ChronicleCard | null {
   if (flags.mc_freed_prisoner) {
     return {
@@ -336,6 +390,7 @@ export function optionalLeads(character: Character): ChronicleCard[] {
   const cards = [
     shrineBellReturnLead(character, flags),
     banditEvidenceLead(character, flags),
+    greenHandBrassProofLead(flags),
     echoPilgrimCharmLead(character, flags),
     echoMutedBrassLead(character, flags),
     cryptRelicLead(flags),

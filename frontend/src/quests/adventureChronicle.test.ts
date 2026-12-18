@@ -291,6 +291,88 @@ describe('inventoryAdventureCallout', () => {
   });
 });
 
+describe('optionalLeads Green Hand brass proof', () => {
+  const ghBase = {
+    green_hand_quest_accepted: true,
+    green_hand_quest_complete: true,
+    chapter_one_complete: true,
+  };
+
+  it('hides until the Green Hand quest is accepted', () => {
+    const leads = optionalLeads(hero({ quest_flags: { green_hand_vex_exposed: true } }));
+    expect(leads.some(l => l.id === 'lead.green_hand_brass_proof')).toBe(false);
+  });
+
+  it('surfaces Vex manifest report lead after investigation', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghBase,
+          green_hand_vex_exposed: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/manifests/i);
+  });
+
+  it('prioritises pier crate seals over yard proof when both flags set', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghBase,
+          green_hand_vex_exposed: true,
+          green_hand_adventure_complete: true,
+          broken_moon_sera_exposed: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.bodyKey).toMatch(/crate seals/i);
+  });
+
+  it('surfaces river seal report before campaign coda', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghBase,
+          river_brass_scavenge_recovered: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.bodyKey).toMatch(/Underground River/i);
+  });
+
+  it('points at Caldus coda when proofs are on file', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghBase,
+          green_hand_coda_ready: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.green_hand_brass_proof');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/close the Green Hand brass war/i);
+  });
+
+  it('hides after the Green Hand campaign closes', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          ...ghBase,
+          green_hand_campaign_complete: true,
+          green_hand_coda_ready: true,
+        },
+      }),
+    );
+    expect(leads.some(l => l.id === 'lead.green_hand_brass_proof')).toBe(false);
+  });
+});
+
 describe('optionalLeads shrine bell return', () => {
   it('surfaces actionable return lead when the bell is in pack', () => {
     const leads = optionalLeads(
