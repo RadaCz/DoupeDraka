@@ -4660,6 +4660,12 @@
   gap: 6px 12px;
 }
 
+/* Sticky combat deck is z-index 8 — keep first-fight coaching tappable above it on short viewports. */
+.combat-screen.combat-v2 .combat-basics-onboarding {
+  position: relative;
+  z-index: 9;
+}
+
 .explore-dice-onboarding p {
   margin: 0;
   flex: 1 1 200px;
