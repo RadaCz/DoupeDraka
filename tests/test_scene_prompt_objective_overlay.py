@@ -132,3 +132,28 @@ def test_green_hand_toll_objective_after_persuade_fails():
     assert "persuade" not in hint
     assert "8 gp" in overlay["objective_hint"]
     assert "steel" in hint or "rope" in hint
+
+
+def test_green_hand_yard_objective_after_persuade_fails():
+    hero = _hero(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "green_hand_quest_accepted": True,
+            "green_hand_quest_complete": True,
+            "green_hand_courier_met": True,
+            "soft_ledger_cut_read": True,
+            "green_hand_north_yard_known": True,
+            "green_hand_brass_yard_arrived": True,
+            "green_hand_vex_persuade_failed": True,
+            "green_hand_customer_rate": True,
+        },
+        "The North Brass Yard",
+    )
+    hero.gold = 65
+    overlay = chapter_one_objective_overlay(hero)
+    hint = overlay["objective_hint"].casefold()
+    assert "travel to the north brass yard" not in hint
+    assert "negotiate" not in hint
+    assert "investigate" in hint
+    assert "12 gp" in overlay["objective_hint"]

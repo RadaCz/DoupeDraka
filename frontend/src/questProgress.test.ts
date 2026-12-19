@@ -136,6 +136,33 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('prefers engine yard objective over stale JSON when Vex persuade failed', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+        green_hand_brass_yard_arrived: true,
+        green_hand_vex_persuade_failed: true,
+        green_hand_customer_rate: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'green_hand_adventure_complete',
+        objective_label: "End Vex's brass racket",
+        objective_hint:
+          'Vex already refused persuasion at the North Brass Yard. Pay 12 gp hush, investigate the manifests, or fight — words will not work again.',
+        objective_location: 'The North Brass Yard',
+      },
+    );
+    expect(active?.hint).toMatch(/refused persuasion/i);
+    expect(active?.hint).not.toMatch(/travel to the north brass yard/i);
+    expect(active?.hint).not.toMatch(/negotiate/i);
+  });
+
   it('shows vault descent after vault is unlocked', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,
