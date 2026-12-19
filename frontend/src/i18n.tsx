@@ -1922,6 +1922,8 @@ const cs: Record<string, string> = {
   'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.':
     'Sklep může znovu dýchat — řekni Caldovi o pádu Strážce, pak kampaň pokračuje.',
   'Tell Caldus the Warden fell': 'Řekni Caldusovi, že Strážce padl',
+  'The brass road is closed': 'Mosazná stezka je uzavřená',
+  'Invent your next move': 'Vymysli další tah',
   'Report the Bell Warden’s defeat and hear what still stirs below.':
     'Ohlas porážku Strážce zvonu a vyslechni, co ještě víří v hlubinách.',
   'Caldus waits to hear how the Bell Warden fell — and what still stirs beneath the quiet.':
