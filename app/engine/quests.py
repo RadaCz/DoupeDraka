@@ -228,6 +228,21 @@ _MARKET = "The Goblin Market"
 _PIT = "The Bell Warden's Pit"
 
 
+def _warden_coda_objective_deferred(flags: dict) -> bool:
+    """Match chapter_one_catalog coda travel — do not mask post-vault continuation."""
+    if flags.get("green_hand_campaign_complete") or flags.get("echo_ward_complete"):
+        return True
+    if flags.get("silt_heart_echo_settled"):
+        return True
+    from .silt_heart_echo import FLAG_FIGHT_ENGAGED, FLAG_SETTLED, silt_heart_echo_eligible
+
+    if silt_heart_echo_eligible(flags) or (
+        flags.get(FLAG_FIGHT_ENGAGED) and not flags.get(FLAG_SETTLED)
+    ):
+        return True
+    return False
+
+
 def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
     """Player-facing quest_context hints for active steps (after Caldus accepts)."""
     from .nib_ledger_bargain import nib_ledger_bargain_eligible
@@ -436,7 +451,11 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_location": character.location or _MARKET,
             }
         return {}
-    if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+    if (
+        flags.get("chapter_one_complete")
+        and not flags.get("caldus_warden_victory_reported")
+        and not _warden_coda_objective_deferred(flags)
+    ):
         if character.location == _SHRINE:
             return {
                 "objective_label": "Tell Caldus the Warden fell",

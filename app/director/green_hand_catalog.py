@@ -71,6 +71,54 @@ def _shrine_travel_label(base: str, character: CharacterState) -> str:
     return f"{base} via {short}"
 
 
+def waterway_ferry_breach_travel_routing(character: CharacterState) -> list[dict[str, Any]]:
+    """While the ferry breach arc needs the river, non-river stops still route there."""
+    from app.engine.locations import first_hop_toward
+    from app.engine.river_brass_scavenge import RIVER
+    from app.engine.waterway_silt_breach import (
+        breach_needs_river_resolution,
+        breach_needs_scout,
+        ferry_standing_pending,
+        silt_breach_eligible,
+    )
+
+    flags = character.quest_flags
+    if character.in_combat or character.location == RIVER:
+        return []
+    if not silt_breach_eligible(flags):
+        return []
+    if not (
+        breach_needs_scout(flags)
+        or breach_needs_river_resolution(flags)
+        or ferry_standing_pending(flags)
+    ):
+        return []
+    hop = first_hop_toward(character.location, RIVER, flags)
+    if not hop:
+        return []
+    short = hop[4:] if hop.startswith("The ") else hop
+    direct = hop == RIVER
+    return [
+        interaction_to_dict(
+            interaction_id="waterway.travel_ferry_breach_route",
+            label=(
+                "Travel to the Underground River"
+                if direct
+                else f"Reach the ferry crossing via {short}"
+            ),
+            category="travel",
+            suggested_action_text=f"travel to {hop}",
+            preconditions={"not_in_combat": True},
+            resolution={"type": "engine_intent", "intent_kind": "travel"},
+            outcomes_summary=(
+                "Scout or quell the kobold tunnel under the ferry chain."
+                if direct
+                else f"Travel toward the Underground River — next stop {hop}."
+            ),
+        )
+    ]
+
+
 def report_brass_manifests_travel(character: CharacterState) -> list[dict[str, Any]]:
     """While brass proof waits for Caldus, every non-shrine stop still routes to him."""
     flags = character.quest_flags

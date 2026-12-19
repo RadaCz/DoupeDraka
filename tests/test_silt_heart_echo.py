@@ -36,6 +36,34 @@ def _post_echo_river_hero(game: GameEngine):
     return hero
 
 
+def test_reload_repairs_silt_heart_story_combat_range():
+    from app.campaign_facts import hydrate_campaign_facts_on_load
+    from app.engine.silt_heart_echo import FLAG_FIGHT_ENGAGED
+
+    game = GameEngine(random.Random(1))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags[FLAG_FIGHT_ENGAGED] = True
+    hero.in_combat = True
+    hero.combatant = {"name": "Kobold", "hp": 5, "max_hp": 5, "armor_class": 12, "attack_bonus": 4, "damage": "1d4+2", "reward_xp": 25, "saving_throws": {}}
+    hero.combat_distance_ft = 60
+    hydrate_campaign_facts_on_load(hero)
+    assert hero.combat_distance_ft == 5
+
+
+def test_reload_clears_ghost_story_combat_without_combatant():
+    from app.campaign_facts import hydrate_campaign_facts_on_load
+    from app.engine.waterway_silt_breach import FLAG_BREACH_FIGHT_ENGAGED
+
+    game = GameEngine(random.Random(2))
+    hero = _post_echo_river_hero(game)
+    hero.quest_flags[FLAG_BREACH_FIGHT_ENGAGED] = True
+    hero.in_combat = True
+    hero.combatant = None
+    hydrate_campaign_facts_on_load(hero)
+    assert not hero.in_combat
+    assert not hero.quest_flags.get(FLAG_BREACH_FIGHT_ENGAGED)
+
+
 def test_silt_heart_echo_eligible_after_echo():
     flags = {
         "echo_ward_complete": True,

@@ -350,6 +350,35 @@ def begin_story_combat(
     return monster, events
 
 
+_STORY_COMBAT_ENGAGED_PAIRS: tuple[tuple[str, str], ...] = (
+    ("silt_heart_echo_fight_engaged", "silt_heart_echo_settled"),
+    ("waterway_silt_breach_fight_engaged", "waterway_silt_breach_complete"),
+)
+
+
+def reconcile_story_combat_on_load(character: CharacterState) -> bool:
+    """Reload safety for one-shot story fights: melee reach + ghost in_combat cleanup."""
+    from .combat_positioning import MELEE_REACH_FT
+
+    flags = character.quest_flags
+    changed = False
+    for engaged, done in _STORY_COMBAT_ENGAGED_PAIRS:
+        if flags.get(done) or not flags.get(engaged):
+            continue
+        if not character.in_combat:
+            continue
+        if not character.combatant:
+            character.in_combat = False
+            flags.pop(engaged, None)
+            changed = True
+            break
+        if max(0, int(character.combat_distance_ft or 0)) > MELEE_REACH_FT:
+            character.combat_distance_ft = MELEE_REACH_FT
+            changed = True
+        break
+    return changed
+
+
 @dataclass(frozen=True)
 class StoryCombatHook:
     engaged_flag: str

@@ -2123,7 +2123,9 @@ def hydrate_campaign_facts_on_load(character: CharacterState) -> None:
     reconcile_quest_flags_from_campaign_facts(character)
     reconcile_legacy_campaign_facts(character)
     from app.engine.silt_heart_echo import reconcile_silt_heart_ledger_hush
+    from app.engine.story_beat_common import reconcile_story_combat_on_load
 
+    reconcile_story_combat_on_load(character)
     reconcile_silt_heart_ledger_hush(character)
 
 
