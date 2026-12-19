@@ -1603,6 +1603,48 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary=sting_summary,
                 )
             )
+        from app.engine.waterway_silt_breach import (
+            brass_invent_scheme_pending,
+            preferred_brass_invent_scheme_action,
+        )
+
+        if brass_invent_scheme_pending(flags):
+            invent_action = preferred_brass_invent_scheme_action(character)
+            cls = (character.character_class or "").casefold()
+            if cls == "rogue":
+                invent_summary = (
+                    "Stealth or Investigation DC 12–14 — map the runner cache behind Nib's boards; "
+                    "success pays hush coin and story XP."
+                )
+            elif cls == "fighter":
+                invent_summary = "Intimidation DC 13 — case the brass chalk trail; fail-forward lets you try again."
+            elif cls == "cleric":
+                invent_summary = "Insight DC 13 — read grease and gossip at the fence; fail-forward keeps the beat honest."
+            elif cls == "wizard":
+                invent_summary = "Investigation DC 14 — tie smears to repeat runners; success closes the one-shot invent beat."
+            else:
+                invent_summary = "Class skill vs DC 15 — trace brass chalk smugglers at Nib's fence."
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.invent_brass_scheme",
+                    label="Invent a scheme against the brass smugglers",
+                    category="talk",
+                    suggested_action_text=invent_action,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "waterway_market_gossip_sealed",
+                            "waterway_silt_breach_complete",
+                            "waterway_ferry_quiet_standing_acknowledged",
+                            "waterway_ferry_rumormonger_stung",
+                        ],
+                        "quest_flags_absent": ["waterway_brass_invent_scheme_done"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    requires_roll=True,
+                    outcomes_summary=invent_summary,
+                )
+            )
         if (
             flags.get("bandit_shrine_evidence")
             and not flags.get("nib_ledger_bargain_resolved")

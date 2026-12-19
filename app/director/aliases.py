@@ -1296,6 +1296,20 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "market.invent_brass_scheme",
+        (
+            re.compile(r"invent.{0,40}(?:scheme|brass|chalk|smuggl).{0,40}(?:nib|fence|board)", re.I),
+            re.compile(r"trace.{0,40}(?:brass|chalk).{0,32}(?:smuggl|runner).{0,24}(?:nib|fence)", re.I),
+        ),
+    ),
+    (
+        "shrine.invent_brass_scheme",
+        (
+            re.compile(r"invent.{0,40}(?:scheme|brass|chalk|smuggl).{0,40}(?:nib|fence|board)", re.I),
+            re.compile(r"trace.{0,40}(?:brass|chalk).{0,32}(?:smuggl|runner).{0,24}(?:nib|fence)", re.I),
+        ),
+    ),
+    (
         "shrine.speak_caldus",
         (
             re.compile(

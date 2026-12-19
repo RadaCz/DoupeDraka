@@ -420,9 +420,9 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 return {
                     "objective_label": "Invent your next move",
                     "objective_hint": (
-                        "At the Goblin Market or shrine, describe inventing a scheme against the brass chalk "
-                        "smugglers — trace runners at Nib's fence, tail grease reads, or map a hush angle in "
-                        "free text. Normal resolves the skill check; Lite uses prepared chips only."
+                        "At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk "
+                        "smugglers — trace runners at Nib's fence or map a hush angle. Normal free text "
+                        "still resolves the same class skill check."
                     ),
                     "objective_location": _MARKET,
                 }

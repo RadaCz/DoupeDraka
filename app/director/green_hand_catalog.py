@@ -1024,6 +1024,37 @@ def shrine_silt_breach_interactions(character: CharacterState) -> list[dict[str,
                 outcomes_summary="Close the claw rumor — then stand one honest watch at the crossing.",
             )
         )
+    from app.engine.waterway_silt_breach import (
+        brass_invent_scheme_pending,
+        preferred_brass_invent_scheme_action,
+    )
+
+    if brass_invent_scheme_pending(flags):
+        invent_action = preferred_brass_invent_scheme_action(character)
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.invent_brass_scheme",
+                label="Invent a scheme against the brass smugglers",
+                category="talk",
+                suggested_action_text=invent_action,
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [
+                        "waterway_market_gossip_sealed",
+                        "waterway_silt_breach_complete",
+                        "waterway_ferry_quiet_standing_acknowledged",
+                        "waterway_ferry_rumormonger_stung",
+                    ],
+                    "quest_flags_absent": ["waterway_brass_invent_scheme_done"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                requires_roll=True,
+                outcomes_summary=(
+                    "Class skill at shrine or market — trace brass chalk runners; "
+                    "success pays hush coin and closes the one-shot beat."
+                ),
+            )
+        )
     if not breach_needs_caldus_naming(flags):
         return out
     return out + [

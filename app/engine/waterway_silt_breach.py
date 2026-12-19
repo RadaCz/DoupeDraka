@@ -173,6 +173,32 @@ def preferred_ferry_rumormonger_action(character: CharacterState) -> str:
     return "confront the claw rumor hawker at the market fence"
 
 
+def brass_invent_scheme_pending(flags: dict) -> bool:
+    """One-shot casing beat after the rumormonger sting — before brass-road closure overlay."""
+    return bool(waterway_brass_road_closed(flags) and not flags.get(FLAG_INVENT_SCHEME_DONE))
+
+
+def preferred_brass_invent_scheme_action(character: CharacterState) -> str:
+    cls = (character.character_class or "").casefold()
+    if cls == "rogue":
+        return (
+            "invent a stealth scheme to trace the brass chalk smugglers at Nib's fence board"
+        )
+    if cls == "fighter":
+        return (
+            "invent a scheme to intimidate the brass chalk smugglers at Nib's fence board"
+        )
+    if cls == "cleric":
+        return (
+            "read the ferry grease trail and trace the brass chalk smugglers at Nib fence"
+        )
+    if cls == "wizard":
+        return (
+            "trace the brass chalk smugglers at Nib's fence with arcane study"
+        )
+    return "invent a scheme against the brass chalk smugglers at Nib's fence"
+
+
 def _rumormonger_skill_dc(character: CharacterState, flags: dict, folded: str) -> tuple[str, int]:
     cls = (character.character_class or "").casefold()
     level = int(character.level or 1)
