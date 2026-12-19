@@ -6,12 +6,24 @@ from .openai_chat import OpenAIChatProvider
 from app.settings import Settings
 
 
+def normalize_provider_name(name: str) -> str:
+    """Map documented env spellings to registry ids (e.g. nvidia_nim → nvidia)."""
+    normalized = name.strip().lower()
+    if normalized in {"nvidia_nim", "nvidia-nim"}:
+        return "nvidia"
+    return normalized
+
+
 def get_chain_names(settings: Settings) -> list[str]:
     """Ordered LLM provider names for the configured primary + chain (public API)."""
-    primary = settings.llm_provider.strip().lower()
+    primary = normalize_provider_name(settings.llm_provider)
     if primary in ("fallback", "offline", ""):
         return []
-    configured = [name.strip().lower() for name in settings.llm_provider_chain.split(",") if name.strip()]
+    configured = [
+        normalize_provider_name(part)
+        for part in settings.llm_provider_chain.split(",")
+        if part.strip()
+    ]
     if primary in {"auto", "gateway"}:
         return configured or ["nvidia", "groq", "cerebras", "ollama"]
     names = [primary]
@@ -22,6 +34,7 @@ def get_chain_names(settings: Settings) -> list[str]:
 
 
 def _provider_for_name(name: str, settings: Settings) -> NamedProvider | None:
+    name = normalize_provider_name(name)
     match name:
         case "ollama":
             if settings.llm_provider.lower() == "fallback":
