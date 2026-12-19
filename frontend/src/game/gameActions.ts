@@ -823,6 +823,15 @@ export function scorePlayChip(
       return 948;
     }
   }
+  if (flags.waterway_silt_breach_deal_failed && key === 'river.pay_silt_breach') {
+    return 946;
+  }
+  if (flags.waterway_silt_breach_deal_failed && key === 'river.fight_silt_breach') {
+    return scenePayAffordable(character, 'river.pay_silt_breach') === false ? 949 : 947;
+  }
+  if (flags.waterway_silt_breach_deal_failed && key === 'river.hush_silt_breach') {
+    return 945;
+  }
   // Green Hand — surface proof/deal/report before pay hush (still uncapped via isGreenHandPlayChip).
   if (isGreenHandEvidenceChip(key)) {
     return 945;
