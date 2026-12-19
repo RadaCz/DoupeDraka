@@ -383,6 +383,22 @@ def test_shrine_hides_stale_warden_report_while_rumormonger_pending():
     assert "shrine.report_warden_victory" not in ids
 
 
+def test_shrine_hides_stale_warden_report_while_ferry_standing_pending():
+    """Warden coda must not compete with the living ferry watch beat at the shrine."""
+    from app.director.chapter_one_catalog import build_available_interactions
+
+    _game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+        },
+    )
+    hero.location = "The Shrine of the Forgotten"
+    ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "shrine.report_warden_victory" not in ids
+
+
 def test_shrine_hides_stale_warden_during_brass_invent_retention():
     """Invent-your-next-move retention must keep travel chips ahead of the Warden coda."""
     from app.director.chapter_one_catalog import build_available_interactions
