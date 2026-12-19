@@ -219,6 +219,9 @@ def test_scout_hush_completes_breach(monkeypatch):
     assert sting is not None and hero.quest_flags.get(FLAG_RUMORMONGER_STUNG)
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Invent your next move"
+    assert "scheme" in overlay["objective_hint"].casefold()
+    assert "nib" in overlay["objective_hint"].casefold()
+    assert overlay["objective_location"] == "The Goblin Market"
 
     invent = try_invent_post_brass_scheme(
         game,

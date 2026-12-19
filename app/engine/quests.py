@@ -371,6 +371,7 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                     "objective_location": "The Underground River",
                 }
         from .waterway_silt_breach import (
+            FLAG_INVENT_SCHEME_DONE,
             breach_report_pending,
             ferry_rumormonger_pending,
             ferry_standing_pending,
@@ -414,6 +415,16 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_location": _MARKET,
             }
         if waterway_brass_road_closed(flags):
+            if not flags.get(FLAG_INVENT_SCHEME_DONE):
+                return {
+                    "objective_label": "Invent your next move",
+                    "objective_hint": (
+                        "At the Goblin Market or shrine, describe inventing a scheme against the brass chalk "
+                        "smugglers — trace runners at Nib's fence, tail grease reads, or map a hush angle in "
+                        "free text. Normal resolves the skill check; Lite uses prepared chips only."
+                    ),
+                    "objective_location": _MARKET,
+                }
             return {
                 "objective_label": "Invent your next move",
                 "objective_hint": (
