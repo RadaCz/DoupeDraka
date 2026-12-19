@@ -32,7 +32,7 @@ $env:LLM_PROVIDER_CHAIN = "nvidia"
 $env:PAID_NARRATION_STRICT = "1"
 $env:NVIDIA_API_KEY = "<pouze backend>"
 $env:NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
-$env:NVIDIA_MODEL = "meta/llama-3.1-8b-instruct"
+$env:NVIDIA_MODEL = "z-ai/glm-5.3-flash"
 # Volitelná latence / timeout
 $env:LLM_READ_TIMEOUT_S = "120"
 ```

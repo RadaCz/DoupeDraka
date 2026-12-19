@@ -24,6 +24,29 @@ def _request() -> NarrationRequest:
 
 
 @pytest.mark.asyncio
+async def test_nvidia_complete_requests_higher_max_tokens():
+    captured: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["body"] = json.loads(request.content.decode())
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "Hello cellar."}}]},
+        )
+
+    transport = httpx.MockTransport(handler)
+    provider = OpenAIChatProvider(
+        "nvidia",
+        "https://example.test/v1",
+        "secret",
+        "test-model",
+        transport=transport,
+    )
+    await provider.complete(_request())
+    assert captured["body"]["max_tokens"] == 1200
+
+
+@pytest.mark.asyncio
 async def test_complete_stashes_usage_when_present():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(

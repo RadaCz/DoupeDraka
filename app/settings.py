@@ -91,7 +91,7 @@ class Settings(BaseSettings):
         ),
     )
     nvidia_model: str = Field(
-        default="meta/llama3-8b-instruct",
+        default="z-ai/glm-5.3-flash",
         validation_alias=AliasChoices(
             "NVIDIA_MODEL",
             "nvidia_model",
