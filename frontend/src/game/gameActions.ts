@@ -27,6 +27,29 @@ export function echoPilgrimPierPending(character: Character): boolean {
   return Boolean(flags.soft_ledger_pilgrim_door && !flags.mara_pilgrim_pier_tip);
 }
 
+/** Post–Echo bind: Mara names the silt-heart (after hush/pier beats when those applied). */
+export function echoDeeperPulseNamingPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  if (
+    !flags.green_hand_campaign_complete
+    || !flags.echo_ward_complete
+    || flags.waterway_silt_heart_named
+  ) {
+    return false;
+  }
+  if (echoCharmPresentationPending(character) || echoPilgrimPierPending(character)) {
+    return false;
+  }
+  if (
+    flags.echo_charm_shrine_blessing
+    && !flags.echo_pilgrim_hush_used
+    && !flags.soft_ledger_pilgrim_door
+  ) {
+    return false;
+  }
+  return true;
+}
+
 /** Bind payoff: warning charm still in pack and not yet presented at the shrine. */
 export function echoCharmPresentationPending(character: Character): boolean {
   const flags = character.quest_flags ?? {};
@@ -820,6 +843,10 @@ export function scorePlayChip(
         return 976;
       }
     }
+  }
+
+  if (echoDeeperPulseNamingPending(character)) {
+    if (key === 'corridor.ask_mara_deeper_pulse') return 977;
   }
 
   // Only the active quest-travel chip is top priority — not every ScenePackage exit.

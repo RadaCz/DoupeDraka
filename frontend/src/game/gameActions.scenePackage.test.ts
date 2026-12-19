@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   echoCharmPresentationPending,
+  echoDeeperPulseNamingPending,
   echoPilgrimPierPending,
   playActionChips,
   preferredBanditSocialAction,
@@ -806,6 +807,48 @@ describe('playActionChips quest priority contract', () => {
     });
     const chips = playActionChips(character, [], [], t, false, false);
     expect(chips[0]?.key).toBe('corridor.ask_mara_pilgrim_pier');
+  });
+
+  it('ranks Mara deeper pulse ask at the corridor after pier tip', () => {
+    const character = stub({
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        echo_ward_bound: true,
+        mara_pilgrim_pier_tip: true,
+        chapter_one_complete: true,
+      },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.talk_mara',
+          label_key: 'Talk to Mara',
+          action: 'talk to Mara',
+          priority: 92,
+        },
+        {
+          interaction_id: 'corridor.ask_mara_deeper_pulse',
+          label_key: 'Ask Mara about the deeper pulse',
+          action: 'ask Mara about the deeper pulse',
+          priority: 88,
+        },
+        {
+          interaction_id: 'corridor.inspect_tracks',
+          label_key: 'Study the wet footprints',
+          action: 'inspect the wet footprints',
+          priority: 72,
+        },
+        {
+          interaction_id: 'travel.to_underground_river',
+          label_key: 'Travel to Underground River',
+          action: 'travel to The Underground River',
+          priority: 48,
+        },
+      ]),
+    });
+    expect(echoDeeperPulseNamingPending(character)).toBe(true);
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips[0]?.key).toBe('corridor.ask_mara_deeper_pulse');
   });
 
   it('Shrine before accepting keeps Talk to Caldus about the bell over travel exits', () => {
