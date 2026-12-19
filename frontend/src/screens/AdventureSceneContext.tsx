@@ -361,6 +361,14 @@ export function AdventureSceneContext({
                 {localizeFact(echoSummary, locale, t, campaignRecall)}
               </p>
             ) : null}
+            {view.objective?.hint ? (
+              <p
+                className="play-situation-objective-hint play-situation-objective-hint-collapsed"
+                data-testid="play-situation-objective-hint"
+              >
+                {t(view.objective.hint)}
+              </p>
+            ) : null}
             {!situationTitle && factSummary ? (
               <p className="play-situation-lede">{localizeFact(factSummary, locale, t, campaignRecall)}</p>
             ) : null}
