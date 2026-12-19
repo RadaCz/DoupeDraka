@@ -225,6 +225,7 @@ _SHRINE = "The Shrine of the Forgotten"
 
 
 _MARKET = "The Goblin Market"
+_PIT = "The Bell Warden's Pit"
 
 
 def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
@@ -757,6 +758,34 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "Caldus warned the Bell Warden needs experience before the pit."
             ),
             "objective_location": character.location or _SHRINE,
+        }
+    if step == "chapter_one_complete" and not flags.get("chapter_one_complete"):
+        if character.level < 3:
+            return {
+                "objective_label": "Reach level 3 before the Bell Warden",
+                "objective_hint": (
+                    "Brave the Vault of Echoes, the Forgotten Crypt relic, or the Bandit Camp — "
+                    "Caldus warned the Bell Warden needs experience before the pit."
+                ),
+                "objective_location": character.location or _SHRINE,
+            }
+        pit_hint = (
+            "Travel to the Bell Warden's Pit when you are ready — study the toll carving for a "
+            "clue before you face the Warden."
+        )
+        if character.location == _PIT:
+            pit_hint = (
+                "Study the toll carving on the pit wall for Bell Chorus lore, then face the Bell Warden "
+                "when you are ready."
+            )
+            if flags.get("pit_toll_carving_studied"):
+                pit_hint = (
+                    "The carving warned how the Chorus feeds on sound — face the Bell Warden when you are ready."
+                )
+        return {
+            "objective_label": "Defeat the Bell Warden",
+            "objective_hint": pit_hint,
+            "objective_location": _PIT,
         }
     return {}
 

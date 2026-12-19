@@ -62,6 +62,25 @@ def test_vault_hint_objective_after_bell_returned():
     assert overlay["objective_location"] == _SHRINE
 
 
+def test_bell_warden_objective_at_pit_before_chapter_complete():
+    hero = _hero(
+        {
+            "bell_quest_accepted": True,
+            "bell_acquired": True,
+            "bell_quest_complete": True,
+            "vault_hint_given": True,
+            "vault_unlocked": True,
+            "vault_first_descent_story_awarded": True,
+        },
+        "The Bell Warden's Pit",
+    )
+    hero.level = 3
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Defeat the Bell Warden"
+    assert "toll carving" in overlay["objective_hint"].casefold()
+    assert overlay["objective_location"] == "The Bell Warden's Pit"
+
+
 def test_ledger_traded_vault_prep_objective():
     hero = _hero(
         {
