@@ -76,6 +76,31 @@ export async function assertBottomNavVisible(page: Page) {
   }
 }
 
+/**
+ * Mobile play (≤430px) scrolls in `.play-chapter-main`; latest beat may sit below illustration +
+ * Earlier-story fold. Align the newest narration into the chapter scrollport before viewport asserts.
+ */
+export async function scrollLatestPlayNarrationIntoView(page: Page) {
+  await page.locator('.play-chapter-main').evaluate((main) => {
+    if (!(main instanceof HTMLElement)) return;
+    const feed = main.querySelector('.play-feed-pacing, .game-play-story-peek');
+    const narration =
+      feed?.querySelector('.journal-beat:last-child .journal-narration')
+      ?? main.querySelector('.journal-beat:last-child .journal-narration');
+    if (!(narration instanceof HTMLElement)) return;
+    const prose = narration.querySelector(':scope > p');
+    const target = prose instanceof HTMLElement ? prose : narration;
+    const mainRect = main.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    const margin = 16;
+    const delta = box.top - mainRect.top - margin;
+    main.scrollTop += delta;
+    const maxScroll = main.scrollHeight - main.clientHeight;
+    if (main.scrollTop > maxScroll) main.scrollTop = maxScroll;
+    if (main.scrollTop < 0) main.scrollTop = 0;
+  });
+}
+
 /** Chapter One layout: objective in top bar (FRONTEND_LAYOUT_SPEC §4.1) or legacy scene objective region. */
 export async function expectPlayCurrentObjectiveVisible(page: Page) {
   const topQuest = page.getByTestId('play-top-quest');
