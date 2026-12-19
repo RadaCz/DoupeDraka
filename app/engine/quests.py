@@ -769,19 +769,24 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": character.location or _SHRINE,
             }
-        pit_hint = (
-            "Travel to the Bell Warden's Pit when you are ready — study the toll carving for a "
-            "clue before you face the Warden."
-        )
-        if character.location == _PIT:
+        if flags.get("pit_toll_carving_studied"):
+            pit_hint = (
+                "The carving warned how the Chorus feeds on sound — face the Bell Warden when you are ready."
+            )
+            if character.location != _PIT:
+                pit_hint = (
+                    "Return to the Bell Warden's Pit — you already studied the toll carving; face the Warden when ready."
+                )
+        elif character.location == _PIT:
             pit_hint = (
                 "Study the toll carving on the pit wall for Bell Chorus lore, then face the Bell Warden "
                 "when you are ready."
             )
-            if flags.get("pit_toll_carving_studied"):
-                pit_hint = (
-                    "The carving warned how the Chorus feeds on sound — face the Bell Warden when you are ready."
-                )
+        else:
+            pit_hint = (
+                "Travel to the Bell Warden's Pit when you are ready — study the toll carving for a "
+                "clue before you face the Warden."
+            )
         return {
             "objective_label": "Defeat the Bell Warden",
             "objective_hint": pit_hint,
