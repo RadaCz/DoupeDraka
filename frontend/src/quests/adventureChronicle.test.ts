@@ -745,6 +745,31 @@ describe('optionalLeads Green Hand to Echo Ward', () => {
   });
 });
 
+describe('optionalLeads waterway brass invent', () => {
+  const waterwayCoda = {
+    green_hand_campaign_complete: true,
+    echo_ward_complete: true,
+    waterway_silt_heart_named: true,
+    river_brass_scavenge_complete: true,
+    silt_heart_echo_settled: true,
+    waterway_river_ledger_closed: true,
+    waterway_pilgrim_watch_complete: true,
+    waterway_market_gossip_sealed: true,
+    waterway_silt_breach_complete: true,
+    waterway_silt_breach_reported_caldus: true,
+    waterway_ferry_quiet_standing_acknowledged: true,
+    waterway_ferry_rumormonger_stung: true,
+  };
+
+  it('coaches free-text invent scheme before the one-shot flag is set', () => {
+    const leads = optionalLeads(hero({ quest_flags: waterwayCoda }));
+    const lead = leads.find(l => l.id === 'lead.waterway_brass_invent_pending');
+    expect(lead?.status).toBe('actionable');
+    expect(lead?.bodyKey).toMatch(/inventing a scheme/i);
+    expect(lead?.bodyKey).toMatch(/nib/i);
+  });
+});
+
 describe('optionalLeads shrine bell return', () => {
   it('surfaces actionable return lead when the bell is in pack', () => {
     const leads = optionalLeads(

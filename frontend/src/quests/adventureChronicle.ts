@@ -610,12 +610,12 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
         };
       }
       return {
-        id: 'lead.waterway_gossip_sealed',
-        titleKey: 'Market gossip sealed',
+        id: 'lead.waterway_brass_invent_pending',
+        titleKey: 'Invent your next move',
         bodyKey:
-          'Caldus burned Nib\'s wet brass chalk, the ferry slept, and you stung the last claw rumor hawker — invent your next move on Normal; Lite stays on chips.',
-        status: 'complete',
-        statusLabelKey: STATUS_LABEL.complete,
+          'At the Goblin Market or shrine, describe inventing a scheme against the brass chalk smugglers — trace runners at Nib\'s fence or map a hush angle in free text. Normal resolves the skill check; Lite stays on chips.',
+        status: 'actionable',
+        statusLabelKey: STATUS_LABEL.actionable,
       };
     }
     if (flags.waterway_fence_chalk_secured && !flags.waterway_market_gossip_sealed) {
