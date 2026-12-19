@@ -377,6 +377,12 @@ function echoWardShrineAftermathLead(character: Character, flags: Record<string,
         statusLabelKey: STATUS_LABEL.complete,
       };
     }
+    if (
+      flags.echo_charm_shrine_blessing
+      && (flags.soft_ledger_pilgrim_door || flags.echo_pilgrim_hush_used)
+    ) {
+      return null;
+    }
     if (flags.echo_charm_shrine_blessing) {
       return {
         id: 'lead.echo_ward_shrine_aftermath',

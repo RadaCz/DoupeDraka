@@ -146,6 +146,23 @@ describe('adventureChronicle optional leads', () => {
     expect(lead?.status).toBe('complete');
   });
 
+  it('does not repeat Soft Ledger hush coaching after hush-sign spent', () => {
+    const ghClosed = {
+      green_hand_campaign_complete: true,
+      echo_ward_complete: true,
+      echo_ward_bound: true,
+      echo_charm_shrine_blessing: true,
+      echo_pilgrim_hush_used: true,
+      soft_ledger_pilgrim_door: true,
+    };
+    const leads = optionalLeads(hero({ quest_flags: ghClosed }));
+    const shrine = leads.find(l => l.id === 'lead.echo_ward_shrine_aftermath');
+    expect(shrine).toBeUndefined();
+    const pilgrim = leads.find(l => l.id === 'lead.echo_pilgrim_chain');
+    expect(pilgrim?.status).toBe('actionable');
+    expect(pilgrim?.bodyKey).toMatch(/ask Mara/i);
+  });
+
   it('surfaces actionable muted brass lead after steel echo resolution', () => {
     const leads = optionalLeads(
       hero({
