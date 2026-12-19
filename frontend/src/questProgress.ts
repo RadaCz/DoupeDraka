@@ -361,6 +361,9 @@ export function visibleQuestTimeline(
     }
   }
   const packagedOverlay = openingBellCopy(objectiveSource);
+  const enginePackagedObjective =
+    Boolean(objectiveSource?.objective_label?.trim())
+    && Boolean(objectiveSource?.objective_hint?.trim());
   const staleCaldusCoda =
     active.id === 'caldus_warden_victory_reported'
     && (
@@ -368,16 +371,24 @@ export function visibleQuestTimeline(
       || quests.echo_ward_complete
       || quests.silt_heart_echo_settled
     );
+  const engineStepMatchesActive =
+    Boolean(objectiveSource?.main_quest_step_id)
+    && objectiveSource!.main_quest_step_id === active.id;
+  const greenHandEngineOverlay =
+    enginePackagedObjective
+    && engineStepMatchesActive
+    && typeof active.id === 'string'
+    && active.id.startsWith('green_hand_')
+    && !continuationStepDone(active.id, quests);
   if (
-    staleCaldusCoda
-    && objectiveSource?.objective_label?.trim()
-    && objectiveSource?.objective_hint?.trim()
+    enginePackagedObjective
+    && (staleCaldusCoda || greenHandEngineOverlay)
   ) {
     active = {
       ...active,
       label: packagedOverlay.label,
       hint: packagedOverlay.hint,
-      location: packagedOverlay.location,
+      location: packagedOverlay.location ?? active.location,
     };
   }
   return { done, active, teaser };
