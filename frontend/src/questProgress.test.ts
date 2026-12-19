@@ -71,6 +71,27 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('prefers engine silt-heart objective over stale Caldus Warden coda on Overview', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        silt_heart_echo_settled: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'caldus_warden_victory_reported',
+        objective_label: 'Tell Caldus the silt-heart stilled',
+        objective_hint:
+          'Return to the Shrine of the Forgotten — Caldus closes the river ledger.',
+        objective_location: 'The Shrine of the Forgotten',
+      },
+    );
+    expect(active?.label).toMatch(/silt-heart stilled/i);
+    expect(active?.label).not.toMatch(/Warden fell/i);
+  });
+
   it('shows packaged objective after continuation spine is complete', () => {
     const { active } = visibleQuestTimeline(
       {

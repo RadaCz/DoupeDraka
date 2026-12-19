@@ -353,6 +353,26 @@ export function visibleQuestTimeline(
       active = { ...next, ...echoCoach };
     }
   }
+  const packagedOverlay = openingBellCopy(objectiveSource);
+  const staleCaldusCoda =
+    active.id === 'caldus_warden_victory_reported'
+    && (
+      quests.green_hand_campaign_complete
+      || quests.echo_ward_complete
+      || quests.silt_heart_echo_settled
+    );
+  if (
+    staleCaldusCoda
+    && objectiveSource?.objective_label?.trim()
+    && objectiveSource?.objective_hint?.trim()
+  ) {
+    active = {
+      ...active,
+      label: packagedOverlay.label,
+      hint: packagedOverlay.hint,
+      location: packagedOverlay.location,
+    };
+  }
   return { done, active, teaser };
 }
 

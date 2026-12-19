@@ -742,6 +742,9 @@ export function scorePlayChip(
   if (
     flags.chapter_one_complete
     && !flags.caldus_warden_victory_reported
+    && !flags.green_hand_campaign_complete
+    && !flags.echo_ward_complete
+    && !flags.silt_heart_echo_settled
     && (
       key === 'shrine.report_warden_victory'
       || key === 'coda.return_report_caldus'
