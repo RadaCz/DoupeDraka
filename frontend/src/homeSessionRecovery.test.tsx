@@ -38,7 +38,8 @@ const liteBetaEconomy = {
   balance: 0,
   balance_tenths: 0,
   tier: 'lite',
-  tiers: [{ key: 'lite', label: 'Lite', description: '' }],
+  tiers: [{ key: 'lite', label: 'Lite', cost: 0, description: 'Built-in offline storyteller; free changed turns.' }],
+  packages: [],
 };
 
 describe('HomeScreen session recovery hint', () => {
