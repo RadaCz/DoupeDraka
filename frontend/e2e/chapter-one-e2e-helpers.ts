@@ -1591,18 +1591,139 @@ async function openCombatHubIfNeeded(page: Page, hubPattern: RegExp, hubId?: str
   await hub.click();
 }
 
-/** Deck hub that must expand before clicking a nested combat action id. */
+/** Panel hub only for nested spell/item rows — class powers sit on the main deck strip. */
 function combatActionHubId(actionId: string): 'abilities' | 'items' | null {
   if (actionId === 'potion') return 'items';
-  if (
-    actionId === 'second_wind'
-    || actionId === 'action_surge'
-    || actionId === 'preserve_life'
-    || actionId.startsWith('spell-')
-  ) {
-    return 'abilities';
-  }
+  if (actionId.startsWith('spell-')) return 'abilities';
   return null;
+}
+
+export async function formatLiveCombatDeckRows(page: Page): Promise<string[]> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  if (!(await deck.isVisible().catch(() => false))) return [];
+  const buttons = deck.locator('[data-combat-action-id]');
+  const count = await buttons.count();
+  const rows: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const btn = buttons.nth(i);
+    const id = (await btn.getAttribute('data-combat-action-id')) ?? '?';
+    const enabled = await btn.isEnabled().catch(() => false);
+    const label = ((await btn.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+    rows.push(`${id}:${enabled ? 'on' : 'off'}:${label.slice(0, 48)}`);
+  }
+  return rows;
+}
+
+/** Enabled combat action ids currently rendered (player-visible legality). */
+export async function discoverEnabledCombatActionIds(page: Page): Promise<string[]> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  if (!(await deck.isVisible().catch(() => false))) return [];
+  const buttons = deck.locator('[data-combat-action-id]');
+  const count = await buttons.count();
+  const ids: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const btn = buttons.nth(i);
+    if (!(await btn.isEnabled().catch(() => false))) continue;
+    const id = (await btn.getAttribute('data-combat-action-id')) ?? '';
+    if (id) ids.push(id);
+  }
+  return ids;
+}
+
+async function combatActionIdVisibleEnabled(page: Page, actionId: string): Promise<boolean> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  if (!(await deck.isVisible().catch(() => false))) return false;
+  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
+  if ((await button.count()) === 0) return false;
+  return button.isEnabled().catch(() => false);
+}
+
+async function tryRevealNestedCombatAction(page: Page, actionId: string): Promise<boolean> {
+  if (await combatActionIdVisibleEnabled(page, actionId)) return true;
+  const hubId = combatActionHubId(actionId);
+  if (!hubId) return false;
+  await openCombatHubIfNeeded(page, hubId === 'items' ? ITEMS_HUB : ABILITIES_HUB, hubId);
+  return combatActionIdVisibleEnabled(page, actionId);
+}
+
+export function combatActionRequiresMainAction(actionId: string): boolean {
+  if (actionId === 'attack' || actionId === 'defend' || actionId === 'flee' || actionId === 'sprint') return true;
+  if (actionId.startsWith('spell-')) return true;
+  if (actionId === 'turn_undead' || actionId === 'preserve_life' || actionId === 'potion') return true;
+  return false;
+}
+
+export async function resolveCombatReactionViaUi(page: Page): Promise<boolean> {
+  await waitForCombatDeckReady(page);
+  if (await combatActionIdVisibleEnabled(page, 'decline_reaction')) {
+    await clickCombatActionIdAwaitState(page, 'decline_reaction');
+    return true;
+  }
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  const decline = deck.getByRole('button', { name: DECLINE_REACTION });
+  if (await decline.isEnabled().catch(() => false)) {
+    const streamDone = playStreamResponse(page);
+    await decline.click();
+    await streamDone;
+    return true;
+  }
+  return false;
+}
+
+/** Settle reactions and end spent main-action turns until a main action can be taken (if needed). */
+export async function settleCombatEconomyForMainAction(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<CharacterSnapshot> {
+  await syncPlayScreen(page);
+  for (let guard = 0; guard < 10; guard += 1) {
+    const state = await fetchCharacterState(request, token, characterId);
+    if (!state.in_combat) return state;
+    await waitForCombatDeckReady(page);
+    if (isCombatReactionPending(state) || await page.getByRole('button', { name: DECLINE_REACTION }).isVisible().catch(() => false)) {
+      if (await resolveCombatReactionViaUi(page)) {
+        await syncPlayScreen(page);
+        continue;
+      }
+      await resolvePendingReactionForE2E(request, token, characterId);
+      await syncPlayScreen(page);
+      continue;
+    }
+    if (state.combat_turn !== 'player') {
+      await waitForPlayerCombatTurn(request, token, characterId);
+      await syncPlayScreen(page);
+      continue;
+    }
+    if (!state.combat_flags?.action_used) return state;
+    if (await combatActionIdEnabled(page, 'end_turn')) {
+      await clickCombatActionIdAwaitState(page, 'end_turn');
+      await waitForPlayerCombatTurn(request, token, characterId);
+      await syncPlayScreen(page);
+      continue;
+    }
+    return state;
+  }
+  return fetchCharacterState(request, token, characterId);
+}
+
+export async function requireEnabledCombatActionId(
+  page: Page,
+  state: CharacterSnapshot,
+  actionId: string,
+  contextLabel = 'require_action',
+): Promise<void> {
+  await waitForCombatDeckReady(page);
+  const revealed = await tryRevealNestedCombatAction(page, actionId);
+  if (revealed) return;
+  const deckRows = await formatLiveCombatDeckRows(page);
+  const enabled = await discoverEnabledCombatActionIds(page);
+  throw new Error(
+    `Combat action ${actionId} not legal in UI (${contextLabel}). `
+    + `${bossLoopSnapshot(state, 0, actionId)} `
+    + `enabled=[${enabled.join(', ')}] deck=[${deckRows.join(' | ')}]`,
+  );
 }
 
 async function clickCombatDeckButton(page: Page, name: RegExp, hub?: RegExp) {
@@ -1661,11 +1782,9 @@ function spellSlotsRemaining(state: CharacterSnapshot): number {
   return Object.values(slots).reduce((sum, count) => sum + Number(count || 0), 0);
 }
 
-async function combatActionIdEnabled(page: Page, actionId: string): Promise<boolean> {
-  const deck = page.getByRole('group', { name: COMBAT_DECK });
-  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-  if ((await button.count()) === 0) return false;
-  return button.isEnabled().catch(() => false);
+export async function combatActionIdEnabled(page: Page, actionId: string): Promise<boolean> {
+  if (await combatActionIdVisibleEnabled(page, actionId)) return true;
+  return tryRevealNestedCombatAction(page, actionId);
 }
 
 async function firstEnabledCombatActionId(page: Page, actionIds: string[]): Promise<string | null> {
@@ -1675,24 +1794,39 @@ async function firstEnabledCombatActionId(page: Page, actionIds: string[]): Prom
   return null;
 }
 
-async function clickCombatActionIdAwaitState(
+export async function clickCombatActionIdAwaitState(
   page: Page,
   actionId: string,
+  context?: {
+    request?: APIRequestContext;
+    token?: string;
+    characterId?: string;
+    state?: CharacterSnapshot;
+    label?: string;
+  },
 ): Promise<string> {
   const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueAdventure.isVisible().catch(() => false)) {
     return actionId;
   }
-  const deck = page.getByRole('group', { name: COMBAT_DECK });
-  await expect(deck).toBeVisible({ timeout: 15_000 });
-  const hubId = combatActionHubId(actionId);
-  if (hubId === 'abilities') {
-    await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
-  } else if (hubId === 'items') {
-    await openCombatHubIfNeeded(page, ITEMS_HUB, 'items');
+  let beforeSig: string | undefined;
+  if (context?.request && context.token && context.characterId) {
+    await resolvePendingReactionForE2E(context.request, context.token, context.characterId);
+    const snap = context.state ?? await fetchCharacterState(context.request, context.token, context.characterId);
+    beforeSig = combatProgressSignature(snap);
+    await requireEnabledCombatActionId(page, snap, actionId, context.label ?? actionId);
+  } else {
+    await waitForCombatDeckReady(page);
+    if (!(await tryRevealNestedCombatAction(page, actionId))) {
+      const deckRows = await formatLiveCombatDeckRows(page);
+      const enabled = await discoverEnabledCombatActionIds(page);
+      throw new Error(
+        `Combat action ${actionId} not enabled. enabled=[${enabled.join(', ')}] deck=[${deckRows.join(' | ')}]`,
+      );
+    }
   }
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
   const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-  await expect(button).toBeEnabled({ timeout: 8_000 });
   const streamDone = playStreamResponse(page);
   await button.click();
   await streamDone;
@@ -1701,6 +1835,16 @@ async function clickCombatActionIdAwaitState(
   }
   const screen = page.locator('section.game-screen, section.combat-screen').first();
   await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 8_000 });
+  if (context?.request && context.token && context.characterId && beforeSig) {
+    const after = await fetchCharacterState(context.request, context.token, context.characterId);
+    if (after.in_combat && combatProgressSignature(after) === beforeSig) {
+      const deckRows = await formatLiveCombatDeckRows(page);
+      throw new Error(
+        `Combat click ${actionId} did not advance state. before=${beforeSig} after=${combatProgressSignature(after)} `
+        + `deck=[${deckRows.join(' | ')}]`,
+      );
+    }
+  }
   return actionId;
 }
 
@@ -2058,7 +2202,6 @@ export async function completeBellWardenBossViaUI(
       fighterShouldSecondWind
       && await combatActionIdEnabled(page, 'second_wind')
     ) {
-      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
       await logAfterClick(await clickCombatActionIdAwaitState(page, 'second_wind'));
       await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
       continue;
@@ -2071,7 +2214,6 @@ export async function completeBellWardenBossViaUI(
       await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
       continue;
     }
-    await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
     const secondWind = deck.getByRole('button', { name: /Second Wind|Druhý dech/i });
     if (
       lowHp
@@ -2086,7 +2228,6 @@ export async function completeBellWardenBossViaUI(
     }
 
     if (state.character_class === 'wizard' && !combatFlags.action_used) {
-      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
       const mageArmorActive =
         Boolean(state.mage_armor_active)
         || /mage armor/i.test(String(state.concentration_spell ?? ''));
@@ -2117,7 +2258,6 @@ export async function completeBellWardenBossViaUI(
     // Cleric: one Bless for Chorus, heal only with slots, then damage — never Turn Undead
     // on the living Warden (immune). Healing Word is bonus — do not end the turn after it.
     if (state.character_class === 'cleric' && !combatFlags.action_used) {
-      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
       const slotsLeft = spellSlotsRemaining(state);
       if (criticalHp) {
         if (await combatActionIdEnabled(page, 'preserve_life')) {
@@ -2260,7 +2400,6 @@ export async function completeBellWardenBossViaUI(
         continue;
       }
       if (await combatActionIdEnabled(page, 'action_surge')) {
-        await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
         await logAfterClick(await clickCombatActionIdAwaitState(page, 'action_surge'));
         continue;
       }

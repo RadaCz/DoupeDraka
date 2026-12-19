@@ -20,8 +20,13 @@ import {
   completeBellWardenBossViaUI,
   fetchCharacterState,
   clickCombatDeckButtonAwaitState,
+  combatActionIdEnabled,
+  discoverEnabledCombatActionIds,
   endCombatTurnViaUiIfSpent,
+  formatLiveCombatDeckRows,
   isCombatReactionPending,
+  requireEnabledCombatActionId,
+  settleCombatEconomyForMainAction,
   isMvpCombatDefeatRecovery,
   resolveAbilityChoiceIfPresent,
   openMap,
@@ -617,23 +622,7 @@ const COMBAT_CLICK_ATTEMPTS = 2;
 const COMBAT_WALL_MS = 120_000;
 
 async function listCombatDeckActions(page: Page): Promise<string[]> {
-  const deck = page.getByRole('group', { name: COMBAT_DECK });
-  if (!(await deck.isVisible().catch(() => false))) return [];
-  const buttons = deck.locator('[data-combat-action-id]');
-  const count = await buttons.count();
-  const rows: string[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const btn = buttons.nth(i);
-    const id = (await btn.getAttribute('data-combat-action-id')) ?? '?';
-    const enabled = await btn.isEnabled().catch(() => false);
-    const label = ((await btn.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
-    rows.push(`${id}:${enabled ? 'on' : 'off'}:${label.slice(0, 40)}`);
-  }
-  const end = deck.getByRole('button', { name: END_TURN_BTN });
-  if (await end.count()) {
-    rows.push(`end_turn:${(await end.isEnabled().catch(() => false)) ? 'on' : 'off'}`);
-  }
-  return rows;
+  return formatLiveCombatDeckRows(page);
 }
 
 type CombatClickMeta = {
@@ -691,7 +680,8 @@ async function ensureCombatHub(page: Page, hubId: 'items' | 'abilities', open: b
   if ((await btn.count()) === 0) return;
   const expanded = (await btn.getAttribute('aria-expanded')) === 'true';
   if (expanded === open) return;
-  if (open && !(await btn.isEnabled().catch(() => false))) return;
+  if (open) return;
+  if (!expanded) return;
   await btn.click();
 }
 
@@ -724,10 +714,9 @@ async function clickWizardCombatSpell(
   meta: { round: number; state: CharacterSnapshot; choice: string },
   spellNames: string[],
 ): Promise<string | null> {
-  await ensureCombatHub(page, 'abilities', true);
   for (const name of spellNames) {
     const actionId = `spell-${name}`;
-    if (await actionIdEnabled(page, actionId)) {
+    if (await combatActionIdEnabled(page, actionId)) {
       await clickCombatActionId(page, actionId, { ...meta, choice: actionId });
       return actionId;
     }
@@ -772,8 +761,8 @@ async function clickCombatActionId(
   const combatScreen = page.locator('section.combat-screen').first();
   for (let clickAttempt = 0; clickAttempt < COMBAT_CLICK_ATTEMPTS; clickAttempt += 1) {
     await waitForCombatDeckReady(page);
+  await requireEnabledCombatActionId(page, state, actionId, meta.choice);
     const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-    await expect(button, `action id ${actionId} not in deck`).toBeVisible({ timeout: 5_000 });
     const enabled = await button.isEnabled();
     if (!enabled) {
       const reason = (await button.getAttribute('title')) || (await button.innerText().catch(() => ''));
@@ -869,16 +858,13 @@ async function clickEndTurnIfOffered(
 
 async function firstEnabledCombatAction(page: Page, actionIds: string[]): Promise<string | null> {
   for (const actionId of actionIds) {
-    if (await actionIdEnabled(page, actionId)) return actionId;
+    if (await combatActionIdEnabled(page, actionId)) return actionId;
   }
   return null;
 }
 
 async function actionIdEnabled(page: Page, actionId: string): Promise<boolean> {
-  const deck = page.getByRole('group', { name: COMBAT_DECK });
-  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-  if ((await button.count()) === 0) return false;
-  return button.isEnabled().catch(() => false);
+  return combatActionIdEnabled(page, actionId);
 }
 
 /** Fight until out of combat or chapter complete. Returns whether still alive enough to continue. */

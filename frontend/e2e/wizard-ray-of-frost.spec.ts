@@ -6,10 +6,11 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
+  clickCombatActionIdAwaitState,
+  combatActionIdEnabled,
   fetchCharacterState,
-  resolvePendingReactionForE2E,
+  settleCombatEconomyForMainAction,
   syncPlayScreen,
-  waitForPlayerCombatTurn,
 } from './chapter-one-e2e-helpers.ts';
 import {
   completeCellarPanelViaUi,
@@ -116,18 +117,23 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
   expect(state.in_combat, 'The disclosed noise risk should bring a cellar encounter').toBeTruthy();
   await syncPlayScreen(page);
 
-  await page.locator('[data-combat-action-id="abilities"]').click();
-  const rayButton = page.locator('[data-combat-action-id="spell-Ray of Frost"]');
-  await expect(rayButton).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('[data-combat-action-id="spell-Fire Bolt"]')).toHaveCount(0);
-  for (let step = 0; step < 6 && !(await rayButton.isEnabled()); step += 1) {
-    const advance = page.locator('[data-combat-action-id="advance"]');
-    if (!(await advance.isEnabled().catch(() => false))) break;
-    await clickStream(page, advance);
+  const ready = await settleCombatEconomyForMainAction(page, request, token, characterId!);
+  expect(ready.combat_turn).toBe('player');
+  expect(ready.combat_flags?.action_used).toBeFalsy();
+  for (let step = 0; step < 6 && !(await combatActionIdEnabled(page, 'spell-Ray of Frost')); step += 1) {
+    if (!(await combatActionIdEnabled(page, 'advance'))) break;
+    await clickCombatActionIdAwaitState(page, 'advance');
     await syncPlayScreen(page);
   }
-  await expect(rayButton).toBeEnabled();
-  await clickStream(page, rayButton);
+  expect(await combatActionIdEnabled(page, 'spell-Ray of Frost')).toBe(true);
+  expect(await combatActionIdEnabled(page, 'spell-Fire Bolt')).toBe(false);
+  await clickCombatActionIdAwaitState(page, 'spell-Ray of Frost', {
+    request,
+    token,
+    characterId: characterId!,
+    state: ready,
+    label: 'cast_ray_of_frost',
+  });
   await syncPlayScreen(page);
   await expect(page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment/i })).toContainText(
     /Ray of Frost/i,
@@ -149,29 +155,9 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
   expect(kept.known_spells ?? []).toContain('Ray of Frost');
   expect(kept.known_spells ?? []).not.toContain('Fire Bolt');
   const reloadToken = await apiTelegramToken(request, initData);
-  await resolvePendingReactionForE2E(request, reloadToken, characterId!);
-  await syncPlayScreen(page);
-  const decline = page.getByRole('button', { name: /Decline reaction|Odmítnout reakci/i });
-  if (await decline.isVisible().catch(() => false)) {
-    await clickStream(page, decline);
-    await syncPlayScreen(page);
-  }
-  await waitForPlayerCombatTurn(request, reloadToken, characterId!);
-  await syncPlayScreen(page);
-  for (let guard = 0; guard < 8; guard += 1) {
-    const turn = await fetchCharacterState(request, reloadToken, characterId!);
-    if (!turn.combat_flags?.action_used) break;
-    const endTurn = page.locator('[data-combat-action-id="end_turn"]');
-    if (!(await endTurn.isEnabled().catch(() => false))) break;
-    await clickStream(page, endTurn);
-    await waitForPlayerCombatTurn(request, reloadToken, characterId!);
-    await syncPlayScreen(page);
-  }
-  const castHub = page.locator('[data-combat-action-id="abilities"]');
-  await expect(castHub).toBeVisible({ timeout: 20_000 });
-  await expect(castHub).toBeEnabled({ timeout: 20_000 });
-  await castHub.click();
-  await expect(page.locator('[data-combat-action-id="spell-Ray of Frost"]')).toBeVisible();
-  await expect(page.locator('[data-combat-action-id="spell-Fire Bolt"]')).toHaveCount(0);
+  await settleCombatEconomyForMainAction(page, request, reloadToken, characterId!);
+  expect(await combatActionIdEnabled(page, 'spell-Ray of Frost')).toBe(true);
+  expect(await combatActionIdEnabled(page, 'spell-Fire Bolt')).toBe(false);
+  expect(await page.locator('[data-combat-action-id="spell-Fire Bolt"]').count()).toBe(0);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 });
