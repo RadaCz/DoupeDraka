@@ -230,6 +230,9 @@ def test_scout_hush_completes_breach(monkeypatch):
     )
     assert invent is not None and hero.quest_flags.get(FLAG_INVENT_SCHEME_DONE)
     assert hero.gold >= STING_GP + INVENT_SCHEME_GP - 5
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "The brass road is closed"
+    assert "Mara" in overlay["objective_hint"]
 
 
 def test_post_brass_market_read_defers_until_invent_one_shot_done():
@@ -351,7 +354,7 @@ def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
     assert not any("bounty notice" in line for line in market.events)
 
     overlay = chapter_one_objective_overlay(hero)
-    assert overlay["objective_label"] == "Invent your next move"
+    assert overlay["objective_label"] == "The brass road is closed"
     assert "Mara" in overlay["objective_hint"]
 
 
