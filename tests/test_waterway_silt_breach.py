@@ -4,6 +4,8 @@ from app.engine.quests import chapter_one_objective_overlay
 from app.engine.service import GameEngine
 from app.engine.waterway_silt_breach import (
     FLAG_BREACH_COMPLETE,
+    FLAG_BREACH_FIGHT_ENGAGED,
+    FLAG_BREACH_FOUGHT,
     FLAG_BREACH_HUSHED,
     FLAG_BREACH_KNOWN,
     FLAG_BREACH_REPORTED,
@@ -127,6 +129,30 @@ def test_stealth_hush_not_misrouted_as_pay_quote():
     assert result is not None
     assert hero.quest_flags.get(FLAG_BREACH_HUSHED) or hero.quest_flags.get(FLAG_BREACH_COMPLETE)
     assert not any("want" in line and "gp" in line for line in result.events)
+
+
+def test_fight_chip_opens_story_combat_and_quells_on_victory():
+    """Mini App fight chip (attack intent) must not one-shot a stray kobold without breach flags."""
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+    )
+    hero.location = "The Underground River"
+    chip_text = "attack the kobolds at the silt breach"
+    result, monster = game.resolve_action(hero, chip_text, None)
+    assert monster is not None
+    assert hero.in_combat
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_BREACH_FIGHT_ENGAGED)
+    joined = " ".join(result.events).casefold()
+    assert "no enemy is in front of you" not in joined
+    assert monster is not None
+    monster.hp = 0
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, monster, events)
+    assert hero.quest_flags.get(FLAG_BREACH_COMPLETE)
+    assert hero.quest_flags.get(FLAG_BREACH_FOUGHT)
+    assert not hero.quest_flags.get(FLAG_BREACH_FIGHT_ENGAGED)
 
 
 def test_scout_hush_completes_breach(monkeypatch):

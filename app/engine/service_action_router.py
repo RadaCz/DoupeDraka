@@ -541,6 +541,16 @@ class ActionRouter:
             silt_fight = try_silt_heart_echo(self._engine, character, action, monster)
             if silt_fight is not None:
                 return silt_fight
+            from .waterway_silt_breach import try_fight_silt_breach
+
+            breach_fight = try_fight_silt_breach(character, action, self._engine)
+            if breach_fight is not None:
+                return breach_fight
+            from .river_brass_scavenge import try_fight_river
+
+            river_fight = try_fight_river(character, action, self._engine)
+            if river_fight is not None:
+                return river_fight
             return self._engine._resolve_attack_turn(character, action, monster)
 
         if intent.kind == FLEE:
@@ -597,6 +607,8 @@ class ActionRouter:
             from . import green_hand_arc as _green_hand_arc  # noqa: F401
             from . import green_hand_brass_yard as _green_hand_brass_yard  # noqa: F401
             from . import river_brass_scavenge as _river_brass_scavenge  # noqa: F401
+            from . import silt_heart_echo as _silt_heart_echo  # noqa: F401
+            from . import waterway_silt_breach as _waterway_silt_breach  # noqa: F401
 
             flee_events.extend(note_all_story_fight_fled(character))
             flee_events.extend(self._engine._post_combat_recovery_hint(character))
