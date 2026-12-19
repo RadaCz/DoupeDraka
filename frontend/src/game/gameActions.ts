@@ -1021,7 +1021,7 @@ export function firstSessionPlayHint(
 ): string | null {
   if (character.in_combat || character.hp <= 0) return null;
   const quests = character.quest_flags ?? {};
-  const echoCoach = greenHandEchoTransitionCoaching(quests);
+  const echoCoach = greenHandEchoTransitionCoaching(quests, character.location);
   if (echoCoach) {
     return t(echoCoach.hint);
   }
@@ -1098,7 +1098,10 @@ export function scenePrompt(character: Character, events: JournalEvent[], t: (va
       return t(objectiveHint);
     }
   }
-  const echoCoach = greenHandEchoTransitionCoaching(character.quest_flags ?? {});
+  const echoCoach = greenHandEchoTransitionCoaching(
+    character.quest_flags ?? {},
+    character.location,
+  );
   if (echoCoach) {
     const atEchoBeat = !echoCoach.location || character.location === echoCoach.location;
     if (atEchoBeat) {

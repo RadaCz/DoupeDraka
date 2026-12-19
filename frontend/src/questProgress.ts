@@ -141,9 +141,39 @@ const CELLAR = 'The Whispering Cellar';
 const SHRINE = 'The Shrine of the Forgotten';
 const FORGOTTEN_CRYPT = 'The Forgotten Crypt';
 
+function echoWardFaceHint(
+  flags: Record<string, boolean>,
+  currentLocation?: string,
+): string {
+  const atCrypt = currentLocation === FORGOTTEN_CRYPT;
+  if (!atCrypt) {
+    return (
+      'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River '
+      + 'to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo '
+      + '(not another hush-gold beat).'
+    );
+  }
+  if (!flags.echo_ward_studied && !flags.echo_ward_study_failed) {
+    return (
+      'The Echo Ward hums in the niche. Study it — Investigation or Arcana — before you touch the glyph trap.'
+    );
+  }
+  if (!flags.echo_ward_trap_disarmed && !flags.echo_ward_trap_triggered) {
+    return (
+      'You know the ward\'s shape. Disarm the glyph trap — Dexterity, thieves\' tools, or careful magic — '
+      + 'or steel may answer instead.'
+    );
+  }
+  return (
+    'The trap is handled. Bind the echo to keep the warning, silence it to erase the memory — '
+    + 'or attack if you will not bargain with the haunt.'
+  );
+}
+
 /** Play / Quest coaching after Green Hand coda — mirrors Campaign chronicle, no Quests tab required. */
 export function greenHandEchoTransitionCoaching(
   flags: Record<string, boolean> = {},
+  currentLocation?: string,
 ): Pick<QuestStep, 'label' | 'hint' | 'location'> | null {
   if (!flags.green_hand_campaign_complete || flags.echo_ward_complete) {
     return null;
@@ -151,9 +181,7 @@ export function greenHandEchoTransitionCoaching(
   if (flags.echo_ward_quest_accepted) {
     return {
       label: 'Face the Echo Ward',
-      hint:
-        'You swore to face the Echo Ward — travel through the Sunken Corridor to the Forgotten Crypt, '
-        + 'study the haunt, disarm its glyph, then bind or silence the echo (not another hush-gold beat).',
+      hint: echoWardFaceHint(flags, currentLocation),
       location: FORGOTTEN_CRYPT,
     };
   }
@@ -355,7 +383,7 @@ export function visibleQuestTimeline(
       location: target.location,
     };
   } else {
-    const echoCoach = greenHandEchoTransitionCoaching(quests);
+    const echoCoach = greenHandEchoTransitionCoaching(quests, objectiveSource?.location);
     if (echoCoach) {
       active = { ...next, ...echoCoach };
     }

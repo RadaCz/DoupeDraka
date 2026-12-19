@@ -252,6 +252,21 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).toMatch(/Ask Caldus about the Echo Ward/i);
   });
 
+  it('does not tell the player to travel when already in the Forgotten Crypt', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+      },
+      undefined,
+      { location: 'The Forgotten Crypt' },
+    );
+    expect(active?.label).toMatch(/Face the Echo Ward/i);
+    expect(active?.hint).toMatch(/Study it|Study the Echo Ward/i);
+    expect(active?.hint).not.toMatch(/Travel to the Forgotten Crypt/i);
+  });
+
   it('points to Caldus for the vault step after the bell is returned', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,

@@ -146,7 +146,10 @@ function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestSte
       location: engineObjective.objective_location?.trim() || undefined,
     };
   }
-  const echoCoach = greenHandEchoTransitionCoaching(character.quest_flags ?? {});
+  const echoCoach = greenHandEchoTransitionCoaching(
+    character.quest_flags ?? {},
+    character.location,
+  );
   if (echoCoach) {
     return {
       id: stepId ?? 'echo_ward_transition',
