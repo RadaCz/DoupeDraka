@@ -1409,6 +1409,30 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.some(c => c.key === 'market.travel_shrine_for_river')).toBe(true);
   });
 
+  it('keeps shrine broken-moon wharf travel when ScenePackage has more than eight suggestions', () => {
+    const crowded: ScenePackage['ui_suggestions'] = [
+      { interaction_id: 'shrine.travel_broken_moon_wharf', label_key: 'Travel to the Broken Moon Wharf', action: 'travel to The Broken Moon Wharf', priority: 90 },
+      { interaction_id: 'shrine.inspect_bowl', label_key: 'Inspect the offering bowl', action: 'inspect the offering bowl', priority: 85 },
+      { interaction_id: 'shrine.speak_caldus', label_key: 'Speak with Caldus', action: 'talk to Caldus', priority: 80 },
+      { interaction_id: 'travel.to_goblin_market', label_key: 'Travel to Goblin Market', action: 'travel to The Goblin Market', priority: 75 },
+      { interaction_id: 'travel.to_sunken_corridor', label_key: 'Travel to Sunken Corridor', action: 'travel to The Sunken Corridor', priority: 70 },
+      { interaction_id: 'travel.to_vault_of_echoes', label_key: 'Travel to Vault of Echoes', action: 'travel to The Vault of Echoes', priority: 65 },
+      { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Shrine of the Forgotten', priority: 60 },
+      { interaction_id: 'rest.long', label_key: 'Take a long rest', action: 'take a long rest', priority: 55 },
+      { interaction_id: 'shrine.report_brass_manifests', label_key: 'Report brass manifests', action: 'report brass manifests to Caldus', priority: 50 },
+    ];
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_known: true,
+      },
+      scene_package: pkgFor('The Shrine of the Forgotten', crowded),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'shrine.travel_broken_moon_wharf')).toBe(true);
+  });
+
   it('ranks bandit fallout fight ahead of heat pay when deal failed and purse is short', () => {
     const character = stub({
       location: 'The Bandit Camp',
