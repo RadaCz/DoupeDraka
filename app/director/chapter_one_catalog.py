@@ -5191,8 +5191,14 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
     """
     interactions = build_available_interactions(character)
     suggestions: list[UiSuggestion] = []
-    seen_actions: set[str] = set()
+    seen_suggestion_keys: set[str] = set()
     seen_ids: set[str] = set()
+
+    def _suggestion_dedupe_key(iid: str, action: str, label: str) -> str:
+        action_key = action.casefold()
+        if "." in iid:
+            return f"{action_key}\0{label.casefold()}"
+        return action_key
 
     if character.location in {VAULT, CRYPT, SHRINE, MARKET_SCENE}:
         for chip in build_ui_suggestions(character):
@@ -5200,11 +5206,14 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
                 continue
             suggestions.append(chip)
             seen_ids.add(chip.interaction_id)
-            seen_actions.add(chip.action.casefold())
+            seen_suggestion_keys.add(
+                _suggestion_dedupe_key(chip.interaction_id, chip.action, chip.label_key)
+            )
 
     priority = 55
     # Level-gate prep before generic graph travel: crypt/bandit prep chips share
-    # "travel to …" with shrine.descend_to_vault / travel.to_* — prep must win dedupe.
+    # "travel to …" with shrine.descend_to_vault / travel.to_* — prep sorts first;
+    # distinct labels (e.g. refuse IOU press) still become ui_suggestions.
     ordered_interactions = sorted(
         interactions,
         key=lambda row: (
@@ -5217,7 +5226,9 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
         iid = str(row.get("interaction_id") or "")
         if not action or iid == "explore.survey":
             continue
-        if iid in seen_ids or action.casefold() in seen_actions:
+        label = str(row.get("label") or "")
+        dedupe_key = _suggestion_dedupe_key(iid, action, label)
+        if iid in seen_ids or dedupe_key in seen_suggestion_keys:
             continue
         # After soft paths are spent, captain fight outranks moral chips. Before that, keep
         # sneak/talk ahead so steel is a real choice without burying class-friendly approaches.
@@ -5235,7 +5246,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
             )
         )
         seen_ids.add(iid)
-        seen_actions.add(action.casefold())
+        seen_suggestion_keys.add(dedupe_key)
         if not (iid == "bandit.attack_captain" and soft_spent):
             priority -= 5
 
