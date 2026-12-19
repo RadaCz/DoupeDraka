@@ -23,7 +23,15 @@ import { combatTurnStatusLine } from '../combat/combatTurnStatus';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
-import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, hasSpellSlots, heroSpellRows, spellEffectModeledForPlay } from '../spells/spellbook';
+import { useMobilePlayLatestPrimary } from '../hooks/useMobilePlayLayout';
+import {
+  buildCastAction,
+  CAST_BLOCK_MESSAGES,
+  hasSpellSlots,
+  heroSpellRows,
+  spellEffectModeledForPlay,
+  spellPickerBlockReasonKey,
+} from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
 import {
   dismissExploreDiceCoach,
@@ -632,6 +640,7 @@ export function PlayJournal({
   suppressNpcTopics?: boolean;
 }) {
   const { t } = useI18n();
+  const latestPrimaryFeed = useMobilePlayLatestPrimary();
   const [thinkingSeconds, setThinkingSeconds] = useState(0);
   const liteNarratorWait = isLiteOnlyNarration(economy);
   const latestFeedKey = events.length
@@ -672,6 +681,7 @@ export function PlayJournal({
           mode="play"
           scrollOnChange
           scrollKey={latestFeedKey}
+          latestPrimary={latestPrimaryFeed}
         />
       )}
       {turnPhase === 'recovering' && !busy && onResumePending && (
@@ -925,6 +935,10 @@ export function ActionComposer(props: PlayScreenProps) {
     if (!busy) setPendingChipKey('');
   }, [busy]);
   const characterSpells = heroSpellRows(character, spells).map(row => row.spell);
+  const modeledPickerSpells = characterSpells.filter(spell => spellEffectModeledForPlay(character, spell));
+  const castablePickerSpells = modeledPickerSpells.filter(
+    spell => !spellPickerBlockReasonKey(character, spell, busy),
+  );
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
   const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion, locale);
   // Presentation order only — availability already curated by playActionChips / ScenePackage scores.
@@ -975,7 +989,9 @@ export function ActionComposer(props: PlayScreenProps) {
     }
   };
 
-  const openSpellPicker = () => setSpellSheetOpen(true);
+  const openSpellPicker = () => {
+    if (castablePickerSpells.length > 0) setSpellSheetOpen(true);
+  };
 
   const closeActionMenu = useCallback(() => setActionMenuOpen(false), []);
   const closeHelp = useCallback(() => setHelpOpen(false), []);
@@ -984,6 +1000,10 @@ export function ActionComposer(props: PlayScreenProps) {
   useOverlayDismiss(actionMenuOpen, closeActionMenu, menuToggleRef);
   useOverlayDismiss(helpOpen, closeHelp, menuToggleRef);
   useOverlayDismiss(spellSheetOpen, closeSpellSheet, menuToggleRef);
+
+  useEffect(() => {
+    if (spellSheetOpen && castablePickerSpells.length === 0) closeSpellSheet();
+  }, [spellSheetOpen, castablePickerSpells.length, closeSpellSheet]);
 
   useEffect(() => {
     if (!actionMenuOpen) return;
@@ -1163,9 +1183,15 @@ export function ActionComposer(props: PlayScreenProps) {
               <li>
                 <button type="button" disabled={busy} onClick={() => runMenuAction(onOpenSheet)}>🎒 {t('Inventory')}</button>
               </li>
-              {characterSpells.length > 0 && (
+              {modeledPickerSpells.length > 0 && (
                 <li>
-                  <button type="button" disabled={busy} onClick={() => runMenuAction(openSpellPicker)}>✦ {t('Cast spell')}</button>
+                  <button
+                    type="button"
+                    disabled={busy || castablePickerSpells.length === 0}
+                    onClick={() => runMenuAction(openSpellPicker)}
+                  >
+                    ✦ {t('Cast spell')}
+                  </button>
                 </li>
               )}
               {character.in_combat && hasPotion && (
@@ -1194,7 +1220,7 @@ export function ActionComposer(props: PlayScreenProps) {
           </div>
         </>
       )}
-      {spellSheetOpen && characterSpells.length > 0 && (
+      {spellSheetOpen && modeledPickerSpells.length > 0 && (
         <>
           <button type="button" className="composer-sheet-backdrop" aria-label={t('Close')} onClick={closeSpellSheet} />
           <div className="composer-spell-sheet" role="dialog" aria-modal="true" aria-label={t('Pick a spell')}>
@@ -1205,8 +1231,8 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             </div>
             <ul className="composer-spell-sheet-list">
-              {characterSpells.filter(spell => spellEffectModeledForPlay(character, spell)).map(spell => {
-                const blocked = castBlockReasonKey(character, spell, busy);
+              {modeledPickerSpells.map(spell => {
+                const blocked = spellPickerBlockReasonKey(character, spell, busy);
                 return (
                 <li key={spell.name}>
                   <button

@@ -140,6 +140,22 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByLabelText(/Your action/i)).toHaveValue('cast Magic Missile');
   });
 
+  it('does not open an empty spell sheet when main action is spent in combat', () => {
+    renderComposer({
+      ...hero,
+      in_combat: true,
+      combat_turn: 'player',
+      combat_flags: { action_used: true },
+      spell_slots: { '1': 2 },
+      combatant: { name: 'Goblin', hp: 5, max_hp: 7, armor_class: 13 },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
+    const castButton = screen.getByRole('button', { name: /Cast spell/i });
+    expect(castButton).toBeDisabled();
+    fireEvent.click(castButton);
+    expect(screen.queryByRole('dialog', { name: /Pick a spell/i })).not.toBeInTheDocument();
+  });
+
   it('pins explore.survey and submits immediately without a delayed second action', () => {
     vi.useFakeTimers();
     const heroWithSurvey: Character = {

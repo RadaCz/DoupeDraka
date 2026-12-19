@@ -15,6 +15,7 @@ export function JournalChronicle({
   mode,
   scrollOnChange,
   scrollKey,
+  latestPrimary = false,
 }: {
   events: JournalEvent[];
   character?: Character | null;
@@ -22,6 +23,8 @@ export function JournalChronicle({
   mode: 'play' | 'page';
   scrollOnChange?: boolean;
   scrollKey?: string | number;
+  /** Mobile play: fold prior beats so the newest narration owns the viewport. */
+  latestPrimary?: boolean;
 }) {
   const { t, locale } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -56,6 +59,37 @@ export function JournalChronicle({
     ? 'journal-chronicle journal-chronicle-page'
     : 'journal-scene journal-presentation-text-first play-feed-pacing';
 
+  const renderBeat = (
+    event: JournalEvent,
+    index: number,
+    chronicleList: JournalEvent[],
+    forceNotLatest = false,
+  ) => {
+    const isLatestPlayBeat = !forceNotLatest && mode === 'play' && index === chronicleList.length - 1;
+    const isLatestPageEntry = mode === 'page' && index === chronicleList.length - 1;
+    return (
+      <JournalBeatCard
+        key={event.id}
+        event={event}
+        anchorId={isLatestPageEntry ? 'journal-latest-entry' : undefined}
+        character={character}
+        mode={mode}
+        collapseMechanics
+        showTurnBoundary={
+          mode === 'play'
+          && !isLatestPlayBeat
+          && isPlayFeedTurnBoundary(chronicleList[index - 1], event)
+        }
+        playFeedCompact={mode === 'play'}
+        isLatestPlayBeat={isLatestPlayBeat}
+      />
+    );
+  };
+
+  const useLatestPrimaryFold = mode === 'play' && latestPrimary && chronicle.length > 1;
+  const priorBeats = useLatestPrimaryFold ? chronicle.slice(0, -1) : [];
+  const visibleBeats = useLatestPrimaryFold ? chronicle.slice(-1) : chronicle;
+
   return (
     <div className={className} ref={scrollRef} role="log" aria-label={t('Adventure journal')} aria-live={mode === 'play' ? 'polite' : undefined}>
       {chronicle.length === 0 && (
@@ -63,26 +97,19 @@ export function JournalChronicle({
           {events.length === 0 ? t('Your story has not begun yet.') : t('No entries match this filter yet.')}
         </p>
       )}
-      {chronicle.map((event, index) => {
-        const isLatestPlayBeat = mode === 'play' && index === chronicle.length - 1;
-        const isLatestPageEntry = mode === 'page' && index === chronicle.length - 1;
-        return (
-          <JournalBeatCard
-            key={event.id}
-            event={event}
-            anchorId={isLatestPageEntry ? 'journal-latest-entry' : undefined}
-            character={character}
-            mode={mode}
-            collapseMechanics
-            showTurnBoundary={
-              mode === 'play'
-              && !isLatestPlayBeat
-              && isPlayFeedTurnBoundary(chronicle[index - 1], event)
-            }
-            playFeedCompact={mode === 'play'}
-            isLatestPlayBeat={isLatestPlayBeat}
-          />
-        );
+      {useLatestPrimaryFold && (
+        <details className="play-earlier-beats-fold" data-testid="play-earlier-beats-fold">
+          <summary>
+            {t('Earlier story')} ({priorBeats.length})
+          </summary>
+          <div className="play-earlier-beats-body">
+            {priorBeats.map((event, index) => renderBeat(event, index, priorBeats, true))}
+          </div>
+        </details>
+      )}
+      {visibleBeats.map((event, index) => {
+        const globalIndex = useLatestPrimaryFold ? chronicle.length - visibleBeats.length + index : index;
+        return renderBeat(event, globalIndex, chronicle);
       })}
     </div>
   );

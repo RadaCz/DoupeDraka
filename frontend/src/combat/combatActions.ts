@@ -551,6 +551,15 @@ export function buildCombatActionDeck(
     ),
   ];
 
+  const hasUsableSpell = abilityActions.some(item => !item.disabled && item.action);
+  if (modeled.length === 0) {
+    castHub.disabled = true;
+    castHub.disabledReason = t('No modeled combat spells — class features may still be available.');
+  } else if (!hasUsableSpell) {
+    castHub.disabled = true;
+    castHub.disabledReason = t('No spells you can cast right now — try End turn or a bonus action.');
+  }
+
   let endTurn: CombatActionItem | undefined;
   if (playerTurn && shouldOfferEndTurn(character)) {
     endTurn = {

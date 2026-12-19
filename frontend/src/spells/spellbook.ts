@@ -1,3 +1,4 @@
+import { readCombatEconomy, spellEconomySlot } from '../combat/combatEconomy';
 import type { Character, Spell } from '../types';
 
 /** Spells that require a combat target in action text (mirrors combat + composer). */
@@ -205,6 +206,8 @@ export type CastBlockReasonKey =
   | 'reaction_window'
   | 'needs_combat_target'
   | 'busy'
+  | 'action_spent'
+  | 'bonus_spent'
   | null;
 
 export function castBlockReasonKey(
@@ -231,6 +234,22 @@ export function castBlockReasonKey(
   return null;
 }
 
+/** Composer spell picker + combat economy (main/bonus action spent). */
+export function spellPickerBlockReasonKey(
+  character: Character,
+  spell: Spell,
+  busy: boolean,
+): CastBlockReasonKey {
+  const base = castBlockReasonKey(character, spell, busy);
+  if (base) return base;
+  if (!character.in_combat) return null;
+  const economy = readCombatEconomy(character);
+  const slot = spellEconomySlot(spell.name);
+  if (slot === 'action' && !economy.actionAvailable) return 'action_spent';
+  if (slot === 'bonus' && !economy.bonusAvailable) return 'bonus_spent';
+  return null;
+}
+
 /** English keys — translate in UI with t() */
 export const CAST_BLOCK_MESSAGES: Record<Exclude<CastBlockReasonKey, null>, string> = {
   busy: 'Wait until the current action finishes.',
@@ -241,6 +260,8 @@ export const CAST_BLOCK_MESSAGES: Record<Exclude<CastBlockReasonKey, null>, stri
   reaction_only: 'Shield is available only during an enemy attack reaction window.',
   reaction_window: 'Only Shield can be cast during this reaction window.',
   needs_combat_target: 'This spell needs an enemy target in combat.',
+  action_spent: 'You already used your action this turn.',
+  bonus_spent: 'You already used your bonus action this turn.',
 };
 
 export function buildCastAction(character: Character, spellName: string): string {

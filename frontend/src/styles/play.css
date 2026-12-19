@@ -2683,6 +2683,26 @@
   box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.35);
 }
 
+@media (max-width: 430px) {
+  .action-composer-immersive .composer-action-sheet,
+  .action-composer-immersive .composer-spell-sheet,
+  .action-composer-immersive .composer-help-popover {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--app-bottom-nav-height, 52px) + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+    z-index: 31;
+    margin: 0;
+    max-height: min(58vh, 420px);
+    border-radius: 16px 16px 0 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .action-composer-immersive .composer-sheet-backdrop {
+    touch-action: none;
+  }
+}
+
 .composer-spell-sheet-list {
   list-style: none;
   margin: 0;
@@ -3039,6 +3059,56 @@
   color: var(--text-soft);
   opacity: 0.85;
   text-decoration: line-through;
+}
+
+.combat-economy-strip.combat-economy-status li {
+  pointer-events: none;
+  cursor: default;
+  list-style: none;
+}
+
+.combat-economy-strip.combat-economy-status li span {
+  display: inline-block;
+}
+
+.combat-result-facts-primary {
+  border-color: color-mix(in srgb, var(--accent-verb) 42%, var(--border-subtle));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-verb) 18%, transparent);
+}
+
+.combat-outcome-vitals {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.play-earlier-beats-fold {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+.play-earlier-beats-fold summary {
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--text-soft) 22%, transparent);
+  background: color-mix(in srgb, var(--surface-deep) 92%, #000);
+  color: var(--muted);
+  font: 600 0.72rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  list-style-position: inside;
+}
+
+.play-earlier-beats-body {
+  margin-top: 8px;
+  opacity: 0.82;
+}
+
+.play-earlier-beats-body .journal-beat:not(:last-child) {
+  margin-bottom: 6px;
 }
 
 .combat-tactical-hint {
@@ -5426,15 +5496,11 @@
     overflow: visible !important;
   }
 
-  /* Mobile feed: full chronicle in play-chapter-main scroll — not peek-only last beat. */
+  /* Mobile feed: latest beat primary; earlier beats live in .play-earlier-beats-fold (closed by default). */
   .adventure-screen.play-chapter-one-layout .game-play-story.game-play-story-peek {
     flex: 0 0 auto;
     max-height: none;
     overflow: visible;
-  }
-
-  .adventure-screen.play-chapter-one-layout .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
-    display: block;
   }
 
   .adventure-screen.play-chapter-one-layout .play-feed-pacing .journal-beat-play-feed {

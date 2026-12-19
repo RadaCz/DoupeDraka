@@ -111,14 +111,6 @@ export function CombatScreen(props: PlayScreenProps) {
         turnPhase={turnPhase}
         spells={props.spells}
       />
-      <CombatHeroStrip character={character} />
-      <TurnDeltaStrip message={turnDelta} />
-      <ActionOutcomePanel
-        feedback={props.actionFeedback}
-        onDismiss={props.onDismissActionFeedback}
-        onAction={props.onAction}
-        busy={busy}
-      />
       <div
         ref={storyRef}
         className="combat-v2-story"
@@ -134,6 +126,14 @@ export function CombatScreen(props: PlayScreenProps) {
         />
         <CombatChronicleFold events={events} />
       </div>
+      <CombatHeroStrip character={character} />
+      <TurnDeltaStrip message={turnDelta} />
+      <ActionOutcomePanel
+        feedback={props.actionFeedback}
+        onDismiss={props.onDismissActionFeedback}
+        onAction={props.onAction}
+        busy={busy}
+      />
       <PlayErrorPanel
         error={props.error}
         onOpenSettings={props.onOpenSettings}

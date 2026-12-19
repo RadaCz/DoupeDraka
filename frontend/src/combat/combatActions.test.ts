@@ -333,6 +333,19 @@ describe('combatActions', () => {
     expect(deck.abilityActions.every(a => a.kind === 'spell')).toBe(true);
   });
 
+  it('disables cast spell hub when every modeled spell is economy-blocked', () => {
+    const spent: Character = {
+      ...fighter,
+      known_spells: ['Fire Bolt'],
+      prepared_spells: ['Fire Bolt'],
+      combat_flags: { action_used: true, bonus_action_used: true },
+    };
+    const deck = buildCombatActionDeck(spent, spells, t);
+    const castHub = deck.main.find(item => item.id === 'abilities');
+    expect(castHub?.disabled).toBe(true);
+    expect(castHub?.disabledReason).toMatch(/No spells you can cast/i);
+  });
+
   it('Czech paralyzed turn copy', () => {
     const paralyzed = {
       ...fighter,

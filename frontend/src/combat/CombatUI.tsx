@@ -119,19 +119,19 @@ export function CombatActionEconomyStrip({ character }: { character: Character }
   }
   return (
     <ul
-      className="combat-economy-strip"
+      className="combat-economy-strip combat-economy-status"
       role="list"
       aria-label={t('Action economy')}
       data-testid="combat-action-economy"
     >
       <li className={economy.actionAvailable ? 'available' : 'spent'}>
-        {economyChipLabel(economy.actionAvailable, t('Main action'), t)}
+        <span>{economyChipLabel(economy.actionAvailable, t('Main action'), t)}</span>
       </li>
       <li className={economy.bonusAvailable ? 'available' : 'spent'}>
-        {economyChipLabel(economy.bonusAvailable, t('Bonus action'), t)}
+        <span>{economyChipLabel(economy.bonusAvailable, t('Bonus action'), t)}</span>
       </li>
       <li className={economy.reactionAvailable ? 'available' : 'spent'}>
-        {economyChipLabel(economy.reactionAvailable, t('Reaction'), t)}
+        <span>{economyChipLabel(economy.reactionAvailable, t('Reaction'), t)}</span>
       </li>
     </ul>
   );
@@ -375,6 +375,7 @@ export function CombatMoment({
       .find(row => /catches the bell-light\.$|on this survey,/i.test(row));
     return line ? presentEngineEventLine(line, locale) : '';
   }, [beat?.result, locale]);
+  const foe = character.combatant;
 
   return (
     <section
@@ -417,10 +418,17 @@ export function CombatMoment({
       {beat && !showIntro && (
         <>
           <article
-            className="combat-result-layer combat-result-facts"
+            className="combat-result-layer combat-result-facts combat-result-facts-primary"
             data-testid="combat-latest-outcome"
           >
             <h2 className="combat-result-heading">{t('Turn outcome')}</h2>
+            {foe && (
+              <p className="combat-outcome-vitals" data-testid="combat-outcome-enemy-hp">
+                <strong>{displayCreature(foe.name, locale)}</strong>
+                {' · '}
+                {t('HP')}: {foe.hp}/{foe.max_hp}
+              </p>
+            )}
             {hasStructured ? (
               <ul className="combat-result-chips" role="list">
                 {chips.map(chip => (
@@ -563,6 +571,25 @@ export function CombatActionDeck({
   useEffect(() => {
     if (!isPlayerCombatTurn(character)) setOpenPanel(null);
   }, [character.combat_turn]);
+
+  const panelHasUsableActions = (target: 'abilities' | 'items') => {
+    const actions = target === 'abilities' ? deck.abilityActions : deck.itemActions;
+    return actions.some(item => !item.disabled && item.action);
+  };
+
+  useEffect(() => {
+    if (!openPanel) return;
+    if (!panelHasUsableActions(openPanel)) setOpenPanel(null);
+  }, [
+    openPanel,
+    economy.actionAvailable,
+    economy.bonusAvailable,
+    character.combat_flags,
+    character.in_combat,
+    spells,
+    targetName,
+    locale,
+  ]);
 
   const fire = (action: string, actionId: string) => {
     if (busy || submitLockRef.current || !action.trim()) return;
@@ -771,6 +798,7 @@ export function CombatActionDeck({
                 externalDenialId={mainDenialLine ? mainDenialId : undefined}
                 onPress={() => {
                   if (item.kind === 'panel' && item.panelTarget) {
+                    if (item.disabled || !panelHasUsableActions(item.panelTarget)) return;
                     setOpenPanel(cur => (cur === item.panelTarget ? null : item.panelTarget ?? null));
                     return;
                   }

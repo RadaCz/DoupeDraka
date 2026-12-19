@@ -12,6 +12,7 @@ import {
   modeledCombatSpells,
   slotAvailableForSpell,
   spellEffectModeledForPlay,
+  spellPickerBlockReasonKey,
 } from './spellbook';
 
 const spells: Spell[] = [
@@ -96,6 +97,17 @@ describe('spellbook', () => {
     const inCombat = { ...wizard, in_combat: true, combat_turn: 'player', combatant: { name: 'Goblin', hp: 5, max_hp: 7, armor_class: 13 } };
     expect(buildCastAction(inCombat, 'Fire Bolt')).toBe('cast Fire Bolt at Goblin');
     expect(castSpellAction('Magic Missile', 'Goblin')).toBe('cast Magic Missile at Goblin');
+  });
+
+  it('blocks composer spell pick when main action is spent', () => {
+    const inCombat: Character = {
+      ...wizard,
+      in_combat: true,
+      combat_turn: 'player',
+      combat_flags: { action_used: true },
+      combatant: { name: 'Goblin', hp: 5, max_hp: 7, armor_class: 13 },
+    };
+    expect(spellPickerBlockReasonKey(inCombat, spells[0], false)).toBe('action_spent');
   });
 
   it('reports slot availability', () => {
