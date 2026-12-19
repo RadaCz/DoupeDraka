@@ -221,3 +221,21 @@ def test_echo_bind_deeper_pulse_objective_after_pier_tip():
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Ask Mara about the deeper pulse"
     assert "silt-heart" in overlay["objective_hint"]
+
+
+def test_echo_bind_silt_pulse_objective_after_attune():
+    hero = _hero(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "echo_ward_bound": True,
+            "waterway_silt_heart_named": True,
+            "river_brass_scavenge_complete": True,
+            "silt_heart_echo_attuned": True,
+        },
+        "The Underground River",
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Answer the silt-heart pulse"
+    assert "You caught the rhythm" in overlay["objective_hint"]
+    assert "Listen at the ferry stones" not in overlay["objective_hint"]

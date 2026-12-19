@@ -743,7 +743,20 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_location": "The Underground River",
             }
         if flags.get("river_brass_scavenge_complete") and not flags.get("silt_heart_echo_settled"):
-            if flags.get("echo_ward_bound"):
+            attuned = bool(flags.get("silt_heart_echo_attuned"))
+            agitated = bool(flags.get("silt_heart_echo_agitated"))
+            if attuned:
+                if agitated:
+                    pulse_hint = (
+                        "The pulse doubled when your first listen slipped — answer with bound memory "
+                        "at the ferry stones, or steel before the remnant climbs."
+                    )
+                else:
+                    pulse_hint = (
+                        "You caught the rhythm under the ferry stones — answer the echo-touched "
+                        "remnant with memory, your Echo charm, or steel."
+                    )
+            elif flags.get("echo_ward_bound"):
                 pulse_hint = (
                     "Listen at the ferry stones — bound warning memory or your Echo charm may calm the pulse."
                 )
