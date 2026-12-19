@@ -1456,12 +1456,36 @@ export async function clickQuestChip(page: Page, pattern: RegExp) {
 }
 
 export async function mapTravelTo(page: Page, place: RegExp) {
+  const map = page.getByTestId('map-fantasy-screen');
   const destination = page.getByRole('button', { name: place }).first();
   await expect(destination).toBeVisible({ timeout: 45_000 });
+  const streamDone = playStreamResponse(page);
   await destination.click();
+
+  // Adjacent legal hops travel on one map tap — no separate confirm sheet.
+  const mapDismissed =
+    (await map.count()) === 0
+    || (await map.isHidden({ timeout: 15_000 }).catch(() => false));
+  if (mapDismissed) {
+    await streamDone;
+    await waitForActionRound(page);
+    return;
+  }
+
   const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
+  const nextStop = page.getByRole('button', { name: /Next stop|Další zastávka/i });
+  for (let leg = 0; leg < 4; leg += 1) {
+    if (await setOut.isVisible({ timeout: 2_000 }).catch(() => false)) break;
+    if (await nextStop.isVisible({ timeout: 1_000 }).catch(() => false)) {
+      await nextStop.click();
+      continue;
+    }
+    break;
+  }
+
   await expect(setOut).toBeVisible({ timeout: 45_000 });
   await setOut.click();
+  await streamDone;
   await waitForActionRound(page);
 }
 
