@@ -156,6 +156,49 @@ def test_hear_fence_line_after_hush_collected():
     assert overlay["objective_label"] == "Recover Nib's wet brass chalk"
 
 
+def test_fence_chalk_cleric_guidance_chip_casts_before_check(monkeypatch):
+    from app.engine.spells import spell_is_castable
+    from app.engine.waterway_silt_coda import FLAG_CHALK_SECURED, try_search_waterway_fence_chalk
+
+    game, hero = _post_silt_hero(
+        waterway_river_ledger_closed=True,
+        waterway_pilgrim_watch_complete=True,
+        soft_ledger_silt_crossing_hush=True,
+        soft_ledger_silt_market_hush_collected=True,
+        waterway_market_fence_line_heard=True,
+    )
+    hero = game.create_character(1, "Pulse", "human", "cleric")
+    hero.quest_flags.update(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "silt_heart_echo_settled": True,
+            "silt_heart_echo_quiet": True,
+            "waterway_river_ledger_closed": True,
+            "waterway_pilgrim_watch_complete": True,
+            "soft_ledger_silt_crossing_hush": True,
+            "soft_ledger_silt_market_hush_collected": True,
+            "waterway_market_fence_line_heard": True,
+        }
+    )
+    hero.location = "The Goblin Market"
+    assert spell_is_castable(hero, "Guidance")
+
+    def _always_pass(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=20), True, " (+1 Guidance)"
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    result = try_search_waterway_fence_chalk(
+        game, hero, "search the fence board for wet brass chalk with Guidance"
+    )
+    assert result is not None
+    joined = " ".join(result.events)
+    assert "Guidance" in joined
+    assert hero.quest_flags.get(FLAG_CHALK_SECURED)
+
+
 def test_fence_chalk_search_and_gossip_seal_objectives(monkeypatch):
     from app.engine.waterway_silt_coda import (
         FLAG_CHALK_SECURED,

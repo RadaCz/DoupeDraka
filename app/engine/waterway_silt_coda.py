@@ -463,6 +463,25 @@ def try_search_waterway_fence_chalk(
     elif knows_guidance(character) and "guidance" in folded:
         approach = "guidance"
 
+    guidance_prelude: list[str] = []
+    if approach == "guidance":
+        if not knows_guidance(character):
+            return TurnResult(
+                action,
+                ["You do not know Guidance — search the board with plain care or another approach."],
+                False,
+                costs_adventure_mana=False,
+            )
+        from .concentration import EFFECT_GUIDANCE, start_concentration
+
+        guidance_roll = engine.roll("1d4", 0).total
+        guidance_prelude = start_concentration(
+            character,
+            spell_name="Guidance",
+            effect=EFFECT_GUIDANCE,
+            bless_roll=guidance_roll,
+        )
+
     flags = character.quest_flags
     if approach == "thieves_tools":
         dc = 10
@@ -491,7 +510,10 @@ def try_search_waterway_fence_chalk(
         "challenge_id": "waterway_fence_chalk",
     }
 
-    events = [f"{skill} check: {roll.total} vs DC {dc} — {'success' if success else 'failure'}.{detail}"]
+    events = [
+        *guidance_prelude,
+        f"{skill} check: {roll.total} vs DC {dc} — {'success' if success else 'failure'}.{detail}",
+    ]
     if success:
         character.quest_flags[FLAG_CHALK_SECURED] = True
         from app.campaign_facts import record_fact_for_quest_flag
