@@ -454,7 +454,7 @@ describe('AdventureSceneContext', () => {
 
   it('shows pre-invent objective coaching in compact Play before Details is opened', () => {
     const inventHint =
-      'At the Goblin Market or shrine, describe inventing a scheme against the brass chalk smugglers — trace runners at Nib\'s fence in free text.';
+      'At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib\'s fence or map a hush angle. Normal free text still resolves the same class skill check.';
     const pkg: ScenePackage = {
       ...shrinePkg(),
       scene_id: 'the_goblin_market.default',
@@ -487,7 +487,7 @@ describe('AdventureSceneContext', () => {
         />
       </LocaleProvider>,
     );
-    expect(screen.getByTestId('play-situation-objective-hint')).toHaveTextContent(/inventing a scheme/i);
+    expect(screen.getByTestId('play-situation-objective-hint')).toHaveTextContent(/invent-scheme chip/i);
     expect(screen.getByTestId('play-situation-objective-hint')).toHaveTextContent(/Nib/i);
   });
 

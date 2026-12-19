@@ -223,6 +223,12 @@ def test_scout_hush_completes_breach(monkeypatch):
     assert "nib" in overlay["objective_hint"].casefold()
     assert overlay["objective_location"] == "The Goblin Market"
 
+    from app.director.chapter_one_catalog import build_available_interactions
+
+    chip_ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "market.invent_brass_scheme" in chip_ids
+    assert "market.sting_ferry_rumormonger" not in chip_ids
+
     invent = try_invent_post_brass_scheme(
         game,
         hero,

@@ -619,7 +619,7 @@ function siltHeartEchoLead(flags: Record<string, boolean>): ChronicleCard | null
         id: 'lead.waterway_brass_invent_pending',
         titleKey: 'Invent your next move',
         bodyKey:
-          'At the Goblin Market or shrine, describe inventing a scheme against the brass chalk smugglers — trace runners at Nib\'s fence or map a hush angle in free text. Normal resolves the skill check; Lite stays on chips.',
+          'At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib\'s fence or map a hush angle. Normal free text still resolves the same class skill check.',
         status: 'actionable',
         statusLabelKey: STATUS_LABEL.actionable,
       };

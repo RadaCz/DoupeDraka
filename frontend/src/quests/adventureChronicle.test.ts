@@ -782,7 +782,7 @@ describe('optionalLeads waterway brass invent', () => {
     const leads = optionalLeads(hero({ quest_flags: waterwayCoda }));
     const lead = leads.find(l => l.id === 'lead.waterway_brass_invent_pending');
     expect(lead?.status).toBe('actionable');
-    expect(lead?.bodyKey).toMatch(/inventing a scheme/i);
+    expect(lead?.bodyKey).toMatch(/invent-scheme chip|inventing a scheme/i);
     expect(lead?.bodyKey).toMatch(/nib/i);
   });
 });

@@ -33,6 +33,21 @@ function siltMarketHushPending(flags: Record<string, boolean>): boolean {
   );
 }
 
+/** Post–rumormonger sting: one-shot brass invent casing at market or shrine. */
+export function waterwayBrassInventSchemePending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && flags.waterway_market_gossip_sealed
+    && flags.waterway_silt_breach_complete
+    && flags.waterway_ferry_quiet_standing_acknowledged
+    && flags.waterway_ferry_rumormonger_stung
+    && !flags.waterway_brass_invent_scheme_done,
+  );
+}
+
 /** Post–pilgrim watch: Nib's fence-line gossip is the honest next beat at market. */
 export function waterwayFenceLinePending(character: Character): boolean {
   const flags = character.quest_flags ?? {};
@@ -879,6 +894,12 @@ export function scorePlayChip(
       ) {
         return 976;
       }
+    }
+  }
+
+  if (waterwayBrassInventSchemePending(character)) {
+    if (key === 'market.invent_brass_scheme' || key === 'shrine.invent_brass_scheme') {
+      return 977;
     }
   }
 
