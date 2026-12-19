@@ -555,6 +555,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         from app.engine.waterway_silt_breach import (
             breach_report_pending,
             ferry_rumormonger_pending,
+            waterway_brass_road_closed,
         )
 
         if (
@@ -562,6 +563,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             and not flags.get("caldus_warden_victory_reported")
             and not breach_report_pending(flags)
             and not ferry_rumormonger_pending(flags)
+            and not waterway_brass_road_closed(flags)
         ):
             out.append(
                 interaction_to_dict(

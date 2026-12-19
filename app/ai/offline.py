@@ -168,6 +168,12 @@ def narrate_offline(context: NarrationContext) -> str:
         return "The enemy holds its ground, and you cannot get clear."
     if "check:" in facts:
         return skill_check_prose(context, language="en")
+    if any(
+        "travel to the underground river" in event.casefold()
+        for event in context.events
+    ) and any("— not at " in event or "not at the" in event.casefold() for event in context.events):
+        # Post-brass location redirect — engine events are the player-facing copy.
+        return " ".join(context.events)
     # Keep the actual answer in the engine events. Add a voice only for the
     # present speaker the resolver confirmed, never a name in the question.
     if context.scene_kind == "talk" and (context.resolution or {}).get("intent_kind") == "talk":

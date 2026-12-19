@@ -702,6 +702,19 @@ def try_post_brass_creative_intent(
         ]
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
+    if _is_post_brass_creative_river(folded) and character.location != RIVER:
+        where = character.location or "here"
+        return TurnResult(
+            action,
+            [
+                f"Leftover brass buyers trade under the ferry chain at the Underground River — not at {where}.",
+                "Travel to the Underground River on the map or chip row, then search or listen for buyers in free text.",
+                "Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.",
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     return None
 
 
