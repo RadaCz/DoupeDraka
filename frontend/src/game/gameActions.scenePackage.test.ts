@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  echoCharmPresentationPending,
   playActionChips,
   preferredBanditSocialAction,
   preferredCryptRelicStudyAction,
   resolveBanditCampChips,
   resolveCryptRelicChips,
+  resolveQuestTravelAction,
 } from './gameActions';
 import type { Character, LocationReference, ScenePackage } from '../types';
 // LocationReference used by quest-priority graph fixtures below.
@@ -618,7 +620,84 @@ const shrineGraph: LocationReference[] = [
   { name: 'The Vault of Echoes', connections: ['The Shrine of the Forgotten'] },
 ];
 
+const echoCharmCorridorGraph: LocationReference[] = [
+  {
+    name: 'The Sunken Corridor',
+    connections: ['The Shrine of the Forgotten', 'The Underground River', 'The Vault of Echoes'],
+  },
+  { name: 'The Shrine of the Forgotten', connections: ['The Sunken Corridor'] },
+  {
+    name: 'The Underground River',
+    connections: ['The Sunken Corridor', 'The Forgotten Crypt'],
+  },
+  {
+    name: 'The Forgotten Crypt',
+    connections: ['The Underground River', 'The Vault of Echoes'],
+  },
+];
+
 describe('playActionChips quest priority contract', () => {
+  it('post-Echo bind keeps shrine travel on Play before Mara names the silt-heart', () => {
+    const character = stub({
+      location: 'The Sunken Corridor',
+      inventory: ['Echo warning charm', 'shortsword'],
+      quest_flags: {
+        echo_ward_complete: true,
+        echo_ward_bound: true,
+        green_hand_campaign_complete: true,
+        chapter_one_complete: true,
+        vault_unlocked: true,
+      },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.talk_mara',
+          label_key: 'Talk to Mara',
+          action: 'talk to Mara',
+          priority: 92,
+        },
+        {
+          interaction_id: 'corridor.ask_mara_deeper_pulse',
+          label_key: 'Ask Mara about the deeper pulse',
+          action: 'ask Mara about the deeper pulse',
+          priority: 90,
+        },
+        {
+          interaction_id: 'corridor.inspect_tracks',
+          label_key: 'Study the wet footprints',
+          action: 'inspect the wet footprints',
+          priority: 72,
+        },
+        {
+          interaction_id: 'travel.to_shrine_of_the_forgotten',
+          label_key: 'Travel to Shrine of the Forgotten',
+          action: 'travel to The Shrine of the Forgotten',
+          priority: 48,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Sunken Corridor',
+          priority: 10,
+        },
+      ]),
+    });
+    expect(echoCharmPresentationPending(character)).toBe(true);
+    expect(resolveQuestTravelAction(character, echoCharmCorridorGraph, t)?.action).toBe(
+      'travel to The Shrine of the Forgotten',
+    );
+    const chips = playActionChips(character, [], echoCharmCorridorGraph, t, false, false);
+    const shrineTravelIdx = chips.findIndex(
+      c =>
+        c.key === 'travel.to_shrine_of_the_forgotten'
+        || (c.key.startsWith('quest-travel-') && /shrine/i.test(c.key)),
+    );
+    const maraPulseIdx = chips.findIndex(c => c.key === 'corridor.ask_mara_deeper_pulse');
+    expect(shrineTravelIdx).toBeGreaterThanOrEqual(0);
+    if (maraPulseIdx >= 0) {
+      expect(shrineTravelIdx).toBeLessThan(maraPulseIdx);
+    }
+  });
+
   it('Shrine before accepting keeps Talk to Caldus about the bell over travel exits', () => {
     const character = stub({
       location: 'The Shrine of the Forgotten',

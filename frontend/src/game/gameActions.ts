@@ -7,7 +7,7 @@ import {
   playChipRowsFromScenePackage,
   scenePackageForCharacter,
 } from './scenePackage';
-import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
+import { BELL_WARDEN_MIN_LEVEL, firstHopToward, routeOpen } from '../chapterOneMap';
 import {
   chapterOneQuestProgress,
   greenHandEchoTransitionCoaching,
@@ -17,6 +17,19 @@ import {
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
 import { scenePayAffordable, scenePayPriceGp } from './scenePayAfford';
+
+const SHRINE_OF_THE_FORGOTTEN = 'The Shrine of the Forgotten';
+
+/** Bind payoff: warning charm still in pack and not yet presented at the shrine. */
+export function echoCharmPresentationPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  if (!flags.echo_ward_complete || !flags.echo_ward_bound || flags.echo_charm_shrine_blessing) {
+    return false;
+  }
+  return (character.inventory ?? []).some(item =>
+    String(item).toLowerCase().includes('echo warning charm'),
+  );
+}
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
 export const SAFE_LONG_REST_LOCATIONS = new Set([
@@ -253,9 +266,20 @@ export function resolveQuestTravelAction(
   t: (value: string) => string,
 ): SuggestedAction | null {
   const quests = character.quest_flags ?? {};
+  if (echoCharmPresentationPending(character) && character.location !== SHRINE_OF_THE_FORGOTTEN) {
+    const hop = firstHopToward(character.location, SHRINE_OF_THE_FORGOTTEN, quests);
+    if (hop && hop !== character.location) {
+      return {
+        label: t(`Travel to ${hop}`),
+        action: `travel to ${hop}`,
+      };
+    }
+  }
   const { active } = visibleQuestTimelineForCharacter(character);
   let destination = active?.location;
-  if (!destination) {
+  if (echoCharmPresentationPending(character)) {
+    destination = SHRINE_OF_THE_FORGOTTEN;
+  } else if (!destination) {
     if (!quests.bell_quest_accepted && character.location === 'The Whispering Cellar') {
       destination = 'The Sunken Corridor';
     } else if (!quests.bell_quest_accepted && character.location === 'The Sunken Corridor') {
@@ -753,6 +777,20 @@ export function scorePlayChip(
   const key = chip.key.toLowerCase();
   const action = (chip.action ?? '').toLowerCase();
   const flags = character.quest_flags ?? {};
+
+  if (echoCharmPresentationPending(character)) {
+    if (key === 'shrine.present_echo_warning_charm') return 977;
+    if (
+      key.startsWith('travel.to_')
+      || key.startsWith('quest-travel-')
+      || /travel to the shrine of the forgotten/i.test(action)
+    ) {
+      return 975;
+    }
+    if (key === 'corridor.ask_mara_deeper_pulse') {
+      return 5;
+    }
+  }
 
   // Only the active quest-travel chip is top priority — not every ScenePackage exit.
   if (key.startsWith('quest-travel-')) return 1000;
