@@ -248,6 +248,33 @@ def test_invent_scheme_class_skill_wizard(monkeypatch):
     assert hero.quest_flags.get(FLAG_INVENT_SCHEME_DONE)
 
 
+def test_river_brass_intent_wrong_location_fail_forwards():
+    """River buyer reads at Market must clarify travel — not offline variety filler."""
+    from app.engine.waterway_silt_breach import try_post_brass_creative_intent
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.location = "The Goblin Market"
+    result = try_post_brass_creative_intent(
+        game,
+        hero,
+        "search the river crossing for leftover brass buyers",
+    )
+    assert result is not None
+    assert not result.state_changed
+    joined = "\n".join(result.events)
+    assert "Underground River" in joined
+    assert "Travel to the Underground River" in joined
+    assert " check:" not in joined.casefold()
+
+
 def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
     """Second free-text intents still resolve mechanically once the invent scheme flag is set."""
     from app.engine.waterway_silt_breach import try_post_brass_creative_intent
@@ -320,6 +347,26 @@ def test_shrine_hides_stale_warden_report_while_rumormonger_pending():
     hero.location = "The Shrine of the Forgotten"
     ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
     assert "shrine.report_warden_victory" not in ids
+
+
+def test_shrine_hides_stale_warden_during_brass_invent_retention():
+    """Invent-your-next-move retention must keep travel chips ahead of the Warden coda."""
+    from app.director.chapter_one_catalog import build_available_interactions
+
+    _game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.location = "The Shrine of the Forgotten"
+    ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "shrine.report_warden_victory" not in ids
+    assert any(ix.startswith("travel.") for ix in ids)
 
 
 def test_cleric_rumormonger_chip_uses_persuasion(monkeypatch):

@@ -130,6 +130,17 @@ def test_rest_recovery_prose_natural_en_and_cs():
     assert "Whispering Cellar" in en or "place" in en.lower()
 
 
+def test_offline_post_brass_location_redirect_uses_engine_events():
+    events = (
+        "Leftover brass buyers trade under the ferry chain at the Underground River — not at The Goblin Market.",
+        "Travel to the Underground River on the map or chip row, then search or listen for buyers in free text.",
+        "Invent your next move still holds; Normal resolves the skill check once you stand at the crossing.",
+    )
+    text = narrate_offline(_ctx(events=events))
+    assert "Underground River" in text
+    assert "wasted words" not in text
+
+
 def test_offline_rest_branch_uses_recovery_prose():
     text = narrate_offline(
         _ctx(events=("You rest and recover.",), scene_kind="rest", action="rest"),
