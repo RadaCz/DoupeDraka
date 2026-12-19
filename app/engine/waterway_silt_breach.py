@@ -189,7 +189,10 @@ def _rumormonger_skill_dc(character: CharacterState, flags: dict, folded: str) -
     elif cls == "cleric":
         skill = (
             "Persuasion"
-            if re.search(r"\b(persuade|bless|pilgrim|přesvědč|presvedc)\b", folded)
+            if re.search(
+                r"\b(persuade|bless|pilgrims?|expose|přesvědč|presvedc)\b",
+                folded,
+            )
             else "Insight"
         )
         dc = 13

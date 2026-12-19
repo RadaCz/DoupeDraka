@@ -303,3 +303,49 @@ def test_shrine_hides_stale_warden_report_while_breach_report_pending():
     ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
     assert "shrine.report_silt_breach_quelled" in ids
     assert "shrine.report_warden_victory" not in ids
+
+
+def test_shrine_hides_stale_warden_report_while_rumormonger_pending():
+    """Warden coda must not outrank the living ferry rumormonger beat."""
+    from app.director.chapter_one_catalog import build_available_interactions
+
+    _game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+        },
+    )
+    hero.location = "The Shrine of the Forgotten"
+    ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "shrine.report_warden_victory" not in ids
+
+
+def test_cleric_rumormonger_chip_uses_persuasion(monkeypatch):
+    """Authored cleric sting action mentions pilgrims — must not fall through to Insight."""
+    from types import SimpleNamespace
+
+    game, hero = _post_gossip_hero(
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+        },
+    )
+    hero.character_class = "cleric"
+    hero.level = 5
+    hero.location = "The Goblin Market"
+    captured: dict[str, str] = {}
+
+    def _capture(self, _character, skill, _dc):
+        captured["skill"] = skill
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _capture.__get__(game, GameEngine))
+    sting = try_sting_ferry_rumormonger(
+        game,
+        hero,
+        "expose the claw rumor hawker to pilgrims at Nib's stall",
+    )
+    assert sting is not None and captured.get("skill") == "Persuasion"
