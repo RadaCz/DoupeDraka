@@ -5203,12 +5203,12 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
             seen_actions.add(chip.action.casefold())
 
     priority = 55
-    # Story/travel chips before prep XP hops so a shared "travel to X" action keeps the
-    # labeled bounty/ledger/moral Market route instead of only "Seek the crypt relic via…".
+    # Level-gate prep before generic graph travel: crypt/bandit prep chips share
+    # "travel to …" with shrine.descend_to_vault / travel.to_* — prep must win dedupe.
     ordered_interactions = sorted(
         interactions,
         key=lambda row: (
-            1 if str(row.get("interaction_id") or "").startswith("prep.") else 0,
+            0 if str(row.get("interaction_id") or "").startswith("prep.") else 1,
             0,
         ),
     )

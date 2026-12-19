@@ -17,6 +17,9 @@ def test_shrine_underlevel_xp_prep_uses_adjacent_first_hops():
         }
     )
     pkg = build_scene_package(hero)
+    ui_ids = [s["interaction_id"] for s in pkg.get("ui_suggestions", [])]
+    assert "prep.seek_crypt_relic_via_route" in ui_ids
+    assert "prep.seek_bandit_camp_via_route" in ui_ids
     by_id = {ix["interaction_id"]: ix for ix in pkg["interactions"]}
     crypt = by_id["prep.seek_crypt_relic_via_route"]
     bandit = by_id["prep.seek_bandit_camp_via_route"]
