@@ -739,9 +739,17 @@ export function scorePlayChip(
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
   // Chapter ending: report to Caldus must beat Speak/Inspect/altar clutter.
+  const ferryRumormongerPending = Boolean(
+    flags.waterway_market_gossip_sealed
+      && flags.waterway_silt_breach_complete
+      && flags.waterway_ferry_quiet_standing_acknowledged
+      && !flags.waterway_ferry_rumormonger_stung,
+  );
+
   if (
     flags.chapter_one_complete
     && !flags.caldus_warden_victory_reported
+    && !ferryRumormongerPending
     && !flags.green_hand_campaign_complete
     && !flags.echo_ward_complete
     && !flags.silt_heart_echo_settled
