@@ -714,6 +714,14 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_hint": "Travel to the Goblin Market and press Nib for the stolen shrine bell.",
                 "objective_location": _MARKET,
             }
+        return {
+            "objective_label": "Obtain the bell from Nib",
+            "objective_hint": (
+                "Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, "
+                "or trade the ledger if you earned it."
+            ),
+            "objective_location": _MARKET,
+        }
     if (
         step == "bell_quest_complete"
         and not flags.get("vault_hint_given")

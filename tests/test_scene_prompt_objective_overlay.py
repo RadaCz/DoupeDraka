@@ -25,6 +25,14 @@ def test_chapter_coda_objective_at_shrine():
     assert overlay["objective_location"] == _SHRINE
 
 
+def test_bell_acquired_objective_at_market_before_nib_roll():
+    hero = _hero({"bell_quest_accepted": True}, "The Goblin Market")
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Obtain the bell from Nib"
+    assert overlay["objective_location"] == "The Goblin Market"
+    assert "Nib" in overlay["objective_hint"]
+
+
 def test_ledger_traded_vault_prep_objective():
     hero = _hero(
         {
