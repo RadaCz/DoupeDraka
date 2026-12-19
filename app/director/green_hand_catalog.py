@@ -493,6 +493,29 @@ def corridor_green_hand_routing_interactions(character: CharacterState) -> list[
                 ),
             )
         )
+    from app.engine.waterway_silt_breach import (
+        FLAG_INVENT_SCHEME_DONE,
+        waterway_brass_road_closed,
+    )
+
+    if waterway_brass_road_closed(flags) and flags.get(FLAG_INVENT_SCHEME_DONE):
+        out.append(
+            interaction_to_dict(
+                interaction_id="corridor.ask_mara_pilgrims_fear",
+                label="Ask Mara what pilgrims still fear",
+                category="talk",
+                suggested_action_text="ask Mara what pilgrims still fear on the shrine road",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_INVENT_SCHEME_DONE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary=(
+                    "Mara names empty ferry chains and fence chalk that pretends claws remain — "
+                    "Invent your next move still holds on Normal."
+                ),
+            )
+        )
     return out
 
 

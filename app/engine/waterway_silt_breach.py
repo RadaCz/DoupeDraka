@@ -674,6 +674,14 @@ def try_post_brass_creative_intent(
         return TurnResult(action, events, True, save_facts={"skill": skill_facts}, costs_adventure_mana=False)
 
     if character.location == CORRIDOR and _is_post_brass_creative_mara(folded):
+        chip_phrase = "ask mara what pilgrims still fear on the shrine road"
+        if folded == chip_phrase:
+            events = [
+                "Mara names what pilgrims still fear: empty ferry chains and fence chalk that pretends claws remain.",
+                "She says Caldus sealed the real threat — invent your next move on Normal; Lite stays on chips.",
+            ]
+            return TurnResult(action, events, True, costs_adventure_mana=False)
+
         skill = "Insight"
         dc = 12
         roll, success, detail = engine.skill_check(character, skill, dc)

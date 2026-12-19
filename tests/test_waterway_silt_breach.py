@@ -369,6 +369,45 @@ def test_shrine_hides_stale_warden_during_brass_invent_retention():
     assert any(ix.startswith("travel.") for ix in ids)
 
 
+def test_corridor_surfaces_mara_pilgrims_fear_chip_post_brass(monkeypatch):
+    from app.director.chapter_one_catalog import build_available_interactions
+
+    game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{
+            FLAG_BREACH_COMPLETE: True,
+            FLAG_BREACH_REPORTED: True,
+            FLAG_FERRY_STANDING: True,
+            FLAG_RUMORMONGER_STUNG: True,
+            FLAG_INVENT_SCHEME_DONE: True,
+        },
+    )
+    hero.location = "The Sunken Corridor"
+    rows = build_available_interactions(hero)
+    by_id = {ix["interaction_id"]: ix for ix in rows}
+    assert "corridor.ask_mara_pilgrims_fear" in by_id
+    assert "pilgrim" in by_id["corridor.ask_mara_pilgrims_fear"]["suggested_action_text"].casefold()
+
+    from types import SimpleNamespace
+
+    from app.engine.waterway_silt_breach import try_post_brass_creative_intent
+
+    def _always_pass(self, character, skill, dc):
+        return SimpleNamespace(total=20), True, ""
+
+    chip_text = by_id["corridor.ask_mara_pilgrims_fear"]["suggested_action_text"]
+    result = try_post_brass_creative_intent(game, hero, chip_text)
+    assert result is not None and result.state_changed
+    assert any("Mara names what pilgrims still fear" in line for line in result.events)
+    assert not any(" check:" in line.casefold() for line in result.events)
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+    result_free = try_post_brass_creative_intent(
+        game, hero, "ask Mara what still frightens pilgrims near the ferry"
+    )
+    assert result_free is not None and any(" check:" in line.casefold() for line in result_free.events)
+
+
 def test_cleric_rumormonger_chip_uses_persuasion(monkeypatch):
     """Authored cleric sting action mentions pilgrims — must not fall through to Insight."""
     from types import SimpleNamespace
