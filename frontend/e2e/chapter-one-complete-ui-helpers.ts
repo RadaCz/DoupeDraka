@@ -1719,18 +1719,39 @@ async function mapHopToNamed(
     if ((await exactName.count().catch(() => 0)) > 0) hopBtn = exactName.first();
   }
   await expect(hopBtn).toBeVisible({ timeout: 20_000 });
-  await hopBtn.click({ timeout: 20_000 });
-  const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
-  const unreachable = page.getByText(/cannot reach this place|nelze se sem dostat|connected location/i);
-  if (await unreachable.isVisible({ timeout: 2_000 }).catch(() => false)) {
-    const close = page.getByRole('button', { name: /Close|Zavřít/i }).first();
-    if (await close.isVisible().catch(() => false)) await close.click();
-    await backToAdventure(page);
-    throw new Error(`Map hop unreachable for ${destName}`);
-  }
-  await expect(setOut).toBeVisible({ timeout: 20_000 });
   const streamDone = playStreamResponse(page);
-  await setOut.click({ timeout: 15_000 });
+  await hopBtn.click({ timeout: 20_000 });
+
+  const map = page.getByTestId('map-fantasy-screen');
+  const mapDismissed =
+    (await map.count()) === 0
+    || (await map.isHidden({ timeout: 15_000 }).catch(() => false));
+  if (!mapDismissed) {
+    const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
+    const nextStop = page.getByRole('button', { name: /Next stop|Další zastávka/i });
+    const unreachable = page.getByText(/cannot reach this place|nelze se sem dostat|connected location/i);
+    if (await unreachable.isVisible({ timeout: 2_000 }).catch(() => false)) {
+      const close = page.getByRole('button', { name: /Close|Zavřít/i }).first();
+      if (await close.isVisible().catch(() => false)) await close.click();
+      await backToAdventure(page);
+      throw new Error(`Map hop unreachable for ${destName}`);
+    }
+    const fightOpen = page.getByText(/fight is still open|boj.*otevřený|return to Play/i);
+    if (await fightOpen.isVisible({ timeout: 1_000 }).catch(() => false)) {
+      await backToAdventure(page);
+      throw new Error(`Map hop blocked by open combat toward ${destName}`);
+    }
+    for (let leg = 0; leg < 4; leg += 1) {
+      if (await setOut.isVisible({ timeout: 2_000 }).catch(() => false)) break;
+      if (await nextStop.isVisible({ timeout: 1_000 }).catch(() => false)) {
+        await nextStop.click();
+        continue;
+      }
+      break;
+    }
+    await expect(setOut).toBeVisible({ timeout: 20_000 });
+    await setOut.click({ timeout: 15_000 });
+  }
   await streamDone;
   await waitForUiActionSettled(page);
 

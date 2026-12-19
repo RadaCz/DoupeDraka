@@ -5,7 +5,12 @@
  * Auth/state reads only. No API story fixtures. Playwright ≠ Telegram WebView.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
+import {
+  fetchCharacterState,
+  resolvePendingReactionForE2E,
+  syncPlayScreen,
+  waitForPlayerCombatTurn,
+} from './chapter-one-e2e-helpers.ts';
 import {
   completeCellarPanelViaUi,
   submitAdventureAction,
@@ -143,13 +148,28 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
   expect(kept.in_combat).toBe(true);
   expect(kept.known_spells ?? []).toContain('Ray of Frost');
   expect(kept.known_spells ?? []).not.toContain('Fire Bolt');
+  const reloadToken = await apiTelegramToken(request, initData);
+  await resolvePendingReactionForE2E(request, reloadToken, characterId!);
+  await syncPlayScreen(page);
   const decline = page.getByRole('button', { name: /Decline reaction|Odmítnout reakci/i });
   if (await decline.isVisible().catch(() => false)) {
     await clickStream(page, decline);
     await syncPlayScreen(page);
   }
+  await waitForPlayerCombatTurn(request, reloadToken, characterId!);
+  await syncPlayScreen(page);
+  for (let guard = 0; guard < 8; guard += 1) {
+    const turn = await fetchCharacterState(request, reloadToken, characterId!);
+    if (!turn.combat_flags?.action_used) break;
+    const endTurn = page.locator('[data-combat-action-id="end_turn"]');
+    if (!(await endTurn.isEnabled().catch(() => false))) break;
+    await clickStream(page, endTurn);
+    await waitForPlayerCombatTurn(request, reloadToken, characterId!);
+    await syncPlayScreen(page);
+  }
   const castHub = page.locator('[data-combat-action-id="abilities"]');
   await expect(castHub).toBeVisible({ timeout: 20_000 });
+  await expect(castHub).toBeEnabled({ timeout: 20_000 });
   await castHub.click();
   await expect(page.locator('[data-combat-action-id="spell-Ray of Frost"]')).toBeVisible();
   await expect(page.locator('[data-combat-action-id="spell-Fire Bolt"]')).toHaveCount(0);
