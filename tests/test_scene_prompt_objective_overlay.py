@@ -33,6 +33,35 @@ def test_bell_acquired_objective_at_market_before_nib_roll():
     assert "Nib" in overlay["objective_hint"]
 
 
+def test_return_bell_objective_after_nib_handoff():
+    hero = _hero(
+        {
+            "bell_quest_accepted": True,
+            "bell_acquired": True,
+            "bell_found": True,
+        },
+        "The Goblin Market",
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Return the bell to Caldus"
+    assert overlay["objective_location"] == "The Shrine of the Forgotten"
+    assert "shrine" in overlay["objective_hint"].casefold()
+
+
+def test_vault_hint_objective_after_bell_returned():
+    hero = _hero(
+        {
+            "bell_quest_accepted": True,
+            "bell_quest_complete": True,
+            "bell_acquired": True,
+        },
+        _SHRINE,
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert "Vault of Echoes" in overlay["objective_label"]
+    assert overlay["objective_location"] == _SHRINE
+
+
 def test_ledger_traded_vault_prep_objective():
     hero = _hero(
         {

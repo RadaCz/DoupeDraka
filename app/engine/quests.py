@@ -722,8 +722,23 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": _MARKET,
         }
+    if step == "bell_quest_complete":
+        if flags.get("bell_acquired") or flags.get("bell_found"):
+            if character.location == _SHRINE:
+                return {
+                    "objective_label": "Return the bell to Caldus",
+                    "objective_hint": "Give the stolen shrine bell back to Caldus at the altar.",
+                    "objective_location": _SHRINE,
+                }
+            return {
+                "objective_label": "Return the bell to Caldus",
+                "objective_hint": (
+                    "Return to the Shrine of the Forgotten and give the bell back to Caldus."
+                ),
+                "objective_location": _SHRINE,
+            }
     if (
-        step == "bell_quest_complete"
+        step == "vault_hint_given"
         and not flags.get("vault_hint_given")
         and not flags.get("vault_unlocked")
     ):
