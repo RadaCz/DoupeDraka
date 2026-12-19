@@ -114,3 +114,21 @@ def test_ledger_traded_vault_prep_objective():
     )
     overlay = chapter_one_objective_overlay(hero)
     assert "traded the ledger" in overlay["objective_hint"].lower()
+
+
+def test_green_hand_toll_objective_after_persuade_fails():
+    hero = _hero(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "green_hand_quest_accepted": True,
+            "green_hand_toll_persuade_failed": True,
+        },
+        "The Moonbroken Landing",
+    )
+    hero.gold = 73
+    overlay = chapter_one_objective_overlay(hero)
+    hint = overlay["objective_hint"].casefold()
+    assert "persuade" not in hint
+    assert "8 gp" in overlay["objective_hint"]
+    assert "steel" in hint or "rope" in hint

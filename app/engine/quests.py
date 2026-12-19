@@ -462,13 +462,36 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_location": _SHRINE,
         }
     if flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete"):
-        return {
-            "objective_label": "Silence the false tolls",
-            "objective_hint": (
+        from .green_hand_arc import FLAG_TOLL_PERSUADE_FAILED, TOLL_GOLD_GP, green_hand_toll_cleared
+
+        if flags.get(FLAG_TOLL_PERSUADE_FAILED) and not green_hand_toll_cleared(flags):
+            gold = character.gold or 0
+            if gold < TOLL_GOLD_GP:
+                toll_hint = (
+                    f"Rell already refused persuasion at Moonbroken Landing. "
+                    f"Cut the false toll rope with steel — the {TOLL_GOLD_GP} gp buy-in waits until you have coin."
+                )
+            else:
+                toll_hint = (
+                    f"Rell already refused persuasion at Moonbroken Landing. "
+                    f"Pay the {TOLL_GOLD_GP} gp toll or cut the false toll rope with steel — "
+                    "words will not work again."
+                )
+            objective_hint = toll_hint
+        elif flags.get("moonbroken_landing_surveyed"):
+            objective_hint = (
+                f"Rell holds a false Green Hand toll at Moonbroken Landing. "
+                f"Persuade him once, pay {TOLL_GOLD_GP} gp, or cut the rope to open the courier trail."
+            )
+        else:
+            objective_hint = (
                 "Travel to the Moonbroken Landing past the Goblin Market. "
                 "Persuade Rell, pay the toll gold, or cut the rope in a fight — "
                 "Chapter One choices change how hard Rell is to move."
-            ),
+            )
+        return {
+            "objective_label": "Silence the false tolls",
+            "objective_hint": objective_hint,
             "objective_location": "The Moonbroken Landing",
         }
     if flags.get("green_hand_quest_complete") and not (
