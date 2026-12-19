@@ -20,6 +20,32 @@ import { scenePayAffordable, scenePayPriceGp } from './scenePayAfford';
 
 const SHRINE_OF_THE_FORGOTTEN = 'The Shrine of the Forgotten';
 const SUNKEN_CORRIDOR = 'The Sunken Corridor';
+const GOBLIN_MARKET = 'The Goblin Market';
+
+function siltMarketHushPending(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && flags.waterway_river_ledger_closed
+    && flags.soft_ledger_silt_crossing_hush
+    && !flags.soft_ledger_silt_market_hush_collected,
+  );
+}
+
+/** Post–pilgrim watch: Nib's fence-line gossip is the honest next beat at market. */
+export function waterwayFenceLinePending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && flags.waterway_river_ledger_closed
+    && flags.waterway_pilgrim_watch_complete
+    && !flags.waterway_market_fence_line_heard
+    && !siltMarketHushPending(flags),
+  );
+}
 
 /** Soft Ledger hush spent — Mara pier tip is the honest next beat. */
 export function echoPilgrimPierPending(character: Character): boolean {
@@ -314,12 +340,23 @@ export function resolveQuestTravelAction(
       };
     }
   }
+  if (waterwayFenceLinePending(character) && character.location !== GOBLIN_MARKET) {
+    const hop = firstHopToward(character.location, GOBLIN_MARKET, quests);
+    if (hop && hop !== character.location) {
+      return {
+        label: t(`Travel to ${hop}`),
+        action: `travel to ${hop}`,
+      };
+    }
+  }
   const { active } = visibleQuestTimelineForCharacter(character);
   let destination = active?.location;
   if (echoCharmPresentationPending(character)) {
     destination = SHRINE_OF_THE_FORGOTTEN;
   } else if (echoPilgrimPierPending(character)) {
     destination = SUNKEN_CORRIDOR;
+  } else if (waterwayFenceLinePending(character)) {
+    destination = GOBLIN_MARKET;
   } else if (!destination) {
     if (!quests.bell_quest_accepted && character.location === 'The Whispering Cellar') {
       destination = 'The Sunken Corridor';
@@ -839,6 +876,19 @@ export function scorePlayChip(
       if (
         key === 'travel.to_sunken_corridor'
         || (key.startsWith('quest-travel-') && /sunken corridor/i.test(action))
+      ) {
+        return 976;
+      }
+    }
+  }
+
+  if (waterwayFenceLinePending(character)) {
+    if (key === 'market.waterway_fence_line') return 977;
+    if (character.location !== GOBLIN_MARKET) {
+      if (
+        key === 'travel.to_goblin_market'
+        || (key.startsWith('quest-travel-') && /goblin market/i.test(action))
+        || (key.startsWith('travel.to_') && /shrine of the forgotten/i.test(action))
       ) {
         return 976;
       }

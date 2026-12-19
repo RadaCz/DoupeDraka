@@ -3,6 +3,7 @@ import {
   echoCharmPresentationPending,
   echoDeeperPulseNamingPending,
   echoPilgrimPierPending,
+  waterwayFenceLinePending,
   playActionChips,
   preferredBanditSocialAction,
   preferredCryptRelicStudyAction,
@@ -768,6 +769,60 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.some(c => c.key.startsWith('quest-travel-') && /sunken corridor/i.test(c.action ?? ''))).toBe(
       true,
     );
+  });
+
+  it('promotes quest-travel toward Goblin Market when fence-line gossip is pending', () => {
+    const character = stub({
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        silt_heart_echo_settled: true,
+        waterway_river_ledger_closed: true,
+        waterway_pilgrim_watch_complete: true,
+        chapter_one_complete: true,
+      },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.talk_mara',
+          label_key: 'Talk to Mara',
+          action: 'talk to Mara',
+          priority: 92,
+        },
+        {
+          interaction_id: 'travel.to_shrine_of_the_forgotten',
+          label_key: 'Travel to Shrine of the Forgotten',
+          action: 'travel to The Shrine of the Forgotten',
+          priority: 70,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Sunken Corridor',
+          priority: 10,
+        },
+      ]),
+    });
+    const shrineGraph: LocationReference[] = [
+      { name: 'The Sunken Corridor', connections: ['The Shrine of the Forgotten'] },
+      {
+        name: 'The Shrine of the Forgotten',
+        connections: ['The Sunken Corridor', 'The Goblin Market'],
+      },
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    ];
+    expect(waterwayFenceLinePending(character)).toBe(true);
+    expect(resolveQuestTravelAction(character, shrineGraph, t)?.action).toBe(
+      'travel to The Shrine of the Forgotten',
+    );
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(
+      chips.some(
+        c =>
+          (c.key.startsWith('quest-travel-') && /shrine of the forgotten/i.test(c.action ?? ''))
+          || c.key === 'travel.to_shrine_of_the_forgotten',
+      ),
+    ).toBe(true);
   });
 
   it('ranks Mara pilgrim pier ask at the corridor during the chain', () => {

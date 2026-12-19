@@ -223,6 +223,23 @@ def test_echo_bind_deeper_pulse_objective_after_pier_tip():
     assert "silt-heart" in overlay["objective_hint"]
 
 
+def test_waterway_fence_line_objective_after_pilgrim_watch():
+    hero = _hero(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "silt_heart_echo_settled": True,
+            "waterway_river_ledger_closed": True,
+            "waterway_pilgrim_watch_complete": True,
+        },
+        "The Sunken Corridor",
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Hear the market fence line"
+    assert "Goblin Market" in overlay["objective_hint"]
+    assert overlay["objective_location"] == "The Goblin Market"
+
+
 def test_echo_bind_silt_pulse_objective_after_attune():
     hero = _hero(
         {
