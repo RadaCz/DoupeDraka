@@ -515,6 +515,8 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_location": "The Soft Ledger Cut",
         }
     if flags.get("green_hand_north_yard_known") and not flags.get("green_hand_adventure_complete"):
+        from .green_hand_brass_yard import FLAG_VEX_PERSUADE_FAILED, vex_hush_gp
+
         if flags.get("green_hand_vex_exposed") and not flags.get("green_hand_adventure_complete"):
             return {
                 "objective_label": "Bring brass proof to Caldus",
@@ -523,12 +525,33 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": _SHRINE,
             }
-        return {
-            "objective_label": "End Vex's brass racket",
-            "objective_hint": (
+        if flags.get(FLAG_VEX_PERSUADE_FAILED):
+            gold = character.gold or 0
+            hush = vex_hush_gp(flags)
+            if gold < hush:
+                yard_hint = (
+                    f"Vex already refused persuasion and your purse holds only {gold} gp — "
+                    f"investigate the north brass manifests or draw steel; the {hush} gp hush waits until you have coin."
+                )
+            else:
+                yard_hint = (
+                    f"Vex already refused persuasion at the North Brass Yard. "
+                    f"Pay {hush} gp hush, investigate the manifests, or fight — words will not work again."
+                )
+        elif flags.get("green_hand_brass_yard_arrived"):
+            yard_hint = (
+                "Vex hides north brass manifests behind stacked bells at the yard. Negotiate with him, "
+                "buy hush, investigate for Caldus, or fight — bandit mercy, altar heat, and toll path "
+                "change DCs, prices, and ambush risk."
+            )
+        else:
+            yard_hint = (
                 "Travel to The North Brass Yard. Negotiate with Vex, buy hush, investigate for Caldus, "
                 "or fight — bandit mercy, altar heat, and toll path change DCs, prices, and ambush risk."
-            ),
+            )
+        return {
+            "objective_label": "End Vex's brass racket",
+            "objective_hint": yard_hint,
             "objective_location": "The North Brass Yard",
         }
     if flags.get("green_hand_adventure_complete") and not (

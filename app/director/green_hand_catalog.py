@@ -46,6 +46,7 @@ from app.engine.green_hand_brass_yard import (
     FLAG_ADVENTURE_COMPLETE,
     FLAG_ALARM_DISABLED,
     FLAG_VEX_EXPOSED,
+    FLAG_VEX_PERSUADE_FAILED,
     vex_resolved,
 )
 from app.engine.models import CharacterState
@@ -594,17 +595,21 @@ def brass_yard_interactions(
                     outcomes_summary="Rogue/tools prevent heat ambush reinforcement.",
                 )
             )
-        out.append(
-            interaction_to_dict(
-                interaction_id="brass_yard.persuade_vex",
-                label="Negotiate with Vex",
-                category="talk",
-                suggested_action_text="persuade Vex to stop the brass wagons",
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "talk"},
-                outcomes_summary="DC drops with named fence / safe passage; rises with heat or abandon.",
+        if not flags.get(FLAG_VEX_PERSUADE_FAILED):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="brass_yard.persuade_vex",
+                    label="Negotiate with Vex",
+                    category="talk",
+                    suggested_action_text="persuade Vex to stop the brass wagons",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_absent": [FLAG_VEX_PERSUADE_FAILED],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary="DC drops with named fence / safe passage; rises with heat or abandon.",
+                )
             )
-        )
         out.append(
             interaction_to_dict(
                 interaction_id="brass_yard.buy_hush",
