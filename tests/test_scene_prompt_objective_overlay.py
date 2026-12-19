@@ -203,3 +203,21 @@ def test_echo_bind_pilgrim_hush_objective_after_soft_ledger():
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Ask Mara about the pilgrim pier"
     assert "Sunken Corridor" in overlay["objective_hint"]
+
+
+def test_echo_bind_deeper_pulse_objective_after_pier_tip():
+    hero = _hero(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "echo_ward_bound": True,
+            "echo_charm_shrine_blessing": True,
+            "echo_pilgrim_hush_used": True,
+            "soft_ledger_pilgrim_door": True,
+            "mara_pilgrim_pier_tip": True,
+        },
+        "The Sunken Corridor",
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Ask Mara about the deeper pulse"
+    assert "silt-heart" in overlay["objective_hint"]

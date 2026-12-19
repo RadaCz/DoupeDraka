@@ -716,6 +716,14 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": "The Sunken Corridor",
             }
+        return {
+            "objective_label": "Ask Mara about the deeper pulse",
+            "objective_hint": (
+                "In the Sunken Corridor or Underground River, ask Mara about the deeper pulse — "
+                "she names the silt-heart where Green Hand brass still washes."
+            ),
+            "objective_location": "The Sunken Corridor",
+        }
     if flags.get("echo_ward_complete") and flags.get("waterway_silt_heart_named"):
         if flags.get("river_brass_scavenge_known") and not flags.get("river_brass_scavenge_complete"):
             echo_hint = ""
