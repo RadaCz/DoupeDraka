@@ -153,6 +153,10 @@ function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestSte
       ...echoCoach,
     };
   }
+  const { active } = visibleQuestTimelineForCharacter(character);
+  if (active) {
+    return active;
+  }
   const playLead = firstActionablePlayLead(character);
   if (playLead) {
     return {
@@ -161,12 +165,7 @@ function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestSte
       hint: playLead.hint,
     };
   }
-  const { active } = visibleQuestTimelineForCharacter(character);
-  if (!active) return null;
-  if (stepId && stepId !== active.id) {
-    // visibleQuestTimeline already prefers engine main_quest_step_id from the package.
-  }
-  return active;
+  return null;
 }
 
 export interface BuildSceneContextOptions {

@@ -627,6 +627,41 @@ describe('buildSceneContextView', () => {
     );
   });
 
+  it('surfaces Defeat the Bell Warden on Play when engine overlay is empty at the pit', () => {
+    const pit = characterStub({
+      id: 'pit-obj',
+      name: 'Hero',
+      character_class: 'fighter',
+      level: 3,
+      location: "The Bell Warden's Pit",
+      quest_flags: {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+        bell_quest_complete: true,
+        vault_hint_given: true,
+        vault_unlocked: true,
+        vault_first_descent_story_awarded: true,
+      },
+      scene_package: fullPkg("The Bell Warden's Pit", {
+        quest_context: {
+          main_quest_step_id: 'chapter_one_complete',
+          active_side_quests: [],
+          completed_flags: [],
+          completed_step_ids: [
+            'bell_quest_accepted',
+            'bell_acquired',
+            'bell_quest_complete',
+            'vault_hint_given',
+            'vault_first_descent',
+          ],
+        },
+      }),
+    });
+    const view = buildSceneContextView(pit);
+    expect(view?.objective?.label).toMatch(/Defeat the Bell Warden/i);
+    expect(view?.objective?.hint).toMatch(/Warden|toll carving/i);
+  });
+
   it('wires pit toll carving and corridor brass token Inspect actions for mobile scene context', () => {
     const pit = characterStub({
       id: '4',
