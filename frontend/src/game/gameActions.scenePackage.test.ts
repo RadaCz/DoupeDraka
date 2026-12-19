@@ -4,6 +4,7 @@ import {
   echoDeeperPulseNamingPending,
   echoPilgrimPierPending,
   waterwayFenceLinePending,
+  waterwaySiltHeartReportPending,
   playActionChips,
   preferredBanditSocialAction,
   preferredCryptRelicStudyAction,
@@ -771,6 +772,83 @@ describe('playActionChips quest priority contract', () => {
     );
   });
 
+  it('promotes quest-travel toward Sunken Corridor when ferry silt scout is pending at shrine', () => {
+    const waterwayScoutGraph: LocationReference[] = [
+      {
+        name: 'The Shrine of the Forgotten',
+        connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'],
+      },
+      {
+        name: 'The Sunken Corridor',
+        connections: [
+          'The Shrine of the Forgotten',
+          'The Whispering Cellar',
+          'The Vault of Echoes',
+          'The Underground River',
+        ],
+      },
+      { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'] },
+    ];
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_complete: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_complete: true,
+        green_hand_coda_ready: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+        echo_ward_complete: true,
+        silt_heart_echo_settled: true,
+        waterway_river_ledger_closed: true,
+        waterway_pilgrim_watch_complete: true,
+        waterway_market_fence_line_heard: true,
+        waterway_fence_chalk_secured: true,
+        waterway_market_gossip_sealed: true,
+        waterway_silt_breach_known: true,
+      },
+      scene_package: {
+        ...pkgFor('The Shrine of the Forgotten', [
+          {
+            interaction_id: 'travel.to_sunken_corridor',
+            label_key: 'Travel to Sunken Corridor',
+            action: 'travel to The Sunken Corridor',
+            priority: 70,
+          },
+          {
+            interaction_id: 'travel.to_vault_of_echoes',
+            label_key: 'Travel to Vault of Echoes',
+            action: 'travel to The Vault of Echoes',
+            priority: 65,
+          },
+        ]),
+        quest_context: {
+          objective_label: 'Scout the ferry silt breach',
+          objective_hint:
+            'Travel to the Underground River — listen or search under the ferry chain for the kobold tunnel the burned chalk exposed.',
+          objective_location: 'The Underground River',
+        },
+      },
+    });
+    expect(resolveQuestTravelAction(character, waterwayScoutGraph, t)?.action).toBe(
+      'travel to The Sunken Corridor',
+    );
+    const chips = playActionChips(character, [], waterwayScoutGraph, t, false, false);
+    expect(
+      chips.some(
+        c =>
+          c.key.startsWith('quest-travel-') && /sunken corridor/i.test(c.action ?? ''),
+      ),
+    ).toBe(true);
+  });
+
   it('promotes quest-travel toward Goblin Market when fence-line gossip is pending', () => {
     const character = stub({
       location: 'The Sunken Corridor',
@@ -823,6 +901,81 @@ describe('playActionChips quest priority contract', () => {
           || c.key === 'travel.to_shrine_of_the_forgotten',
       ),
     ).toBe(true);
+  });
+
+  it('promotes Tell Caldus the silt-heart stilled chip at the shrine on Lite', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      character_class: 'cleric',
+      inventory: ['Echo warning charm'],
+      quest_flags: {
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        echo_ward_bound: true,
+        silt_heart_echo_settled: true,
+        silt_heart_echo_memory: true,
+      },
+      scene_package: {
+        ...pkgFor('The Shrine of the Forgotten', [
+          {
+            interaction_id: 'shrine.talk_caldus_bell',
+            label_key: 'Talk to Caldus about the shrine bell',
+            action: 'talk to Caldus about the shrine bell',
+            priority: 95,
+          },
+          {
+            interaction_id: 'shrine.report_warden_victory',
+            label_key: 'Tell Caldus the Warden fell',
+            action: 'tell Caldus the Bell Warden fell',
+            priority: 94,
+          },
+          {
+            interaction_id: 'shrine.report_silt_heart_stilled',
+            label_key: 'Tell Caldus the silt-heart stilled',
+            action: 'talk to Caldus about the silt-heart stilled',
+            priority: 93,
+          },
+          {
+            interaction_id: 'shrine.inspect_bowl',
+            label_key: 'Inspect the offering bowl',
+            action: 'inspect the shrine offering bowl',
+            priority: 50,
+          },
+          {
+            interaction_id: 'shrine.present_echo_warning_charm',
+            label_key: 'Present the Echo warning charm to Caldus',
+            action: 'present the Echo warning charm to Caldus',
+            priority: 92,
+          },
+          {
+            interaction_id: 'travel.to_goblin_market',
+            label_key: 'Travel to Goblin Market',
+            action: 'travel to The Goblin Market',
+            priority: 40,
+          },
+          {
+            interaction_id: 'travel.to_sunken_corridor',
+            label_key: 'Travel to Sunken Corridor',
+            action: 'travel to The Sunken Corridor',
+            priority: 39,
+          },
+          {
+            interaction_id: 'explore.survey',
+            label_key: 'Survey the area',
+            action: 'search The Shrine of the Forgotten',
+            priority: 10,
+          },
+        ]),
+        quest_context: {
+          objective_label: 'Tell Caldus the silt-heart stilled',
+          objective_hint: 'Return to the Shrine of the Forgotten',
+          objective_location: 'The Shrine of the Forgotten',
+        },
+      },
+    });
+    expect(waterwaySiltHeartReportPending(character)).toBe(true);
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'shrine.report_silt_heart_stilled')).toBe(true);
   });
 
   it('ranks Mara pilgrim pier ask at the corridor during the chain', () => {

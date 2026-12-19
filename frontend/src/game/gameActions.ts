@@ -48,6 +48,53 @@ export function waterwayBrassInventSchemePending(character: Character): boolean 
   );
 }
 
+/** Silt-heart settled — Caldus must close the river ledger before fence-line / hush beats. */
+export function waterwaySiltHeartReportPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && !flags.waterway_river_ledger_closed,
+  );
+}
+
+/** Caldus named the corridor pilgrim watch — Survival patrol is the honest next beat. */
+export function waterwayPilgrimWatchPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && flags.waterway_river_ledger_closed
+    && flags.waterway_pilgrim_watch_named
+    && !flags.waterway_pilgrim_watch_complete,
+  );
+}
+
+/** Gossip sealed at Caldus — breach scout at the Underground River is next. */
+export function waterwaySiltBreachScoutPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.waterway_market_gossip_sealed
+    && flags.waterway_silt_breach_known
+    && !flags.waterway_silt_breach_scouted,
+  );
+}
+
+/** Wet chalk recovered — Caldus must seal market gossip before the ferry arc. */
+export function waterwayGossipSealPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.waterway_fence_chalk_secured
+    && !flags.waterway_market_gossip_sealed,
+  );
+}
+
 /** Post–pilgrim watch: Nib's fence-line gossip is the honest next beat at market. */
 export function waterwayFenceLinePending(character: Character): boolean {
   const flags = character.quest_flags ?? {};
@@ -590,9 +637,19 @@ export function playActionChips(
     let nonGreenHandAdded = 0;
     for (const suggestion of playChipRowsFromScenePackage(scenePkg)) {
       const greenHandChip = isGreenHandPlayChip({ key: suggestion.interaction_id });
+      const waterwayPinned =
+        (waterwaySiltHeartReportPending(character)
+          && suggestion.interaction_id === 'shrine.report_silt_heart_stilled')
+        || (waterwayPilgrimWatchPending(character)
+          && suggestion.interaction_id === 'corridor.pilgrim_watch_patrol')
+        || (waterwayGossipSealPending(character)
+          && suggestion.interaction_id === 'shrine.seal_waterway_gossip')
+        || (waterwaySiltBreachScoutPending(character)
+          && (suggestion.interaction_id === 'waterway.travel_ferry_breach_route'
+            || suggestion.interaction_id === 'river.scout_silt_breach'));
       if (!greenHandChip) {
-        if (nonGreenHandAdded >= maxSceneSuggestions) continue;
-        nonGreenHandAdded += 1;
+        if (!waterwayPinned && nonGreenHandAdded >= maxSceneSuggestions) continue;
+        if (!waterwayPinned) nonGreenHandAdded += 1;
       }
       // takeAction no-ops at hp<=0 — never show catalog rest chips that cannot POST.
       const iid = suggestion.interaction_id.toLowerCase();
@@ -790,6 +847,15 @@ function isMoralAftermathPlayChip(chip: { key: string }): boolean {
     case 'bandit.press_slip_at_market':
     case 'bandit.help_wounded':
     case 'bandit.refuse_wounded':
+    case 'shrine.report_silt_heart_stilled':
+    case 'shrine.report_silt_breach_quelled':
+    case 'corridor.pilgrim_watch_patrol':
+    case 'shrine.seal_waterway_gossip':
+    case 'waterway.travel_ferry_breach_route':
+    case 'river.scout_silt_breach':
+    case 'river.bargain_silt_breach':
+    case 'river.pay_silt_breach':
+    case 'market.sting_ferry_rumormonger':
       return true;
     default:
       return false;
@@ -871,6 +937,16 @@ export function scorePlayChip(
   const action = (chip.action ?? '').toLowerCase();
   const flags = character.quest_flags ?? {};
 
+  if (waterwaySiltHeartReportPending(character)) {
+    if (key === 'shrine.report_silt_heart_stilled') return 979;
+    if (
+      key.startsWith('travel.to_')
+      || (key.startsWith('quest-travel-') && /shrine of the forgotten/i.test(action))
+    ) {
+      if (character.location !== SHRINE_OF_THE_FORGOTTEN) return 976;
+    }
+  }
+
   if (echoCharmPresentationPending(character)) {
     if (key === 'shrine.present_echo_warning_charm') return 977;
     if (
@@ -900,6 +976,38 @@ export function scorePlayChip(
   if (waterwayBrassInventSchemePending(character)) {
     if (key === 'market.invent_brass_scheme' || key === 'shrine.invent_brass_scheme') {
       return 977;
+    }
+  }
+
+  if (waterwayGossipSealPending(character)) {
+    if (key === 'shrine.seal_waterway_gossip') return 978;
+    if (
+      key.startsWith('travel.to_')
+      || (key.startsWith('quest-travel-') && /shrine of the forgotten/i.test(action))
+    ) {
+      if (character.location !== SHRINE_OF_THE_FORGOTTEN) return 976;
+    }
+  }
+
+  if (waterwaySiltBreachScoutPending(character)) {
+    if (key === 'river.scout_silt_breach') return 978;
+    if (key === 'waterway.travel_ferry_breach_route') return 977;
+    if (
+      key === 'travel.to_underground_river'
+      || key === 'corridor.travel_underground_river'
+      || (key.startsWith('quest-travel-') && /underground river/i.test(action))
+    ) {
+      if (character.location !== 'The Underground River') return 976;
+    }
+  }
+
+  if (waterwayPilgrimWatchPending(character)) {
+    if (key === 'corridor.pilgrim_watch_patrol') return 978;
+    if (
+      key === 'travel.to_sunken_corridor'
+      || (key.startsWith('quest-travel-') && /sunken corridor/i.test(action))
+    ) {
+      if (character.location !== SUNKEN_CORRIDOR) return 976;
     }
   }
 
