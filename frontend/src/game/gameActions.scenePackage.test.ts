@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   echoCharmPresentationPending,
+  echoPilgrimPierPending,
   playActionChips,
   preferredBanditSocialAction,
   preferredCryptRelicStudyAction,
@@ -696,6 +697,115 @@ describe('playActionChips quest priority contract', () => {
     if (maraPulseIdx >= 0) {
       expect(shrineTravelIdx).toBeLessThan(maraPulseIdx);
     }
+  });
+
+  it('promotes Sunken Corridor travel at the shrine during pilgrim pier chain', () => {
+    const shrineGraph: LocationReference[] = [
+      {
+        name: 'The Shrine of the Forgotten',
+        connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'],
+      },
+      {
+        name: 'The Sunken Corridor',
+        connections: ['The Shrine of the Forgotten', 'The Goblin Market'],
+      },
+    ];
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        echo_ward_bound: true,
+        echo_charm_shrine_blessing: true,
+        echo_pilgrim_hush_used: true,
+        soft_ledger_pilgrim_door: true,
+      },
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'shrine.inspect_bowl',
+          label_key: 'Inspect the offering bowl',
+          action: 'inspect the offering bowl',
+          priority: 85,
+        },
+        {
+          interaction_id: 'shrine.speak_caldus',
+          label_key: 'Speak with Caldus',
+          action: 'talk to Caldus',
+          priority: 80,
+        },
+        {
+          interaction_id: 'travel.to_goblin_market',
+          label_key: 'Travel to Goblin Market',
+          action: 'travel to The Goblin Market',
+          priority: 75,
+        },
+        {
+          interaction_id: 'travel.to_sunken_corridor',
+          label_key: 'Travel to Sunken Corridor',
+          action: 'travel to The Sunken Corridor',
+          priority: 70,
+        },
+        {
+          interaction_id: 'travel.to_vault_of_echoes',
+          label_key: 'Travel to Vault of Echoes',
+          action: 'travel to The Vault of Echoes',
+          priority: 65,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Shrine of the Forgotten',
+          priority: 60,
+        },
+      ]),
+    });
+    expect(echoPilgrimPierPending(character)).toBe(true);
+    expect(resolveQuestTravelAction(character, shrineGraph, t)?.action).toBe(
+      'travel to The Sunken Corridor',
+    );
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(chips.some(c => c.key.startsWith('quest-travel-') && /sunken corridor/i.test(c.action ?? ''))).toBe(
+      true,
+    );
+  });
+
+  it('ranks Mara pilgrim pier ask at the corridor during the chain', () => {
+    const character = stub({
+      location: 'The Sunken Corridor',
+      quest_flags: {
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        soft_ledger_pilgrim_door: true,
+      },
+      scene_package: pkgFor('The Sunken Corridor', [
+        {
+          interaction_id: 'corridor.ask_mara_pilgrim_pier',
+          label_key: 'Ask Mara about the pilgrim pier',
+          action: 'ask Mara about the pilgrim pier',
+          priority: 88,
+        },
+        {
+          interaction_id: 'corridor.inspect_tracks',
+          label_key: 'Study the wet footprints',
+          action: 'inspect the wet footprints',
+          priority: 72,
+        },
+        {
+          interaction_id: 'travel.to_shrine_of_the_forgotten',
+          label_key: 'Travel to Shrine of the Forgotten',
+          action: 'travel to The Shrine of the Forgotten',
+          priority: 48,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Sunken Corridor',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips[0]?.key).toBe('corridor.ask_mara_pilgrim_pier');
   });
 
   it('Shrine before accepting keeps Talk to Caldus about the bell over travel exits', () => {

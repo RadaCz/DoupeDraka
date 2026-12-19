@@ -19,6 +19,13 @@ import { isExploreDiceChip } from './exploreDice';
 import { scenePayAffordable, scenePayPriceGp } from './scenePayAfford';
 
 const SHRINE_OF_THE_FORGOTTEN = 'The Shrine of the Forgotten';
+const SUNKEN_CORRIDOR = 'The Sunken Corridor';
+
+/** Soft Ledger hush spent — Mara pier tip is the honest next beat. */
+export function echoPilgrimPierPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(flags.soft_ledger_pilgrim_door && !flags.mara_pilgrim_pier_tip);
+}
 
 /** Bind payoff: warning charm still in pack and not yet presented at the shrine. */
 export function echoCharmPresentationPending(character: Character): boolean {
@@ -275,10 +282,21 @@ export function resolveQuestTravelAction(
       };
     }
   }
+  if (echoPilgrimPierPending(character) && character.location !== SUNKEN_CORRIDOR) {
+    const hop = firstHopToward(character.location, SUNKEN_CORRIDOR, quests);
+    if (hop && hop !== character.location) {
+      return {
+        label: t(`Travel to ${hop}`),
+        action: `travel to ${hop}`,
+      };
+    }
+  }
   const { active } = visibleQuestTimelineForCharacter(character);
   let destination = active?.location;
   if (echoCharmPresentationPending(character)) {
     destination = SHRINE_OF_THE_FORGOTTEN;
+  } else if (echoPilgrimPierPending(character)) {
+    destination = SUNKEN_CORRIDOR;
   } else if (!destination) {
     if (!quests.bell_quest_accepted && character.location === 'The Whispering Cellar') {
       destination = 'The Sunken Corridor';
@@ -789,6 +807,18 @@ export function scorePlayChip(
     }
     if (key === 'corridor.ask_mara_deeper_pulse') {
       return 5;
+    }
+  }
+
+  if (echoPilgrimPierPending(character)) {
+    if (key === 'corridor.ask_mara_pilgrim_pier') return 977;
+    if (character.location !== SUNKEN_CORRIDOR) {
+      if (
+        key === 'travel.to_sunken_corridor'
+        || (key.startsWith('quest-travel-') && /sunken corridor/i.test(action))
+      ) {
+        return 976;
+      }
     }
   }
 

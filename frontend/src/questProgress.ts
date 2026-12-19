@@ -435,10 +435,21 @@ export function visibleQuestTimelineForCharacter(
   if (!timeline.active && 'inventory' in character) {
     const playLead = firstActionablePlayLead(character as Character);
     if (playLead) {
+      const objective = questObjectiveSource(character);
+      const flags = character.quest_flags ?? {};
+      let location = objective.objective_location?.trim() || undefined;
+      if (
+        !location
+        && (flags.soft_ledger_pilgrim_door || flags.echo_pilgrim_hush_used)
+        && !flags.mara_pilgrim_pier_tip
+      ) {
+        location = 'The Sunken Corridor';
+      }
       timeline.active = {
         id: 'optional_play_lead',
         label: playLead.label,
         hint: playLead.hint,
+        location,
       };
     }
   }
