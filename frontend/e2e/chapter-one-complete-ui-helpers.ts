@@ -18,6 +18,7 @@ import {
   journalHasResolutionBeat,
   waitForJournalResolutionBeat,
   completeBellWardenBossViaUI,
+  executeBellWardenPlayerTurnFromLiveDeck,
   fetchCharacterState,
   clickCombatDeckButtonAwaitState,
   combatActionIdEnabled,
@@ -1011,6 +1012,30 @@ export async function resolveOpenCombatViaUi(
     }
     if (isCombatReactionPending(state) && await actionIdEnabled(page, 'decline_reaction')) {
       await clickCombatActionId(page, 'decline_reaction', { ...meta, choice: 'decline_reaction' });
+      continue;
+    }
+
+    // Bell Warden: one shared class-kit driver (chapter-one-e2e-helpers) — avoid duplicate
+    // low-HP cleric heal loops that can noop on Cure Wounds and stall the UI signature.
+    if (bellWardenFromState(state)) {
+      const turnOutcome = await executeBellWardenPlayerTurnFromLiveDeck({
+        page,
+        request,
+        token: activeToken,
+        characterId,
+      });
+      if (turnOutcome === 'chapter_complete') {
+        return { token: activeToken, completedChapter: true };
+      }
+      if (turnOutcome === 'out_of_combat' || turnOutcome === 'waiting_enemy') {
+        if (bellWardenPhaseTwo) {
+          await pollBellWardenPhaseTwoAfterCombatAction(page);
+        }
+        continue;
+      }
+      if (bellWardenPhaseTwo) {
+        await pollBellWardenPhaseTwoAfterCombatAction(page);
+      }
       continue;
     }
 
