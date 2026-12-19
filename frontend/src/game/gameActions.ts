@@ -620,7 +620,8 @@ export function playActionChips(
       !isRecoveryChip(chip)
       && !isMapTravelChip(chip)
       && !isMarketTradeChip(chip)
-      && !isExploreDiceChip(chip),
+      && !isExploreDiceChip(chip)
+      && !isLevelGatePrepChip(chip, character),
   );
   const scored = contextual
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
@@ -629,14 +630,32 @@ export function playActionChips(
   const moral = scored.filter(
     entry => isMoralAftermathPlayChip(entry.chip) || isGreenHandPlayChip(entry.chip),
   );
+  const levelPrep = out
+    .filter(chip => isLevelGatePrepChip(chip, character))
+    .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }));
   const capped = scored
-    .filter(entry => !isMoralAftermathPlayChip(entry.chip) && !isGreenHandPlayChip(entry.chip))
+    .filter(
+      entry => !isMoralAftermathPlayChip(entry.chip) && !isGreenHandPlayChip(entry.chip),
+    )
     .slice(0, contextualCap);
-  const selected = [...moral, ...capped]
+  const selected = [...moral, ...levelPrep, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
   const row = [...selected, ...marketTrade, ...recovery, ...explorePinned.slice(0, 1), ...mapTravel];
   return row.map(chip => decorateGreenHandPayAfford(chip, character));
+}
+
+function isLevelGatePrepChip(chip: PlayActionChip, character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  if (
+    flags.chapter_one_complete
+    || !flags.vault_unlocked
+    || character.level >= BELL_WARDEN_MIN_LEVEL
+    || character.in_combat
+  ) {
+    return false;
+  }
+  return chip.key.toLowerCase().startsWith('prep.seek_');
 }
 
 function isMoralAftermathPlayChip(chip: { key: string }): boolean {
@@ -770,9 +789,9 @@ export function scorePlayChip(
     && flags.vault_unlocked
     && character.level < BELL_WARDEN_MIN_LEVEL
     && (
-      key === 'prep.seek_crypt_relic_power'
-      || key === 'prep.seek_bandit_camp_power'
-      || /crypt relic to grow|bandit camp for experience/i.test(chip.label || '')
+      key.startsWith('prep.seek_crypt_relic')
+      || key.startsWith('prep.seek_bandit_camp')
+      || /crypt relic|bandit camp/i.test(chip.label || '')
     )
   ) {
     return 965;

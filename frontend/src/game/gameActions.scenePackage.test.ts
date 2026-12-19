@@ -222,6 +222,77 @@ describe('playActionChips scene package slice', () => {
     expect(chips.some(c => c.key === 'travel')).toBe(true);
   });
 
+  it('pins under-level prep via_route chips above the Play row cap at the shrine', () => {
+    const character = stub({
+      level: 1,
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        bell_quest_complete: true,
+        vault_hint_given: true,
+        vault_unlocked: true,
+      },
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'prep.seek_crypt_relic_via_route',
+          label_key: 'Seek the crypt relic via Vault of Echoes',
+          action: 'travel to The Vault of Echoes',
+          priority: 80,
+        },
+        {
+          interaction_id: 'prep.seek_bandit_camp_via_route',
+          label_key: 'Press the Bandit Camp via Goblin Market',
+          action: 'travel to The Goblin Market',
+          priority: 80,
+        },
+        {
+          interaction_id: 'shrine.descend_to_vault',
+          label_key: 'Descend into the Vault of Echoes',
+          action: 'travel to The Vault of Echoes',
+          priority: 75,
+        },
+        {
+          interaction_id: 'shrine.altar_take',
+          label_key: 'Take the altar offering',
+          action: 'take the altar offering',
+          priority: 70,
+        },
+        {
+          interaction_id: 'shrine.altar_respect',
+          label_key: 'Respect the altar',
+          action: 'respect the altar',
+          priority: 69,
+        },
+        {
+          interaction_id: 'shrine.inspect_bowl',
+          label_key: 'Inspect the offering bowl',
+          action: 'inspect the offering bowl',
+          priority: 68,
+        },
+        {
+          interaction_id: 'shrine.speak_caldus',
+          label_key: 'Speak with Caldus',
+          action: 'talk to Caldus',
+          priority: 67,
+        },
+        {
+          interaction_id: 'travel.to_goblin_market',
+          label_key: 'Travel to Goblin Market',
+          action: 'travel to The Goblin Market',
+          priority: 50,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Shrine of the Forgotten',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineCorridorGraph, t, false, false);
+    expect(chips.some(c => c.key === 'prep.seek_crypt_relic_via_route')).toBe(true);
+    expect(chips.some(c => c.key === 'prep.seek_bandit_camp_via_route')).toBe(true);
+  });
+
   it('keeps vault scene package chips when quest objective is already at the vault', () => {
     const character = stub({
       location: 'The Vault of Echoes',

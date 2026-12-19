@@ -338,8 +338,15 @@ export function visibleQuestTimeline(
     && (next.id === 'chapter_one_complete' || next.id === 'vault_first_descent')
   ) {
     // Soft-lock break: match Play XP first-hop chips — Map/Quests must not aim past adjacency.
+    const preferVaultDescent =
+      next.id === 'vault_first_descent'
+      && Boolean(
+        quests.crypt_relic_claimed
+        && quests.bandit_shrine_evidence
+        && !quests.vault_first_descent_story_awarded,
+      );
     const target = levelGateXpQuestTarget(objectiveSource?.location, quests, {
-      preferVaultDescent: next.id === 'vault_first_descent',
+      preferVaultDescent,
     });
     active = {
       ...next,

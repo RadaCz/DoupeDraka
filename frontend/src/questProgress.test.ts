@@ -150,6 +150,19 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).toMatch(/level 3/i);
   });
 
+  it('under level 3 right after vault unlock points Overview at crypt prep, not descend-only', () => {
+    const { active } = visibleQuestTimeline({
+      bell_quest_accepted: true,
+      bell_acquired: true,
+      bell_quest_complete: true,
+      vault_hint_given: true,
+      vault_unlocked: true,
+    }, undefined, { location: 'The Shrine of the Forgotten' }, 1);
+    expect(active?.label).toMatch(/Reach level 3/i);
+    expect(active?.hint).toMatch(/crypt relic|Forgotten Crypt/i);
+    expect(active?.hint).not.toMatch(/^Descend into the Vault of Echoes for the first descent/i);
+  });
+
   it('rewrites the Warden objective under level 3 to name XP paths', () => {
     const { active } = visibleQuestTimeline({
       bell_quest_accepted: true,
