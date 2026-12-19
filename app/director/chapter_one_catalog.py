@@ -366,6 +366,9 @@ def _finalize_location_interactions(
     exhausted = primary_discoveries_exhausted(character)
     recovery = _recovery_interactions(character)
     coda = _report_warden_coda_travel(character)
+    from .green_hand_catalog import report_brass_manifests_travel
+
+    brass_report = report_brass_manifests_travel(character)
     level_prep = _level_gate_xp_travel(character)
     non_survey = [row for row in out if row.get("interaction_id") != "explore.survey"]
     surveys = [row for row in out if row.get("interaction_id") == "explore.survey"]
@@ -375,8 +378,8 @@ def _finalize_location_interactions(
         surveys = [_survey_ix(character.location, priority=1, exhausted=True)]
     elif non_survey:
         surveys = [_survey_ix(character.location, priority=5, exhausted=False)]
-    # Recovery, coda, level-gate XP paths, then travel/talk; survey last when others exist.
-    return recovery + coda + level_prep + non_survey + surveys
+    # Recovery, coda, GH brass report route, level-gate XP paths, then travel/talk; survey last.
+    return recovery + coda + brass_report + level_prep + non_survey + surveys
 
 
 def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, Any]]:

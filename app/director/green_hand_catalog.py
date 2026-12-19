@@ -68,6 +68,34 @@ def _shrine_travel_label(base: str, character: CharacterState) -> str:
     short = hop[4:] if hop.startswith("The ") else hop
     return f"{base} via {short}"
 
+
+def report_brass_manifests_travel(character: CharacterState) -> list[dict[str, Any]]:
+    """While brass proof waits for Caldus, every non-shrine stop still routes to him."""
+    flags = character.quest_flags
+    if character.in_combat or character.location == SHRINE:
+        return []
+    if not flags.get(FLAG_VEX_EXPOSED) or flags.get(FLAG_ADVENTURE_COMPLETE):
+        return []
+    shrine_travel = _shrine_travel_action(character)
+    if not shrine_travel:
+        return []
+    return [
+        interaction_to_dict(
+            interaction_id="brass_yard.report_caldus",
+            label=_shrine_travel_label("Take manifests to Caldus", character),
+            category="travel",
+            suggested_action_text=shrine_travel,
+            preconditions={
+                "not_in_combat": True,
+                "quest_flags_required": [FLAG_VEX_EXPOSED],
+                "quest_flags_absent": [FLAG_ADVENTURE_COMPLETE],
+            },
+            resolution={"type": "engine_intent", "intent_kind": "travel"},
+            outcomes_summary="Report proof at the shrine to complete the adventure.",
+        )
+    ]
+
+
 CORRIDOR = "The Sunken Corridor"
 
 
@@ -642,23 +670,6 @@ def brass_yard_interactions(
                 preconditions={"not_in_combat": True},
                 resolution={"type": "engine_intent", "intent_kind": "attack"},
                 outcomes_summary="Fight the hobgoblin fence; victory ends the racket with cache gold.",
-            )
-        )
-    shrine_travel = _shrine_travel_action(character)
-    if (
-        flags.get(FLAG_VEX_EXPOSED)
-        and not flags.get(FLAG_ADVENTURE_COMPLETE)
-        and shrine_travel
-    ):
-        out.append(
-            interaction_to_dict(
-                interaction_id="brass_yard.report_caldus",
-                label=_shrine_travel_label("Take manifests to Caldus", character),
-                category="travel",
-                suggested_action_text=shrine_travel,
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "travel"},
-                outcomes_summary="Report proof at the shrine to complete the adventure.",
             )
         )
     out.append(
