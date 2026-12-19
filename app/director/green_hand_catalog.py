@@ -24,11 +24,13 @@ from app.engine.green_hand_arc import (
 from app.engine.bandit_camp_fallout import (
     CAMP as BANDIT_CAMP,
     FLAG_FALLOUT_COMPLETE,
+    FLAG_FALLOUT_DEAL_FAILED,
     FLAG_FALLOUT_KNOWN,
     fallout_resolved,
 )
 from app.engine.river_brass_scavenge import (
     FLAG_RIVER_COMPLETE,
+    FLAG_RIVER_DEAL_FAILED,
     FLAG_RIVER_KNOWN,
     FLAG_RIVER_RECOVERED,
     RIVER,
@@ -692,17 +694,21 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
     if not flags.get(FLAG_RIVER_KNOWN) or character.in_combat:
         return out
     if not river_resolved(flags) and not flags.get(FLAG_RIVER_COMPLETE):
-        out.append(
-            interaction_to_dict(
-                interaction_id="river.bargain_scavengers",
-                label="Bargain with brass scavengers",
-                category="talk",
-                suggested_action_text="negotiate a deal about the river brass",
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "talk"},
-                outcomes_summary="Ferry chain and camp mercy soften Persuasion; steel heat hardens it.",
+        if not flags.get(FLAG_RIVER_DEAL_FAILED):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.bargain_scavengers",
+                    label="Bargain with brass scavengers",
+                    category="talk",
+                    suggested_action_text="negotiate a deal about the river brass",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_absent": [FLAG_RIVER_DEAL_FAILED],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary="Ferry chain and camp mercy soften Persuasion; steel heat hardens it.",
+                )
             )
-        )
         out.append(
             interaction_to_dict(
                 interaction_id="river.pay_scavengers",
@@ -1068,20 +1074,25 @@ def bandit_camp_fallout_interactions(character: CharacterState) -> list[dict[str
         return []
     if not flags.get(FLAG_FALLOUT_KNOWN) or fallout_resolved(flags):
         return []
+    deal_rows: list[dict[str, Any]] = []
+    if not flags.get(FLAG_FALLOUT_DEAL_FAILED):
+        deal_rows.append(
+            interaction_to_dict(
+                interaction_id="bandit.fallout_deal",
+                label="Cut a Green Hand brass deal",
+                category="talk",
+                suggested_action_text="negotiate a deal about the Green Hand brass",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_FALLOUT_KNOWN],
+                    "quest_flags_absent": [FLAG_FALLOUT_COMPLETE, FLAG_FALLOUT_DEAL_FAILED],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+                outcomes_summary="Mercy and quiet pier paths soften Persuasion; steel heat hardens it.",
+            )
+        )
     return [
-        interaction_to_dict(
-            interaction_id="bandit.fallout_deal",
-            label="Cut a Green Hand brass deal",
-            category="talk",
-            suggested_action_text="negotiate a deal about the Green Hand brass",
-            preconditions={
-                "not_in_combat": True,
-                "quest_flags_required": [FLAG_FALLOUT_KNOWN],
-                "quest_flags_absent": [FLAG_FALLOUT_COMPLETE],
-            },
-            resolution={"type": "engine_intent", "intent_kind": "talk"},
-            outcomes_summary="Mercy and quiet pier paths soften Persuasion; steel heat hardens it.",
-        ),
+        *deal_rows,
         interaction_to_dict(
             interaction_id="bandit.fallout_pay",
             label="Pay camp heat gold",

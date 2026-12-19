@@ -124,3 +124,47 @@ def test_heat_path_ambushes_on_river_arrival():
     assert monster is not None
     blob = " ".join(result.events).casefold()
     assert "ambush" in blob or "trap" in blob or "scavenger" in blob or "silt" in blob
+
+
+def test_fallout_deal_chip_hidden_after_deal_failed():
+    from app.director.green_hand_catalog import bandit_camp_fallout_interactions
+    from app.director.preconditions import preconditions_met
+    from app.engine.bandit_camp_fallout import CAMP, FLAG_FALLOUT_DEAL_FAILED, FLAG_FALLOUT_KNOWN
+
+    game = GameEngine(random.Random(0))
+    hero = game.create_character(1, "Camp", "human", "fighter")
+    hero.location = CAMP
+    hero.quest_flags = {
+        FLAG_FALLOUT_KNOWN: True,
+        FLAG_FALLOUT_DEAL_FAILED: True,
+    }
+    rows = bandit_camp_fallout_interactions(hero)
+    visible = [row for row in rows if preconditions_met(hero, row.get("preconditions") or {})]
+    ids = {row["interaction_id"] for row in visible}
+    assert "bandit.fallout_deal" not in ids
+    assert "bandit.fallout_pay" in ids
+    assert "bandit.fallout_fight" in ids
+
+
+def test_river_bargain_chip_hidden_after_deal_failed():
+    from app.director.green_hand_catalog import river_brass_interactions
+    from app.director.preconditions import preconditions_met
+
+    def _survey_ix(loc, exhausted=False):
+        return {
+            "interaction_id": f"explore.survey.{loc}",
+            "label": "Survey the area",
+            "category": "explore_survey",
+            "suggested_action_text": f"search {loc}",
+        }
+
+    game = GameEngine(random.Random(0))
+    hero = _river_ready(game)
+    hero.quest_flags[FLAG_RIVER_DEAL_FAILED] = True
+    interactions = river_brass_interactions(hero, survey_ix=_survey_ix)
+    visible = [
+        row for row in interactions if preconditions_met(hero, row.get("preconditions") or {})
+    ]
+    ids = {row["interaction_id"] for row in visible}
+    assert "river.bargain_scavengers" not in ids
+    assert "river.pay_scavengers" in ids
