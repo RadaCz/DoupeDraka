@@ -92,7 +92,18 @@ export function HomeScreen({
   : null;
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
-  const freshCampaign = Boolean(character && freshHeroThisSession && events.length === 0 && !lastBeat);
+  const emptyJournalOverview = events.length === 0 && !lastBeat;
+  const chapterOneFreshStart = Boolean(
+    character
+      && emptyJournalOverview
+      && character.level <= 1
+      && !flags.bell_quest_accepted
+      && !flags.chapter_one_complete,
+  );
+  const freshCampaign = Boolean(
+    character && (freshHeroThisSession || chapterOneFreshStart) && emptyJournalOverview,
+  );
+  const liteOnlyNarration = isLiteOnlyNarration(economy);
   const resumePlace = character ? displayLocation(character.location, locale) : '';
   const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
   const fight = character ? combatInterruptView(character) : null;
@@ -157,9 +168,13 @@ export function HomeScreen({
               {t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.')}
             </p>
           )}
-          {!unfinishedTurn && events.length === 0 && character.hp > 0 && (
+          {!unfinishedTurn && emptyJournalOverview && character.hp > 0 && (
             <p className="home-first-session-hint" role="status" data-testid="home-first-session-hint">
-              {t('Adventure tab: tap the d6 to survey, or any chip — Czech or English works.')}
+              {t(
+                freshCampaign && liteOnlyNarration
+                  ? 'Lite storyteller is free for every turn in this beta. Adventure tab: tap the d6 or any chip — Czech or English works.'
+                  : 'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.',
+              )}
             </p>
           )}
           {unfinishedTurn && character.hp > 0 && (

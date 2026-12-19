@@ -113,6 +113,8 @@ const cs: Record<string, string> = {
     'Vyber hotového hrdinu nebo si postav vlastního — po vytvoření tě hra přenese do Hry a Kapitoly 1.',
   'Your first turn is on the Adventure tab — tap a chip or type what you try.':
     'První tah je na záložce Hra — klepni na čip nebo napiš, co zkusíš.',
+  'Lite storyteller is free for every turn in this beta. Adventure tab: tap the d6 or any chip — Czech or English works.':
+    'Vypravěč Lite je v této betě zdarma na každý tah. Záložka Hra: klepni na kostku nebo na chip — česky i anglicky.',
   'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.':
     'Záložka Hra: klepni na kostku d6 a prozkoumej okolí, nebo na libovolný čip — česky i anglicky.',
   'Your adventure begins, {name}.': 'Tvoje dobrodružství začíná, {name}.',
