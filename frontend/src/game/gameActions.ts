@@ -707,6 +707,7 @@ function isGreenHandEvidenceChip(key: string): boolean {
     || key === 'shrine.report_crate_seals'
     || key === 'shrine.report_river_seals'
     || key === 'shrine.close_green_hand_war'
+    || key === 'shrine.ask_echo_ward'
   );
 }
 
@@ -724,6 +725,7 @@ function isGreenHandPlayChip(chip: { key: string }): boolean {
     || key === 'shrine.report_crate_seals'
     || key === 'shrine.report_river_seals'
     || key === 'shrine.close_green_hand_war'
+    || key === 'shrine.ask_echo_ward'
     || key === 'market.green_hand_courier'
     || key === 'market.travel_moonbroken_landing'
     || key === 'market.travel_soft_ledger_cut'
@@ -819,6 +821,14 @@ export function scorePlayChip(
   // The row also keeps these chips outside the contextual cap (see playActionChips).
   if (isMoralAftermathPlayChip(chip)) {
     return 925;
+  }
+  if (
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_quest_offered
+    && !flags.echo_ward_quest_accepted
+    && key === 'shrine.ask_echo_ward'
+  ) {
+    return 968;
   }
   if (flags.broken_moon_sera_persuade_failed && key === 'wharf.buy_hush') {
     return 946;
