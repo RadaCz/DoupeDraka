@@ -97,6 +97,7 @@ export function HomeScreen({
     character
       && emptyJournalOverview
       && character.level <= 1
+      && character.hp > 0
       && !flags.bell_quest_accepted
       && !flags.chapter_one_complete,
   );
