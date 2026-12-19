@@ -1585,9 +1585,24 @@ async function openCombatHubIfNeeded(page: Page, hubPattern: RegExp, hubId?: str
   const hub = hubId
     ? deck.locator(`[data-combat-action-id="${hubId}"]`)
     : deck.getByRole('button', { name: hubPattern });
-  if (await hub.getAttribute('aria-expanded') !== 'true') {
-    await hub.click();
+  if ((await hub.count()) === 0) return;
+  if ((await hub.getAttribute('aria-expanded')) === 'true') return;
+  if (!(await hub.isEnabled().catch(() => false))) return;
+  await hub.click();
+}
+
+/** Deck hub that must expand before clicking a nested combat action id. */
+function combatActionHubId(actionId: string): 'abilities' | 'items' | null {
+  if (actionId === 'potion') return 'items';
+  if (
+    actionId === 'second_wind'
+    || actionId === 'action_surge'
+    || actionId === 'preserve_life'
+    || actionId.startsWith('spell-')
+  ) {
+    return 'abilities';
   }
+  return null;
 }
 
 async function clickCombatDeckButton(page: Page, name: RegExp, hub?: RegExp) {
@@ -1670,7 +1685,12 @@ async function clickCombatActionIdAwaitState(
   }
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   await expect(deck).toBeVisible({ timeout: 15_000 });
-  await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+  const hubId = combatActionHubId(actionId);
+  if (hubId === 'abilities') {
+    await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+  } else if (hubId === 'items') {
+    await openCombatHubIfNeeded(page, ITEMS_HUB, 'items');
+  }
   const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
   await expect(button).toBeEnabled({ timeout: 8_000 });
   const streamDone = playStreamResponse(page);

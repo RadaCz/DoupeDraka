@@ -691,6 +691,7 @@ async function ensureCombatHub(page: Page, hubId: 'items' | 'abilities', open: b
   if ((await btn.count()) === 0) return;
   const expanded = (await btn.getAttribute('aria-expanded')) === 'true';
   if (expanded === open) return;
+  if (open && !(await btn.isEnabled().catch(() => false))) return;
   await btn.click();
 }
 

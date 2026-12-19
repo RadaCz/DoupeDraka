@@ -81,24 +81,79 @@ export async function assertBottomNavVisible(page: Page) {
  * Earlier-story fold. Align the newest narration into the chapter scrollport before viewport asserts.
  */
 export async function scrollLatestPlayNarrationIntoView(page: Page) {
+  const prose = page.locator('.play-chapter-main')
+    .locator('.journal-beat:last-child .journal-narration :scope > p, .journal-beat:last-child .journal-narration')
+    .last();
+  if (await prose.count()) {
+    await scrollPlayFeedProseIntoViewport(prose, 0.97);
+    return;
+  }
   await page.locator('.play-chapter-main').evaluate((main) => {
     if (!(main instanceof HTMLElement)) return;
-    const feed = main.querySelector('.play-feed-pacing, .game-play-story-peek');
-    const narration =
-      feed?.querySelector('.journal-beat:last-child .journal-narration')
-      ?? main.querySelector('.journal-beat:last-child .journal-narration');
+    const narration = main.querySelector('.journal-beat:last-child .journal-narration');
     if (!(narration instanceof HTMLElement)) return;
-    const prose = narration.querySelector(':scope > p');
-    const target = prose instanceof HTMLElement ? prose : narration;
+    const target = narration.querySelector(':scope > p') ?? narration;
+    if (!(target instanceof HTMLElement)) return;
     const mainRect = main.getBoundingClientRect();
     const box = target.getBoundingClientRect();
-    const margin = 16;
-    const delta = box.top - mainRect.top - margin;
-    main.scrollTop += delta;
+    const targetMid = box.top + box.height / 2;
+    const mainMid = mainRect.top + mainRect.height / 2;
+    main.scrollTop += targetMid - mainMid;
     const maxScroll = main.scrollHeight - main.clientHeight;
     if (main.scrollTop > maxScroll) main.scrollTop = maxScroll;
     if (main.scrollTop < 0) main.scrollTop = 0;
   });
+}
+
+/**
+ * Mobile chapter-one: scroll `.play-chapter-main` until prose meets Playwright viewport ratio
+ * (Earlier-story fold + peek chrome clip the beat unless the chapter scroller moves).
+ */
+export async function scrollPlayFeedProseIntoViewport(locator: Locator, minRatio = 0.97) {
+  await expect.poll(async () => {
+    try {
+      await expect(locator).toBeInViewport({ ratio: minRatio, timeout: 300 });
+      return minRatio;
+    } catch {
+      // Fall through to chapter-main scroll nudge.
+    }
+    return locator.evaluate((el, min) => {
+    const viewportRatio = (node: Element) => {
+      const r = node.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const ix = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
+      const iy = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+      const area = r.width * r.height;
+      return area > 0 ? (ix * iy) / area : 0;
+    };
+    const main = document.querySelector(
+      '.adventure-screen.play-chapter-one-layout .play-chapter-main, .play-chapter-main',
+    );
+    const target = el instanceof HTMLElement ? el : null;
+    if (!target) return 0;
+    const margin = 12;
+    for (let guard = 0; guard < 16; guard += 1) {
+      const ratio = viewportRatio(target);
+      if (ratio >= min) return ratio;
+      if (main instanceof HTMLElement && main.scrollHeight > main.clientHeight + 2) {
+        const r = target.getBoundingClientRect();
+        if (r.top < margin) main.scrollTop += r.top - margin;
+        else if (r.bottom > window.innerHeight - margin) main.scrollTop += r.bottom - (window.innerHeight - margin);
+        else if (r.top > margin + 8) main.scrollTop += r.top - (margin + 8);
+        const maxScroll = main.scrollHeight - main.clientHeight;
+        if (main.scrollTop > maxScroll) main.scrollTop = maxScroll;
+        if (main.scrollTop < 0) main.scrollTop = 0;
+        continue;
+      }
+      target.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
+    return viewportRatio(target);
+  }, minRatio);
+  }, {
+    message: `prose should reach viewport ratio ≥ ${minRatio} inside mobile play scrollport`,
+    timeout: 15_000,
+  }).toBeGreaterThanOrEqual(minRatio);
 }
 
 /** Chapter One layout: objective in top bar (FRONTEND_LAYOUT_SPEC §4.1) or legacy scene objective region. */

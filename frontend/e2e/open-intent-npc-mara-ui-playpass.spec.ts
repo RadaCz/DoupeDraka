@@ -29,7 +29,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { ADVENTURE_JOURNAL } from './lib/labels.ts';
-import { scrollLatestPlayNarrationIntoView } from './mobile-helpers.ts';
+import { scrollLatestPlayNarrationIntoView, scrollPlayFeedProseIntoViewport } from './mobile-helpers.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(420_000);
@@ -225,7 +225,8 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   expect(repeatedActionEvent, 'the repeated NPC talk must persist as its own EventRecord').toBeTruthy();
 
   // The remembered trail is a specific answer to a specific question, localized in the live journal.
-  await page.setViewportSize({ width: 320, height: 568 });
+  // Narrow width; extra height so strict viewport ratio survives mobile play IA chrome.
+  await page.setViewportSize({ width: 320, height: 812 });
   const { payload: trailPayload } = await sendComposer(page, 'Zeptám se Mary na mokré stopy.');
   const trailResolution = (trailPayload.resolution || {}) as Record<string, unknown>;
   expect(trailResolution.interaction_id).toBe('corridor.talk_mara');
@@ -233,11 +234,11 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
     .locator('.journal-beat').last().locator('.journal-narration');
   await expect(trailAnswer).toContainText('Mara přikývne nad mokrou stopou');
   await expect(trailAnswer).toContainText('dveře svatyně');
-  const trailReply = trailAnswer.locator(':scope > p').first();
-  await expect(trailReply).toContainText('Mara přikývne nad mokrou stopou');
+  const trailLead = trailAnswer.getByText(/Mara přikývne nad mokrou stopou/);
+  await expect(trailLead).toContainText('Mara přikývne nad mokrou stopou');
   await scrollLatestPlayNarrationIntoView(page);
-  await trailReply.scrollIntoViewIfNeeded();
-  await expect(trailReply).toBeInViewport({ ratio: 0.5 });
+  await scrollPlayFeedProseIntoViewport(trailLead, 0.97);
+  await expect(trailLead).toBeInViewport({ ratio: 0.97 });
   await page.screenshot({ path: testInfo.outputPath('trail-cs.png'), scale: 'css' });
   const recall = trailAnswer.locator('details.journal-recall');
   const passage = recall.getByText(/Stará cesta ze sklepa/);
@@ -263,8 +264,8 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   await expect(firstEnMaraBeat.locator('.journal-narration > p').first()).toContainText('Mara adjusts her lantern');
   const advice = firstEnMaraBeat.getByText(/Listen for the stalker/);
   await scrollLatestPlayNarrationIntoView(page);
-  await advice.scrollIntoViewIfNeeded();
-  await expect(advice).toBeInViewport({ ratio: 0.5 });
+  await scrollPlayFeedProseIntoViewport(advice, 0.97);
+  await expect(advice).toBeInViewport({ ratio: 0.97 });
   await page.screenshot({ path: testInfo.outputPath('mara-en.png'), scale: 'css' });
   const idsBeforeEnRepeat = new Set((await fetchCharacterEvents(request, token, characterId!, 12))
     .map(row => row.id));
