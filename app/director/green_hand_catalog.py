@@ -891,7 +891,10 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                     preconditions={
                         "not_in_combat": True,
                         "quest_flags_required": ["waterway_silt_breach_scouted"],
-                        "quest_flags_absent": ["waterway_silt_breach_complete"],
+                        "quest_flags_absent": [
+                            "waterway_silt_breach_complete",
+                            "waterway_silt_breach_deal_failed",
+                        ],
                     },
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )

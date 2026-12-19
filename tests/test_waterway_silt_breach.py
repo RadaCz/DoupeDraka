@@ -81,6 +81,37 @@ def test_retroactive_caldus_naming_for_legacy_saves():
     assert overlay["objective_label"] == "Scout the ferry silt breach"
 
 
+def test_bargain_chip_hidden_after_silt_deal_failed():
+    from app.director.green_hand_catalog import river_brass_interactions
+    from app.director.preconditions import preconditions_met
+
+    def _survey_ix(loc, exhausted=False):
+        return {
+            "interaction_id": f"explore.survey.{loc}",
+            "label": "Survey the area",
+            "category": "explore_survey",
+            "suggested_action_text": f"search {loc}",
+        }
+
+    game, hero = _post_gossip_hero(
+        waterway_silt_breach_known=True,
+        waterway_silt_breach_scouted=True,
+        waterway_silt_breach_deal_failed=True,
+        river_brass_scavenge_known=True,
+        river_brass_scavenge_complete=True,
+    )
+    hero.location = "The Underground River"
+    interactions = river_brass_interactions(hero, survey_ix=_survey_ix)
+    visible = [
+        row
+        for row in interactions
+        if preconditions_met(hero, row.get("preconditions") or {})
+    ]
+    ids = {row["interaction_id"] for row in visible}
+    assert "river.bargain_silt_breach" not in ids
+    assert "river.pay_silt_breach" in ids
+
+
 def test_stealth_hush_not_misrouted_as_pay_quote():
     game, hero = _post_gossip_hero(
         waterway_silt_breach_known=True,
