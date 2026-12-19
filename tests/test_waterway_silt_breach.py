@@ -114,11 +114,19 @@ def test_bargain_chip_hidden_after_silt_deal_failed():
     assert "river.pay_silt_breach" in ids
 
 
-def test_stealth_hush_not_misrouted_as_pay_quote():
+def test_stealth_hush_not_misrouted_as_pay_quote(monkeypatch):
     game, hero = _post_gossip_hero(
         waterway_silt_breach_known=True,
         waterway_silt_breach_scouted=True,
     )
+
+    def _always_pass(self, character, skill, dc):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(total=20), True, ""
+
+    monkeypatch.setattr(game, "skill_check", _always_pass.__get__(game, GameEngine))
+
     hero.location = "The Underground River"
     result, _ = try_waterway_silt_breach_arc(
         game,
