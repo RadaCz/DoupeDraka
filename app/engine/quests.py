@@ -684,6 +684,38 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_hint": crypt_hint,
             "objective_location": crypt,
         }
+    if (
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("echo_ward_bound")
+        and not flags.get("silt_heart_echo_settled")
+        and not flags.get("waterway_silt_heart_named")
+    ):
+        if (
+            flags.get("echo_charm_shrine_blessing")
+            and not flags.get("echo_pilgrim_hush_used")
+            and not flags.get("soft_ledger_pilgrim_door")
+        ):
+            return {
+                "objective_label": "Carry the pilgrim hush-sign",
+                "objective_hint": (
+                    "Travel to The Soft Ledger Cut — give Caldus's pilgrim hush-sign at the ledger "
+                    "for a chalk side door, not a potion discount."
+                ),
+                "objective_location": "The Soft Ledger Cut",
+            }
+        if (
+            (flags.get("soft_ledger_pilgrim_door") or flags.get("echo_pilgrim_hush_used"))
+            and not flags.get("mara_pilgrim_pier_tip")
+        ):
+            return {
+                "objective_label": "Ask Mara about the pilgrim pier",
+                "objective_hint": (
+                    "In the Sunken Corridor, ask Mara about the pilgrim pier — "
+                    "her chalk ferry tip softens the river chain when you cross again."
+                ),
+                "objective_location": "The Sunken Corridor",
+            }
     if flags.get("echo_ward_complete") and flags.get("waterway_silt_heart_named"):
         if flags.get("river_brass_scavenge_known") and not flags.get("river_brass_scavenge_complete"):
             echo_hint = ""

@@ -171,3 +171,35 @@ def test_green_hand_yard_objective_after_persuade_fails():
     assert "negotiate" not in hint
     assert "investigate" in hint
     assert "12 gp" in overlay["objective_hint"]
+
+
+def test_echo_bind_pilgrim_hush_objective_before_soft_ledger():
+    hero = _hero(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "echo_ward_bound": True,
+            "echo_charm_shrine_blessing": True,
+        },
+        _SHRINE,
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Carry the pilgrim hush-sign"
+    assert "Soft Ledger" in overlay["objective_hint"]
+
+
+def test_echo_bind_pilgrim_hush_objective_after_soft_ledger():
+    hero = _hero(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_complete": True,
+            "echo_ward_bound": True,
+            "echo_charm_shrine_blessing": True,
+            "echo_pilgrim_hush_used": True,
+            "soft_ledger_pilgrim_door": True,
+        },
+        "The Soft Ledger Cut",
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Ask Mara about the pilgrim pier"
+    assert "Sunken Corridor" in overlay["objective_hint"]
