@@ -542,6 +542,7 @@ export function CombatActionDeck({
   const { t, locale } = useI18n();
   const liteNarratorOnly = isLiteOnlyNarration(narrationEconomy);
   const [pendingId, setPendingId] = useState('');
+  const submitLockRef = useRef(false);
   const [openPanel, setOpenPanel] = useState<'abilities' | 'items' | null>(null);
   const defaultTarget = character.combatant?.name ?? '';
   const [targetName, setTargetName] = useState(defaultTarget);
@@ -553,7 +554,10 @@ export function CombatActionDeck({
   const economy = readCombatEconomy(character);
 
   useEffect(() => {
-    if (!busy) setPendingId('');
+    if (!busy) {
+      setPendingId('');
+      submitLockRef.current = false;
+    }
   }, [busy]);
 
   useEffect(() => {
@@ -561,7 +565,8 @@ export function CombatActionDeck({
   }, [character.combat_turn]);
 
   const fire = (action: string, actionId: string) => {
-    if (busy || !action.trim()) return;
+    if (busy || submitLockRef.current || !action.trim()) return;
+    submitLockRef.current = true;
     setPendingId(actionId);
     setOpenPanel(null);
     if (actionId === 'attack') playCombatAttackSwing();

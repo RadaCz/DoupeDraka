@@ -25,13 +25,19 @@
     },
     {
       "id": "primary_friend_spine",
-      "friend_must_feel": "One continuous Chapter One path: crypt touchpoint, captive clarify/free, Bell Warden on Play, Caldus echo, chapter complete — unattended in CI.",
+      "friend_must_feel": "One continuous same-hero session: UI-only Chapter One, Green Hand, Echo bind, shrine continue — unattended in CI (gate 16); chapter spine and rogue vertical slices remain companion proof.",
       "e2e_specs": [
+        {
+          "path": "frontend/e2e/campaign-continuous-same-hero-ui.spec.ts",
+          "test_title": "continuous same hero: UI Ch1 → GH → Echo bind → continue",
+          "ci_job": "e2e (journey spine)",
+          "registry": "docs/quality-gate-16-spine.json"
+        },
         {
           "path": "frontend/e2e/chapter-one-spine-ui.spec.ts",
           "test_title": "Chapter One spine: crypt, captive, Bell Warden, Caldus echo",
           "ci_job": "e2e (journey spine)",
-          "registry": "docs/quality-gate-16-spine.json"
+          "note": "Companion machine spine — crypt, captive, Warden, Caldus echo"
         },
         {
           "path": "frontend/e2e/chapter-one-complete-ui.spec.ts",

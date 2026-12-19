@@ -4,7 +4,7 @@ import random as _random_module
 from dataclasses import asdict
 from datetime import datetime, timedelta
 import json
-from fastapi import FastAPI, HTTPException, Depends, Header, Request
+from fastapi import FastAPI, HTTPException, Depends, Header, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
@@ -107,9 +107,17 @@ from .schemas import (
     PlaytestFeedbackResponse,
     TelegramAuthRequest,
     Token,
+    StarsInvoiceRequest,
+    StarsRefundRequest,
     TopUpRequest,
     UserCreate,
     UserResponse,
+)
+from .telegram_stars import (
+    StarsPaymentError,
+    create_stars_invoice_for_user,
+    reverse_stars_fulfillment,
+    stars_payments_enabled,
 )
 from .settings import get_settings
 from .logging import logger
@@ -837,12 +845,14 @@ async def get_economy(user: User = Depends(get_user_by_token)) -> dict:
                 record.model_tier = "lite"
                 await session.commit()
                 tier = "lite"
+    stars_on = stars_payments_enabled(settings)
     return {
         "balance": economy.to_units(user.energy_tenths),
         "balance_tenths": user.energy_tenths,
         "tier": tier,
         "tiers": _available_narration_tiers(),
-        "packages": economy.package_list(),
+        "packages": economy.package_list(include_stars=stars_on),
+        "stars_payments_enabled": stars_on,
     }
 
 @app.post("/economy/tier")
@@ -899,6 +909,49 @@ async def admin_funnel_view(x_admin_token: str = Header(default="", alias="X-Adm
     async with Session() as session:
         stats = await aggregate_funnel_stats(session)
     return HTMLResponse(render_funnel_dashboard(stats))
+
+
+@app.post("/economy/stars/invoice")
+@limiter.limit(get_settings().economy_tier_rate_limit, key_func=session_or_client_ip_key)
+async def create_stars_invoice(
+    request: Request,
+    body: StarsInvoiceRequest,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Create a Telegram Stars invoice link for narrator credits (XTR). Fulfillment is bot-authoritative."""
+    if not stars_payments_enabled():
+        raise HTTPException(503, "Telegram Stars purchases are not enabled on this deployment.")
+    try:
+        economy.package_for_stars(body.package)
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from error
+    async with Session() as session:
+        record = await session.get(User, user.id)
+        if not record:
+            raise HTTPException(404, "User not found")
+        try:
+            invoice = await create_stars_invoice_for_user(session, record, body.package)
+        except StarsPaymentError as error:
+            raise HTTPException(422, str(error)) from error
+    return {
+        "invoice_url": invoice.invoice_url,
+        "payload": invoice.payload,
+        "stars_amount": invoice.stars_amount,
+        "package": body.package,
+    }
+
+
+@app.post("/admin/economy/stars/refund")
+async def admin_stars_refund(
+    body: StarsRefundRequest,
+    x_admin_token: str = Header(default="", alias="X-Admin-Token"),
+) -> dict:
+    """Reverse narrator credits and request Telegram Stars refund (operator, idempotent)."""
+    require_admin(x_admin_token)
+    result = await reverse_stars_fulfillment(body.telegram_payment_charge_id)
+    if result is None:
+        raise HTTPException(404, "No paid Stars invoice for that charge id")
+    return result
 
 
 @app.post("/economy/topup")
@@ -1909,6 +1962,12 @@ def e2e_hooks_enabled() -> bool:
     return settings.bot_token == E2E_TEST_BOT_TOKEN
 
 
+def e2e_echo_fight_hp_floor(character) -> None:
+    """E2E-only: GH marathon can leave the hero hurt — fair HP for Echo fight UI, no spell grants."""
+    character.max_hp = max(int(character.max_hp or 1), int(character.hp or 1))
+    character.hp = character.max_hp
+
+
 @app.post("/characters/{character_id}/__e2e/bandit-ledger-evidence")
 async def e2e_seed_bandit_ledger_evidence(
     character_id: str,
@@ -2157,6 +2216,75 @@ async def e2e_place_green_crafted_longsword(
         return character_api_payload(character)
 
 
+_CH1_NATURAL_CLOSURE_CLASSES = frozenset({"fighter", "rogue", "cleric", "wizard"})
+
+
+def _e2e_apply_natural_chapter_closure(
+    character: CharacterState,
+    *,
+    character_class: str,
+    seed: int,
+) -> CharacterState:
+    """Engine-played Chapter One closure — campaign bridge, not post-coda flag inject."""
+    from tests.chapter_one_natural_helpers import run_natural_chapter_closure
+
+    _, hero = run_natural_chapter_closure(character_class, seed)
+    merged = asdict(hero)
+    merged["id"] = character.id
+    merged["owner_id"] = character.owner_id
+    merged["name"] = character.name
+    if character.narration_language:
+        merged["narration_language"] = character.narration_language
+    flags = dict(merged.get("quest_flags") or {})
+    flags["e2e_natural_chapter_closure"] = True
+    merged["quest_flags"] = flags
+    return load_character_state(merged)
+
+
+@app.post("/characters/{character_id}/__e2e/chapter-one-natural-closure")
+async def e2e_chapter_one_natural_closure(
+    character_id: str,
+    character_class: str = Query(default="rogue"),
+    seed: int = Query(default=2, ge=0, le=99),
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """E2E: playable engine Chapter One closure at shrine — Green Hand campaign entry without post-coda seed."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    if character_class not in _CH1_NATURAL_CLOSURE_CLASSES:
+        raise HTTPException(422, "character_class must be fighter, rogue, cleric, or wizard")
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        if character.quest_flags.get("e2e_natural_chapter_closure"):
+            raise HTTPException(409, "Character changed while updating; retry")
+        character = _e2e_apply_natural_chapter_closure(
+            character,
+            character_class=character_class,
+            seed=seed,
+        )
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
 @app.post("/characters/{character_id}/__e2e/green-hand-post-coda")
 async def e2e_seed_green_hand_post_coda(
     character_id: str,
@@ -2180,7 +2308,7 @@ async def e2e_seed_green_hand_post_coda(
         character.level = max(int(character.level or 1), 3)
         character.hp = max(int(character.hp or 1), 20)
         character.max_hp = max(int(character.max_hp or 1), character.hp)
-        character.gold = max(int(character.gold or 0), 50)
+        character.gold = max(int(character.gold or 0), 80)
         character.location = "The Shrine of the Forgotten"
         character.in_combat = False
         character.combatant = None
@@ -2191,6 +2319,40 @@ async def e2e_seed_green_hand_post_coda(
         character.quest_flags[FLAG_MC_HELPED_BANDIT] = True
         if "The Shrine of the Forgotten" not in character.visited_locations:
             character.visited_locations.append("The Shrine of the Forgotten")
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/echo-fight-hp-floor")
+async def e2e_echo_fight_hp_floor_endpoint(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """E2E: top up HP after a long GH marathon before Echo fight UI (no spell mutation)."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        e2e_echo_fight_hp_floor(character)
         claimed = await session.execute(
             update(CharacterRecord)
             .where(
@@ -2239,24 +2401,240 @@ async def e2e_seed_echo_ward_offered(
         character.quest_flags["caldus_warden_victory_reported"] = True
         character.quest_flags["bell_quest_complete"] = True
         character.quest_flags["green_hand_campaign_complete"] = True
+        character.quest_flags["green_hand_courier_met"] = True
+        character.quest_flags["river_brass_scavenge_known"] = True
+        character.quest_flags["river_brass_scavenge_complete"] = True
         character.quest_flags["echo_ward_quest_offered"] = True
         character.quest_flags.pop("echo_ward_quest_accepted", None)
         character.quest_flags.pop("echo_ward_complete", None)
-        # Wizard Detect Magic must be prepared (SRD spellbook) for the study chip.
-        if character.character_class == "wizard":
-            book = list(character.known_spells or [])
-            prepared = list(character.prepared_spells or [])
-            if "Detect Magic" not in book:
-                book.append("Detect Magic")
-            if "Detect Magic" not in prepared:
-                prepared.append("Detect Magic")
-            character.known_spells = book
-            character.prepared_spells = prepared
-            slots = dict(character.spell_slots or {})
-            slots[1] = max(1, int(slots.get(1, 0) or 0))
-            character.spell_slots = slots
         if "The Shrine of the Forgotten" not in character.visited_locations:
             character.visited_locations.append("The Shrine of the Forgotten")
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/echo-charm-payoff")
+async def e2e_seed_echo_charm_payoff(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E: GH + Echo bind done; warning charm in pack for pilgrim payoff UI."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.echo_ward import FLAG_COMPLETE, ITEM_WARNING_CHARM
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        if character.quest_flags.get("e2e_echo_charm_payoff_seeded"):
+            raise HTTPException(409, "Character changed while updating; retry")
+        character.level = max(int(character.level or 1), 3)
+        character.hp = max(int(character.hp or 1), 20)
+        character.max_hp = max(int(character.max_hp or 1), character.hp)
+        character.gold = max(int(character.gold or 0), 40)
+        character.location = "The Shrine of the Forgotten"
+        character.in_combat = False
+        character.combatant = None
+        character.quest_flags["chapter_one_complete"] = True
+        character.quest_flags["caldus_warden_victory_reported"] = True
+        character.quest_flags["bell_quest_complete"] = True
+        character.quest_flags["green_hand_campaign_complete"] = True
+        character.quest_flags["green_hand_lasting_quiet_favor"] = True
+        character.quest_flags["green_hand_courier_met"] = True
+        character.quest_flags["echo_ward_quest_accepted"] = True
+        character.quest_flags[FLAG_COMPLETE] = True
+        character.quest_flags["echo_ward_bound"] = True
+        character.quest_flags.pop("echo_charm_shrine_blessing", None)
+        character.quest_flags.pop("echo_pilgrim_hush_used", None)
+        character.quest_flags.pop("soft_ledger_pilgrim_door", None)
+        character.quest_flags.pop("mara_pilgrim_pier_tip", None)
+        character.quest_flags["e2e_echo_charm_payoff_seeded"] = True
+        inventory = list(character.inventory or [])
+        if ITEM_WARNING_CHARM not in inventory:
+            inventory.append(ITEM_WARNING_CHARM)
+        character.inventory = inventory
+        if "The Shrine of the Forgotten" not in character.visited_locations:
+            character.visited_locations.append("The Shrine of the Forgotten")
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/echo-fight-payoff")
+async def e2e_seed_echo_fight_payoff(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E: GH + Echo fight done; muted brass dust in pack for quest chronicle UI."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.echo_ward import FLAG_COMPLETE, FLAG_FOUGHT, ITEM_MUTED_DUST
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        if character.quest_flags.get("e2e_echo_fight_payoff_seeded"):
+            raise HTTPException(409, "Character changed while updating; retry")
+        character.level = max(int(character.level or 1), 3)
+        character.hp = max(int(character.hp or 1), 20)
+        character.max_hp = max(int(character.max_hp or 1), character.hp)
+        character.gold = max(int(character.gold or 0), 40)
+        character.location = "The Shrine of the Forgotten"
+        character.in_combat = False
+        character.combatant = None
+        character.quest_flags["chapter_one_complete"] = True
+        character.quest_flags["caldus_warden_victory_reported"] = True
+        character.quest_flags["bell_quest_complete"] = True
+        character.quest_flags["green_hand_campaign_complete"] = True
+        character.quest_flags["green_hand_lasting_quiet_favor"] = True
+        character.quest_flags["green_hand_courier_met"] = True
+        character.quest_flags["echo_ward_quest_accepted"] = True
+        character.quest_flags[FLAG_COMPLETE] = True
+        character.quest_flags[FLAG_FOUGHT] = True
+        character.quest_flags.pop("echo_ward_bound", None)
+        character.quest_flags.pop("echo_ward_silenced", None)
+        character.quest_flags.pop("echo_charm_shrine_blessing", None)
+        character.quest_flags.pop("muted_brass_dust_spent", None)
+        character.quest_flags.pop("muted_brass_stealth_ready", None)
+        character.quest_flags["e2e_echo_fight_payoff_seeded"] = True
+        inventory = list(character.inventory or [])
+        if ITEM_MUTED_DUST not in inventory:
+            inventory.append(ITEM_MUTED_DUST)
+        character.inventory = inventory
+        if "The Shrine of the Forgotten" not in character.visited_locations:
+            character.visited_locations.append("The Shrine of the Forgotten")
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/echo-silence-payoff")
+async def e2e_seed_echo_silence_payoff(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E: GH + Echo silence done; muted brass dust in pack for quest chronicle UI."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.echo_ward import FLAG_COMPLETE, FLAG_SILENCED, ITEM_MUTED_DUST
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        if character.quest_flags.get("e2e_echo_silence_payoff_seeded"):
+            raise HTTPException(409, "Character changed while updating; retry")
+        character.level = max(int(character.level or 1), 3)
+        character.hp = max(int(character.hp or 1), 20)
+        character.max_hp = max(int(character.max_hp or 1), character.hp)
+        character.gold = max(int(character.gold or 0), 40)
+        character.location = "The Shrine of the Forgotten"
+        character.in_combat = False
+        character.combatant = None
+        character.quest_flags["chapter_one_complete"] = True
+        character.quest_flags["caldus_warden_victory_reported"] = True
+        character.quest_flags["bell_quest_complete"] = True
+        character.quest_flags["green_hand_campaign_complete"] = True
+        character.quest_flags["green_hand_lasting_quiet_favor"] = True
+        character.quest_flags["green_hand_courier_met"] = True
+        character.quest_flags["echo_ward_quest_accepted"] = True
+        character.quest_flags[FLAG_COMPLETE] = True
+        character.quest_flags[FLAG_SILENCED] = True
+        character.quest_flags.pop("echo_ward_bound", None)
+        character.quest_flags.pop("echo_ward_fought", None)
+        character.quest_flags.pop("echo_charm_shrine_blessing", None)
+        character.quest_flags.pop("muted_brass_dust_spent", None)
+        character.quest_flags.pop("muted_brass_stealth_ready", None)
+        character.quest_flags["e2e_echo_silence_payoff_seeded"] = True
+        inventory = list(character.inventory or [])
+        if ITEM_MUTED_DUST not in inventory:
+            inventory.append(ITEM_MUTED_DUST)
+        character.inventory = inventory
+        if "The Shrine of the Forgotten" not in character.visited_locations:
+            character.visited_locations.append("The Shrine of the Forgotten")
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/pin-next-skill-success")
+async def e2e_pin_next_skill_success(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """E2E: force the next skill_check to succeed (natural 20 + modifiers). Harness-only."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.e2e_rng import E2E_PIN_NEXT_SKILL_SUCCESS
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        character.quest_flags[E2E_PIN_NEXT_SKILL_SUCCESS] = True
         claimed = await session.execute(
             update(CharacterRecord)
             .where(

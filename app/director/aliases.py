@@ -1211,13 +1211,114 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.seal_waterway_gossip",
+        (
+            re.compile(
+                r"(?:seal|burn|close).{0,48}(?:market\s+)?(?:gossip|rumou?r).{0,32}(?:chalk|scrap)",
+                re.I,
+            ),
+            re.compile(
+                r"caldus.{0,40}(?:seal|burn).{0,40}(?:gossip|rumou?r|chalk|scrap)",
+                re.I,
+            ),
+            re.compile(r"wet brass chalk.{0,40}caldus", re.I),
+        ),
+    ),
+    (
+        "shrine.ask_silt_breach_threat",
+        (
+            re.compile(
+                r"caldus.{0,48}(?:kobold|breach|ferry|claw|threat|danger|silt)",
+                re.I,
+            ),
+            re.compile(r"ask caldus about the kobold threat", re.I),
+        ),
+    ),
+    (
+        "shrine.report_silt_breach_quelled",
+        (
+            re.compile(
+                r"caldus.{0,48}(?:quell|quiet|hush|breach|ferry|kobold|silt|tunnel|report)",
+                re.I,
+            ),
+            re.compile(r"tell caldus (?:how )?you quelled the ferry silt breach", re.I),
+        ),
+    ),
+    (
+        "corridor.mara_brief_silt_breach",
+        (
+            re.compile(r"mara.{0,48}(?:kobold|breach|ferry|claw|tunnel|silt)", re.I),
+            re.compile(r"ask mara about the kobold claws", re.I),
+        ),
+    ),
+    (
+        "river.scout_silt_breach",
+        (
+            re.compile(r"scout.{0,40}(?:breach|ferry|kobold|silt|tunnel|chain)", re.I),
+            re.compile(r"listen.{0,40}(?:breach|ferry|kobold|silt|tunnel)", re.I),
+        ),
+    ),
+    (
+        "river.hush_silt_breach",
+        (
+            re.compile(r"hush.{0,40}(?:kobold|breach|tunnel|silt|ferry)", re.I),
+            re.compile(r"stealth.{0,40}(?:kobold|breach|tunnel)", re.I),
+        ),
+    ),
+    (
+        "river.fight_silt_breach",
+        (
+            re.compile(r"attack.{0,40}(?:kobold|breach|tunnel)", re.I),
+            re.compile(r"fight.{0,40}(?:kobold|breach|tunnel)", re.I),
+        ),
+    ),
+    (
+        "river.quiet_ferry_watch",
+        (
+            re.compile(r"stand watch.{0,40}(?:ferry|crossing|chain|quiet)", re.I),
+            re.compile(r"guard.{0,40}(?:ferry|crossing|chain)", re.I),
+        ),
+    ),
+    (
+        "market.sting_ferry_rumormonger",
+        (
+            re.compile(r"sting.{0,40}(?:rumormonger|rumor hawker|claw rumor)", re.I),
+            re.compile(r"(?:confront|expose|catch).{0,40}(?:rumor|claw|grease).{0,32}(?:hawker|fence|nib)", re.I),
+            re.compile(r"claw grease.{0,32}(?:rumor|hawker|fence)", re.I),
+        ),
+    ),
+    (
+        "market.search_waterway_fence_chalk",
+        (
+            re.compile(r"wet brass chalk", re.I),
+            re.compile(r"(?:fence|board|prkno).{0,32}chalk", re.I),
+            re.compile(r"pick the fence board for wet brass chalk", re.I),
+        ),
+    ),
+    (
+        "market.invent_brass_scheme",
+        (
+            re.compile(r"invent.{0,40}(?:scheme|brass|chalk|smuggl).{0,40}(?:nib|fence|board)", re.I),
+            re.compile(r"trace.{0,40}(?:brass|chalk).{0,32}(?:smuggl|runner).{0,24}(?:nib|fence)", re.I),
+        ),
+    ),
+    (
+        "shrine.invent_brass_scheme",
+        (
+            re.compile(r"invent.{0,40}(?:scheme|brass|chalk|smuggl).{0,40}(?:nib|fence|board)", re.I),
+            re.compile(r"trace.{0,40}(?:brass|chalk).{0,32}(?:smuggl|runner).{0,24}(?:nib|fence)", re.I),
+        ),
+    ),
+    (
         "shrine.speak_caldus",
         (
             re.compile(
-                r"(?:talk|speak|mluv|promluv|zept).{0,40}caldus"
+                r"(?:talk|speak|mluv|promluv|zept|tell).{0,40}caldus"
                 r"(?!.*(?:bell|zvon|vault|krypt|ech|zelen|green hand|útržek|utrzek|fragment|"
                 r"ledger|doklad|důkaz|dukaz|bandit|lupič|lupi|tábor|tabor|"
-                r"warden|str[aá][zž]ce|strazce|pit|j[aá]m|report|ohl[aá]s|victory|fell|padl))",
+                r"stolen shrine|shrine goods|shrine brass|goods proof|ukraden|zbož|zbozi|svatyn|"
+                r"warden|str[aá][zž]ce|strazce|pit|j[aá]m|report|ohl[aá]s|victory|fell|padl|"
+                r"gossip|rumou?r|chalk|scrap|seal|burn))",
                 re.I,
             ),
             re.compile(r"^talk to caldus$", re.I),

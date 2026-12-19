@@ -20,7 +20,9 @@ import {
 import {
   completeWizardFighter,
   mockTelegramWebApp,
+  mockTelegramWebAppReturning,
   playStreamResponse,
+  reloadAndSyncTelegramToken,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
@@ -213,12 +215,11 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   ).filter({ hasText: /Look around|Rozhléd|Survey|Prozkoum|explore/i });
   await expect(exploreChip.first()).toBeVisible({ timeout: 10_000 });
 
-  await page.reload();
-  await mockTelegramWebApp(page, initData);
-  await page.goto('/');
+  await mockTelegramWebAppReturning(page, initData);
+  const syncedToken = await reloadAndSyncTelegramToken(page, initData);
   await syncPlayScreen(page);
 
-  const reloaded = await fetchCharacterState(request, token, characterId!) as ContinuityState;
+  const reloaded = await fetchCharacterState(request, syncedToken, characterId!) as ContinuityState;
   expect(reloaded.in_combat).toBeFalsy();
   expect(reloaded.location).toBe(state.location);
   expect((reloaded.scene_package?.description_facts ?? []).join(' ')).toMatch(POST_COMBAT_SCENE);

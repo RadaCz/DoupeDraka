@@ -40,3 +40,20 @@ def test_shrine_priority_chip_action_matches_talk_hint():
         }
     }
     assert hint in chips
+
+
+def test_shrine_priority_chip_after_warden_points_at_green_hand_accept():
+    game = GameEngine()
+    hero = game.create_character(1, "Shrine", "human", "fighter")
+    hero.location = SHRINE
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    pkg = build_scene_package(hero)
+    hint = _caldus_talk_action_hint(hero)
+    chips = {
+        row["action"]: row["interaction_id"]
+        for row in pkg["ui_suggestions"]
+        if row["interaction_id"] == "shrine.accept_green_hand_toll"
+    }
+    assert hint == "ask Caldus about the green hand tolls"
+    assert chips.get(hint) == "shrine.accept_green_hand_toll"

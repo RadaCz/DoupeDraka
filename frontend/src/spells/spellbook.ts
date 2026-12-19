@@ -66,6 +66,57 @@ export function accessibleSpellNames(character: Character): Set<string> {
   return new Set([...(character.known_spells ?? []), ...(character.prepared_spells ?? [])]);
 }
 
+const FORGOTTEN_CRYPT_LOCATION = 'The Forgotten Crypt';
+const VAULT_LOCATION = 'The Vault of Echoes';
+
+function echoWardResolved(flags: Character['quest_flags']): boolean {
+  if (!flags) return false;
+  return Boolean(
+    flags.echo_ward_bound
+    || flags.echo_ward_silenced
+    || flags.echo_ward_fought
+    || flags.echo_ward_complete,
+  );
+}
+
+/** Chapter One scene hooks where Detect Magic has a modeled utility outcome (mirrors detect_magic_chapter_one.py). */
+export function detectMagicSceneModeled(character: Character): boolean {
+  if (character.in_combat) return false;
+  if (!accessibleSpellNames(character).has('Detect Magic')) return false;
+  const flags = character.quest_flags ?? {};
+  const loc = character.location ?? '';
+
+  if (loc === FORGOTTEN_CRYPT_LOCATION) {
+    if (
+      flags.echo_ward_quest_accepted
+      && !flags.echo_ward_studied
+      && !echoWardResolved(flags)
+    ) {
+      return true;
+    }
+    if (!flags.crypt_relic_claimed && flags.crypt_sarcophagus_inspected) {
+      return true;
+    }
+  }
+
+  if (
+    loc === VAULT_LOCATION
+    && flags.vault_unlocked
+    && !flags.vault_detect_magic_chorus_tip
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+/** True when the composer may send a cast action for this spell (global modeled or scene utility). */
+export function spellEffectModeledForPlay(character: Character, spell: Spell): boolean {
+  if (spell.effect_modeled) return true;
+  if (spell.name === 'Detect Magic') return detectMagicSceneModeled(character);
+  return false;
+}
+
 export function hasSpellSlots(character: Character): boolean {
   return Object.values(character.max_spell_slots ?? {}).some(count => count > 0);
 }
@@ -164,7 +215,7 @@ export function castBlockReasonKey(
   if (busy) return 'busy';
   const names = accessibleSpellNames(character);
   if (!names.has(spell.name)) return 'not_learned';
-  if (!spell.effect_modeled) return 'not_modeled';
+  if (!spellEffectModeledForPlay(character, spell)) return 'not_modeled';
   if (character.in_combat && character.combat_turn === 'enemy') return 'enemy_turn';
   const reactionWindow = character.in_combat && character.combat_turn === 'reaction';
   if (spell.name === 'Shield' && !reactionWindow) return 'reaction_only';

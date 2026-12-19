@@ -7,7 +7,9 @@ from app.engine.locations import (
     is_travel_action,
     travel_allowed,
     travel_destination,
+    travel_destination_or_first_hop,
     travel_lock_reason,
+    travel_targets_current_location,
 )
 from app.engine.models import CharacterState, RollResult
 from app.engine.service import GameEngine
@@ -52,6 +54,52 @@ def test_travel_destination_parsing(action, expected):
         assert is_travel_action(action)
     elif action.startswith("leave him"):
         assert not is_travel_action(action)
+
+
+def test_travel_targets_current_location_article_insensitive():
+    assert travel_targets_current_location(
+        "The Forgotten Crypt",
+        "travel to forgotten crypt",
+    )
+    assert not travel_targets_current_location(
+        "The Underground River",
+        "travel to The Forgotten Crypt",
+    )
+
+
+def test_travel_already_here_from_engine(monkeypatch):
+    game = GameEngine(random.Random(7))
+    hero = game.create_character(1, "Vela", "human", "rogue", abilities={
+        "strength": 10, "dexterity": 14, "constitution": 12,
+        "intelligence": 10, "wisdom": 10, "charisma": 10,
+    })
+    hero.location = "The Forgotten Crypt"
+    result, monster = game.resolve_action(hero, "travel to The Forgotten Crypt", None)
+    assert monster is None
+    assert result.events == ["You are already here."]
+    assert not result.state_changed
+    assert hero.location == "The Forgotten Crypt"
+
+
+def test_travel_destination_ignores_missing_the_article():
+    assert travel_destination(
+        "The Shrine of the Forgotten",
+        "travel to Vault of Echoes",
+    ) == "The Vault of Echoes"
+    assert travel_destination(
+        "The Forgotten Crypt",
+        "travel to underground river",
+    ) == "The Underground River"
+
+
+def test_travel_first_hop_when_goal_not_adjacent():
+    flags = {"vault_unlocked": True}
+    hop = travel_destination_or_first_hop(
+        "The Bell Warden's Pit",
+        "travel to Shrine of the Forgotten",
+        flags,
+    )
+    assert hop == "The Vault of Echoes"
 
 
 def test_vault_route_requires_story_unlock():

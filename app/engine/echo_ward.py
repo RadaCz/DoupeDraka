@@ -22,6 +22,11 @@ from .story_beat_common import (
     StoryCombatHook,
     begin_story_combat,
     fold_action,
+    is_bind_inquiry,
+    is_disarm_inquiry,
+    is_fight_inquiry,
+    is_investigation_inquiry,
+    is_silence_inquiry,
     is_situation_inquiry,
     one_shot_skill_check,
     register_story_combat_hook,
@@ -40,6 +45,7 @@ FLAG_TRAP_DISARMED = "echo_ward_trap_disarmed"
 FLAG_TRAP_TRIGGERED = "echo_ward_trap_triggered"
 FLAG_BOUND = "echo_ward_bound"
 FLAG_SILENCED = "echo_ward_silenced"
+FLAG_FOUGHT = "echo_ward_fought"
 FLAG_COMPLETE = "echo_ward_complete"
 FLAG_STUDY_FAILED = "echo_ward_study_failed"
 FLAG_FIGHT_ENGAGED = "echo_ward_fight_engaged"
@@ -66,7 +72,15 @@ def _folded(action: str) -> str:
 
 
 def echo_resolved(flags: dict) -> bool:
-    return bool(flags.get(FLAG_BOUND) or flags.get(FLAG_SILENCED) or flags.get(FLAG_COMPLETE))
+    return bool(
+        flags.get(FLAG_BOUND)
+        or flags.get(FLAG_SILENCED)
+        or flags.get(FLAG_FOUGHT)
+        or flags.get(FLAG_COMPLETE)
+    )
+
+
+FLAG_GREEN_HAND_ACCEPTED = "green_hand_quest_accepted"
 
 
 def echo_detect_magic_eligible(character: CharacterState) -> bool:
@@ -200,6 +214,9 @@ def try_pilgrim_hush_at_ledger(character: CharacterState, action: str) -> TurnRe
             return None
     flags[FLAG_PILGRIM_HUSH_USED] = True
     flags["soft_ledger_pilgrim_door"] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, "soft_ledger_pilgrim_door")
     return TurnResult(
         action,
         [
@@ -258,6 +275,18 @@ def try_study_echo_ward(engine: GameEngine, character: CharacterState, action: s
         return None
 
     subjects = ("echo", "ward", "glyph", "haunt", "brass")
+    if is_investigation_inquiry(folded, subjects=subjects) and not _wants_detect_magic(folded):
+        return TurnResult(
+            action,
+            [
+                f"The brass-fed haunt cloaks its glyph in memory — a real study attempt is "
+                f"Investigation or Arcana DC {STUDY_DC} (proficient −1). "
+                "Cast Detect Magic if you know it, name studying the ward when you mean it, "
+                "or probe the trap next."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
     if is_situation_inquiry(folded, subjects=subjects) and not _wants_detect_magic(folded):
         return TurnResult(
             action,
@@ -320,6 +349,23 @@ def try_disarm_echo_trap(engine: GameEngine, character: CharacterState, action: 
         return None
 
     subjects = ("trap", "glyph", "ward", "echo", "floor")
+    if is_disarm_inquiry(folded, subjects=subjects):
+        dc = DISARM_DC
+        if flags.get(FLAG_STUDIED):
+            dc -= 2
+        studied_note = (
+            " Studying the ward already shaved the DC." if flags.get(FLAG_STUDIED) else ""
+        )
+        return TurnResult(
+            action,
+            [
+                f"The pressure glyph arms the crypt floor — a real disarm attempt is DC {dc} "
+                f"(thieves' tools −2, Mage Hand Dexterity with advantage).{studied_note} "
+                "Name disarming the trap when you mean it, or bind/silence once it is safe."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
     if is_situation_inquiry(folded, subjects=subjects):
         studied = (
             "The pressure glyph sits mid-floor — studied lines show where a pick or Mage Hand can lift the plate."
@@ -442,6 +488,32 @@ def try_bind_echo(engine: GameEngine, character: CharacterState, action: str):
     folded = _folded(action)
     if not re.search(r"\b(bind|preserve|keep|ward\s+the\s+echo|history)\b", folded):
         return None
+
+    subjects = ("echo", "ward", "bind", "haunt", "brass", "history")
+    if is_bind_inquiry(folded, subjects=subjects):
+        dc = BIND_DC
+        if flags.get(FLAG_STUDIED):
+            dc -= 1
+        studied_note = (
+            " Studying the ward already shaved the DC." if flags.get(FLAG_STUDIED) else ""
+        )
+        trap_note = (
+            " Disarm the glyph trap first — the floor still arms."
+            if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED)
+            else ""
+        )
+        return TurnResult(
+            action,
+            [
+                f"The brass echo answers a binding rite, not idle questions — a real attempt is "
+                f"Religion or History DC {dc} (cleric/paladin lean Religion; Guidance blesses once "
+                f"you mean it).{studied_note}{trap_note} "
+                "Name binding the echo when you are ready, or silence it instead."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED):
         return TurnResult(
             action,
@@ -520,6 +592,31 @@ def try_silence_echo(engine: GameEngine, character: CharacterState, action: str)
     folded = _folded(action)
     if not re.search(r"\b(silence|erase|destroy|banish|end\s+the\s+echo)\b", folded):
         return None
+
+    subjects = ("echo", "ward", "silence", "haunt", "brass", "memory")
+    if is_silence_inquiry(folded, subjects=subjects):
+        dc = SILENCE_DC
+        if flags.get(FLAG_STUDIED):
+            dc -= 1
+        studied_note = (
+            " Studying the ward already shaved the DC." if flags.get(FLAG_STUDIED) else ""
+        )
+        trap_note = (
+            " Disarm the glyph trap first — the floor still arms."
+            if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED)
+            else ""
+        )
+        return TurnResult(
+            action,
+            [
+                f"Erasing the haunt takes nerve or spell-savvy — a real silence attempt is "
+                f"Arcana or Intimidation DC {dc} (arcane casters lean Arcana).{studied_note}{trap_note} "
+                "Name silencing the echo when you mean it, or bind the memory instead."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED):
         return TurnResult(
             action,
@@ -570,6 +667,42 @@ def try_fight_echo(engine: GameEngine, character: CharacterState, action: str):
     folded = _folded(action)
     if not re.search(r"\b(attack|fight|strike|challenge|zaútoč|zautoc|bojuj)\b", folded):
         return None
+
+    subjects = ("echo", "ward", "haunt", "brass", "shadow", "glyph")
+    if is_fight_inquiry(folded, subjects=subjects):
+        trap_note = (
+            " Disarm the glyph trap first or you may trigger the haunt mid-fight."
+            if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED)
+            else ""
+        )
+        cls = (character.character_class or "").casefold()
+        if cls in {"fighter", "barbarian"}:
+            class_note = (
+                " Martial training favors a straight challenge once the floor glyph is safe."
+            )
+        elif cls == "rogue":
+            class_note = (
+                " Rogues often disarm first — then Sneak Attack when the shadow tears free."
+            )
+        elif cls in {"cleric", "paladin"}:
+            class_note = (
+                " Binding preserves a pilgrim warning — steel is blunt mercy if you must."
+            )
+        elif cls == "wizard":
+            class_note = " Study or silence the ward with spells; steel still ends the haunt if you commit."
+        else:
+            class_note = ""
+        return TurnResult(
+            action,
+            [
+                f"The brass haunt will answer steel as well as rite — a real fight means "
+                f"calling the shadow out (attack or challenge the echo in the crypt).{trap_note}"
+                f"{class_note} Bind or silence the ward instead if you want a quieter end."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     monster, events = begin_story_combat(
         character,
         template=ECHO_TEMPLATE,
@@ -588,7 +721,7 @@ def _complete_echo(character: CharacterState, level_up, *, path: str) -> list[st
     from app.campaign_facts import record_fact_for_quest_flag
 
     record_fact_for_quest_flag(character, FLAG_COMPLETE)
-    for path_flag in (FLAG_BOUND, FLAG_SILENCED):
+    for path_flag in (FLAG_BOUND, FLAG_SILENCED, FLAG_FOUGHT):
         if flags.get(path_flag):
             record_fact_for_quest_flag(character, path_flag)
     events, _, _ = grant_idempotent_story_xp(
@@ -641,7 +774,7 @@ def note_echo_fight_victory(character: CharacterState, defeated_key: str | None,
     if defeated_key != ECHO_TEMPLATE:
         return []
     flags.pop(FLAG_FIGHT_ENGAGED, None)
-    flags[FLAG_SILENCED] = True
+    flags[FLAG_FOUGHT] = True
     events = [
         "The brass-fed shadow tears apart. The Echo Ward falls silent under steel.",
     ]
@@ -672,7 +805,9 @@ def try_echo_ward_arc(engine: GameEngine, character: CharacterState, action: str
         return silence, monster
     fight = try_fight_echo(engine, character, action)
     if fight is not None:
-        return fight
+        if isinstance(fight, tuple):
+            return fight
+        return fight, monster
     return None
 
 

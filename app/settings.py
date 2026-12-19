@@ -70,14 +70,33 @@ class Settings(BaseSettings):
         default=True,
         validation_alias=AliasChoices("CLOSED_BETA_LITE_ONLY", "closed_beta_lite_only"),
     )
-    nvidia_api_key: str = Field(default="", validation_alias=AliasChoices("NVIDIA_API_KEY", "nvidia_api_key"))
+    telegram_stars_enabled: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("TELEGRAM_STARS_ENABLED", "telegram_stars_enabled"),
+    )
+    nvidia_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices(
+            "NVIDIA_API_KEY",
+            "nvidia_api_key",
+            "NVIDIA_NIM_API_KEY",
+        ),
+    )
     nvidia_base_url: str = Field(
         default="https://integrate.api.nvidia.com/v1",
-        validation_alias=AliasChoices("NVIDIA_BASE_URL", "nvidia_base_url"),
+        validation_alias=AliasChoices(
+            "NVIDIA_BASE_URL",
+            "nvidia_base_url",
+            "NVIDIA_NIM_BASE_URL",
+        ),
     )
     nvidia_model: str = Field(
-        default="meta/llama3-8b-instruct",
-        validation_alias=AliasChoices("NVIDIA_MODEL", "nvidia_model"),
+        default="z-ai/glm-5.3-flash",
+        validation_alias=AliasChoices(
+            "NVIDIA_MODEL",
+            "nvidia_model",
+            "NVIDIA_NIM_MODEL",
+        ),
     )
     groq_api_key: str = Field(default="", validation_alias=AliasChoices("GROQ_API_KEY", "groq_api_key"))
     groq_base_url: str = Field(

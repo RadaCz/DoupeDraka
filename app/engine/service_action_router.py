@@ -142,6 +142,26 @@ class ActionRouter:
                 return altar_aftermath, None
 
         if monster is None and not character.in_combat:
+            from .waterway_silt_coda import (
+                try_collect_silt_market_hush_at_nib,
+                try_hear_waterway_market_fence_line_at_nib,
+                try_search_waterway_fence_chalk,
+            )
+
+            silt_hush = try_collect_silt_market_hush_at_nib(
+                character, action, level_up=self._engine._level_up
+            )
+            if silt_hush is not None:
+                return silt_hush, monster
+            fence_line = try_hear_waterway_market_fence_line_at_nib(
+                character, action, level_up=self._engine._level_up
+            )
+            if fence_line is not None:
+                return fence_line, monster
+            fence_chalk = try_search_waterway_fence_chalk(self._engine, character, action)
+            if fence_chalk is not None:
+                return fence_chalk, monster
+
             from .nib_ledger_bargain import try_nib_ledger_bargain
 
             ledger_bargain = try_nib_ledger_bargain(character, action)
@@ -165,6 +185,12 @@ class ActionRouter:
             shard_use = try_echo_shard_vault(character, action)
             if shard_use is not None:
                 return shard_use, None
+
+            from .waterway_silt_breach import try_post_brass_creative_intent
+
+            post_brass = try_post_brass_creative_intent(self._engine, character, action)
+            if post_brass is not None:
+                return post_brass, None
 
             from .discoveries import try_chapter_spare_finds
 
@@ -510,6 +536,21 @@ class ActionRouter:
             return result, monster
 
         if intent.kind == ATTACK:
+            from .silt_heart_echo import try_silt_heart_echo
+
+            silt_fight = try_silt_heart_echo(self._engine, character, action, monster)
+            if silt_fight is not None:
+                return silt_fight
+            from .waterway_silt_breach import try_fight_silt_breach
+
+            breach_fight = try_fight_silt_breach(character, action, self._engine)
+            if breach_fight is not None:
+                return breach_fight
+            from .river_brass_scavenge import try_fight_river
+
+            river_fight = try_fight_river(character, action, self._engine)
+            if river_fight is not None:
+                return river_fight
             return self._engine._resolve_attack_turn(character, action, monster)
 
         if intent.kind == FLEE:
@@ -566,6 +607,8 @@ class ActionRouter:
             from . import green_hand_arc as _green_hand_arc  # noqa: F401
             from . import green_hand_brass_yard as _green_hand_brass_yard  # noqa: F401
             from . import river_brass_scavenge as _river_brass_scavenge  # noqa: F401
+            from . import silt_heart_echo as _silt_heart_echo  # noqa: F401
+            from . import waterway_silt_breach as _waterway_silt_breach  # noqa: F401
 
             flee_events.extend(note_all_story_fight_fled(character))
             flee_events.extend(self._engine._post_combat_recovery_hint(character))
@@ -592,7 +635,16 @@ class ActionRouter:
             npc_id = npc_id_from_action(action)
             if npc_id:
                 roll_heal = lambda: self._engine.roll("1d4").total
-                return resolve_npc_talk(character, action, npc_id, roll_heal=roll_heal), monster
+                return (
+                    resolve_npc_talk(
+                        character,
+                        action,
+                        npc_id,
+                        roll_heal=roll_heal,
+                        level_up=self._engine._level_up,
+                    ),
+                    monster,
+                )
             return TurnResult(
                 action,
                 [
@@ -701,6 +753,12 @@ class ActionRouter:
         stalker = try_corridor_stalker(self._engine, character, action)
         if stalker is not None:
             return stalker, monster
+
+        from .waterway_silt_coda import try_pilgrim_watch_patrol
+
+        pilgrim_watch = try_pilgrim_watch_patrol(self._engine, character, action)
+        if pilgrim_watch is not None:
+            return pilgrim_watch, monster
 
         from .skill_challenges import try_skill_challenge
 

@@ -11,8 +11,9 @@ from .encounters import build_monster, filter_encounter_pool, monster_template_k
 from .locations import (
     LOCATIONS,
     travel_allowed,
-    travel_destination,
+    travel_destination_or_first_hop,
     travel_lock_reason,
+    travel_targets_current_location,
     visible_connections,
 )
 from .models import CharacterState, MonsterState, TurnResult
@@ -38,7 +39,12 @@ class ExplorationSurface:
     def travel(
         self, character: CharacterState, action: str
     ) -> tuple[TurnResult, MonsterState | None]:
-        destination = travel_destination(character.location, action)
+        if travel_targets_current_location(character.location, action):
+            return TurnResult(action, ["You are already here."], False), None
+
+        destination = travel_destination_or_first_hop(
+            character.location, action, character.quest_flags or {}
+        )
         current = LOCATIONS.get(character.location)
         if destination is None:
             open_routes = visible_connections(character.location, character.quest_flags)
@@ -58,6 +64,12 @@ class ExplorationSurface:
         if character.location not in character.visited_locations:
             character.visited_locations.append(character.location)
         character.location = destination
+        # Leaving the fight scene — post-combat survey pause is location-bound.
+        if character.exploration_cooldown:
+            from .combat_continuity import clear_post_combat_continuity
+
+            character.exploration_cooldown = 0
+            clear_post_combat_continuity(character)
         first_visit = destination not in character.visited_locations
         if first_visit:
             character.visited_locations.append(destination)
@@ -138,6 +150,7 @@ class ExplorationSurface:
         from .echo_ward import try_disarm_echo_trap, try_study_echo_ward
         from .green_hand_brass_yard import try_investigate_brass_yard
         from .river_brass_scavenge import try_recover_river_seals
+        from .silt_heart_echo import try_silt_heart_echo
 
         # Echo Ward before crypt relic gate — study/disarm must not be swallowed by sarcophagus prompts.
         echo_study = try_study_echo_ward(game, character, action)
@@ -164,6 +177,10 @@ class ExplorationSurface:
         river_inv = try_recover_river_seals(game, character, action)
         if river_inv is not None:
             return river_inv, None
+
+        silt_echo = try_silt_heart_echo(game, character, action, None)
+        if silt_echo is not None:
+            return silt_echo
 
         hazard = try_vault_hazard(game, character, action)
         if hazard is not None:

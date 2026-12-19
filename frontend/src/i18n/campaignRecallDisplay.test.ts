@@ -23,6 +23,12 @@ describe('campaign recall presentation', () => {
     fact_id: 'bargain:nib:ledger_traded_for_shrine_bell',
     summary: 'You traded the bandit ledger to Nib for the shrine bell — Caldus can no longer use those pages to prepare against the Bell Chorus.',
   };
+  const echoWardFought = {
+    fact_id: 'story:hero:echo_ward_fought',
+    summary:
+      'You shattered the Echo Ward haunt in steel — muted brass dust marks the blade-work; '
+      + 'Caldus feels the missing warning, and Nib smells scavenger luck.',
+  };
 
   it('explains a known Chapter One memory in Czech by its stable fact ID', () => {
     const line = displayCampaignRecall(brokenMoonToken, 'cs');
@@ -39,6 +45,12 @@ describe('campaign recall presentation', () => {
     expect(displayCampaignRecall(caldusWardenReport, 'cs'))
       .toBe('Caldus si pamatuje, že jsi mu oznámil pád Strážce zvonu.');
     expect(displayCampaignRecall(caldusWardenReport, 'en')).toBe(caldusWardenReport.summary);
+  });
+
+  it('localizes Echo Ward steel recall by stable fact ID', () => {
+    expect(displayCampaignRecall(echoWardFought, 'cs')).toContain('ocelí');
+    expect(displayCampaignRecall(echoWardFought, 'cs')).not.toContain('shattered');
+    expect(displayCampaignRecall(echoWardFought, 'en')).toBe(echoWardFought.summary);
   });
 
   it('localizes Nib’s failed approach and trade consequences without changing English facts', () => {
@@ -61,10 +73,15 @@ describe('campaign recall presentation', () => {
     expect(displayCampaignRecallLine('The altar is cracked.', [brokenMoonToken], 'cs')).toBeNull();
   });
 
-  it('selects the first non-empty recall in the current locale', () => {
+  it('selects the latest non-empty recall when no quest-resume priority applies', () => {
     expect(firstCampaignRecallSummary([
       { fact_id: 'empty', summary: '  ' },
+      caldusWardenReport,
       brokenMoonToken,
     ], 'cs')).toContain('rozlomeným měsícem');
+  });
+
+  it('prefers Echo Ward steel on quest resume over older Chapter One recall', () => {
+    expect(firstCampaignRecallSummary([caldusWardenReport, echoWardFought], 'en')).toBe(echoWardFought.summary);
   });
 });

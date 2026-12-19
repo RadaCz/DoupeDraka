@@ -422,10 +422,12 @@ export function EnergyExhaustedModal({
   busy,
   onSwitchToLite,
   onClose,
+  onOpenPurchase,
 }: {
   busy: boolean;
   onSwitchToLite: () => void;
   onClose: () => void;
+  onOpenPurchase?: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -436,6 +438,11 @@ export function EnergyExhaustedModal({
         <button type="button" className="primary" disabled={busy} onClick={onSwitchToLite}>
           {t('Switch to Lite')}
         </button>
+        {onOpenPurchase && (
+          <button type="button" className="ghost" disabled={busy} onClick={onOpenPurchase}>
+            {t('Open Settings to buy credits')}
+          </button>
+        )}
         <button type="button" className="ghost" disabled={busy} onClick={onClose}>
           {t('Close')}
         </button>

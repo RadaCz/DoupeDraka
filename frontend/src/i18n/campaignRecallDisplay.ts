@@ -58,9 +58,41 @@ const CAMPAIGN_RECALL_CS: Record<string, string> = {
   'challenge:river:acrobatics_slipped': 'Při přecházení řetězu přívozu jsi uklouzl. Proud čeká dál.',
   'challenge:river:echo_shard_parted': 'Střepem ozvěny jsi rozestoupil proud Podzemní řeky. Mara ví, co tě to stálo.',
   'prep:vault:echo_shard_bell_weakness': 'Střepem ozvěny jsi odhalil slabinu zvonů v trezoru. Caldus i Mara cítí, že sis za to poznání něco odřekl.',
+  'story:hero:echo_ward_complete':
+    'Urovnal jsi Ochranu ozvěny — mosazný strašidlo skončilo vázáním, tichem nebo ocelí.',
+  'story:hero:echo_ward_bound':
+    'Ochranu ozvěny jsi svázal tak, aby poutníci stále slyšeli varování v mosazném hučení — '
+    + 'poutnický amulet varování to potvrzuje ve svatyni i na trhu.',
+  'story:hero:echo_ward_silenced':
+    'Ochranu ozvěny jsi umlčel — vzpomínka na znesvěcenou mosaz zhasla; '
+    + 'Caldus truchlí nad chybějícím varováním, zatímco Nib cítí příležitost.',
+  'story:hero:echo_ward_fought':
+    'Strašidlo Ochrany ozvěny jsi roztříštil ocelí — na čepeli zůstala ztlumená mosazná prach; '
+    + 'Caldus cítí chybějící varování a Nib cítí štěstí vykradačů.',
+  'story:hero:echo_charm_shrine_blessing':
+    'Poutnický amulet varování ozvěny jsi předložil ve svatyni — Caldus jeho hučení zapečetil do požehnání '
+    + 'a naučil tě značku mlčení u Měkké účetní knihy.',
+  'story:hero:soft_ledger_read':
+    'Přečetl jsi kurýrovu měkkou účetní knihu — odtud se otevřely trasy mosazi zelené ruky z tržiště.',
+  'story:hero:soft_ledger_pilgrim_door':
+    'Značku poutnického mlčení jsi utratil v Měkké účetní knize — křídovou postranní cestu k tišším říčním lidem po ochladnutí mosazi zelené ruky.',
+  'story:hero:mara_pilgrim_pier_tip':
+    'Mara ti ukázala nízkou křídovou cestu k přívozu — tip k poutnickému můstku, když mosazné pověsti hřejí.',
 };
 
 const UNKNOWN_RECALL_CS = 'Svět si uchovává stopu tvého dřívějšího rozhodnutí.';
+
+/** Quest / resume strip: prefer the active Echo or pilgrim beat over older Chapter One facts. */
+export const QUEST_RESUME_RECALL_PRIORITY: readonly string[] = [
+  'story:hero:mara_pilgrim_pier_tip',
+  'story:hero:soft_ledger_pilgrim_door',
+  'story:hero:echo_charm_shrine_blessing',
+  'story:hero:echo_ward_fought',
+  'story:hero:echo_ward_silenced',
+  'story:hero:echo_ward_bound',
+  'story:hero:echo_ward_complete',
+  'story:hero:echo_ward_quest_accepted',
+];
 
 export function displayCampaignRecall(
   row: ScenePackageCampaignRecallFact,
@@ -77,8 +109,20 @@ export function firstCampaignRecallSummary(
   rows: readonly ScenePackageCampaignRecallFact[] | undefined,
   locale: Locale,
 ): string | null {
-  for (const row of rows ?? []) {
+  const list = rows ?? [];
+  const byId = new Map(
+    list
+      .map(row => [String(row.fact_id || '').trim(), row] as const)
+      .filter(([id]) => id.length > 0),
+  );
+  for (const factId of QUEST_RESUME_RECALL_PRIORITY) {
+    const row = byId.get(factId);
+    if (!row) continue;
     const summary = displayCampaignRecall(row, locale);
+    if (summary) return summary;
+  }
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const summary = displayCampaignRecall(list[i], locale);
     if (summary) return summary;
   }
   return null;

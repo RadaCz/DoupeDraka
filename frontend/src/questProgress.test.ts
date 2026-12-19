@@ -71,6 +71,60 @@ describe('visibleQuestTimeline', () => {
     expect(active?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('prefers engine silt-heart objective over stale Caldus Warden coda on Overview', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_complete: true,
+        silt_heart_echo_settled: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'caldus_warden_victory_reported',
+        objective_label: 'Tell Caldus the silt-heart stilled',
+        objective_hint:
+          'Return to the Shrine of the Forgotten — Caldus closes the river ledger.',
+        objective_location: 'The Shrine of the Forgotten',
+      },
+    );
+    expect(active?.label).toMatch(/silt-heart stilled/i);
+    expect(active?.label).not.toMatch(/Warden fell/i);
+  });
+
+  it('shows packaged objective after continuation spine is complete', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_complete: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_complete: true,
+        green_hand_coda_ready: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+        echo_ward_complete: true,
+        silt_heart_echo_settled: true,
+        waterway_river_ledger_closed: true,
+        waterway_pilgrim_watch_complete: true,
+        soft_ledger_silt_crossing_hush: true,
+      },
+      undefined,
+      {
+        objective_label: "Collect the Soft Ledger hush at Nib's stall",
+        objective_hint: 'Talk to Nib at the Goblin Market.',
+        objective_location: 'The Goblin Market',
+      },
+    );
+    expect(active?.label).toMatch(/Soft Ledger hush/i);
+    expect(active?.hint).toMatch(/Nib/i);
+  });
+
   it('prefers ScenePackage objective copy over the cellar fallback', () => {
     const { active } = visibleQuestTimeline({}, undefined, {
       location: 'The Shrine of the Forgotten',
@@ -80,6 +134,33 @@ describe('visibleQuestTimeline', () => {
     });
     expect(active?.label).toBe('Ask about the stolen shrine bell');
     expect(active?.hint).not.toMatch(/explore the cellar/i);
+  });
+
+  it('prefers engine yard objective over stale JSON when Vex persuade failed', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+        green_hand_brass_yard_arrived: true,
+        green_hand_vex_persuade_failed: true,
+        green_hand_customer_rate: true,
+      },
+      undefined,
+      {
+        main_quest_step_id: 'green_hand_adventure_complete',
+        objective_label: "End Vex's brass racket",
+        objective_hint:
+          'Vex already refused persuasion at the North Brass Yard. Pay 12 gp hush, investigate the manifests, or fight — words will not work again.',
+        objective_location: 'The North Brass Yard',
+      },
+    );
+    expect(active?.hint).toMatch(/refused persuasion/i);
+    expect(active?.hint).not.toMatch(/travel to the north brass yard/i);
+    expect(active?.hint).not.toMatch(/negotiate/i);
   });
 
   it('shows vault descent after vault is unlocked', () => {
@@ -94,6 +175,19 @@ describe('visibleQuestTimeline', () => {
     expect(active?.location).toBe('The Vault of Echoes');
     expect(active?.hint).toMatch(/from the shrine/i);
     expect(active?.hint).toMatch(/level 3/i);
+  });
+
+  it('under level 3 right after vault unlock points Overview at crypt prep, not descend-only', () => {
+    const { active } = visibleQuestTimeline({
+      bell_quest_accepted: true,
+      bell_acquired: true,
+      bell_quest_complete: true,
+      vault_hint_given: true,
+      vault_unlocked: true,
+    }, undefined, { location: 'The Shrine of the Forgotten' }, 1);
+    expect(active?.label).toMatch(/Reach level 3/i);
+    expect(active?.hint).toMatch(/crypt relic|Forgotten Crypt/i);
+    expect(active?.hint).not.toMatch(/^Descend into the Vault of Echoes for the first descent/i);
   });
 
   it('rewrites the Warden objective under level 3 to name XP paths', () => {
@@ -137,6 +231,40 @@ describe('visibleQuestTimeline', () => {
     }, undefined, { location: 'The Shrine of the Forgotten' }, 2);
     expect(active?.location).toBe('The Goblin Market');
     expect(active?.hint).toMatch(/Goblin Market|Bandit Camp/i);
+  });
+
+  it('mirrors chronicle coaching after Green Hand brass war closes', () => {
+    const { active } = visibleQuestTimeline({
+      chapter_one_complete: true,
+      green_hand_campaign_complete: true,
+    });
+    expect(active?.label).toMatch(/Green Hand brass war closed/i);
+    expect(active?.hint).toMatch(/Echo Ward/i);
+  });
+
+  it('names Echo Ward offer on Play after GH complete', () => {
+    const { active } = visibleQuestTimeline({
+      chapter_one_complete: true,
+      green_hand_campaign_complete: true,
+      echo_ward_quest_offered: true,
+    });
+    expect(active?.label).toMatch(/Ask Caldus about the Echo Ward/i);
+    expect(active?.hint).toMatch(/Ask Caldus about the Echo Ward/i);
+  });
+
+  it('does not tell the player to travel when already in the Forgotten Crypt', () => {
+    const { active } = visibleQuestTimeline(
+      {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+      },
+      undefined,
+      { location: 'The Forgotten Crypt' },
+    );
+    expect(active?.label).toMatch(/Face the Echo Ward/i);
+    expect(active?.hint).toMatch(/Study it|Study the Echo Ward/i);
+    expect(active?.hint).not.toMatch(/Travel to the Forgotten Crypt/i);
   });
 
   it('points to Caldus for the vault step after the bell is returned', () => {

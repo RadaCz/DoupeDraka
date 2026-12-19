@@ -43,6 +43,11 @@ def test_classify_runner_tip_approaches(phrase, approach):
     assert classify_market_approach(phrase) == approach
 
 
+def test_classify_post_invent_case_fence_not_legacy_search_runner():
+    """Post-brass creative casing must reach engine skill checks, not spent runner chip."""
+    assert classify_market_approach("case Nib's fence for another runner angle") is None
+
+
 @pytest.mark.parametrize(
     "phrase,language",
     [

@@ -1,6 +1,7 @@
 import { levelGateXpQuestTarget } from './chapterOneMap';
 import chapterOneQuestStepsJson from './game/chapterOneQuestSteps.json';
-import type { QuestCatalog, ScenePackageQuestContext } from './types';
+import { firstActionablePlayLead } from './quests/playAftermathCoaching';
+import type { Character, QuestCatalog, ScenePackageQuestContext } from './types';
 
 export type QuestStepId =
   | 'bell_quest_accepted'
@@ -138,6 +139,83 @@ export function chapterOneQuestProgress(
 
 const CELLAR = 'The Whispering Cellar';
 const SHRINE = 'The Shrine of the Forgotten';
+const FORGOTTEN_CRYPT = 'The Forgotten Crypt';
+
+function echoWardFaceHint(
+  flags: Record<string, boolean>,
+  currentLocation?: string,
+): string {
+  const atCrypt = currentLocation === FORGOTTEN_CRYPT;
+  if (!atCrypt) {
+    return (
+      'You swore to face the Echo Ward — travel through the Sunken Corridor and Underground River '
+      + 'to the Forgotten Crypt, then study the haunt, disarm its glyph, and bind or silence the echo '
+      + '(not another hush-gold beat).'
+    );
+  }
+  if (!flags.echo_ward_studied && !flags.echo_ward_study_failed) {
+    return (
+      'The Echo Ward hums in the niche. Study it — Investigation or Arcana — before you touch the glyph trap.'
+    );
+  }
+  if (!flags.echo_ward_trap_disarmed && !flags.echo_ward_trap_triggered) {
+    return (
+      'You know the ward\'s shape. Disarm the glyph trap — Dexterity, thieves\' tools, or careful magic — '
+      + 'or steel may answer instead.'
+    );
+  }
+  return (
+    'The trap is handled. Bind the echo to keep the warning, silence it to erase the memory — '
+    + 'or attack if you will not bargain with the haunt.'
+  );
+}
+
+/** Play / Quest coaching after Green Hand coda — mirrors Campaign chronicle, no Quests tab required. */
+export function greenHandEchoTransitionCoaching(
+  flags: Record<string, boolean> = {},
+  currentLocation?: string,
+): Pick<QuestStep, 'label' | 'hint' | 'location'> | null {
+  if (!flags.green_hand_campaign_complete || flags.echo_ward_complete) {
+    return null;
+  }
+  if (flags.echo_ward_quest_accepted) {
+    return {
+      label: 'Face the Echo Ward',
+      hint: echoWardFaceHint(flags, currentLocation),
+      location: FORGOTTEN_CRYPT,
+    };
+  }
+  if (flags.echo_ward_quest_offered) {
+    return {
+      label: 'Ask Caldus about the Echo Ward',
+      hint:
+        'The returned bell hums wrong beneath the Forgotten Crypt. At the Shrine of the Forgotten, '
+        + 'use Ask Caldus about the Echo Ward — magic and memory, not Green Hand coin.',
+      location: SHRINE,
+    };
+  }
+  let hint =
+    'Caldus closed the Green Hand brass war — false tolls end at the river. '
+    + 'Stay at the shrine until he names the Echo Ward in the Forgotten Crypt.';
+  if (flags.green_hand_lasting_quiet_favor) {
+    hint =
+      'Caldus closed the Green Hand brass war and named you a quiet hand — bounty and pilgrim draught are yours. '
+      + 'The returned bell still hums wrong; listen for him to name the Echo Ward.';
+  } else if (flags.green_hand_lasting_steel_heat) {
+    hint =
+      'Caldus closed the Green Hand brass war after a steel-heavy road — false tolls are dead. '
+      + 'Stay at the shrine until he names the Echo Ward beneath the crypt.';
+  } else if (flags.green_hand_lasting_mixed_standing) {
+    hint =
+      'Caldus closed the Green Hand brass war on a mixed ledger — quiet deals and steel both show in shrine standing. '
+      + 'Listen for what still hums wrong beneath the crypt.';
+  }
+  return {
+    label: 'Green Hand brass war closed',
+    hint,
+    location: SHRINE,
+  };
+}
 
 /** Location + ScenePackage quest_context the Mini App already has on the hero. */
 export interface QuestObjectiveSource {
@@ -238,6 +316,19 @@ export function visibleQuestTimeline(
   const next = nextId ? steps.find(step => step.id === nextId) ?? scannedNext : null;
   const done = steps.filter(step => step.status === 'done');
   if (!next) {
+    const packaged = openingBellCopy(objectiveSource);
+    if (objectiveSource?.objective_label?.trim() && objectiveSource?.objective_hint?.trim()) {
+      return {
+        done,
+        active: {
+          id: objectiveSource.main_quest_step_id ?? 'engine_objective',
+          label: packaged.label,
+          hint: packaged.hint,
+          location: packaged.location,
+        },
+        teaser: null,
+      };
+    }
     return { done, active: null as QuestStep | null, teaser: null as string | null };
   }
   const quests = flags;
@@ -275,14 +366,57 @@ export function visibleQuestTimeline(
     && (next.id === 'chapter_one_complete' || next.id === 'vault_first_descent')
   ) {
     // Soft-lock break: match Play XP first-hop chips — Map/Quests must not aim past adjacency.
+    const preferVaultDescent =
+      next.id === 'vault_first_descent'
+      && Boolean(
+        quests.crypt_relic_claimed
+        && quests.bandit_shrine_evidence
+        && !quests.vault_first_descent_story_awarded,
+      );
     const target = levelGateXpQuestTarget(objectiveSource?.location, quests, {
-      preferVaultDescent: next.id === 'vault_first_descent',
+      preferVaultDescent,
     });
     active = {
       ...next,
       label: 'Reach level 3 before the Bell Warden',
       hint: target.hint,
       location: target.location,
+    };
+  } else {
+    const echoCoach = greenHandEchoTransitionCoaching(quests, objectiveSource?.location);
+    if (echoCoach) {
+      active = { ...next, ...echoCoach };
+    }
+  }
+  const packagedOverlay = openingBellCopy(objectiveSource);
+  const enginePackagedObjective =
+    Boolean(objectiveSource?.objective_label?.trim())
+    && Boolean(objectiveSource?.objective_hint?.trim());
+  const staleCaldusCoda =
+    active.id === 'caldus_warden_victory_reported'
+    && (
+      quests.green_hand_campaign_complete
+      || quests.echo_ward_complete
+      || quests.silt_heart_echo_settled
+    );
+  const engineStepMatchesActive =
+    Boolean(objectiveSource?.main_quest_step_id)
+    && objectiveSource!.main_quest_step_id === active.id;
+  const continuationEngineOverlay =
+    enginePackagedObjective
+    && engineStepMatchesActive
+    && typeof active.id === 'string'
+    && isContinuationStep(active.id, resolvedSteps)
+    && !continuationStepDone(active.id, quests);
+  if (
+    enginePackagedObjective
+    && (staleCaldusCoda || continuationEngineOverlay)
+  ) {
+    active = {
+      ...active,
+      label: packagedOverlay.label,
+      hint: packagedOverlay.hint,
+      location: packagedOverlay.location ?? active.location,
     };
   }
   return { done, active, teaser };
@@ -292,10 +426,32 @@ export function visibleQuestTimelineForCharacter(
   character: QuestTimelineCharacter,
   stepSource?: QuestStep[],
 ) {
-  return visibleQuestTimeline(
+  const timeline = visibleQuestTimeline(
     character.quest_flags ?? {},
     stepSource,
     questObjectiveSource(character),
     character.level ?? 1,
   );
+  if (!timeline.active && 'inventory' in character) {
+    const playLead = firstActionablePlayLead(character as Character);
+    if (playLead) {
+      const objective = questObjectiveSource(character);
+      const flags = character.quest_flags ?? {};
+      let location = objective.objective_location?.trim() || undefined;
+      if (
+        !location
+        && (flags.soft_ledger_pilgrim_door || flags.echo_pilgrim_hush_used)
+        && !flags.mara_pilgrim_pier_tip
+      ) {
+        location = 'The Sunken Corridor';
+      }
+      timeline.active = {
+        id: 'optional_play_lead',
+        label: playLead.label,
+        hint: playLead.hint,
+        location,
+      };
+    }
+  }
+  return timeline;
 }

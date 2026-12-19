@@ -80,6 +80,21 @@ export function npcTalkChipFromSceneHint(
   if (/^talk to nib$/i.test(action)) {
     return { label: t('Talk to Nib'), action, blurb: null };
   }
+  if (/^ask mara about the deeper pulse$/i.test(action)) {
+    return { label: t('Ask Mara about the deeper pulse'), action, blurb: null };
+  }
+  if (/^ask mara about the silt-heart$/i.test(action)) {
+    return { label: t('Ask Mara about the silt-heart'), action, blurb: null };
+  }
+  if (/^ask mara about the brass token$/i.test(action)) {
+    return { label: t('Ask Mara about the brass token'), action, blurb: null };
+  }
+  if (/^ask mara about the wet footprints$/i.test(action)) {
+    return { label: t('Ask Mara about the wet footprints'), action, blurb: null };
+  }
+  if (/^ask mara about the pilgrim pier$/i.test(action)) {
+    return { label: t('Ask Mara about the pilgrim pier'), action, blurb: null };
+  }
   if (/^talk to mara$/i.test(action) || /ask mara/i.test(action)) {
     return { label: t('Talk to Mara'), action, blurb: null };
   }

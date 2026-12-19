@@ -64,6 +64,13 @@ def persuade_river_dc(flags: dict) -> int:
         dc += 2
     if flags.get("soft_ledger_cut_heat"):
         dc += 1
+    if flags.get("echo_ward_complete") and flags.get("waterway_silt_heart_named"):
+        if flags.get("echo_ward_bound"):
+            dc -= 2
+        elif flags.get("echo_ward_silenced"):
+            dc += 1
+        elif flags.get("echo_ward_fought"):
+            dc += 1
     return max(7, dc)
 
 
@@ -100,7 +107,9 @@ def note_river_brass_after_camp(character: CharacterState) -> list[str]:
     return [
         "Camp scrap still names brass that never reached the pier — "
         "it washes The Underground River where kobold scavengers pick shrine marks from the silt.",
-        "Objective: travel to The Underground River. Bargain, buy them off, recover seals for Caldus, or fight.",
+        "Objective: from the Goblin Market, travel to the Shrine of the Forgotten, "
+        "then the Sunken Corridor, then the Underground River — bargain, buy them off, "
+        "recover seals for Caldus, or fight.",
     ]
 
 
@@ -294,6 +303,11 @@ def try_recover_river_seals(engine: GameEngine, character: CharacterState, actio
         dc -= 2
     if flags.get("broken_moon_sera_exposed") or flags.get("green_hand_vex_exposed"):
         dc -= 1
+    if flags.get("echo_ward_complete") and flags.get("waterway_silt_heart_named"):
+        if flags.get("echo_ward_bound"):
+            dc -= 2
+        elif flags.get("echo_ward_silenced"):
+            dc += 1
     check, success, lucky = engine.skill_check(character, "Investigation", dc)
     skill_facts = {
         "skill": "Investigation",

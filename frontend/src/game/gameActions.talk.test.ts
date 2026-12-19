@@ -128,6 +128,43 @@ describe('Talk quick action', () => {
     expect(npc?.label).toBe('Bluff Nib');
   });
 
+  it('labels Mara deeper-pulse ask instead of generic Talk to Mara', () => {
+    const scene_package: ScenePackage = {
+      schema_version: 1,
+      content_version: 'chapter_one_v1',
+      scene_id: 'corridor.talk',
+      location_id: 'The Sunken Corridor',
+      ui_suggestions: [],
+      npcs_present: [
+        {
+          npc_id: 'mara',
+          display_name: 'Mara',
+          role: 'guide',
+          talk_available: true,
+          talk_action_hint: 'ask Mara about the deeper pulse',
+        },
+      ],
+      interactions: [
+        {
+          interaction_id: 'corridor.ask_mara_deeper_pulse',
+          label: 'Ask Mara about the deeper pulse',
+          category: 'talk',
+          suggested_action_text: 'ask Mara about the deeper pulse',
+          outcomes_summary: 'Mara names the silt-heart under the ferry stones.',
+        },
+      ],
+    };
+    const corridor: Character = {
+      ...base,
+      location: 'The Sunken Corridor',
+      quest_flags: { echo_ward_complete: true },
+      scene_package,
+    };
+    const npc = resolveNpcTalkAction(corridor, t);
+    expect(npc?.action).toBe('ask Mara about the deeper pulse');
+    expect(npc?.label).toBe('Ask Mara about the deeper pulse');
+  });
+
   it('offers vault follow-up at the shrine after the bell is returned', () => {
     const scene_package: ScenePackage = {
       schema_version: 1,

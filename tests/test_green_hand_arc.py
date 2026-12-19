@@ -6,6 +6,7 @@ import pytest
 
 from app.engine.green_hand_arc import (
     FLAG_COURIER_MET,
+    FLAG_LANDING_SURVEYED,
     FLAG_QUEST_ACCEPTED,
     FLAG_QUEST_COMPLETE,
     FLAG_SOFT_LEDGER_READ,
@@ -17,6 +18,7 @@ from app.engine.green_hand_arc import (
     FLAG_TOLL_PERSUADED,
     LANDING,
     SOFT_LEDGER,
+    TOLL_GOLD_GP,
     persuasion_dc,
 )
 from app.engine.locations import LOCATIONS, travel_allowed
@@ -75,6 +77,22 @@ def test_persuasion_dc_uses_authoritative_helped_bandit_flag():
     assert persuasion_dc({}) == 14
 
 
+def test_moonbroken_cz_survey_free_text():
+    """Representative CZ free-text agency at the landing (no per-class matrix)."""
+    game = GameEngine(random.Random(3))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    result, _ = game.resolve_action(
+        hero,
+        "prohlédni si přístaviště a hledej stopy po falešných výběrech",
+        None,
+    )
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_LANDING_SURVEYED)
+    assert any("toll" in line.casefold() or "mýt" in line.casefold() for line in result.events)
+
+
 def test_accept_quest_and_pay_toll():
     game = GameEngine(random.Random(1))
     hero = _hero_after_ch1_coda(game)
@@ -106,6 +124,28 @@ def test_accept_quest_and_pay_toll():
     assert hero.quest_flags.get(FLAG_QUEST_COMPLETE)
     assert hero.gold == 12
     assert main_quest_step_id(hero.quest_flags) == "green_hand_courier_met"
+
+
+def test_inquire_persuade_does_not_roll_skill():
+    game = GameEngine(random.Random(88))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    rolled = []
+
+    def capture(*_a, **_k):
+        rolled.append(True)
+        raise AssertionError("inquire must not roll Persuasion")
+
+    game.skill_check = capture
+    result, _ = game.resolve_action(
+        hero, "can I persuade Rell to drop the toll", None
+    )
+    assert not result.state_changed
+    assert not rolled
+    assert "DC" in " ".join(result.events)
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+    assert not hero.quest_flags.get(FLAG_TOLL_PERSUADED)
 
 
 def test_persuade_toll_with_real_bandit_mercy(monkeypatch):
@@ -154,6 +194,63 @@ def test_persuade_failure_blocks_retry(monkeypatch):
     assert "will not work again" in " ".join(again.events).casefold() or "not work" in " ".join(
         again.events
     ).casefold()
+
+
+def test_persuade_failure_then_short_gold_pay_blocked_then_fight(monkeypatch):
+    game = GameEngine(random.Random(31))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.location = LANDING
+    hero.gold = 3
+    hero.hp = 40
+    hero.max_hp = 40
+
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda *_a, **_k: (RollResult("1d20", (2,), 0, 2), False, ""),
+    )
+    fail, _ = game.resolve_action(hero, "persuade Rell to drop the toll", None)
+    assert fail.state_changed
+    assert hero.quest_flags.get(FLAG_TOLL_PERSUADE_FAILED)
+
+    pay, _ = game.resolve_action(hero, "pay the green hand toll", None)
+    assert not pay.state_changed
+    assert hero.gold == 3
+    assert not hero.quest_flags.get(FLAG_QUEST_COMPLETE)
+    assert str(TOLL_GOLD_GP) in " ".join(pay.events)
+
+    start, monster = game.resolve_action(hero, "cut the toll rope", None)
+    assert start.state_changed
+    assert hero.quest_flags.get(FLAG_TOLL_FIGHT_ENGAGED)
+    monster.hp = 0
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, monster, events)
+    assert hero.quest_flags.get(FLAG_TOLL_FOUGHT)
+    assert hero.quest_flags.get(FLAG_QUEST_COMPLETE)
+
+
+def test_flee_after_persuade_fail_omits_retry_words(monkeypatch):
+    game = GameEngine(random.Random(32))
+    hero = _hero_after_ch1_coda(game)
+    hero.quest_flags[FLAG_QUEST_ACCEPTED] = True
+    hero.quest_flags[FLAG_TOLL_PERSUADE_FAILED] = True
+    hero.location = LANDING
+    hero.hp = 40
+    hero.max_hp = 40
+
+    _start, monster = game.resolve_action(hero, "cut the toll rope", None)
+    assert hero.quest_flags.get(FLAG_TOLL_FIGHT_ENGAGED)
+    monkeypatch.setattr(
+        game,
+        "ability_check",
+        lambda *_a, **_k: (RollResult("1d20", (20,), 0, 20), True, ""),
+    )
+    flee, _ = game.resolve_action(hero, "flee", monster)
+    assert flee.state_changed
+    joined = " ".join(flee.events).casefold()
+    assert "persuade" not in joined
+    assert str(TOLL_GOLD_GP) in joined
 
 
 def test_fight_engage_does_not_complete_quest_flee_keeps_open(monkeypatch):

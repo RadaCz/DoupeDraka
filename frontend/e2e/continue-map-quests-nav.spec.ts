@@ -43,15 +43,12 @@ test('after create, Overview Continue plus Map and Quests replace prior screen',
   }
 
   await campaignMap.getByRole('button', { name: /Sunken Corridor|Potopená chodba/i }).click();
-  const locationSheet = page.getByRole('dialog', { name: /Sunken Corridor|Potopená chodba/i });
-  await expect(locationSheet).toBeVisible();
-  await expect(locationSheet).toContainText(/Available route|Dostupná cesta/i);
-  await page.screenshot({ path: testInfo.outputPath('sheet-430.png'), scale: 'css' });
-  await locationSheet.getByRole('button', { name: /Set out|Vydat se/i }).click();
+  // Adjacent legal hops travel on one map tap — no separate confirm sheet.
   await expect(map).toHaveCount(0, { timeout: 15_000 });
   await waitForAdventureComposerReady(page);
   const currentLocation = page.getByTestId('play-world-location');
   await expect(currentLocation).toHaveText(/Sunken Corridor|Potopená chodba/i, { timeout: 30_000 });
+  await page.screenshot({ path: testInfo.outputPath('corridor-after-hop-430.png'), scale: 'css' });
 
   await page.reload();
   await resumeAdventureAfterReload(page);
@@ -69,10 +66,8 @@ test('after create, Overview Continue plus Map and Quests replace prior screen',
   const next = page.getByTestId('map-node-next-step');
   await expect(next).toHaveAccessibleName(/Shrine.*Next stop/i);
   await next.click();
-  const shrine = page.getByRole('dialog', { name: /Shrine of the Forgotten/i });
-  await shrine.getByRole('button', { name: 'Set out' }).click();
-  await expect(map).toHaveCount(0);
-  await expect(currentLocation).toHaveText(/Shrine of the Forgotten/i);
+  await expect(map).toHaveCount(0, { timeout: 15_000 });
+  await expect(currentLocation).toHaveText(/Shrine of the Forgotten/i, { timeout: 30_000 });
   await waitForAdventureComposerReady(page);
 
   // The return trip is two edges. Inspecting its first leg cannot spend a turn.
@@ -119,8 +114,9 @@ test('after create, Overview Continue plus Map and Quests replace prior screen',
   await firstLeg.click();
   await expect(cellar).toHaveCount(0);
   await expect(currentNode).toHaveAccessibleName(/Svatyně zapomenutých.*Jsi tady/i);
-  await expect(locationSheet).toContainText('Dostupná cesta');
-  await locationSheet.getByRole('button', { name: 'Vydat se' }).click();
+  const corridorReturnSheet = page.getByRole('dialog', { name: /Potopená chodba|Sunken Corridor/i });
+  await expect(corridorReturnSheet).toContainText('Dostupná cesta');
+  await corridorReturnSheet.getByRole('button', { name: 'Vydat se' }).click();
   await expect(map).toHaveCount(0);
   await expect(currentLocation).toHaveText(/Potopená chodba/i);
 });

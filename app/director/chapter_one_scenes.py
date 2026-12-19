@@ -28,14 +28,21 @@ class UiSuggestion:
     label_key: str
     action: str
     priority: int
+    price_gp: int | None = None
+    afford: bool | None = None
 
     def as_dict(self) -> dict:
-        return {
+        row = {
             "interaction_id": self.interaction_id,
             "label_key": self.label_key,
             "action": self.action,
             "priority": self.priority,
         }
+        if self.price_gp is not None:
+            row["price_gp"] = self.price_gp
+        if self.afford is not None:
+            row["afford"] = self.afford
+        return row
 
 
 def _survey_suggestion(location: str) -> UiSuggestion:
@@ -147,7 +154,24 @@ def suggestions_for_crypt(character: CharacterState) -> list[UiSuggestion]:
     if flags.get("crypt_relic_claimed"):
         return [_survey_suggestion(CRYPT)]
     out: list[UiSuggestion] = []
-    if not flags.get("crypt_sarcophagus_inspected"):
+    if flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
+        out.append(
+            UiSuggestion(
+                interaction_id="crypt.revisit_claw_marks_after_echo",
+                label_key="Study the claw marks on the lid",
+                action="inspect the claw marks on the sarcophagus lid",
+                priority=82,
+            )
+        )
+        out.append(
+            UiSuggestion(
+                interaction_id="crypt.revisit_sarcophagus_after_echo",
+                label_key="Inspect the cracked sarcophagus",
+                action="inspect the cracked sarcophagus",
+                priority=81,
+            )
+        )
+    elif not flags.get("crypt_sarcophagus_inspected"):
         out.append(
             UiSuggestion(
                 interaction_id="crypt.inspect_sarcophagus",

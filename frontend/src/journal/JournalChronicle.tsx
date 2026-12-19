@@ -6,6 +6,7 @@ import { filterJournalEvents, type JournalFilter } from '../journalCategories';
 import { JournalBeatCard } from './JournalBeatCard';
 import { isPlayerVisibleJournalEvent, sortJournalChronologically } from './chronicle';
 import { collapseAdjacentPlayFeedDuplicates, isPlayFeedTurnBoundary } from './feedPacing';
+import { filterObsoleteTravelFailures } from './travelJournal';
 
 export function JournalChronicle({
   events,
@@ -27,9 +28,13 @@ export function JournalChronicle({
   const chronicle = useMemo(() => {
     const ordered = sortJournalChronologically(dedupeJournalEvents(events));
     const visible = ordered.filter(isPlayerVisibleJournalEvent);
-    const filtered = filterJournalEvents(visible, filter);
+    const withoutStaleTravel =
+      mode === 'play'
+        ? filterObsoleteTravelFailures(visible, character?.location)
+        : visible;
+    const filtered = filterJournalEvents(withoutStaleTravel, filter);
     return mode === 'play' ? collapseAdjacentPlayFeedDuplicates(filtered, locale) : filtered;
-  }, [events, filter, locale, mode]);
+  }, [character?.location, events, filter, locale, mode]);
 
   useEffect(() => {
     if (!scrollOnChange) return;

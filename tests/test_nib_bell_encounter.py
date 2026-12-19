@@ -72,6 +72,10 @@ def test_persuasion_failure_spends_only_that_approach_and_token_proof_survives_r
     assert "market.ask_nib_bell" not in ids
     assert "market.bluff_nib_bell" in ids
     assert "market.intimidate_nib_bell" in ids
+    interaction_ids = {row["interaction_id"] for row in package["interactions"]}
+    assert "market.ask_nib_bell" not in interaction_ids
+    assert "market.bluff_nib_bell" in interaction_ids
+    assert "market.intimidate_nib_bell" in interaction_ids
 
     # The corridor clue is established input from an earlier scene; Nib's existing
     # evidence resolver turns it into proof before the quest handoff.

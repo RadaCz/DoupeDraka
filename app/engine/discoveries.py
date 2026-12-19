@@ -239,7 +239,16 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
         else:
             hint = " Inspect the stone panel or travel to the Sunken Corridor when ready."
     elif loc == "The Sunken Corridor":
-        if not (flags.get("mara_warned") or flags.get("heard_waterway_danger")):
+        if flags.get("echo_ward_complete") and not flags.get("waterway_silt_heart_named"):
+            hint = " Mara can name the deeper pulse under the water — talk to her before you linger in the flood."
+        elif flags.get("waterway_silt_heart_named") and flags.get(
+            "river_brass_scavenge_known"
+        ) and not flags.get("river_brass_scavenge_complete"):
+            hint = (
+                " The silt-heart still turns in the Underground River — bargain, pay, recover seals, "
+                "or fight the scavengers there."
+            )
+        elif not (flags.get("mara_warned") or flags.get("heard_waterway_danger")):
             hint = " Mara still waits with a lantern — talk to her before the waterway claims another traveler."
         else:
             from .waterway_arc import river_crossing_complete, stalker_challenge_resolved
@@ -363,7 +372,9 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
         else:
             hint = " The chapter's toll is paid; the vault corridor remains open behind you."
     elif loc == "The Forgotten Crypt":
-        if flags.get("crypt_relic_claimed"):
+        if flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
+            hint = " The haunt is spent — only the vault descent or the river crossing still pull forward."
+        elif flags.get("crypt_relic_claimed"):
             hint = " The relic is claimed — the vault or river routes can take you onward."
         elif flags.get("crypt_sarcophagus_inspected"):
             if flags.get("crypt_echo_shadow_spawned"):
@@ -380,8 +391,25 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
             hint = " The sarcophagus still waits for a careful investigation."
     elif loc == "The Underground River":
         from .waterway_arc import river_crossing_complete
+        from .silt_heart_echo import silt_heart_echo_eligible
 
-        if not flags.get(clue_flag(location_slug(loc))):
+        if silt_heart_echo_eligible(flags):
+            hint = (
+                " The silt-heart churns under the ferry stones — listen to the pulse; "
+                "your Echo Ward outcome shapes whether memory, stealth, or steel settles it."
+            )
+        elif flags.get("silt_heart_echo_settled"):
+            if flags.get("soft_ledger_silt_crossing_hush"):
+                hint = (
+                    " The crossing is still — Nib's Soft Ledger cut cooled with your hush; "
+                    "the Goblin Market should feel it on the next honest potion price."
+                )
+            else:
+                hint = (
+                    " The silt-heart is still — Caldus and Nib both heard how your Echo rite "
+                    "closed the ferry stones; shrine or market loose ends remain if you want them."
+                )
+        elif not flags.get(clue_flag(location_slug(loc))):
             hint = " Inspect the broken ferry chain before you trust the crossing."
         elif not river_crossing_complete(flags):
             hint = (
@@ -439,6 +467,12 @@ def exploration_discovery_message(
         from app.engine.crypt_relic import FLAG_CLAIMED, FLAG_SARCOPHAGUS_INSPECTED
 
         record_fact_for_quest_flag(character, key)
+        if flags.get("echo_ward_complete") and not flags.get(FLAG_CLAIMED):
+            return (
+                "New discovery: Bone dust swirls in a draft from deeper niches — "
+                "the Echo Ward's brass is gone, and nothing here still offers a relic hunt.",
+                True,
+            )
         if not flags.get(FLAG_CLAIMED) and not flags.get(FLAG_SARCOPHAGUS_INSPECTED):
             flags[FLAG_SARCOPHAGUS_INSPECTED] = True
             record_fact_for_quest_flag(character, FLAG_SARCOPHAGUS_INSPECTED)
@@ -1353,6 +1387,11 @@ def try_river_chain_secure(
         if flags.get("hermit_river_revelation")
         else ""
     )
+    pier_note = (
+        " (Mara's pilgrim pier tip — low chalk grip)"
+        if flags.get("mara_pilgrim_pier_tip")
+        else ""
+    )
     roll, success, detail = engine.skill_check(character, "Athletics", river_dc)
     if success:
         flags[FLAG_RIVER_CHAIN_SECURED] = True
@@ -1361,7 +1400,7 @@ def try_river_chain_secure(
             action,
             [
                 *guidance_prelude,
-                f"Athletics check {roll.total} vs DC {river_dc} — success.{detail}{hermit_note}",
+                f"Athletics check {roll.total} vs DC {river_dc} — success.{detail}{hermit_note}{pier_note}",
                 "You lash the chain to a cracked pillar. The current still whispers, but the ferry line holds.",
                 "The secured crossing opens a safer path toward the Forgotten Crypt — Mara will want to hear this.",
             ],

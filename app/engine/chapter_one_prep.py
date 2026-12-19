@@ -73,6 +73,8 @@ def echo_shard_vault_weakness_eligible(character: CharacterState) -> bool:
 
 def caldus_ledger_prep_eligible(flags: dict[str, bool]) -> bool:
     """Whether Caldus can still brief Bell Chorus from the bandit ledger pages."""
+    if flags.get("chapter_one_complete") or flags.get("echo_ward_complete"):
+        return False
     return bool(
         flags.get(BANDIT_SHRINE_EVIDENCE_FLAG)
         and flags.get("bell_quest_complete")

@@ -75,6 +75,9 @@ class InventorySurface:
             character.quest_flags[FLAG_CHARM_SPENT] = True
             character.quest_flags[FLAG_SHRINE_CHARM_BLESSING] = True
             character.quest_flags["echo_charm_wisdom_ready"] = True
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, FLAG_SHRINE_CHARM_BLESSING)
             return (
                 TurnResult(
                     action,

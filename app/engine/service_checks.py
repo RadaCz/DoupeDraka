@@ -135,5 +135,13 @@ class EngineChecks:
         if skill_key == "stealth" and character.quest_flags.pop("muted_brass_stealth_ready", None):
             advantage = True
             extra += " (Muted brass dust — advantage)"
+        from app.e2e_rng import E2E_PIN_NEXT_SKILL_SUCCESS, parse_e2e_rng_base
+
+        if parse_e2e_rng_base() is not None and character.quest_flags.pop(
+            E2E_PIN_NEXT_SKILL_SUCCESS, None
+        ):
+            natural = 20
+            result = RollResult("1d20", (natural,), modifier, natural + modifier)
+            return result, result.total >= dc, extra + guidance_note + " (E2E skill pin)"
         result, note = self.d20_check_with_advantage(character, modifier, advantage)
         return result, result.total >= dc, note + extra + guidance_note

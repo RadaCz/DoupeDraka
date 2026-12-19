@@ -60,6 +60,35 @@ export function cacheTelegramToken(initData: string, token: string): void {
   telegramTokenByCacheKey.set(telegramTokenCacheKey(initData), token);
 }
 
+/** Playwright CDP can evict the response body before json() — mint via API instead of failing the suite. */
+const RESPONSE_BODY_EVICTED =
+  /getResponseBody|No resource with given identifier/i;
+
+async function accessTokenFromAuthResponse(
+  page: Page,
+  initData: string,
+  response: Response,
+): Promise<string> {
+  await response.finished().catch(() => undefined);
+  try {
+    const body = await response.json() as { access_token?: string };
+    if (body.access_token) {
+      return body.access_token;
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!RESPONSE_BODY_EVICTED.test(msg)) {
+      throw err;
+    }
+  }
+  const fallback = await page.request.post(`${E2E_API_BASE}/auth/telegram`, {
+    data: { init_data: initData },
+  });
+  await expect(fallback).toBeOK();
+  const body = await fallback.json() as { access_token: string };
+  return body.access_token;
+}
+
 /**
  * Listen for the Mini App's next `/auth/telegram` and cache that Bearer for harness API calls.
  * Prefer this over minting a second key after `page.reload()` (ApiKey prune keeps only 5).
@@ -77,9 +106,8 @@ export function beginCaptureTelegramAuth(page: Page, initData: string): Promise<
         response.ok(),
         `Mini App Telegram auth returned HTTP ${response.status()} instead of success`,
       ).toBeTruthy();
-      const body = await response.json() as { access_token?: string };
-      expect(body.access_token, 'Mini App Telegram auth must return access_token').toBeTruthy();
-      const token = body.access_token!;
+      const token = await accessTokenFromAuthResponse(page, initData, response);
+      expect(token, 'Mini App Telegram auth must return access_token').toBeTruthy();
       cacheTelegramToken(initData, token);
       return token;
     });

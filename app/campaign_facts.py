@@ -342,7 +342,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="accepted_echo_ward_quest",
             object_value="forgotten_crypt",
-            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
         ),
     ),
     (
@@ -353,7 +357,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="resolved_echo_ward",
             object_value="forgotten_crypt",
-            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
         ),
     ),
     (
@@ -364,7 +372,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="bound_echo_ward",
             object_value="forgotten_crypt",
-            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
         ),
     ),
     (
@@ -375,7 +387,287 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="silenced_echo_ward",
             object_value="forgotten_crypt",
-            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "echo_ward_fought",
+        CampaignFact(
+            fact_id="story:hero:echo_ward_fought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="fought_echo_ward",
+            object_value="forgotten_crypt",
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "echo_charm_shrine_blessing",
+        CampaignFact(
+            fact_id="story:hero:echo_charm_shrine_blessing",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="presented_echo_warning_charm",
+            object_value="shrine",
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Soft Ledger Cut",
+                "The Sunken Corridor",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "soft_ledger_pilgrim_door",
+        CampaignFact(
+            fact_id="story:hero:soft_ledger_pilgrim_door",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="opened_soft_ledger_pilgrim_door",
+            object_value="soft_ledger",
+            scene_locations=(
+                "The Soft Ledger Cut",
+                "The Sunken Corridor",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "mara_pilgrim_pier_tip",
+        CampaignFact(
+            fact_id="story:hero:mara_pilgrim_pier_tip",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_mara_pilgrim_pier_ferry_tip",
+            object_value="underground_river",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "waterway_silt_heart_named",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_heart_named",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_waterway_silt_heart_name",
+            object_value="underground_river",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "silt_heart_echo_settled",
+        CampaignFact(
+            fact_id="story:hero:silt_heart_echo_settled",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="settled_silt_heart_echo",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
+        "silt_heart_echo_memory",
+        CampaignFact(
+            fact_id="story:hero:silt_heart_echo_memory",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="calmed_silt_heart_with_memory",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
+        "silt_heart_echo_quiet",
+        CampaignFact(
+            fact_id="story:hero:silt_heart_echo_quiet",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="hushed_silt_heart_echo",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
+        "silt_heart_echo_steel",
+        CampaignFact(
+            fact_id="story:hero:silt_heart_echo_steel",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="cut_silt_heart_echo_with_steel",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
+        "waterway_river_ledger_closed",
+        CampaignFact(
+            fact_id="story:hero:waterway_river_ledger_closed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="closed_waterway_river_ledger",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "waterway_pilgrim_watch_named",
+        CampaignFact(
+            fact_id="story:hero:waterway_pilgrim_watch_named",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="named_waterway_pilgrim_watch",
+            object_value="sunken_corridor",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "waterway_pilgrim_watch_complete",
+        CampaignFact(
+            fact_id="story:hero:waterway_pilgrim_watch_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="completed_waterway_pilgrim_watch",
+            object_value="sunken_corridor",
+            scene_locations=("The Sunken Corridor",),
+        ),
+    ),
+    (
+        "soft_ledger_silt_market_hush_collected",
+        CampaignFact(
+            fact_id="story:hero:soft_ledger_silt_market_hush_collected",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="collected_soft_ledger_silt_market_hush",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
+        "waterway_market_fence_line_heard",
+        CampaignFact(
+            fact_id="story:hero:waterway_market_fence_line_heard",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="heard_waterway_market_fence_line",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
+        "waterway_fence_chalk_secured",
+        CampaignFact(
+            fact_id="story:hero:waterway_fence_chalk_secured",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="secured_waterway_fence_chalk",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
+        "waterway_market_gossip_sealed",
+        CampaignFact(
+            fact_id="story:hero:waterway_market_gossip_sealed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="sealed_waterway_market_gossip",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "waterway_silt_breach_known",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_waterway_silt_breach",
+            object_value="underground_river",
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "waterway_silt_breach_mara_briefed",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_mara_briefed",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="mara_briefed_silt_breach",
+            object_value="sunken_corridor",
+            scene_locations=("The Sunken Corridor",),
+        ),
+    ),
+    (
+        "waterway_silt_breach_complete",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="quelled_waterway_silt_breach",
+            object_value="underground_river",
+            scene_locations=("The Underground River", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "waterway_silt_breach_reported_caldus",
+        CampaignFact(
+            fact_id="story:hero:waterway_silt_breach_reported_caldus",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="reported_silt_breach_quelled",
+            object_value="shrine_of_the_forgotten",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "waterway_ferry_quiet_standing_acknowledged",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_quiet_standing_acknowledged",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="stood_quiet_ferry_watch",
+            object_value="underground_river",
+            scene_locations=("The Underground River",),
+        ),
+    ),
+    (
+        "waterway_ferry_rumormonger_stung",
+        CampaignFact(
+            fact_id="story:hero:waterway_ferry_rumormonger_stung",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="stung_ferry_rumormonger",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market", "The Underground River"),
+        ),
+    ),
+    (
+        "waterway_brass_invent_scheme_done",
+        CampaignFact(
+            fact_id="story:hero:waterway_brass_invent_scheme_done",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="cased_brass_chalk_runners",
+            object_value="goblin_market",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
         ),
     ),
     (
@@ -408,7 +700,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="dealt_river_brass_scavengers",
             object_value="underground_river",
-            scene_locations=("The Underground River", "The Goblin Market"),
+            scene_locations=(
+                "The Underground River",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
         ),
     ),
     (
@@ -419,7 +715,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="paid_river_brass_scavengers",
             object_value="underground_river",
-            scene_locations=("The Underground River", "The Goblin Market"),
+            scene_locations=(
+                "The Underground River",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
         ),
     ),
     (
@@ -430,7 +730,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="fought_river_brass_scavengers",
             object_value="underground_river",
-            scene_locations=("The Underground River", "The Goblin Market"),
+            scene_locations=(
+                "The Underground River",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
         ),
     ),
     (
@@ -1303,6 +1607,60 @@ _RECALL_LINES: dict[str, str] = {
         "You silenced the Echo Ward — the memory of desecrated brass went dark; "
         "Caldus mourns the missing warning while Nib smells opportunity."
     ),
+    "story:hero:echo_ward_fought": (
+        "You shattered the Echo Ward haunt in steel — muted brass dust marks the blade-work; "
+        "Caldus feels the missing warning, and Nib smells scavenger luck."
+    ),
+    "story:hero:echo_charm_shrine_blessing": (
+        "You presented the Echo warning charm at the shrine — Caldus sealed its hum into a pilgrim "
+        "blessing and taught the Soft Ledger hush-sign."
+    ),
+    "story:hero:soft_ledger_read": (
+        "You read the courier's soft ledger cut — Green Hand brass routes opened from the market culvert."
+    ),
+    "story:hero:soft_ledger_pilgrim_door": (
+        "You spent Caldus's pilgrim hush-sign at the Soft Ledger Cut — a chalk side door opened "
+        "toward quieter river folk after Green Hand brass cooled."
+    ),
+    "story:hero:mara_pilgrim_pier_tip": (
+        "Mara named the low chalk ferry approach — pilgrim pier tip when brass rumors run hot."
+    ),
+    "story:hero:waterway_silt_heart_named": (
+        "Mara named the deeper pulse under the waterway — the silt-heart where Green Hand brass still turns."
+    ),
+    "story:hero:silt_heart_echo_settled": (
+        "You answered the silt-heart pulse after the Echo Ward — the Underground River finally matched your crypt rite."
+    ),
+    "story:hero:silt_heart_echo_memory": (
+        "You calmed the silt-heart with bound warning memory — the black water hummed like a pilgrim bell."
+    ),
+    "story:hero:silt_heart_echo_quiet": (
+        "You hushed the silt-heart without waking another haunt — crypt silence bought the ferry stones."
+    ),
+    "story:hero:silt_heart_echo_steel": (
+        "Steel ended the echo-touched remnant in the silt-heart — the river foamed once, then still."
+    ),
+    "story:hero:waterway_river_ledger_closed": (
+        "Caldus closed the Underground River ledger after the silt-heart stilled — shrine brass stopped moving through the mud."
+    ),
+    "story:hero:waterway_pilgrim_watch_named": (
+        "Caldus named a pilgrim watch in the Sunken Corridor — smugglers are not the only risk after the river ledger closed."
+    ),
+    "story:hero:waterway_pilgrim_watch_complete": (
+        "You walked Caldus's pilgrim watch and read wet chalk where runners still cross the flood."
+    ),
+    "story:hero:soft_ledger_silt_market_hush_collected": (
+        "Nib honored the Soft Ledger crossing hush on his potion counter at the Goblin Market."
+    ),
+    "story:hero:waterway_market_fence_line_heard": (
+        "You heard Nib's fence-line gossip after the river ledger closed — runners still trade rumors behind his boards."
+    ),
+    "story:hero:waterway_fence_chalk_secured": (
+        "You recovered wet brass chalk from the loose fence board behind Nib's stall — rumor that shrine brass died in the silt."
+    ),
+    "story:hero:waterway_market_gossip_sealed": (
+        "Caldus burned the wet brass chalk rumor in the shrine ledger — pilgrims stop paying Nib's post-war fence tax."
+    ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."
     ),
@@ -1626,9 +1984,12 @@ def fact_recall_line(fact_row: dict[str, Any]) -> str:
     fact_id = str(fact_row.get("fact_id", ""))
     if fact_id in _RECALL_LINES:
         return _RECALL_LINES[fact_id]
-    subject = fact_row.get("subject_id", "someone")
+    subject = str(fact_row.get("subject_id", "someone"))
     predicate = fact_row.get("predicate", "acted")
-    return f"{subject} recalls that the hero {str(predicate).replace('_', ' ')}."
+    pred_text = str(predicate).replace("_", " ")
+    if subject == "hero":
+        return f"You {pred_text}."
+    return f"{subject} recalls that the hero {pred_text}."
 
 
 def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
@@ -1761,6 +2122,11 @@ def hydrate_campaign_facts_on_load(character: CharacterState) -> None:
         rows[:] = cleaned
     reconcile_quest_flags_from_campaign_facts(character)
     reconcile_legacy_campaign_facts(character)
+    from app.engine.silt_heart_echo import reconcile_silt_heart_ledger_hush
+    from app.engine.story_beat_common import reconcile_story_combat_on_load
+
+    reconcile_story_combat_on_load(character)
+    reconcile_silt_heart_ledger_hush(character)
 
 
 def stamp_campaign_fact_provenance(character: CharacterState, event_id: int) -> None:

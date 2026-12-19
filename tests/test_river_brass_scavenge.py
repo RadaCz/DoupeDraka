@@ -8,9 +8,12 @@ from app.engine.quests import main_quest_step_id
 from app.engine.river_brass_scavenge import (
     FLAG_RIVER_COMPLETE,
     FLAG_RIVER_DEAL,
+    FLAG_RIVER_DEAL_FAILED,
     FLAG_RIVER_KNOWN,
     RIVER,
+    river_payoff_gp,
 )
+from app.engine.models import RollResult
 from app.engine.service import GameEngine
 
 
@@ -89,6 +92,28 @@ def test_river_deal_completes():
     assert main_quest_step_id(hero.quest_flags) == "green_hand_campaign_complete"
 
 
+def test_bargain_failure_then_short_gold_pay_blocked(monkeypatch):
+    game = GameEngine(random.Random(31))
+    hero = _river_ready(game)
+    hero.gold = 4
+    cost = river_payoff_gp(hero.quest_flags)
+
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda *_a, **_k: (RollResult("1d20", (2,), 0, 2), False, ""),
+    )
+    fail, _ = game.resolve_action(hero, "negotiate a deal about the river brass", None)
+    assert fail.state_changed
+    assert hero.quest_flags.get(FLAG_RIVER_DEAL_FAILED)
+
+    pay, _ = game.resolve_action(hero, "pay the scavengers off", None)
+    assert not pay.state_changed
+    assert hero.gold == 4
+    assert not hero.quest_flags.get(FLAG_RIVER_COMPLETE)
+    assert str(cost) in " ".join(pay.events)
+
+
 def test_heat_path_ambushes_on_river_arrival():
     game = GameEngine(random.Random(9))
     hero = _river_ready(game, heat=True)
@@ -99,3 +124,47 @@ def test_heat_path_ambushes_on_river_arrival():
     assert monster is not None
     blob = " ".join(result.events).casefold()
     assert "ambush" in blob or "trap" in blob or "scavenger" in blob or "silt" in blob
+
+
+def test_fallout_deal_chip_hidden_after_deal_failed():
+    from app.director.green_hand_catalog import bandit_camp_fallout_interactions
+    from app.director.preconditions import preconditions_met
+    from app.engine.bandit_camp_fallout import CAMP, FLAG_FALLOUT_DEAL_FAILED, FLAG_FALLOUT_KNOWN
+
+    game = GameEngine(random.Random(0))
+    hero = game.create_character(1, "Camp", "human", "fighter")
+    hero.location = CAMP
+    hero.quest_flags = {
+        FLAG_FALLOUT_KNOWN: True,
+        FLAG_FALLOUT_DEAL_FAILED: True,
+    }
+    rows = bandit_camp_fallout_interactions(hero)
+    visible = [row for row in rows if preconditions_met(hero, row.get("preconditions") or {})]
+    ids = {row["interaction_id"] for row in visible}
+    assert "bandit.fallout_deal" not in ids
+    assert "bandit.fallout_pay" in ids
+    assert "bandit.fallout_fight" in ids
+
+
+def test_river_bargain_chip_hidden_after_deal_failed():
+    from app.director.green_hand_catalog import river_brass_interactions
+    from app.director.preconditions import preconditions_met
+
+    def _survey_ix(loc, exhausted=False):
+        return {
+            "interaction_id": f"explore.survey.{loc}",
+            "label": "Survey the area",
+            "category": "explore_survey",
+            "suggested_action_text": f"search {loc}",
+        }
+
+    game = GameEngine(random.Random(0))
+    hero = _river_ready(game)
+    hero.quest_flags[FLAG_RIVER_DEAL_FAILED] = True
+    interactions = river_brass_interactions(hero, survey_ix=_survey_ix)
+    visible = [
+        row for row in interactions if preconditions_met(hero, row.get("preconditions") or {})
+    ]
+    ids = {row["interaction_id"] for row in visible}
+    assert "river.bargain_scavengers" not in ids
+    assert "river.pay_scavengers" in ids

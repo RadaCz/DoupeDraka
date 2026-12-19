@@ -20,6 +20,10 @@ from .provider_call_stats import stash_provider_call_stats
 
 CONNECT_TIMEOUT_S = 5.0
 DEFAULT_READ_TIMEOUT_S = 120.0
+# NVIDIA hosted GLM / Nemotron models often emit long `reasoning_content` before `content`;
+# 400 max_tokens leaves player-facing prose empty while HTTP still returns 200.
+_DEFAULT_MAX_TOKENS = 400
+_NVIDIA_MAX_TOKENS = 1200
 
 _STREAM_USAGE_NAMES = frozenset({"nvidia", "groq", "openrouter", "cerebras"})
 
@@ -77,12 +81,17 @@ class OpenAIChatProvider:
             headers["Authorization"] = f"Bearer {self.api_key}"
         return headers
 
+    def _max_tokens(self) -> int:
+        if self.name == "nvidia":
+            return _NVIDIA_MAX_TOKENS
+        return _DEFAULT_MAX_TOKENS
+
     def _payload(self, request: NarrationRequest, stream: bool) -> dict:
         payload = {
             "model": self.model,
             "stream": stream,
             "temperature": 0.7,
-            "max_tokens": 400,
+            "max_tokens": self._max_tokens(),
             "messages": [
                 {"role": "system", "content": request.system_prompt},
                 {"role": "user", "content": request.user_prompt},
@@ -115,7 +124,9 @@ class OpenAIChatProvider:
         usage = _parse_usage_block(data.get("usage"))
         self._stash_call(latency_ms=latency_ms, usage=usage)
         try:
-            return data["choices"][0]["message"]["content"].strip()
+            message = data["choices"][0]["message"]
+            content = message.get("content") or ""
+            return content.strip()
         except (KeyError, IndexError, TypeError) as exc:
             raise ProviderServerError(f"Malformed response from {self.name}", provider=self.name) from exc
 

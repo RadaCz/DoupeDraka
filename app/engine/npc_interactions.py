@@ -34,6 +34,8 @@ from .economy_balance import (
     FLAG_MC_BANDIT_OWED,
     FLAG_NIB_SHOP_HEALING_POTION_BOUGHT,
     FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT,
+    GREEN_HAND_QUIET_DISCOUNT_GP,
+    GREEN_HAND_STEEL_HEAT_GP,
     MARKET_BRASS_RUMOR_SURCHARGE_GP,
     VAULT_ABANDON_HEAT_SURCHARGE_GP,
     VAULT_SCRIBE_MERCY_DISCOUNT_GP,
@@ -243,6 +245,120 @@ def _caldus_crypt_shard_line(character: CharacterState, flags: dict[str, bool]) 
     return ""
 
 
+def _caldus_green_hand_coda_ready_line(flags: dict[str, bool]) -> str:
+    """River silt is settled — Caldus waits to close the brass war with real standing."""
+    if flags.get("green_hand_campaign_complete") or not flags.get("green_hand_coda_ready"):
+        return ""
+    return (
+        "Caldus keeps the altar road open — the brass war from landing to river is broken, "
+        "and he waits to weigh quiet against steel when you report the close."
+    )
+
+
+def _caldus_green_hand_lasting_standing_line(flags: dict[str, bool]) -> str:
+    """Post-coda shrine judgment — not another smuggler beat."""
+    if not flags.get("green_hand_campaign_complete"):
+        return ""
+    if flags.get("green_hand_lasting_steel_heat"):
+        return (
+            "Caldus still counts the steel on your brass road — Nib keeps Green Hand heat on your purse, "
+            "and camp runners remember the blood that closed the war."
+        )
+    if flags.get("green_hand_lasting_quiet_favor"):
+        return (
+            "Caldus breathes easier after the close — he named you a quiet hand, "
+            "and Nib softens while that shrine favor holds."
+        )
+    if flags.get("green_hand_lasting_mixed_standing"):
+        return (
+            "Caldus weighed a mixed ledger on the brass road — the shrine paid fair bounty, "
+            "and the market still measures your road."
+        )
+    return (
+        "Caldus closed the Green Hand brass war at this altar — false tolls and fenced shrine metal are done."
+    )
+
+
+def _caldus_silt_heart_echo_line(flags: dict[str, bool]) -> str:
+    if not flags.get("silt_heart_echo_settled"):
+        return ""
+    if flags.get("silt_heart_echo_memory"):
+        return (
+            "Caldus hears the silt-heart matched your bound warning — the ferry stones hum like a pilgrim bell again, "
+            "and the river ledger can close without another scavenger brawl."
+        )
+    if flags.get("silt_heart_echo_quiet"):
+        return (
+            "Caldus heard you hushed the silt-heart without waking kobold claws — crypt silence bought the crossing, "
+            "even if Nib grumbles that the Soft Ledger cut went cold."
+        )
+    if flags.get("silt_heart_echo_steel"):
+        return (
+            "Caldus heard steel ended what the silt-heart raised — Green Hand brass foam sank, "
+            "and he will not ask whose blade warmed the current."
+        )
+    return (
+        "Caldus knows the named silt-heart went still after your Echo Ward — the Underground River finally "
+        "matched the rite you swore in the crypt."
+    )
+
+
+def _caldus_river_brass_line(flags: dict[str, bool]) -> str:
+    """Underground River brass scavengers — shrine echoes after the silt crate settles."""
+    if not flags.get("river_brass_scavenge_complete"):
+        return ""
+    if flags.get("river_brass_scavenge_recovered"):
+        return (
+            "Caldus fingers the silt-stained seals you brought up from the river crate — "
+            "he heard you recovered Green Hand marks for the shrine without spilling blood in the tunnels."
+        )
+    if flags.get("river_brass_scavenge_deal"):
+        return (
+            "Caldus heard you bargained scavengers off the Underground River silt — "
+            "quiet coin kept Green Hand brass from fouling the current."
+        )
+    if flags.get("river_brass_scavenge_paid"):
+        return (
+            "Caldus heard gold bought the river scavengers off their crate — "
+            "the silt runs clear, and he does not ask whose purse warmed their claws."
+        )
+    if flags.get("river_brass_scavenge_fought"):
+        return (
+            "Caldus heard steel ended the river brass scavengers — "
+            "Green Hand crate marks sank with them, and Nib will smell that heat at market."
+        )
+    return (
+        "Caldus knows the Underground River silt went quiet — no more Green Hand brass washing the current."
+    )
+
+
+def _caldus_broken_moon_wharf_line(flags: dict[str, bool]) -> str:
+    """Broken Moon Wharf crate — shrine memory before camp and river beats."""
+    if not flags.get("broken_moon_wharf_complete"):
+        return ""
+    if flags.get("broken_moon_sera_exposed"):
+        return (
+            "Caldus still holds the broken-moon crate seals you copied — "
+            "the last pier ledger closed before the river scavengers stirred."
+        )
+    if flags.get("broken_moon_sera_persuaded"):
+        return (
+            "Word reached him that Sera released the broken-moon crate after your words — "
+            "he prefers that quiet pier end to steel."
+        )
+    if flags.get("broken_moon_sera_bought"):
+        return (
+            "Caldus heard coin bought Sera's hush at the Broken Moon Wharf — "
+            "the pier went dark before bandit runners chased the last brass."
+        )
+    if flags.get("broken_moon_sera_defeated"):
+        return (
+            "Caldus heard steel decided the Broken Moon Wharf — "
+            "the crate is gone, and Nib still measures that heat on your purse."
+        )
+    return "Caldus knows the broken-moon pier crate is settled — the north brass road broke there first."
+
+
 def _caldus_echo_ward_line(character: CharacterState, flags: dict[str, bool]) -> str:
     """Post–Green Hand Echo Ward — lasting moral residue at the shrine."""
     if flags.get("echo_ward_bound"):
@@ -259,6 +375,11 @@ def _caldus_echo_ward_line(character: CharacterState, flags: dict[str, bool]) ->
         return (
             "Caldus's hand pauses on the returned bell — he knows the Echo Ward went dark. "
             "The shrine is safer, and emptier; he will not pretend the missing warning costs nothing."
+        )
+    if flags.get("echo_ward_fought"):
+        return (
+            "Caldus traces a fresh gouge on the returned bell — he heard you ended the Echo Ward in steel. "
+            "The haunt is gone, but so is the warning pilgrims counted on."
         )
     if (
         flags.get("echo_ward_quest_accepted")
@@ -651,6 +772,30 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
             "She smells pilgrim-marked coin on you — the shrine road still leads to Nib if you mean "
             "to wash the heat before potions cost more."
         )
+    if flags.get("echo_ward_bound"):
+        lines.append(
+            "She felt the brass hum you bound in the crypt — pilgrims still hear a warning, "
+            "and the river carries that mercy back toward Caldus."
+        )
+    elif flags.get("echo_ward_silenced"):
+        lines.append(
+            "She knows the Echo Ward went mute below — the current feels oddly quiet, "
+            "as if the water lost a warning pilgrims once feared."
+        )
+    elif flags.get("echo_ward_fought"):
+        lines.append(
+            "She heard steel ended the haunt in the crypt — muted brass dust on your pack tells her "
+            "the warning died with the shadow, not binding rope."
+        )
+    elif (
+        flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and flags.get("green_hand_campaign_complete")
+    ):
+        lines.append(
+            "She nods toward the crypt crossing — Caldus still waits for word on the Echo Ward "
+            "you accepted after the brass war closed."
+        )
     return lines
 
 
@@ -663,6 +808,36 @@ def _nib_shop_purchase_recall_note(flags: dict[str, bool]) -> str:
         )
     if flags.get(FLAG_NIB_SHOP_HEALING_POTION_BOUGHT):
         return " He remembers you already bought a healing potion from this stall."
+    return ""
+
+
+def _nib_green_hand_lasting_standing_note(flags: dict[str, bool]) -> str:
+    """Leading-space fragment: post-coda quiet/steel residue with a live potion quote."""
+    if not flags.get("green_hand_campaign_complete"):
+        return ""
+    price = healing_potion_price_gp(flags)
+    if flags.get("green_hand_lasting_steel_heat"):
+        return (
+            f" Caldus named the steel on your Green Hand road — healing potions stay {price} gp "
+            f"while that heat sticks (+{GREEN_HAND_STEEL_HEAT_GP} gp above his quiet chalk)."
+        )
+    if flags.get("green_hand_lasting_quiet_favor"):
+        return (
+            f" Caldus named you a quiet hand — healing potions run {price} gp "
+            f"({GREEN_HAND_QUIET_DISCOUNT_GP} gp softer while that favor holds)."
+        )
+    if flags.get("green_hand_lasting_mixed_standing"):
+        return (
+            f" Caldus weighed a mixed Green Hand ledger — healing potions sit at {price} gp "
+            "while the market still measures your road."
+        )
+    if flags.get("soft_ledger_silt_crossing_hush"):
+        from .economy_balance import SILT_HEART_LEDGER_HUSH_DISCOUNT_GP
+
+        return (
+            f" The silt-heart hush crossed his Soft Ledger cut — healing potions run {price} gp "
+            f"({SILT_HEART_LEDGER_HUSH_DISCOUNT_GP} gp softer while that crossing stays quiet)."
+        )
     return ""
 
 
@@ -679,7 +854,23 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             "Nib glances toward the shrine road. The Vault's silence reached even this stall — "
             "Caldus still waits to hear how the Bell Warden fell."
         )
-    if flags.get("echo_ward_bound"):
+    if flags.get("echo_charm_shrine_blessing"):
+        if flags.get("mara_pilgrim_pier_tip"):
+            lines.append(
+                "He heard Caldus sealed your warning charm, the Soft Ledger opened its pilgrim door, "
+                "and Mara named the quieter ferry chalk — his prices stay honest; the mercy rides paths, not discounts."
+            )
+        elif flags.get("soft_ledger_pilgrim_door") or flags.get("echo_pilgrim_hush_used"):
+            lines.append(
+                "He eyes the Soft Ledger hush-mark on your palm — pilgrims whisper your warning charm still rides "
+                "the market air. Ask Mara downstream if you want the ferry chalk spelled out."
+            )
+        else:
+            lines.append(
+                "He heard Caldus sealed your warning charm into a pilgrim blessing — carry the hush-sign to "
+                "the Soft Ledger when brass rumors run hot; he does not cut potions for shrine mercy."
+            )
+    elif flags.get("echo_ward_bound"):
         lines.append(
             "He heard you bound a brass haunt — pilgrims talk of a warning charm, not cheaper potions. "
             "Take shrine business to Caldus if that charm still hums."
@@ -689,6 +880,77 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             "He heard the crypt went mute — muted brass dust is for soft steps, not his price chalk. "
             "Caldus will not thank you for erasing the warning."
         )
+    elif flags.get("echo_ward_fought"):
+        lines.append(
+            "He heard you broke the haunt with steel — muted brass dust on your pack is scavenger luck, "
+            "not shrine mercy. Caldus feels that blade-work in the bell's hum."
+        )
+
+    if flags.get("river_brass_scavenge_complete"):
+        if flags.get("river_brass_scavenge_fought"):
+            lines.append(
+                "He heard steel settled the river silt scavengers — Green Hand crate dust still clings "
+                "to market gossip when shrine brass walks in wet boots."
+            )
+        elif flags.get("river_brass_scavenge_paid"):
+            lines.append(
+                "He heard coin bought scavengers off the Underground River crate — quiet gold beats "
+                "another brawl in the tunnels, for now."
+            )
+        elif flags.get("river_brass_scavenge_deal"):
+            lines.append(
+                "He heard you bargained scavengers off the river silt — shared purses beat blood on the stones."
+            )
+        elif flags.get("river_brass_scavenge_recovered"):
+            lines.append(
+                "He heard you hauled silt-stained seals to Caldus — fence talk stays cold while shrine proof "
+                "still smells of river mud."
+            )
+        else:
+            lines.append(
+                "He knows the Underground River silt crate is gone — one fewer Green Hand brass trail through his stall."
+            )
+    if flags.get("silt_heart_echo_settled"):
+        if flags.get("soft_ledger_silt_crossing_hush"):
+            lines.append(
+                "He heard the silt-heart went quiet under your muted steps — his Soft Ledger cut cooled "
+                "when the ferry stones kept your crypt hush."
+            )
+        elif flags.get("silt_heart_echo_steel"):
+            lines.append(
+                "He heard steel ended the silt-heart remnant — market gossip still tastes of river foam "
+                "when shrine brass walks in wet boots."
+            )
+        elif flags.get("silt_heart_echo_memory"):
+            lines.append(
+                "He heard bound memory calmed the silt-heart — pilgrims mutter about bell hum at the ferry stones, "
+                "not cheaper potions."
+            )
+        else:
+            lines.append(
+                "He knows the named silt-heart went still — one fewer jealous pulse under the crossing."
+            )
+    if flags.get("broken_moon_wharf_complete"):
+        if flags.get("broken_moon_sera_defeated"):
+            lines.append(
+                "He heard steel took the broken-moon pier — dock heat still warms every crate whisper."
+            )
+        elif flags.get("broken_moon_sera_bought"):
+            lines.append(
+                "He heard coin bought Sera's hush at the pier — broken-moon brass went quiet before river mud."
+            )
+        elif flags.get("broken_moon_sera_persuaded"):
+            lines.append(
+                "He heard words opened the broken-moon crate — softer than steel, and rarer on the docks."
+            )
+        elif flags.get("broken_moon_sera_exposed"):
+            lines.append(
+                "He heard Caldus holds the broken-moon seals you copied — pier gossip dies when shrine proof lands."
+            )
+        else:
+            lines.append(
+                "He knows the Broken Moon Wharf crate closed — the last pier brass stopped moving through his fences."
+            )
 
     if flags.get("nib_ledger_bargain_gold"):
         lines.append(
@@ -763,7 +1025,24 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
                 "Hard justice from the bandit camp still cools his greeting, even with the Warden gone."
             )
 
-    if flags.get("green_hand_adventure_complete"):
+    if flags.get("green_hand_campaign_complete"):
+        price = healing_potion_price_gp(flags)
+        if flags.get("green_hand_lasting_steel_heat"):
+            lines.append(
+                f"He hisses that Caldus closed the brass war counting your steel — healing potions are {price} gp "
+                f"while Green Hand heat still sticks (+{GREEN_HAND_STEEL_HEAT_GP} gp above quiet chalk)."
+            )
+        elif flags.get("green_hand_lasting_quiet_favor"):
+            lines.append(
+                f"He admits Caldus named you a quiet hand — healing potions are {price} gp "
+                f"({GREEN_HAND_QUIET_DISCOUNT_GP} gp softer while that shrine favor holds)."
+            )
+        elif flags.get("green_hand_lasting_mixed_standing"):
+            lines.append(
+                f"He mutters that Caldus weighed a mixed Green Hand ledger — healing potions stay {price} gp "
+                "while the stall still measures your road."
+            )
+    elif flags.get("green_hand_adventure_complete"):
         if flags.get("green_hand_vex_defeated"):
             lines.append(
                 "He hisses that steel at the North Brass Yard heated every fence — potions cost more while that word sticks."
@@ -818,10 +1097,15 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
         lines.append(
             "She remembers you opened the Underground River crossing — that ferry still answers you."
         )
-    if flags.get("soft_ledger_pilgrim_door"):
+    if flags.get("mara_pilgrim_pier_tip"):
         lines.append(
-            "She nods at the Soft Ledger pilgrim-pier mark — a hush-sign from Caldus's warning charm "
-            "still opens a quieter ferry tip when brass rumors run hot."
+            "She already walked you through the Soft Ledger pilgrim pier — the chalk ferry approach "
+            "stays quieter when brass rumors run hot."
+        )
+    elif flags.get("soft_ledger_pilgrim_door"):
+        lines.append(
+            "She notices your Soft Ledger pilgrim-pier mark — ask her about the pilgrim pier "
+            "and she will name the quieter ferry chalk when brass rumors run hot."
         )
     elif flags.get(FLAG_RIVER_SHARD_PARTED):
         lines.append(
@@ -883,10 +1167,125 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
                else "you won without spending that insight on your first strike against the Warden.")
         )
 
-    lines.append(
-        "A deeper pulse still moves under the waterway — not yet named. Stay sharp if you linger here."
-    )
+    if not flags.get("echo_ward_complete"):
+        lines.append(
+            "A deeper pulse still moves under the waterway — not yet named. Stay sharp if you linger here."
+        )
     return lines
+
+
+def _mara_deep_pulse_after_echo(
+    character: CharacterState,
+    flags: dict[str, bool],
+) -> tuple[list[str], bool]:
+    """Post–Echo Ward: name the silt-heart and open a playable river hook when eligible."""
+    if not flags.get("echo_ward_complete"):
+        return [], False
+    from .waterway_arc import FLAG_SILT_HEART_NAMED
+
+    if flags.get(FLAG_SILT_HEART_NAMED):
+        from .river_brass_scavenge import (
+            FLAG_RIVER_COMPLETE,
+            FLAG_RIVER_KNOWN,
+        )
+        from .silt_heart_echo import FLAG_SETTLED
+
+        if flags.get(FLAG_SETTLED):
+            if flags.get("soft_ledger_silt_crossing_hush"):
+                return [
+                    "Mara presses her ear to the wet stone — the silt-heart is gone, and even Nib's "
+                    "ledger folk stopped shouting about ferry tolls in the culvert.",
+                ], False
+            if flags.get("silt_heart_echo_memory"):
+                return [
+                    "Mara smiles at the bell-hum under the chain — Caldus will feel the bound warning "
+                    "you kept when the silt-heart finally answered.",
+                ], False
+            if flags.get("silt_heart_echo_steel"):
+                return [
+                    "Mara kicks a brass chip into the current — steel settled the silt-heart, and the "
+                    "river carries that gossip toward Nib's fence friends whether you like it or not.",
+                ], False
+            if flags.get("silt_heart_echo_quiet"):
+                return [
+                    "Mara listens past the crypt quiet — the silt-heart matched your muted ward, and "
+                    "pilgrims may still grumble that the warning never reached the stones.",
+                ], False
+            return [
+                "Mara nods at the still crossing — the silt-heart answered your Echo rite; shrine and "
+                "market roads stay open if you want witnesses.",
+            ], False
+
+        if (
+            flags.get(FLAG_RIVER_KNOWN)
+            and not flags.get(FLAG_RIVER_COMPLETE)
+        ):
+            return [
+                "Mara still hears the silt-heart under the ferry stones — "
+                "kobold scavengers turn shrine brass in the black water until you finish there.",
+            ], False
+        inv = {str(i).casefold() for i in (character.inventory or [])}
+        if flags.get("echo_ward_silenced") and "muted brass dust" in inv and not (
+            flags.get("muted_brass_dust_spent") or flags.get("muted_brass_stealth_ready")
+        ):
+            return [
+                "She listens past the silt-heart — your muted brass dust still waits for the next "
+                "Stealth beat that cannot echo.",
+            ], False
+        return [
+            "She listens past the quiet crypt — the silt-heart still turns, slower now that your Echo rite is done.",
+        ], False
+
+    flags[FLAG_SILT_HEART_NAMED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_SILT_HEART_NAMED)
+    from .river_brass_scavenge import (
+        FLAG_FALLOUT_COMPLETE,
+        FLAG_RIVER_COMPLETE,
+        FLAG_RIVER_KNOWN,
+        note_river_brass_after_camp,
+    )
+
+    out: list[str] = []
+    if (
+        flags.get(FLAG_FALLOUT_COMPLETE)
+        and not flags.get(FLAG_RIVER_COMPLETE)
+    ):
+        if not flags.get(FLAG_RIVER_KNOWN):
+            out.extend(note_river_brass_after_camp(character))
+        out.append(
+            "Mara names what she hears at last: the silt-heart — kobold scavengers picking "
+            "shrine marks from the black water."
+        )
+        out.append(
+            "Travel the Sunken Corridor to the Underground River when you are ready to bargain, "
+            "pay them off, recover seals for Caldus, or fight."
+        )
+        return out, True
+
+    inv = {str(i).casefold() for i in (character.inventory or [])}
+    if flags.get("echo_ward_silenced") and "muted brass dust" in inv and not (
+        flags.get("muted_brass_dust_spent") or flags.get("muted_brass_stealth_ready")
+    ):
+        out.append(
+            "Mara names the pulse at last: a silt-heart under the ferry stones — jealous of the "
+            "warning you silenced in the crypt."
+        )
+        out.append(
+            "Spend muted brass dust on Play before the next Stealth beat that cannot echo, "
+            "or walk the waterway if something still stirs in the silt."
+        )
+        return out, True
+
+    out.append(
+        "Mara names the pulse at last: the silt-heart under the ferry stones — slower now that "
+        "the crypt warning is gone."
+    )
+    out.append(
+        "Walk the corridor to the Underground River if you want the water to remember what you did in the crypt."
+    )
+    return out, True
 
 
 def _mara_waterway_outcome_lines(flags: dict[str, bool]) -> list[str]:
@@ -977,11 +1376,59 @@ def _caldus_bandit_ledger_talk(action: str) -> bool:
 
 
 def _caldus_ledger_prep_eligible(flags: dict[str, bool]) -> bool:
-    return bool(
-        flags.get(BANDIT_SHRINE_EVIDENCE_FLAG)
-        and flags.get("bell_quest_complete")
-        and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+    from .chapter_one_prep import caldus_ledger_prep_eligible
+
+    return caldus_ledger_prep_eligible(flags)
+
+
+def _caldus_post_pit_campaign(flags: dict[str, bool]) -> bool:
+    return bool(flags.get("chapter_one_complete") or flags.get("echo_ward_complete"))
+
+
+def _caldus_ledger_repeat_line(flags: dict[str, bool]) -> str:
+    if flags.get("echo_ward_silenced"):
+        return (
+            "Caldus nods at the ledger you already shared. He will not reopen Bell Chorus coaching — "
+            "the Warden is gone, and you silenced the crypt warning he once feared."
+        )
+    if flags.get("echo_ward_fought"):
+        return (
+            "Caldus nods at the ledger you already shared. The rhythm he taught is memory now — "
+            "steel ended the Echo Ward, and the pit will not ring that chorus again."
+        )
+    if flags.get("echo_ward_bound"):
+        return (
+            "Caldus nods at the ledger you already shared. The Bell Chorus coaching still matters as shrine "
+            "history — the warning you bound carries farther than these fence pages."
+        )
+    return (
+        "Caldus nods at the ledger you already shared. The Bell Chorus rhythm he taught is shrine history now — "
+        "the Bell Warden's pit is behind you."
     )
+
+
+def _caldus_ledger_first_share_lines(flags: dict[str, bool]) -> list[str]:
+    if flags.get("echo_ward_silenced"):
+        return [
+            "Caldus studies the stolen brass entries without hurry.",
+            "He files the Green Hand fences beside your silence rite — the haunt is gone, and he will not pretend "
+            "the missing crypt warning cost nothing.",
+            "He offers no chorus lesson for a pit already crossed; the ledger closes what the Warden's fall settled.",
+        ]
+    if flags.get("echo_ward_fought"):
+        return [
+            "Caldus studies the shrine goods ledger and ties each fence line to the market trail you broke.",
+            "Steel ended the Echo Ward — he keeps the accounting, not another chorus lesson for a Warden who fell.",
+        ]
+    if flags.get("echo_ward_bound"):
+        return [
+            "Caldus studies the ledger and matches each fence entry to the mercy you kept in the crypt.",
+            "The bound warning hum matters more than fresh Bell Chorus coaching for a pit already crossed.",
+        ]
+    return [
+        "Caldus studies the shrine goods ledger line by line and files the Green Hand brass with the Warden's fall.",
+        "The Bell Chorus rhythm he might have taught belongs to memory now — the pit is closed.",
+    ]
 
 
 def _try_caldus_respect_heal(
@@ -1024,6 +1471,7 @@ def resolve_npc_talk(
     npc_id: str,
     *,
     roll_heal: Callable[[], int] | None = None,
+    level_up: Callable[..., tuple[list[str], dict]] | None = None,
 ) -> TurnResult:
     """Engine-only dialogue; quest advances stay in quests.resolve_main_quest_step."""
     if character.in_combat:
@@ -1056,6 +1504,14 @@ def resolve_npc_talk(
         )
 
     if npc_id == "caldus":
+        from .waterway_silt_coda import try_seal_waterway_gossip_at_caldus
+
+        gossip_seal = try_seal_waterway_gossip_at_caldus(
+            character, action, level_up=level_up
+        )
+        if gossip_seal is not None:
+            return gossip_seal
+
         heal_lines, healed = _try_caldus_respect_heal(character, flags, roll_heal)
         altar_tone = _caldus_altar_tone(flags)
         mercy_line = _caldus_bandit_mercy_line(flags)
@@ -1066,6 +1522,11 @@ def resolve_npc_talk(
         tag_line = _caldus_vault_shrine_tag_line(flags)
         toll_lore_line = _caldus_pit_toll_lore_line(flags)
         crypt_line = _caldus_crypt_shard_line(character, flags)
+        broken_moon_line = _caldus_broken_moon_wharf_line(flags)
+        river_brass_line = _caldus_river_brass_line(flags)
+        silt_echo_line = _caldus_silt_heart_echo_line(flags)
+        coda_ready_line = _caldus_green_hand_coda_ready_line(flags)
+        lasting_standing_line = _caldus_green_hand_lasting_standing_line(flags)
         echo_ward_line = _caldus_echo_ward_line(character, flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
@@ -1077,6 +1538,11 @@ def resolve_npc_talk(
             + ([tag_line] if tag_line else [])
             + ([toll_lore_line] if toll_lore_line else [])
             + ([crypt_line] if crypt_line else [])
+            + ([broken_moon_line] if broken_moon_line else [])
+            + ([river_brass_line] if river_brass_line else [])
+            + ([silt_echo_line] if silt_echo_line else [])
+            + ([coda_ready_line] if coda_ready_line else [])
+            + ([lasting_standing_line] if lasting_standing_line else [])
             + ([echo_ward_line] if echo_ward_line else [])
         )
 
@@ -1099,6 +1565,44 @@ def resolve_npc_talk(
             if green is not None:
                 lines = prefix + list(green.events) + heal_lines
                 return reply(lines, green.state_changed or healed, memories=range(len(prefix)))
+
+        if _caldus_bandit_ledger_talk(action):
+            if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+                repeat = (
+                    _caldus_ledger_repeat_line(flags)
+                    if _caldus_post_pit_campaign(flags)
+                    else (
+                        "Caldus nods at the ledger you already shared. He reminds you how the Bell Chorus "
+                        "tests your will — hold to the rhythm he described when the Warden rings the bells."
+                    )
+                )
+                lines = prefix + [repeat] + heal_lines
+                return reply(lines, healed, memories=range(len(prefix)))
+            if _caldus_post_pit_campaign(flags):
+                flags[FLAG_VAULT_BRIEFED_BANDITS] = True
+                from app.campaign_facts import record_fact_for_quest_flag
+
+                record_fact_for_quest_flag(character, FLAG_VAULT_BRIEFED_BANDITS)
+                lines = prefix + _caldus_ledger_first_share_lines(flags) + heal_lines
+                return reply(lines, True, memories=range(len(prefix)))
+            if _caldus_ledger_prep_eligible(flags):
+                flags[FLAG_VAULT_BRIEFED_BANDITS] = True
+                from app.campaign_facts import record_fact_for_quest_flag
+
+                record_fact_for_quest_flag(character, FLAG_VAULT_BRIEFED_BANDITS)
+                lines = prefix + [
+                    "Caldus studies the Shrine goods ledger line by line.",
+                    "He traces how stolen shrine brass was fenced through the Goblin Market and ties it to the Vault's bell-magic.",
+                    "He warns that when the Bell Warden rings the chorus, the sound tries to overwhelm your focus — but its rhythm can be anticipated.",
+                    "This should ease your first Wisdom save against the Bell Chorus; it will not guarantee success, only a fairer chance.",
+                    "In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden's first reaction, "
+                    "or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
+                ] + heal_lines
+                return reply(lines, True, memories=range(len(prefix)))
+            lines = prefix + [
+                "Caldus will review the bandit records once the shrine bell is safe and the vault path is known.",
+            ] + heal_lines
+            return reply(lines, healed, memories=range(len(prefix)))
 
         if flags.get("chapter_one_complete"):
             path_echoes = _caldus_chapter_path_echoes(flags)
@@ -1241,32 +1745,6 @@ def resolve_npc_talk(
             ] + heal_lines
             return reply(lines, True, memories=range(len(prefix)))
 
-        if _caldus_bandit_ledger_talk(action):
-            if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
-                lines = prefix + [
-                    "Caldus nods at the ledger you already shared. He reminds you how the Bell Chorus "
-                    "tests your will — hold to the rhythm he described when the Warden rings the bells.",
-                ] + heal_lines
-                return reply(lines, healed, memories=range(len(prefix)))
-            if _caldus_ledger_prep_eligible(flags):
-                flags[FLAG_VAULT_BRIEFED_BANDITS] = True
-                from app.campaign_facts import record_fact_for_quest_flag
-
-                record_fact_for_quest_flag(character, FLAG_VAULT_BRIEFED_BANDITS)
-                lines = prefix + [
-                    "Caldus studies the Shrine goods ledger line by line.",
-                    "He traces how stolen shrine brass was fenced through the Goblin Market and ties it to the Vault's bell-magic.",
-                    "He warns that when the Bell Warden rings the chorus, the sound tries to overwhelm your focus — but its rhythm can be anticipated.",
-                    "This should ease your first Wisdom save against the Bell Chorus; it will not guarantee success, only a fairer chance.",
-                    "In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden's first reaction, "
-                    "or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
-                ] + heal_lines
-                return reply(lines, True, memories=range(len(prefix)))
-            lines = prefix + [
-                "Caldus will review the bandit records once the shrine bell is safe and the vault path is known.",
-            ] + heal_lines
-            return reply(lines, healed, memories=range(len(prefix)))
-
         if flags.get("bell_found") or flags.get("bell_acquired"):
             if not flags.get("bell_quest_complete"):
                 line = (
@@ -1328,7 +1806,22 @@ def resolve_npc_talk(
         return reply(lines, healed, memories=range(len(prefix)))
 
     if npc_id == "nib":
+        from .waterway_silt_coda import (
+            try_collect_silt_market_hush_at_nib,
+            try_hear_waterway_market_fence_line_at_nib,
+        )
         from .nib_ledger_bargain import nib_ledger_talk_hint, try_nib_ledger_bargain
+
+        hush_beat = try_collect_silt_market_hush_at_nib(
+            character, action, level_up=level_up
+        )
+        if hush_beat is not None:
+            return hush_beat
+        fence_beat = try_hear_waterway_market_fence_line_at_nib(
+            character, action, level_up=level_up
+        )
+        if fence_beat is not None:
+            return fence_beat
 
         bargain = try_nib_ledger_bargain(character, action)
         if bargain is not None:
@@ -1420,13 +1913,13 @@ def resolve_npc_talk(
                 f" Mara's secured ferry reached him — safer goods on the waterway, so healing potions "
                 f"are {price} gp ({WATERWAY_SAFE_ROUTE_DISCOUNT_GP} gp softer while that route holds)."
             )
-        green_hand_note = ""
+        green_hand_note = _nib_green_hand_lasting_standing_note(flags)
         if flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):
-            green_hand_note = (
+            green_hand_note += (
                 " He still flinches at the green hand brand you set against his counter."
             )
         elif flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
-            green_hand_note = (
+            green_hand_note += (
                 " His eyes flick to the green hand brand you carry — the fence mark for shrine brass — "
                 "and he swallows hard."
             )
@@ -1556,9 +2049,49 @@ def resolve_npc_talk(
         return reply([line], False)
 
     if npc_id == "mara":
-        if flags.get("chapter_one_complete"):
-            return reply(_mara_chapter_coda_lines(flags), False)
         folded = action.casefold()
+        asking_pilgrim_pier = any(
+            token in folded
+            for token in (
+                "pilgrim pier",
+                "pilgrim-pier",
+                "pilgrim hush",
+                "hush-sign",
+                "soft ledger",
+                "měkký",
+                "mekky",
+                "poutnick",
+                "pier tip",
+                "ferry tip",
+            )
+        ) or (
+            "pilgrim" in folded
+            and any(token in folded for token in ("pier", "ferry", "hush", "ledger"))
+        )
+        if (
+            asking_pilgrim_pier
+            and flags.get("soft_ledger_pilgrim_door")
+            and not flags.get("mara_pilgrim_pier_tip")
+            and not character.in_combat
+        ):
+            flags["mara_pilgrim_pier_tip"] = True
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, "mara_pilgrim_pier_tip")
+            return reply(
+                [
+                    "Mara studies the Soft Ledger hush-mark on your palm, then points downstream chalk.",
+                    "Pilgrim pier tip: when brass rumors run hot, take the low chalk ferry approach — "
+                    "the current fights you less than the open chain.",
+                    "New discovery: Mara's pilgrim pier ferry tip.",
+                ],
+                True,
+            )
+        if flags.get("chapter_one_complete"):
+            lines = _mara_chapter_coda_lines(flags)
+            pulse_lines, pulse_changed = _mara_deep_pulse_after_echo(character, flags)
+            lines.extend(pulse_lines)
+            return reply(lines, pulse_changed)
         asking_memory = any(
             token in folded
             for token in ("remember", "recall", "pamatu", "vzpom")

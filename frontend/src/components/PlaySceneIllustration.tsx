@@ -9,6 +9,10 @@ type SceneKind =
   | 'shrine'
   | 'bandit'
   | 'river'
+  | 'landing'
+  | 'ledger'
+  | 'brass'
+  | 'wharf'
   | 'default';
 
 /**
@@ -34,6 +38,10 @@ const SCENE_KIND_PLATES: Partial<Record<SceneKind, string>> = {
 export function sceneKindFromLocation(location: string): SceneKind {
   const key = location.toLowerCase();
   if (key.includes('cellar') || key.includes('sklep')) return 'cellar';
+  if (key.includes('wharf') || key.includes('nábřež') || key.includes('přístav rozbit')) return 'wharf';
+  if (key.includes('moonbroken') || (key.includes('landing') && !key.includes('wharf'))) return 'landing';
+  if (key.includes('ledger') || key.includes('výřez') || key.includes('účetní')) return 'ledger';
+  if (key.includes('brass') || key.includes('mosaz')) return 'brass';
   if (
     key.includes('crypt') ||
     key.includes('vault') ||
@@ -228,6 +236,112 @@ function SceneSilhouette({ kind }: { kind: SceneKind }) {
         <ellipse cx="190" cy="168" rx="12" ry="5" fill="currentColor" opacity="0.4" />
         <ellipse cx="248" cy="172" rx="8" ry="3" fill="currentColor" opacity="0.28" />
         <path d="M12 178 H388" stroke="currentColor" strokeWidth="2" opacity="0.12" />
+      </svg>
+    );
+  }
+  if (kind === 'landing') {
+    return (
+      <svg className="play-scene-silhouette play-scene-plate" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="landing-moon" cx="78%" cy="22%" r="28%">
+            <stop offset="0%" stopColor="#b8c8e0" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="landing-silt" x1="0" y1="0.7" x2="0" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.28" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="400" height="200" fill="url(#landing-moon)" />
+        <path d="M0 138 C80 118 140 152 220 132 C300 112 340 148 400 128 L400 200 L0 200 Z" fill="url(#landing-silt)" />
+        <path d="M32 188 V88 Q88 52 148 88 V188" fill="currentColor" opacity="0.24" />
+        <path d="M252 188 V78 Q308 42 368 78 V188" fill="currentColor" opacity="0.2" />
+        <rect x="168" y="102" width="72" height="78" rx="3" fill="currentColor" opacity="0.36" />
+        <path d="M180 102 V72 h48 v30" fill="currentColor" opacity="0.28" />
+        <path d="M118 118 H282" stroke="currentColor" strokeWidth="2.4" opacity="0.42" />
+        <circle cx="142" cy="118" r="6" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.55" />
+        <circle cx="178" cy="118" r="6" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" />
+        <circle cx="214" cy="118" r="6" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.48" />
+        <circle cx="250" cy="118" r="6" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.45" />
+        <path d="M188 78 V48" stroke="currentColor" strokeWidth="3" opacity="0.5" />
+        <path d="M176 48 h24" stroke="currentColor" strokeWidth="2.6" opacity="0.45" />
+        <ellipse cx="88" cy="162" rx="14" ry="5" fill="currentColor" opacity="0.35" />
+        <ellipse cx="310" cy="168" rx="18" ry="6" fill="currentColor" opacity="0.3" />
+        <path d="M16 176 H384" stroke="currentColor" strokeWidth="3" opacity="0.12" />
+      </svg>
+    );
+  }
+  if (kind === 'ledger') {
+    return (
+      <svg className="play-scene-silhouette play-scene-plate" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="ledger-lamp" cx="28%" cy="40%" r="32%">
+            <stop offset="0%" stopColor="#e8d090" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="400" height="200" fill="url(#ledger-lamp)" />
+        <path d="M48 188 V68 Q120 28 200 68 V188" fill="currentColor" opacity="0.14" />
+        <path d="M200 188 V68 Q280 28 352 68 V188" fill="currentColor" opacity="0.14" />
+        <rect x="98" y="54" width="204" height="118" rx="4" fill="currentColor" opacity="0.32" />
+        <path d="M118 78 H282 M118 98 H262 M118 118 H240 M118 138 H268" stroke="currentColor" strokeWidth="2" opacity="0.38" />
+        <rect x="128" y="148" width="48" height="14" rx="2" fill="currentColor" opacity="0.45" />
+        <path d="M62 42 L78 88 L94 42" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.35" />
+        <circle cx="78" cy="88" r="10" fill="currentColor" opacity="0.32" />
+        <path d="M288 92 L312 72 L336 96" stroke="currentColor" strokeWidth="2.4" opacity="0.4" />
+        <path d="M12 176 H388" stroke="currentColor" strokeWidth="2" opacity="0.1" />
+      </svg>
+    );
+  }
+  if (kind === 'brass') {
+    return (
+      <svg className="play-scene-silhouette play-scene-plate" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="brass-forge" cx="55%" cy="62%" r="36%">
+            <stop offset="0%" stopColor="#d4a060" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="400" height="200" fill="url(#brass-forge)" />
+        <rect x="24" y="48" width="48" height="120" fill="currentColor" opacity="0.22" />
+        <rect x="328" y="48" width="48" height="120" fill="currentColor" opacity="0.22" />
+        <path d="M140 188 V68 h120 v120" fill="currentColor" opacity="0.3" />
+        <circle cx="200" cy="118" r="28" fill="none" stroke="currentColor" strokeWidth="3" opacity="0.55" />
+        <ellipse cx="158" cy="152" rx="22" ry="12" fill="currentColor" opacity="0.28" />
+        <ellipse cx="242" cy="148" rx="18" ry="10" fill="currentColor" opacity="0.26" />
+        <path d="M168 156 h64" stroke="currentColor" strokeWidth="4" opacity="0.4" />
+        <rect x="288" y="132" width="56" height="40" rx="2" fill="currentColor" opacity="0.36" />
+        <path d="M48 88 h24 M360 96 h20" stroke="currentColor" strokeWidth="2.4" opacity="0.38" />
+        <path d="M116 56 L128 72 M284 52 L296 68" stroke="currentColor" strokeWidth="2" opacity="0.42" />
+        <path d="M16 176 H384" stroke="currentColor" strokeWidth="3" opacity="0.12" />
+      </svg>
+    );
+  }
+  if (kind === 'wharf') {
+    return (
+      <svg className="play-scene-silhouette play-scene-plate" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="wharf-water" x1="0" y1="0.6" x2="0" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.32" />
+          </linearGradient>
+          <radialGradient id="wharf-moon-mark" cx="50%" cy="38%" r="22%">
+            <stop offset="0%" stopColor="#c0d0e8" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="400" height="200" fill="url(#wharf-moon-mark)" />
+        <rect x="0" y="118" width="400" height="82" fill="url(#wharf-water)" />
+        <path d="M28 188 V92 h52 v96 M318 188 V82 h62 v106" fill="currentColor" opacity="0.28" />
+        <path d="M88 188 H312" stroke="currentColor" strokeWidth="16" opacity="0.38" />
+        <rect x="128" y="72" width="144" height="96" rx="4" fill="currentColor" opacity="0.34" />
+        <path d="M144 72 V48 h112 v24" fill="currentColor" opacity="0.42" />
+        <path d="M168 112 h64 M178 128 h44" stroke="currentColor" strokeWidth="2.2" opacity="0.4" />
+        <rect x="152" y="148" width="96" height="32" rx="2" fill="currentColor" opacity="0.45" />
+        <circle cx="200" cy="52" r="18" fill="none" stroke="currentColor" strokeWidth="2.8" opacity="0.55" />
+        <path d="M200 34 v8 M188 52 h24" stroke="currentColor" strokeWidth="2" opacity="0.4" />
+        <path d="M8 132 C88 108 152 152 212 124 C272 96 338 144 392 120" fill="none" stroke="currentColor" strokeWidth="7" opacity="0.16" />
+        <path d="M16 176 H384" stroke="currentColor" strokeWidth="2" opacity="0.1" />
       </svg>
     );
   }

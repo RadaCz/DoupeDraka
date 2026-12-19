@@ -3,11 +3,151 @@ import { backgroundFeatureAvailable, backgroundFeatureFor } from '../character/b
 import { latestStoryBeatForOverview } from '../journal/journalPresentation';
 import type { Character, JournalEvent, LocationReference, NibShopOffer } from '../types';
 import { npcTalkActionHintFromScene, npcTalkChipFromSceneHint } from './npcTalkFromScene';
-import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
-import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
-import { chapterOneQuestProgress, questObjectiveSource, visibleQuestTimelineForCharacter } from '../questProgress';
+import {
+  playChipRowsFromScenePackage,
+  scenePackageForCharacter,
+} from './scenePackage';
+import { BELL_WARDEN_MIN_LEVEL, firstHopToward, routeOpen } from '../chapterOneMap';
+import {
+  chapterOneQuestProgress,
+  greenHandEchoTransitionCoaching,
+  questObjectiveSource,
+  visibleQuestTimelineForCharacter,
+} from '../questProgress';
 import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
+import { scenePayAffordable, scenePayPriceGp } from './scenePayAfford';
+
+const SHRINE_OF_THE_FORGOTTEN = 'The Shrine of the Forgotten';
+const SUNKEN_CORRIDOR = 'The Sunken Corridor';
+const GOBLIN_MARKET = 'The Goblin Market';
+
+function siltMarketHushPending(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && flags.waterway_river_ledger_closed
+    && flags.soft_ledger_silt_crossing_hush
+    && !flags.soft_ledger_silt_market_hush_collected,
+  );
+}
+
+/** Post–rumormonger sting: one-shot brass invent casing at market or shrine. */
+export function waterwayBrassInventSchemePending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && flags.waterway_market_gossip_sealed
+    && flags.waterway_silt_breach_complete
+    && flags.waterway_ferry_quiet_standing_acknowledged
+    && flags.waterway_ferry_rumormonger_stung
+    && !flags.waterway_brass_invent_scheme_done,
+  );
+}
+
+/** Silt-heart settled — Caldus must close the river ledger before fence-line / hush beats. */
+export function waterwaySiltHeartReportPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && !flags.waterway_river_ledger_closed,
+  );
+}
+
+/** Caldus named the corridor pilgrim watch — Survival patrol is the honest next beat. */
+export function waterwayPilgrimWatchPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && flags.waterway_river_ledger_closed
+    && flags.waterway_pilgrim_watch_named
+    && !flags.waterway_pilgrim_watch_complete,
+  );
+}
+
+/** Gossip sealed at Caldus — breach scout at the Underground River is next. */
+export function waterwaySiltBreachScoutPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.waterway_market_gossip_sealed
+    && flags.waterway_silt_breach_known
+    && !flags.waterway_silt_breach_scouted,
+  );
+}
+
+/** Wet chalk recovered — Caldus must seal market gossip before the ferry arc. */
+export function waterwayGossipSealPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.waterway_fence_chalk_secured
+    && !flags.waterway_market_gossip_sealed,
+  );
+}
+
+/** Post–pilgrim watch: Nib's fence-line gossip is the honest next beat at market. */
+export function waterwayFenceLinePending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_complete
+    && flags.silt_heart_echo_settled
+    && flags.waterway_river_ledger_closed
+    && flags.waterway_pilgrim_watch_complete
+    && !flags.waterway_market_fence_line_heard
+    && !siltMarketHushPending(flags),
+  );
+}
+
+/** Soft Ledger hush spent — Mara pier tip is the honest next beat. */
+export function echoPilgrimPierPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  return Boolean(flags.soft_ledger_pilgrim_door && !flags.mara_pilgrim_pier_tip);
+}
+
+/** Post–Echo bind: Mara names the silt-heart (after hush/pier beats when those applied). */
+export function echoDeeperPulseNamingPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  if (
+    !flags.green_hand_campaign_complete
+    || !flags.echo_ward_complete
+    || flags.waterway_silt_heart_named
+  ) {
+    return false;
+  }
+  if (echoCharmPresentationPending(character) || echoPilgrimPierPending(character)) {
+    return false;
+  }
+  if (
+    flags.echo_charm_shrine_blessing
+    && !flags.echo_pilgrim_hush_used
+    && !flags.soft_ledger_pilgrim_door
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/** Bind payoff: warning charm still in pack and not yet presented at the shrine. */
+export function echoCharmPresentationPending(character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  if (!flags.echo_ward_complete || !flags.echo_ward_bound || flags.echo_charm_shrine_blessing) {
+    return false;
+  }
+  return (character.inventory ?? []).some(item =>
+    String(item).toLowerCase().includes('echo warning charm'),
+  );
+}
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
 export const SAFE_LONG_REST_LOCATIONS = new Set([
@@ -169,7 +309,11 @@ export function resolveCryptRelicChips(
   t: (value: string) => string,
 ): SuggestedAction[] {
   const quests = character.quest_flags ?? {};
-  if (character.location !== 'The Forgotten Crypt' || quests.crypt_relic_claimed) {
+  if (
+    character.location !== 'The Forgotten Crypt'
+    || quests.crypt_relic_claimed
+    || quests.echo_ward_complete
+  ) {
     return [];
   }
   const chips: SuggestedAction[] = [];
@@ -240,9 +384,42 @@ export function resolveQuestTravelAction(
   t: (value: string) => string,
 ): SuggestedAction | null {
   const quests = character.quest_flags ?? {};
+  if (echoCharmPresentationPending(character) && character.location !== SHRINE_OF_THE_FORGOTTEN) {
+    const hop = firstHopToward(character.location, SHRINE_OF_THE_FORGOTTEN, quests);
+    if (hop && hop !== character.location) {
+      return {
+        label: t(`Travel to ${hop}`),
+        action: `travel to ${hop}`,
+      };
+    }
+  }
+  if (echoPilgrimPierPending(character) && character.location !== SUNKEN_CORRIDOR) {
+    const hop = firstHopToward(character.location, SUNKEN_CORRIDOR, quests);
+    if (hop && hop !== character.location) {
+      return {
+        label: t(`Travel to ${hop}`),
+        action: `travel to ${hop}`,
+      };
+    }
+  }
+  if (waterwayFenceLinePending(character) && character.location !== GOBLIN_MARKET) {
+    const hop = firstHopToward(character.location, GOBLIN_MARKET, quests);
+    if (hop && hop !== character.location) {
+      return {
+        label: t(`Travel to ${hop}`),
+        action: `travel to ${hop}`,
+      };
+    }
+  }
   const { active } = visibleQuestTimelineForCharacter(character);
   let destination = active?.location;
-  if (!destination) {
+  if (echoCharmPresentationPending(character)) {
+    destination = SHRINE_OF_THE_FORGOTTEN;
+  } else if (echoPilgrimPierPending(character)) {
+    destination = SUNKEN_CORRIDOR;
+  } else if (waterwayFenceLinePending(character)) {
+    destination = GOBLIN_MARKET;
+  } else if (!destination) {
     if (!quests.bell_quest_accepted && character.location === 'The Whispering Cellar') {
       destination = 'The Sunken Corridor';
     } else if (!quests.bell_quest_accepted && character.location === 'The Sunken Corridor') {
@@ -402,6 +579,23 @@ export interface PlayActionChip {
   label: string;
   action?: string;
   run?: 'map' | 'focus';
+  afford?: boolean;
+}
+
+function decorateGreenHandPayAfford(chip: PlayActionChip, character: Character): PlayActionChip {
+  if (!isGreenHandPayChip(chip.key)) {
+    return chip;
+  }
+  const afford = scenePayAffordable(character, chip.key);
+  const priceGp = scenePayPriceGp(character, chip.key);
+  if (afford === undefined && priceGp === undefined) {
+    return chip;
+  }
+  return {
+    ...chip,
+    ...(priceGp !== undefined ? { priceGp } : {}),
+    ...(afford === false ? { afford: false } : {}),
+  };
 }
 
 /** Horizontal quick chips for the text-first composer (replaces the old 2×2 grid). */
@@ -417,7 +611,10 @@ export function playActionChips(
   const seen = new Set<string>();
   const out: PlayActionChip[] = [];
   const push = (key: string, label: string, action?: string, run?: PlayActionChip['run']) => {
-    const dedupe = (action ?? run ?? key).toLowerCase();
+    const actionKey = (action ?? run ?? key).toLowerCase();
+    // Authored ScenePackage chips: same travel destination can have distinct labels (prep vs IOU press).
+    // Duplicate catalog rows with the same action+label still collapse to one chip.
+    const dedupe = key.includes('.') ? `${actionKey}\0${label.toLowerCase()}` : actionKey;
     if (seen.has(dedupe)) return;
     seen.add(dedupe);
     out.push({ key, label, action, run });
@@ -434,16 +631,30 @@ export function playActionChips(
   }
 
   const scenePkg = scenePackageForCharacter(character);
-  const useScenePackage = scenePkg !== null && scenePkg.ui_suggestions.length > 0;
 
   const maxSceneSuggestions = 8;
-  if (useScenePackage && scenePkg) {
-    let added = 0;
-    for (const suggestion of orderedSceneSuggestions(scenePkg)) {
-      if (added >= maxSceneSuggestions) break;
+  if (scenePkg) {
+    let nonGreenHandAdded = 0;
+    for (const suggestion of playChipRowsFromScenePackage(scenePkg)) {
+      const greenHandChip = isGreenHandPlayChip({ key: suggestion.interaction_id });
+      const waterwayPinned =
+        (waterwaySiltHeartReportPending(character)
+          && suggestion.interaction_id === 'shrine.report_silt_heart_stilled')
+        || (waterwayPilgrimWatchPending(character)
+          && suggestion.interaction_id === 'corridor.pilgrim_watch_patrol')
+        || (waterwayGossipSealPending(character)
+          && suggestion.interaction_id === 'shrine.seal_waterway_gossip')
+        || (waterwaySiltBreachScoutPending(character)
+          && (suggestion.interaction_id === 'waterway.travel_ferry_breach_route'
+            || suggestion.interaction_id === 'river.scout_silt_breach'));
+      if (!greenHandChip) {
+        if (!waterwayPinned && nonGreenHandAdded >= maxSceneSuggestions) continue;
+        if (!waterwayPinned) nonGreenHandAdded += 1;
+      }
       // takeAction no-ops at hp<=0 — never show catalog rest chips that cannot POST.
       const iid = suggestion.interaction_id.toLowerCase();
       if ((iid === 'rest.short' || iid === 'rest.long' || iid.startsWith('rest.')) && character.hp <= 0) {
+        if (!greenHandChip) nonGreenHandAdded -= 1;
         continue;
       }
       const translatedLabel = t(suggestion.label_key);
@@ -451,7 +662,6 @@ export function playActionChips(
         ? presentEngineEventLine(suggestion.label_key, locale)
         : translatedLabel;
       push(suggestion.interaction_id, label, suggestion.action);
-      added += 1;
     }
     const questTravel = resolveQuestTravelAction(character, locations, t);
     if (questTravel) {
@@ -587,22 +797,42 @@ export function playActionChips(
       !isRecoveryChip(chip)
       && !isMapTravelChip(chip)
       && !isMarketTradeChip(chip)
-      && !isExploreDiceChip(chip),
+      && !isExploreDiceChip(chip)
+      && !isLevelGatePrepChip(chip, character),
   );
   const scored = contextual
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key));
-  const contextualCap = useScenePackage ? 4 : 3;
+  const contextualCap = scenePkg ? 4 : 3;
   const moral = scored.filter(
     entry => isMoralAftermathPlayChip(entry.chip) || isGreenHandPlayChip(entry.chip),
   );
+  const levelPrep = out
+    .filter(chip => isLevelGatePrepChip(chip, character))
+    .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }));
   const capped = scored
-    .filter(entry => !isMoralAftermathPlayChip(entry.chip) && !isGreenHandPlayChip(entry.chip))
+    .filter(
+      entry => !isMoralAftermathPlayChip(entry.chip) && !isGreenHandPlayChip(entry.chip),
+    )
     .slice(0, contextualCap);
-  const selected = [...moral, ...capped]
+  const selected = [...moral, ...levelPrep, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
-  return [...selected, ...marketTrade, ...recovery, ...explorePinned.slice(0, 1), ...mapTravel];
+  const row = [...selected, ...marketTrade, ...recovery, ...explorePinned.slice(0, 1), ...mapTravel];
+  return row.map(chip => decorateGreenHandPayAfford(chip, character));
+}
+
+function isLevelGatePrepChip(chip: PlayActionChip, character: Character): boolean {
+  const flags = character.quest_flags ?? {};
+  if (
+    flags.chapter_one_complete
+    || !flags.vault_unlocked
+    || character.level >= BELL_WARDEN_MIN_LEVEL
+    || character.in_combat
+  ) {
+    return false;
+  }
+  return chip.key.toLowerCase().startsWith('prep.seek_');
 }
 
 function isMoralAftermathPlayChip(chip: { key: string }): boolean {
@@ -613,12 +843,55 @@ function isMoralAftermathPlayChip(chip: { key: string }): boolean {
     case 'market.claim_pilgrim_favor':
     case 'market.wash_pilgrim_coins':
     case 'bandit.search_refuse_scrap':
+    case 'bandit.press_iou_at_market':
+    case 'bandit.press_slip_at_market':
     case 'bandit.help_wounded':
     case 'bandit.refuse_wounded':
+    case 'shrine.report_silt_heart_stilled':
+    case 'shrine.report_silt_breach_quelled':
+    case 'corridor.pilgrim_watch_patrol':
+    case 'shrine.seal_waterway_gossip':
+    case 'waterway.travel_ferry_breach_route':
+    case 'river.scout_silt_breach':
+    case 'river.bargain_silt_breach':
+    case 'river.pay_silt_breach':
+    case 'market.sting_ferry_rumormonger':
       return true;
     default:
       return false;
   }
+}
+
+function isGreenHandPayChip(key: string): boolean {
+  return (
+    key === 'landing.pay_toll'
+    || key === 'brass_yard.buy_hush'
+    || key === 'wharf.buy_hush'
+    || key === 'bandit.fallout_pay'
+    || key === 'river.pay_scavengers'
+  );
+}
+
+/** Proof, persuade, investigate, and shrine report beats — not gold hush paths. */
+function isGreenHandEvidenceChip(key: string): boolean {
+  return (
+    key === 'landing.survey'
+    || key === 'landing.persuade_rell'
+    || key === 'soft_ledger.read'
+    || key === 'brass_yard.investigate'
+    || key === 'brass_yard.persuade_vex'
+    || key === 'brass_yard.disable_alarm'
+    || key === 'wharf.investigate'
+    || key === 'wharf.persuade_sera'
+    || key === 'bandit.fallout_deal'
+    || key === 'river.recover_seals'
+    || key === 'river.bargain_scavengers'
+    || key === 'shrine.report_brass_manifests'
+    || key === 'shrine.report_crate_seals'
+    || key === 'shrine.report_river_seals'
+    || key === 'shrine.close_green_hand_war'
+    || key === 'shrine.ask_echo_ward'
+  );
 }
 
 function isGreenHandPlayChip(chip: { key: string }): boolean {
@@ -627,11 +900,25 @@ function isGreenHandPlayChip(chip: { key: string }): boolean {
     key.startsWith('landing.')
     || key.startsWith('soft_ledger.')
     || key.startsWith('brass_yard.')
+    || key.startsWith('wharf.')
+    || key.startsWith('river.')
+    || key.startsWith('bandit.fallout_')
     || key === 'shrine.accept_green_hand_toll'
     || key === 'shrine.report_brass_manifests'
+    || key === 'shrine.report_crate_seals'
+    || key === 'shrine.report_river_seals'
+    || key === 'shrine.close_green_hand_war'
+    || key === 'shrine.ask_echo_ward'
     || key === 'market.green_hand_courier'
     || key === 'market.travel_moonbroken_landing'
     || key === 'market.travel_soft_ledger_cut'
+    || key === 'market.travel_broken_moon_wharf'
+    || key === 'market.travel_bandit_camp_fallout'
+    || key === 'market.travel_shrine_for_river'
+    || key === 'shrine.travel_broken_moon_wharf'
+    || key === 'shrine.travel_underground_river'
+    || key === 'shrine.travel_echo_ward_corridor'
+    || key === 'landing.travel_broken_moon_wharf'
   );
 }
 
@@ -650,6 +937,97 @@ export function scorePlayChip(
   const action = (chip.action ?? '').toLowerCase();
   const flags = character.quest_flags ?? {};
 
+  if (waterwaySiltHeartReportPending(character)) {
+    if (key === 'shrine.report_silt_heart_stilled') return 979;
+    if (
+      key.startsWith('travel.to_')
+      || (key.startsWith('quest-travel-') && /shrine of the forgotten/i.test(action))
+    ) {
+      if (character.location !== SHRINE_OF_THE_FORGOTTEN) return 976;
+    }
+  }
+
+  if (echoCharmPresentationPending(character)) {
+    if (key === 'shrine.present_echo_warning_charm') return 977;
+    if (
+      key.startsWith('travel.to_')
+      || key.startsWith('quest-travel-')
+      || /travel to the shrine of the forgotten/i.test(action)
+    ) {
+      return 975;
+    }
+    if (key === 'corridor.ask_mara_deeper_pulse') {
+      return 5;
+    }
+  }
+
+  if (echoPilgrimPierPending(character)) {
+    if (key === 'corridor.ask_mara_pilgrim_pier') return 977;
+    if (character.location !== SUNKEN_CORRIDOR) {
+      if (
+        key === 'travel.to_sunken_corridor'
+        || (key.startsWith('quest-travel-') && /sunken corridor/i.test(action))
+      ) {
+        return 976;
+      }
+    }
+  }
+
+  if (waterwayBrassInventSchemePending(character)) {
+    if (key === 'market.invent_brass_scheme' || key === 'shrine.invent_brass_scheme') {
+      return 977;
+    }
+  }
+
+  if (waterwayGossipSealPending(character)) {
+    if (key === 'shrine.seal_waterway_gossip') return 978;
+    if (
+      key.startsWith('travel.to_')
+      || (key.startsWith('quest-travel-') && /shrine of the forgotten/i.test(action))
+    ) {
+      if (character.location !== SHRINE_OF_THE_FORGOTTEN) return 976;
+    }
+  }
+
+  if (waterwaySiltBreachScoutPending(character)) {
+    if (key === 'river.scout_silt_breach') return 978;
+    if (key === 'waterway.travel_ferry_breach_route') return 977;
+    if (
+      key === 'travel.to_underground_river'
+      || key === 'corridor.travel_underground_river'
+      || (key.startsWith('quest-travel-') && /underground river/i.test(action))
+    ) {
+      if (character.location !== 'The Underground River') return 976;
+    }
+  }
+
+  if (waterwayPilgrimWatchPending(character)) {
+    if (key === 'corridor.pilgrim_watch_patrol') return 978;
+    if (
+      key === 'travel.to_sunken_corridor'
+      || (key.startsWith('quest-travel-') && /sunken corridor/i.test(action))
+    ) {
+      if (character.location !== SUNKEN_CORRIDOR) return 976;
+    }
+  }
+
+  if (waterwayFenceLinePending(character)) {
+    if (key === 'market.waterway_fence_line') return 977;
+    if (character.location !== GOBLIN_MARKET) {
+      if (
+        key === 'travel.to_goblin_market'
+        || (key.startsWith('quest-travel-') && /goblin market/i.test(action))
+        || (key.startsWith('travel.to_') && /shrine of the forgotten/i.test(action))
+      ) {
+        return 976;
+      }
+    }
+  }
+
+  if (echoDeeperPulseNamingPending(character)) {
+    if (key === 'corridor.ask_mara_deeper_pulse') return 977;
+  }
+
   // Only the active quest-travel chip is top priority — not every ScenePackage exit.
   if (key.startsWith('quest-travel-')) return 1000;
   // Labeled continuity travel that replaced a generic exit (same destination as quest travel).
@@ -665,9 +1043,20 @@ export function scorePlayChip(
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
   // Chapter ending: report to Caldus must beat Speak/Inspect/altar clutter.
+  const ferryRumormongerPending = Boolean(
+    flags.waterway_market_gossip_sealed
+      && flags.waterway_silt_breach_complete
+      && flags.waterway_ferry_quiet_standing_acknowledged
+      && !flags.waterway_ferry_rumormonger_stung,
+  );
+
   if (
     flags.chapter_one_complete
     && !flags.caldus_warden_victory_reported
+    && !ferryRumormongerPending
+    && !flags.green_hand_campaign_complete
+    && !flags.echo_ward_complete
+    && !flags.silt_heart_echo_settled
     && (
       key === 'shrine.report_warden_victory'
       || key === 'coda.return_report_caldus'
@@ -685,9 +1074,9 @@ export function scorePlayChip(
     && flags.vault_unlocked
     && character.level < BELL_WARDEN_MIN_LEVEL
     && (
-      key === 'prep.seek_crypt_relic_power'
-      || key === 'prep.seek_bandit_camp_power'
-      || /crypt relic to grow|bandit camp for experience/i.test(chip.label || '')
+      key.startsWith('prep.seek_crypt_relic')
+      || key.startsWith('prep.seek_bandit_camp')
+      || /crypt relic|bandit camp/i.test(chip.label || '')
     )
   ) {
     return 965;
@@ -707,7 +1096,75 @@ export function scorePlayChip(
   if (isMoralAftermathPlayChip(chip)) {
     return 925;
   }
-  // Green Hand adventure verbs — Landing toll / Soft Ledger / Brass Yard climax.
+  if (
+    flags.green_hand_campaign_complete
+    && flags.echo_ward_quest_offered
+    && !flags.echo_ward_quest_accepted
+    && key === 'shrine.ask_echo_ward'
+  ) {
+    return 968;
+  }
+  if (flags.broken_moon_sera_persuade_failed && key === 'wharf.buy_hush') {
+    return 946;
+  }
+  if (flags.broken_moon_sera_persuade_failed && key === 'wharf.fight_sera') {
+    return scenePayAffordable(character, 'wharf.buy_hush') === false ? 949 : 947;
+  }
+  if (flags.broken_moon_sera_persuade_failed && key === 'wharf.investigate') {
+    if (scenePayAffordable(character, 'wharf.buy_hush') === false) {
+      return 948;
+    }
+  }
+  if (flags.green_hand_vex_persuade_failed && key === 'brass_yard.buy_hush') {
+    return 946;
+  }
+  if (flags.green_hand_vex_persuade_failed && key === 'brass_yard.fight_vex') {
+    return scenePayAffordable(character, 'brass_yard.buy_hush') === false ? 949 : 947;
+  }
+  if (flags.green_hand_vex_persuade_failed && key === 'brass_yard.investigate') {
+    if (scenePayAffordable(character, 'brass_yard.buy_hush') === false) {
+      return 948;
+    }
+  }
+  if (flags.green_hand_camp_fallout_deal_failed && key === 'bandit.fallout_pay') {
+    return 946;
+  }
+  if (flags.green_hand_camp_fallout_deal_failed && key === 'bandit.fallout_fight') {
+    return scenePayAffordable(character, 'bandit.fallout_pay') === false ? 949 : 947;
+  }
+  if (flags.river_brass_scavenge_deal_failed && key === 'river.pay_scavengers') {
+    return 946;
+  }
+  if (flags.river_brass_scavenge_deal_failed && key === 'river.fight_scavengers') {
+    return scenePayAffordable(character, 'river.pay_scavengers') === false ? 949 : 947;
+  }
+  if (flags.river_brass_scavenge_deal_failed && key === 'river.recover_seals') {
+    if (scenePayAffordable(character, 'river.pay_scavengers') === false) {
+      return 948;
+    }
+  }
+  if (flags.waterway_silt_breach_deal_failed && key === 'river.pay_silt_breach') {
+    return 946;
+  }
+  if (flags.waterway_silt_breach_deal_failed && key === 'river.fight_silt_breach') {
+    return scenePayAffordable(character, 'river.pay_silt_breach') === false ? 949 : 947;
+  }
+  if (flags.waterway_silt_breach_deal_failed && key === 'river.hush_silt_breach') {
+    return 945;
+  }
+  // Green Hand — surface proof/deal/report before pay hush (still uncapped via isGreenHandPlayChip).
+  if (isGreenHandEvidenceChip(key)) {
+    return 945;
+  }
+  if (flags.green_hand_toll_persuade_failed && key === 'landing.cut_toll_rope') {
+    return scenePayAffordable(character, 'landing.pay_toll') === false ? 949 : 947;
+  }
+  if (flags.green_hand_toll_persuade_failed && key === 'landing.pay_toll') {
+    return 946;
+  }
+  if (isGreenHandPayChip(key)) {
+    return 922;
+  }
   if (isGreenHandPlayChip(chip)) {
     return 935;
   }
@@ -766,8 +1223,8 @@ export function primaryPlayChipKey(
   if (!chips.length) return null;
   if (character.in_combat) return chips.find(c => c.action?.startsWith('attack '))?.key ?? chips[0].key;
   const scenePkg = scenePackageForCharacter(character);
-  if (scenePkg && scenePkg.ui_suggestions.length > 0) {
-    const ordered = orderedSceneSuggestions(scenePkg);
+  if (scenePkg) {
+    const ordered = playChipRowsFromScenePackage(scenePkg);
     const lead = ordered.find(s => s.interaction_id !== 'explore.survey') ?? ordered[0];
     if (lead) {
       const match = chips.find(c => c.key === lead.interaction_id);
@@ -838,10 +1295,20 @@ export function firstSessionPlayHint(
 ): string | null {
   if (character.in_combat || character.hp <= 0) return null;
   const quests = character.quest_flags ?? {};
+  const echoCoach = greenHandEchoTransitionCoaching(quests, character.location);
+  if (echoCoach) {
+    return t(echoCoach.hint);
+  }
   const classHint = classOpeningAbilityHint(character, t);
+  if (character.location === 'The Sunken Corridor' && !quests.bell_quest_accepted) {
+    const base = t(
+      'The corridor slopes toward Caldus at the Shrine of the Forgotten — use Travel or a scene chip when you are ready.',
+    );
+    return classHint ? `${classHint} ${base}` : base;
+  }
   if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
     const base = t(
-      'The d6 chip can reveal clues, coins or danger on the way to the shrine.',
+      'The d6 chip can reveal clues, coins or danger — follow Travel toward the shrine when the way opens.',
     );
     return classHint ? `${classHint} ${base}` : base;
   }
@@ -903,6 +1370,16 @@ export function scenePrompt(character: Character, events: JournalEvent[], t: (va
       || character.location === objective.objective_location;
     if (atObjective) {
       return t(objectiveHint);
+    }
+  }
+  const echoCoach = greenHandEchoTransitionCoaching(
+    character.quest_flags ?? {},
+    character.location,
+  );
+  if (echoCoach) {
+    const atEchoBeat = !echoCoach.location || character.location === echoCoach.location;
+    if (atEchoBeat) {
+      return t(echoCoach.hint);
     }
   }
   const { active } = visibleQuestTimelineForCharacter(character);

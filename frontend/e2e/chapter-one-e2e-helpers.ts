@@ -102,6 +102,29 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   return true;
 }
 
+/** Dismiss pinned combat Attack/End-turn coaching without global Got-it ambiguity. */
+export async function dismissCombatBasicsCoachIfPresent(page: Page) {
+  const coach = page.getByTestId('combat-basics-onboarding');
+  if (!(await coach.isVisible().catch(() => false))) return;
+  const dismiss = coach.getByRole('button', { name: /Got it|Rozumím|Rozumim/i });
+  await dismiss.scrollIntoViewIfNeeded();
+  await dismiss.click();
+  await expect(coach).toHaveCount(0, { timeout: 15_000 });
+}
+
+/** Combat stream clicks require deck + scene idle — composer waits do not cover the fight surface. */
+export async function waitForCombatDeckReady(page: Page) {
+  await resolveAbilityChoiceIfPresent(page);
+  await dismissCombatBasicsCoachIfPresent(page);
+  const combatScreen = page.locator('section.combat-screen').first();
+  if (await combatScreen.isVisible().catch(() => false)) {
+    await expect(combatScreen).not.toHaveAttribute('aria-busy', 'true', { timeout: 45_000 });
+  }
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  await expect(deck).toBeVisible({ timeout: 15_000 });
+  await expect(deck).not.toHaveAttribute('data-busy', 'true', { timeout: 45_000 });
+}
+
 /** Resolve the existing queued combat/growth overlays before another screen action. */
 export async function dismissTurnMomentIfPresent(page: Page) {
   // A reload can briefly show Overview before persisted growth/victory moments
@@ -686,6 +709,7 @@ const LOCATION_WAIT: Record<string, RegExp> = {
   'The Forgotten Crypt': /Forgotten Crypt|Zapomenutá krypta/i,
   'The Bandit Camp': /Bandit Camp|Tábor banditů/i,
   'The Underground River': /Underground River|Podzemní řeka/i,
+  'The Soft Ledger Cut': /Soft Ledger|Ledger Cut|Měkký výřez/i,
 };
 
 const TRAVEL_DENIED = /That route is not open|cannot find a known route|path is still sealed/i;
@@ -1353,8 +1377,13 @@ export async function expandAdventureSceneContext(page: Page) {
   }
 }
 
+async function adventureComposerInputVisible(page: Page): Promise<boolean> {
+  const input = page.getByRole('textbox', { name: /your action|tvoje akce/i });
+  return input.isVisible().catch(() => false);
+}
+
 export async function ensureAdventureScreen(page: Page) {
-  if (await adventurePlaySurfaceVisible(page)) {
+  if (await adventureComposerInputVisible(page)) {
     await waitForAdventureComposerReady(page);
     return;
   }
@@ -1364,7 +1393,7 @@ export async function ensureAdventureScreen(page: Page) {
   if (await continueBtn.first().isVisible().catch(() => false)) {
     await continueBtn.first().click();
     await expect
-      .poll(async () => adventurePlaySurfaceVisible(page), { timeout: 15_000 })
+      .poll(async () => adventureComposerInputVisible(page), { timeout: 15_000 })
       .toBe(true);
     await waitForAdventureComposerReady(page);
     return;
@@ -1372,7 +1401,7 @@ export async function ensureAdventureScreen(page: Page) {
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
   await expect
-    .poll(async () => adventurePlaySurfaceVisible(page), { timeout: 15_000 })
+    .poll(async () => adventureComposerInputVisible(page), { timeout: 15_000 })
     .toBe(true);
   await waitForAdventureComposerReady(page);
 }
@@ -1427,12 +1456,36 @@ export async function clickQuestChip(page: Page, pattern: RegExp) {
 }
 
 export async function mapTravelTo(page: Page, place: RegExp) {
+  const map = page.getByTestId('map-fantasy-screen');
   const destination = page.getByRole('button', { name: place }).first();
   await expect(destination).toBeVisible({ timeout: 45_000 });
+  const streamDone = playStreamResponse(page);
   await destination.click();
+
+  // Adjacent legal hops travel on one map tap — no separate confirm sheet.
+  const mapDismissed =
+    (await map.count()) === 0
+    || (await map.isHidden({ timeout: 15_000 }).catch(() => false));
+  if (mapDismissed) {
+    await streamDone;
+    await waitForActionRound(page);
+    return;
+  }
+
   const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
+  const nextStop = page.getByRole('button', { name: /Next stop|Další zastávka/i });
+  for (let leg = 0; leg < 4; leg += 1) {
+    if (await setOut.isVisible({ timeout: 2_000 }).catch(() => false)) break;
+    if (await nextStop.isVisible({ timeout: 1_000 }).catch(() => false)) {
+      await nextStop.click();
+      continue;
+    }
+    break;
+  }
+
   await expect(setOut).toBeVisible({ timeout: 45_000 });
   await setOut.click();
+  await streamDone;
   await waitForActionRound(page);
 }
 
@@ -1569,9 +1622,8 @@ export async function clickCombatDeckButtonAwaitState(
   if (await continueAdventure.isVisible().catch(() => false)) {
     return actionLabel; // caller handles defeat modal
   }
-  await resolveAbilityChoiceIfPresent(page);
+  await waitForCombatDeckReady(page);
   const deck = page.getByRole('group', { name: COMBAT_DECK });
-  await expect(deck).toBeVisible({ timeout: 15_000 });
   if (hub) {
     const hubId = hub === ITEMS_HUB ? 'items' : hub === ABILITIES_HUB ? 'abilities' : undefined;
     await openCombatHubIfNeeded(page, hub, hubId);

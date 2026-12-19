@@ -20,6 +20,36 @@ describe('questStory', () => {
     expect(questStakesMessage({ chapter_one_complete: true })).toMatch(/cellar/i);
   });
 
+  it('names Echo Ward after Green Hand campaign closes', () => {
+    expect(
+      questStakesMessage({
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+      }),
+    ).toMatch(/Echo Ward/i);
+  });
+
+  it('differentiates echo fight and silence stakes', () => {
+    expect(
+      questStakesMessage({
+        echo_ward_complete: true,
+        echo_ward_fought: true,
+      }),
+    ).toMatch(/muted brass dust/i);
+    expect(
+      questStakesMessage({
+        echo_ward_complete: true,
+        echo_ward_silenced: true,
+      }),
+    ).toMatch(/mute/i);
+    expect(
+      questStakesMessage({
+        echo_ward_complete: true,
+        echo_ward_bound: true,
+      }),
+    ).toMatch(/warning charm/i);
+  });
+
   it('links recent quest journal beats', () => {
     const events: JournalEvent[] = [
       { id: 1, character_id: 'c', action: 'search', result: 'Dust.', created_at: '2026-01-01T10:00:00Z' },

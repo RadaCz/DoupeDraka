@@ -107,8 +107,40 @@ export const DEDICATED_SPECS = {
   echoShardWardenAdvantage: 'e2e/echo-shard-warden-advantage.spec.ts',
   /** Green Hand post-coda: Soft Ledger → North Brass Yard hush via UI chips. */
   greenHandAdventure: 'e2e/green-hand-adventure-ui.spec.ts',
-  /** Echo Ward campaign: accept → crypt → Detect Magic study via UI. */
+  /** Main RC: one session UI Ch1 → GH → Echo bind → shrine continue (no story-seed). */
+  campaignContinuousSameHero: 'e2e/campaign-continuous-same-hero-ui.spec.ts',
+  /** Ch1 natural closure hook → UI GH spine → Echo accept → crypt bind. */
+  campaignCh1Entry: 'e2e/campaign-ch1-entry-ui.spec.ts',
+  /** Ch1 natural closure → GH spine → Echo silence → Caldus recall + muted brass economy. */
+  campaignCh1Silence: 'e2e/campaign-ch1-silence-ui.spec.ts',
+  /** Ch1 natural closure → GH spine → Echo fight → Caldus recall + muted brass economy. */
+  campaignCh1Fight: 'e2e/campaign-ch1-fight-ui.spec.ts',
+  /** Ch1 natural closure (cleric) → GH spine → Echo bind → shrine charm chain. */
+  campaignCh1ClericBind: 'e2e/campaign-ch1-cleric-bind-ui.spec.ts',
+  /** Ch1 natural closure (cleric) → GH spine → Echo silence → Caldus recall + muted brass economy. */
+  campaignCh1ClericSilence: 'e2e/campaign-ch1-cleric-silence-ui.spec.ts',
+  /** Ch1 natural closure (cleric) → GH spine → Echo fight → Caldus recall + muted brass economy. */
+  campaignCh1ClericFight: 'e2e/campaign-ch1-cleric-fight-ui.spec.ts',
+  /** Ch1 natural closure (wizard) → GH spine → Echo bind → shrine charm chain. */
+  campaignCh1WizardBind: 'e2e/campaign-ch1-wizard-bind-ui.spec.ts',
+  /** Ch1 natural closure (wizard) → GH spine → Echo silence → Caldus recall + muted brass economy. */
+  campaignCh1WizardSilence: 'e2e/campaign-ch1-wizard-silence-ui.spec.ts',
+  /** Ch1 natural closure (wizard) → GH spine → Echo fight → Caldus recall + muted brass economy. */
+  campaignCh1WizardFight: 'e2e/campaign-ch1-wizard-fight-ui.spec.ts',
+  /** Echo Ward campaign: accept → crypt → Detect Magic → bind → inventory. */
   echoWardCampaign: 'e2e/echo-ward-campaign-ui.spec.ts',
+  echoCharmConsequence: 'e2e/echo-charm-consequence-ui.spec.ts',
+  echoFightConsequence: 'e2e/echo-fight-consequence-ui.spec.ts',
+  echoSilenceConsequence: 'e2e/echo-silence-consequence-ui.spec.ts',
+  /** Echo Ward silence path: crypt → silence → muted brass dust in pack. */
+  echoWardSilence: 'e2e/echo-ward-silence-ui.spec.ts',
+  /** Echo Ward fight path: crypt → attack shadow → muted brass dust in pack. */
+  echoWardFight: 'e2e/echo-ward-fight-ui.spec.ts',
+  /** Cleric Echo bind: Guidance + harness skill pin on crypt disarm (no shadow combat). */
+  clericEchoWardBind: 'e2e/cleric-echo-ward-bind-ui.spec.ts',
+  /** Wizard Echo bind: Mage Hand crypt disarm on echo-ward-offered path + charm pack. */
+  wizardEchoWardBind: 'e2e/wizard-echo-ward-bind-ui.spec.ts',
+  rogueFighterEchoWardBind: 'e2e/rogue-fighter-echo-ward-bind-ui.spec.ts',
   /** Human cleric creation: Inflict Wounds instead of Healing Word, then a cellar cast. */
   clericInflictWounds: 'e2e/cleric-inflict-wounds.spec.ts',
   /** Elf wizard creation: Sleep instead of Burning Hands, then a cellar cast. */
@@ -235,8 +267,26 @@ export const PHASE_TIMEOUT_MS = {
     // Natural social misses may restart the mercy→social journey (no forced rolls / no captain fight).
     600_000,
   [DEDICATED_SPECS.echoShardWardenAdvantage]: CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS,
-  [DEDICATED_SPECS.greenHandAdventure]: 480_000,
-  [DEDICATED_SPECS.echoWardCampaign]: 420_000,
+  [DEDICATED_SPECS.greenHandAdventure]: 600_000,
+  [DEDICATED_SPECS.campaignContinuousSameHero]: 900_000,
+  [DEDICATED_SPECS.campaignCh1Entry]: 660_000,
+  [DEDICATED_SPECS.campaignCh1Silence]: 660_000,
+  [DEDICATED_SPECS.campaignCh1Fight]: 660_000,
+  [DEDICATED_SPECS.campaignCh1ClericBind]: 660_000,
+  [DEDICATED_SPECS.campaignCh1ClericSilence]: 660_000,
+  [DEDICATED_SPECS.campaignCh1ClericFight]: 660_000,
+  [DEDICATED_SPECS.campaignCh1WizardBind]: 660_000,
+  [DEDICATED_SPECS.campaignCh1WizardSilence]: 660_000,
+  [DEDICATED_SPECS.campaignCh1WizardFight]: 660_000,
+  [DEDICATED_SPECS.echoWardCampaign]: 360_000,
+  [DEDICATED_SPECS.echoCharmConsequence]: 360_000,
+  [DEDICATED_SPECS.echoFightConsequence]: 180_000,
+  [DEDICATED_SPECS.echoSilenceConsequence]: 180_000,
+  [DEDICATED_SPECS.echoWardSilence]: 480_000,
+  [DEDICATED_SPECS.echoWardFight]: 480_000,
+  [DEDICATED_SPECS.clericEchoWardBind]: 360_000,
+  [DEDICATED_SPECS.wizardEchoWardBind]: 360_000,
+  [DEDICATED_SPECS.rogueFighterEchoWardBind]: 360_000,
   [DEDICATED_SPECS.clericInflictWounds]: 240_000,
   [DEDICATED_SPECS.wizardSleep]: 240_000,
   [DEDICATED_SPECS.clericBless]: 240_000,
@@ -318,6 +368,7 @@ export const CRITICAL_PHASES = [
  * Do not fold back into regression (wall-clock).
  */
 export const JOURNEY_SPINE_PHASES = [
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignContinuousSameHero, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.chapterOneSpine, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageCellar, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageMarket, '--retries=0'),
@@ -325,21 +376,39 @@ export const JOURNEY_SPINE_PHASES = [
 ];
 export const JOURNEY_ROGUE_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.rogueSparkImbue, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Entry, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Silence, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Rogue Echo'),
 ];
 export const JOURNEY_FIGHTER_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.fighterDuelingFinish, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1Fight, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueFighterEchoWardBind, '--retries=0', '--grep=Fighter Echo'),
 ];
 export const JOURNEY_CLERIC_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericChannelFinish, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1ClericBind, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1ClericSilence, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1ClericFight, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.clericEchoWardBind, '--retries=0'),
 ];
 export const JOURNEY_WIZARD_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.wizardCantripFinish, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1WizardBind, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1WizardSilence, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.campaignCh1WizardFight, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardEchoWardBind, '--retries=0'),
 ];
 export const JOURNEY_ALT_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.chapterOneAlternatePath, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.echoShardWardenAdvantage, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.greenHandAdventure, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.echoWardCampaign, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.echoCharmConsequence, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.echoFightConsequence, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.echoSilenceConsequence, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.echoWardSilence, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.echoWardFight, '--retries=0'),
 ];
 export const JOURNEY_PHASES = [
   ...JOURNEY_SPINE_PHASES,

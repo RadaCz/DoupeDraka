@@ -152,10 +152,16 @@ def test_bandit_camp_iou_travel_when_scrap_taken():
         mc_wounded_bandit_seen=True,
         mc_bandit_refuse_scrap_taken=True,
         bandit_shrine_evidence=True,
+        vault_unlocked=True,
     )
-    ids = _ids(build_scene_package(hero))
-    assert "bandit.press_iou_at_market" in ids
-    assert "bandit.return_with_ledger" not in ids
+    hero.level = 2
+    pkg = build_scene_package(hero)
+    interaction_ids = {ix["interaction_id"] for ix in pkg["interactions"]}
+    assert "bandit.press_iou_at_market" in interaction_ids
+    assert "bandit.return_with_ledger" not in interaction_ids
+    ui_ids = _ids(pkg)
+    assert "bandit.press_iou_at_market" in ui_ids
+    assert "prep.seek_crypt_relic_via_route" in ui_ids
 
 
 def test_bandit_camp_ledger_return_when_aftermath_spent():

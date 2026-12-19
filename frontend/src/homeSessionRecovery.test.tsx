@@ -34,6 +34,14 @@ const hero: Character = {
   verbose: true,
 };
 
+const liteBetaEconomy = {
+  balance: 0,
+  balance_tenths: 0,
+  tier: 'lite',
+  tiers: [{ key: 'lite', label: 'Lite', cost: 0, description: 'Built-in offline storyteller; free changed turns.' }],
+  packages: [],
+};
+
 describe('HomeScreen session recovery hint', () => {
   it('surfaces first-session hint when the journal is still empty', () => {
     localStorage.setItem('app_locale', 'en');
@@ -43,20 +51,22 @@ describe('HomeScreen session recovery hint', () => {
           character={hero}
           characters={[hero]}
           presets={[]}
-          economy={null}
+          economy={liteBetaEconomy}
           events={[]}
+          freshHeroThisSession={false}
           onContinue={vi.fn()}
           onCreate={vi.fn()}
           onPreset={vi.fn()}
         />
       </LocaleProvider>,
     );
-    expect(screen.getByRole('heading', { name: /Welcome back, Rada/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Your adventure begins, Rada/i })).toBeInTheDocument();
     expect(screen.getByTestId('overview-location')).toHaveTextContent('The Whispering Cellar');
     const banner = screen.getByTestId('overview-fantasy-screen').querySelector('.home-fantasy-banner');
     expect(banner).not.toHaveTextContent('The Whispering Cellar');
     expect(banner?.querySelector('.banner-mark')).toBeNull();
     expect(screen.getByTestId('home-first-session-hint')).toBeInTheDocument();
+    expect(screen.getByText(/Lite storyteller is free/i)).toBeInTheDocument();
     expect(screen.getByText(/d6|Adventure tab/i)).toBeInTheDocument();
   });
 

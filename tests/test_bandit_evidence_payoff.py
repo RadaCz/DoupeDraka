@@ -95,6 +95,21 @@ def test_missing_prereqs_hide_ledger_chip(flags):
     assert "shrine.present_bandit_ledger" not in _ui_ids(pkg)
 
 
+def test_caldus_ledger_after_echo_silence_skips_bell_warden_prep():
+    game, hero = _shrine_hero(
+        chapter_one_complete=True,
+        echo_ward_complete=True,
+        echo_ward_silenced=True,
+    )
+    result, _ = game.resolve_action(hero, CANONICAL_LEDGER_TALK, None)
+    assert result.state_changed
+    joined = " ".join(result.events).casefold()
+    assert "when the bell warden rings" not in joined
+    assert "ease your first wisdom save" not in joined
+    assert "silenc" in joined or "warning" in joined
+    assert hero.quest_flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+
+
 def test_caldus_accepts_ledger_once():
     game, hero = _shrine_hero()
     xp0 = hero.xp

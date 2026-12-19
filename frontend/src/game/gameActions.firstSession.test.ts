@@ -38,6 +38,16 @@ describe('firstSessionPlayHint', () => {
     const hint = firstSessionPlayHint(cellarHero, t);
     expect(hint).toMatch(/d6/i);
     expect(hint).toMatch(/shrine/i);
+    expect(hint).toMatch(/Travel/i);
+  });
+
+  it('orients corridor heroes toward the shrine on the first glance', () => {
+    const hint = firstSessionPlayHint(
+      { ...cellarHero, location: 'The Sunken Corridor' },
+      t,
+    );
+    expect(hint).toMatch(/Shrine of the Forgotten/i);
+    expect(hint).toMatch(/Travel/i);
   });
 
   it('names Fighter tools on the first cellar glance', () => {
@@ -54,6 +64,23 @@ describe('firstSessionPlayHint', () => {
 
   it('returns null in combat', () => {
     expect(firstSessionPlayHint({ ...cellarHero, in_combat: true }, t)).toBeNull();
+  });
+
+  it('orients after Green Hand coda toward Echo Ward offer at the shrine', () => {
+    const hint = firstSessionPlayHint(
+      {
+        ...cellarHero,
+        location: 'The Shrine of the Forgotten',
+        quest_flags: {
+          chapter_one_complete: true,
+          green_hand_campaign_complete: true,
+          echo_ward_quest_offered: true,
+        },
+      },
+      t,
+    );
+    expect(hint).toMatch(/Ask Caldus about the Echo Ward/i);
+    expect(hint).toMatch(/Green Hand coin/i);
   });
 
   it.each([

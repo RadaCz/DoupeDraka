@@ -372,14 +372,21 @@ describe('Telegram Mini App', () => {
     expect(localStorage.getItem('active_character_id')).toBeNull();
   });
 
-  it('keeps an empty-journal Telegram hero on Overview with a returning-player greeting', async () => {
+  it('keeps a Chapter One fresh hero on Overview with the begins-here greeting when the journal is empty', async () => {
     localStorage.setItem('active_character_id', mockCharacter.id);
     const requests = setupApp([mockCharacter]);
     render(<App />);
-    expect(await screen.findByRole('heading', { name: /welcome back, rada/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /your adventure begins, rada/i })).toBeInTheDocument();
     expect(screen.getByTestId('overview-fantasy-screen')).toBeInTheDocument();
     await waitFor(() => expect(requests.some(item => item.url === `/api/characters/${mockCharacter.id}/events`)).toBe(true));
     expect(screen.getByText(/ranger/i)).toBeInTheDocument();
+  });
+
+  it('shows the returning-player greeting once the bell quest has started', async () => {
+    localStorage.setItem('active_character_id', mockCharacter.id);
+    setupApp([{ ...mockCharacter, quest_flags: { bell_quest_accepted: true } }]);
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: /welcome back, rada/i })).toBeInTheDocument();
   });
 
   it('refreshes combat conditions from the server when entering adventure play', async () => {
@@ -612,9 +619,8 @@ describe('Telegram Mini App', () => {
 
     const travelButtons = screen.getAllByRole('button', { name: 'Travel' });
     fireEvent.click(travelButtons[travelButtons.length - 1]);
-    fireEvent.click(await screen.findByRole('button', { name: 'The Sunken Corridor' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Set out' }));
-
+    fireEvent.click(await screen.findByRole('button', { name: /The Sunken Corridor · Available route/i }));
+    // Adjacent legal hops travel on one map tap — no separate confirm sheet.
     await waitFor(() => {
       expect(requests.some(item =>
         item.url.endsWith('/actions/stream') && item.body?.action === 'travel to The Sunken Corridor',

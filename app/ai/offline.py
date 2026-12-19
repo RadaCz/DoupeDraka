@@ -168,10 +168,17 @@ def narrate_offline(context: NarrationContext) -> str:
         return "The enemy holds its ground, and you cannot get clear."
     if "check:" in facts:
         return skill_check_prose(context, language="en")
+    if any(
+        "travel to the underground river" in event.casefold()
+        for event in context.events
+    ) and any("— not at " in event or "not at the" in event.casefold() for event in context.events):
+        # Post-brass location redirect — engine events are the player-facing copy.
+        return " ".join(context.events)
     # Keep the actual answer in the engine events. Add a voice only for the
     # present speaker the resolver confirmed, never a name in the question.
     if context.scene_kind == "talk" and (context.resolution or {}).get("intent_kind") == "talk":
         from .offline_cs_catalog import CALDUS_RELATIONSHIP_KEY, MARA_RELATIONSHIP_KEY, NIB_RELATIONSHIP_KEY
+        from .offline_cs_narration import _quest_flags
 
         targets = context.resolution.get("target_refs") or []
         for npc in (context.scene_dossier or {}).get("npcs_present") or []:
@@ -197,7 +204,28 @@ def narrate_offline(context: NarrationContext) -> str:
                     '“Watch the water,” Mara says. “I’ll mind the light.”',
                 ))
             if speaker == "caldus":
+                flags = _quest_flags(context)
+                if flags.get("echo_ward_silenced"):
+                    return choose((
+                        '“Listen,” Caldus murmurs. “I missed that sound.”',
+                        'Caldus rests a hand on the altar. “The warning is gone, and I will not pretend the shrine feels whole.”',
+                    ))
+                if flags.get("echo_ward_bound"):
+                    return choose((
+                        'Caldus rests a hand on the altar. “You gave this place its voice back.”',
+                        '“The bell hums with mercy now,” Caldus says softly.',
+                    ))
+                if flags.get("echo_ward_fought"):
+                    return choose((
+                        'Caldus traces a fresh gouge on the returned bell. “Steel answered where binding might have spared the warning.”',
+                        '“The haunt is gone,” Caldus says, “but so is the brass hum pilgrims counted on.”',
+                    ))
                 if CALDUS_RELATIONSHIP_KEY.get(relationship) in {"grateful", "vault"}:
+                    if flags.get("chapter_one_complete") or flags.get("echo_ward_complete"):
+                        return choose((
+                            'Caldus rests a hand on the altar. “The warning is gone, and I will not pretend the shrine feels whole.”',
+                            '“Listen,” Caldus murmurs. “I missed that sound.”',
+                        ))
                     return choose((
                         '“Listen,” Caldus murmurs. “I missed that sound.”',
                         'Caldus rests a hand on the altar. “You gave this place its voice back.”',

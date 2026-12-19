@@ -138,10 +138,12 @@ RATE_LIMIT_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
         # Economy reads / admin-gated topup
         ("GET", "/economy"),
         ("POST", "/economy/topup"),
+        ("POST", "/economy/stars/invoice"),
         # Admin token-gated
         ("GET", "/admin/stats"),
         ("GET", "/admin/funnel"),
         ("GET", "/admin/funnel/view"),
+        ("POST", "/admin/economy/stars/refund"),
         # Privacy wipe (authenticated; abuse surface smaller than public auth)
         ("DELETE", "/account/game-data"),
         # E2E-only seeds (gated by e2e hooks / environment)
@@ -150,8 +152,14 @@ RATE_LIMIT_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
         ("POST", "/characters/{character_id}/__e2e/fallen"),
         ("POST", "/characters/{character_id}/__e2e/white-shards"),
         ("POST", "/characters/{character_id}/__e2e/green-crafted"),
+        ("POST", "/characters/{character_id}/__e2e/chapter-one-natural-closure"),
         ("POST", "/characters/{character_id}/__e2e/green-hand-post-coda"),
         ("POST", "/characters/{character_id}/__e2e/echo-ward-offered"),
+        ("POST", "/characters/{character_id}/__e2e/echo-charm-payoff"),
+        ("POST", "/characters/{character_id}/__e2e/echo-fight-payoff"),
+        ("POST", "/characters/{character_id}/__e2e/echo-silence-payoff"),
+        ("POST", "/characters/{character_id}/__e2e/echo-fight-hp-floor"),
+        ("POST", "/characters/{character_id}/__e2e/pin-next-skill-success"),
     }
 )
 

@@ -30,7 +30,169 @@ def is_price_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     if subjects and re.search(
         rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
     ) and re.search(r"\b(price|cost|gold|gp|zl|hush)\b", folded):
+        # Ferry silt breach: "hush the kobold tunnel with stealth" is a skill attempt, not a gold quote.
+        if re.search(
+            r"\b(stealth|sneak|hide|quiet|mute|tiše|tise|plíž|pliz)\b",
+            folded,
+        ) and re.search(r"\bhush\b", folded):
+            return False
         if not re.search(r"\b(pay|bribe|buy\s+off|zapla[tť])\b", folded):
+            return True
+    return False
+
+
+def is_persuasion_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True when the player asks whether/how persuasion might work — not a Persuasion attempt."""
+    if not re.search(
+        r"\b(persuade|convince|negotiate|reason with|přesvědč|presvedc)\b",
+        folded,
+    ):
+        return False
+    if re.search(
+        r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
+        r"how (?:do|can|would|should)|what (?:would|does|will)|"
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        folded,
+    ):
+        return True
+    if subjects and re.search(
+        rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
+    ):
+        if re.search(r"\b(what|how|why)\b", folded) and not re.search(
+            r"\b(persuade|convince)\s+(?:"
+            + "|".join(re.escape(s) for s in subjects)
+            + r")\s+(?:to|aby)\b",
+            folded,
+        ):
+            return True
+    return False
+
+
+def is_investigation_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True when the player asks whether/how investigation might work — not an Investigation attempt."""
+    if not re.search(
+        r"\b(investigate|inspect|search|study|examine|prohledej|prozkoumej)\b",
+        folded,
+    ):
+        return False
+    if re.search(
+        r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
+        r"how (?:do|can|would|should)|what (?:would|does|will|happens)|"
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        folded,
+    ):
+        return True
+    if subjects and re.search(
+        rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
+    ):
+        if re.search(r"\b(what|how|why)\b", folded) and not re.search(
+            r"\b(investigate|inspect|search|study|examine|prohledej|prozkoumej)\s+(?:"
+            + "|".join(re.escape(s) for s in subjects)
+            + r")\b",
+            folded,
+        ):
+            return True
+    return False
+
+
+def is_disarm_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True when the player asks whether/how disarming might work — not a disarm attempt."""
+    if not re.search(
+        r"\b(disarm|disable|sabotage|zneškod|zneskod)\b",
+        folded,
+    ):
+        return False
+    if re.search(
+        r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
+        r"how (?:do|can|would|should)|what (?:would|does|will)|"
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        folded,
+    ):
+        return True
+    if subjects and re.search(
+        rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
+    ):
+        if re.search(r"\b(what|how|why)\b", folded) and not re.search(
+            r"\b(disarm|disable)\s+(?:the\s+)?(?:"
+            + "|".join(re.escape(s) for s in subjects)
+            + r")\b",
+            folded,
+        ):
+            return True
+    return False
+
+
+def is_bind_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True when the player asks whether/how binding might work — not a bind attempt."""
+    if not re.search(r"\b(bind|preserve|keep|ward\s+the\s+echo|history)\b", folded):
+        return False
+    if re.search(
+        r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
+        r"how (?:do|can|would|should)|what (?:would|does|will)|"
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        folded,
+    ):
+        return True
+    if subjects and re.search(
+        rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
+    ):
+        if re.search(r"\b(what|how|why)\b", folded) and not re.search(
+            r"\b(bind|preserve|keep|ward\s+the\s+echo)\s+(?:the\s+)?(?:"
+            + "|".join(re.escape(s) for s in subjects)
+            + r")\b",
+            folded,
+        ):
+            return True
+    return False
+
+
+def is_fight_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True when the player asks whether/how fighting might work — not a combat engage."""
+    if not re.search(
+        r"\b(attack|fight|strike|challenge|assault|zaútoč|zautoc|bojuj)\b",
+        folded,
+    ):
+        return False
+    if re.search(
+        r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
+        r"how (?:do|can|would|should)|what (?:would|does|will)|"
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        folded,
+    ):
+        return True
+    if subjects and re.search(
+        rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
+    ):
+        if re.search(r"\b(what|how|why)\b", folded) and not re.search(
+            r"\b(attack|fight|strike|challenge)\s+(?:the\s+)?(?:"
+            + "|".join(re.escape(s) for s in subjects)
+            + r")\b",
+            folded,
+        ):
+            return True
+    return False
+
+
+def is_silence_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True when the player asks whether/how silencing might work — not a silence attempt."""
+    if not re.search(r"\b(silence|erase|destroy|banish|end\s+the\s+echo)\b", folded):
+        return False
+    if re.search(
+        r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
+        r"how (?:do|can|would|should)|what (?:would|does|will)|"
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        folded,
+    ):
+        return True
+    if subjects and re.search(
+        rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
+    ):
+        if re.search(r"\b(what|how|why)\b", folded) and not re.search(
+            r"\b(silence|erase|destroy|banish|end\s+the\s+echo)\s+(?:the\s+)?(?:"
+            + "|".join(re.escape(s) for s in subjects)
+            + r")\b",
+            folded,
+        ):
             return True
     return False
 
@@ -186,6 +348,35 @@ def begin_story_combat(
     if character.in_combat and character.combat_turn == "player" and monster.hp > 0:
         events.append("Choose your next action.")
     return monster, events
+
+
+_STORY_COMBAT_ENGAGED_PAIRS: tuple[tuple[str, str], ...] = (
+    ("silt_heart_echo_fight_engaged", "silt_heart_echo_settled"),
+    ("waterway_silt_breach_fight_engaged", "waterway_silt_breach_complete"),
+)
+
+
+def reconcile_story_combat_on_load(character: CharacterState) -> bool:
+    """Reload safety for one-shot story fights: melee reach + ghost in_combat cleanup."""
+    from .combat_positioning import MELEE_REACH_FT
+
+    flags = character.quest_flags
+    changed = False
+    for engaged, done in _STORY_COMBAT_ENGAGED_PAIRS:
+        if flags.get(done) or not flags.get(engaged):
+            continue
+        if not character.in_combat:
+            continue
+        if not character.combatant:
+            character.in_combat = False
+            flags.pop(engaged, None)
+            changed = True
+            break
+        if max(0, int(character.combat_distance_ft or 0)) > MELEE_REACH_FT:
+            character.combat_distance_ft = MELEE_REACH_FT
+            changed = True
+        break
+    return changed
 
 
 @dataclass(frozen=True)

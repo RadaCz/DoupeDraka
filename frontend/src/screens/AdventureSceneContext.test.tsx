@@ -452,6 +452,45 @@ describe('AdventureSceneContext', () => {
     expect(root).not.toHaveTextContent(secondRisk);
   });
 
+  it('shows pre-invent objective coaching in compact Play before Details is opened', () => {
+    const inventHint =
+      'At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk smugglers — trace runners at Nib\'s fence or map a hush angle. Normal free text still resolves the same class skill check.';
+    const pkg: ScenePackage = {
+      ...shrinePkg(),
+      scene_id: 'the_goblin_market.default',
+      location_id: 'The Goblin Market',
+      description_facts: ['Nib\'s stall still glitters under lantern smoke.'],
+      npcs_present: [],
+      interactions: [],
+      objects: [],
+      quest_context: {
+        main_quest_step_id: 'engine_objective',
+        objective_label: 'Invent your next move',
+        objective_hint: inventHint,
+        objective_location: 'The Goblin Market',
+      },
+    };
+    const character = characterStub({
+      id: 'pre-invent-compact',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      scene_package: pkg,
+    });
+    localStorage.setItem('app_locale', 'en');
+    render(
+      <LocaleProvider>
+        <AdventureSceneContext
+          character={character}
+          playerFacingCompact
+          autoExpandOnArrive={false}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('play-situation-objective-hint')).toHaveTextContent(/invent-scheme chip/i);
+    expect(screen.getByTestId('play-situation-objective-hint')).toHaveTextContent(/Nib/i);
+  });
+
   it('keeps the complete atmosphere and a single object accessible in compact scene details', () => {
     const onAction = vi.fn();
     const pkg = cellarPkg();

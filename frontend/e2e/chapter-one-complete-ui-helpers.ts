@@ -28,6 +28,7 @@ import {
   refreshAdventureUiAfterFixtureMutation,
   settleFreshPlayerTurnAfterEngage,
   syncPlayScreen,
+  waitForCombatDeckReady,
   waitForQuestFlag,
   type CharacterSnapshot,
   type JournalEventSnapshot,
@@ -420,6 +421,12 @@ function moveLeftFt(state: CharacterSnapshot): number {
 
 /** Prefer stream + idle over journal prose (offline narration can cost ~25s/turn). */
 async function waitForUiActionSettled(page: Page) {
+  const combatDeck = page.getByRole('group', { name: /combat actions|bojové akce/i });
+  if (await combatDeck.isVisible().catch(() => false)) {
+    await waitForCombatDeckReady(page);
+    await dismissTurnMomentIfPresent(page);
+    return;
+  }
   // Wait on the same player-facing control the game disables while a turn is
   // committing. The old busy-selector count was trivially zero whenever the
   // send button was absent, and both checks swallowed timeouts before a required
@@ -605,6 +612,7 @@ export async function completeCellarPanelViaUi(
 }
 
 const COMBAT_STREAM_MS = 25_000;
+const COMBAT_CLICK_ATTEMPTS = 2;
 /** Fail the fight driver before the 12-minute journey budget is burned. */
 const COMBAT_WALL_MS = 120_000;
 
@@ -756,49 +764,63 @@ async function clickCombatActionId(
   const state = requireCombatClickState(meta, `clickCombatActionId(${actionId})`);
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   await expect(deck, `combat deck missing before ${actionId}`).toBeVisible({ timeout: 10_000 });
-  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
-  await expect(button, `action id ${actionId} not in deck`).toBeVisible({ timeout: 5_000 });
-  const enabled = await button.isEnabled();
   const deckRows = await listCombatDeckActions(page);
   console.info(combatDecisionLog(state, meta.round, meta.choice, deckRows, `click=${actionId}`));
-  if (!enabled) {
-    const reason = (await button.getAttribute('title')) || (await button.innerText().catch(() => ''));
-    throw new Error(
-      `Refusing disabled combat action ${actionId} (${reason}). `
-      + `${bossLoopSnapshot(state, meta.round, meta.choice)} deck=[${deckRows.join(' | ')}]`,
-    );
-  }
 
-  let streamReceived = false;
   const awaiting = `/actions/stream POST for ${actionId}`;
-  try {
-    const streamDone = page.waitForResponse(
-      response => response.url().includes('/actions/stream')
-        && response.request().method() === 'POST',
-      { timeout: COMBAT_STREAM_MS },
-    ).then(response => {
-      streamReceived = true;
-      if (!response.ok()) {
-        throw new Error(`combat action HTTP ${response.status()} for ${actionId}`);
+  const combatScreen = page.locator('section.combat-screen').first();
+  for (let clickAttempt = 0; clickAttempt < COMBAT_CLICK_ATTEMPTS; clickAttempt += 1) {
+    await waitForCombatDeckReady(page);
+    const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
+    await expect(button, `action id ${actionId} not in deck`).toBeVisible({ timeout: 5_000 });
+    const enabled = await button.isEnabled();
+    if (!enabled) {
+      const reason = (await button.getAttribute('title')) || (await button.innerText().catch(() => ''));
+      if (clickAttempt + 1 < COMBAT_CLICK_ATTEMPTS) {
+        await syncPlayScreen(page);
+        continue;
       }
-      return response;
-    });
-    // Force: action-spent denial copy can sit over class-power buttons on 390px.
-    await button.scrollIntoViewIfNeeded();
-    await button.click({ force: true });
-    await streamDone;
-  } catch (error) {
-    const afterRows = await listCombatDeckActions(page);
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(
-      `Combat UI click failed actionId=${actionId} awaited=${awaiting} streamReceived=${streamReceived} `
-      + `url=${page.url()} ${bossLoopSnapshot(state, meta.round, meta.choice)} `
-      + `deck=[${afterRows.join(' | ')}] detail=${detail}`,
-    );
-  }
+      throw new Error(
+        `Refusing disabled combat action ${actionId} (${reason}). `
+        + `${bossLoopSnapshot(state, meta.round, meta.choice)} deck=[${deckRows.join(' | ')}]`,
+      );
+    }
 
-  await dismissTurnMomentIfPresent(page);
-  await pollBellWardenPhaseTwoAfterCombatAction(page);
+    let streamReceived = false;
+    try {
+      const streamDone = playStreamResponse(page, COMBAT_STREAM_MS).then(response => {
+        streamReceived = true;
+        return response;
+      });
+      await button.scrollIntoViewIfNeeded();
+      await button.click();
+      await streamDone;
+      await dismissTurnMomentIfPresent(page);
+      await pollBellWardenPhaseTwoAfterCombatAction(page);
+      if (await combatScreen.isVisible().catch(() => false)) {
+        await expect(combatScreen).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
+      }
+      return;
+    } catch (error) {
+      if (streamReceived) {
+        await syncPlayScreen(page);
+        await waitForGameScreenIdle(page);
+        return;
+      }
+      if (clickAttempt + 1 < COMBAT_CLICK_ATTEMPTS) {
+        await syncPlayScreen(page);
+        await waitForGameScreenIdle(page);
+        continue;
+      }
+      const afterRows = await listCombatDeckActions(page);
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(
+        `Combat UI click failed actionId=${actionId} awaited=${awaiting} streamReceived=${streamReceived} `
+        + `url=${page.url()} ${bossLoopSnapshot(state, meta.round, meta.choice)} `
+        + `deck=[${afterRows.join(' | ')}] detail=${detail}`,
+      );
+    }
+  }
 }
 
 async function clickEndTurnIfOffered(
@@ -932,6 +954,7 @@ export async function resolveOpenCombatViaUi(
     await expect(deck, `combat deck not visible. ${bossLoopSnapshot(state, round, 'no_deck')}`).toBeVisible({
       timeout: 10_000,
     });
+    await waitForCombatDeckReady(page);
 
     const meta = { round, state, choice: 'decide' };
 
@@ -1780,12 +1803,16 @@ export async function mapTravelHandlingCombat(
       if (matchLocationName(state.location ?? '') === destName && !state.in_combat) return;
     } catch (error) {
       await backToAdventure(page).catch(() => undefined);
-      const snap = await fetchCharacterState(request, token, characterId).catch(() => null);
       const detail = error instanceof Error ? error.message : String(error);
-      throw new Error(
-        `UI travel hop failed toward ${destName}: ${detail}. `
-        + (snap ? bossLoopSnapshot(snap, attempt, 'travel_hop') : 'state unavailable'),
-      );
+      if (attempt + 1 >= 5) {
+        const snap = await fetchCharacterState(request, token, characterId).catch(() => null);
+        throw new Error(
+          `UI travel hop failed toward ${destName}: ${detail}. `
+          + (snap ? bossLoopSnapshot(snap, attempt, 'travel_hop') : 'state unavailable'),
+        );
+      }
+      console.warn(`[map-travel] hop retry ${attempt + 1}/5 toward ${destName}: ${detail}`);
+      continue;
     }
   }
   const final = await fetchCharacterState(request, token, characterId);

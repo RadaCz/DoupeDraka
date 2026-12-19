@@ -9,11 +9,12 @@ from .base import NarrationProvider, NarrationRequest
 import httpx
 
 from .errors import (
-    RETRYABLE_PROVIDER_ERRORS,
+    ProviderError,
     ProviderStreamAbortedError,
 )
 
-_RETRYABLE = RETRYABLE_PROVIDER_ERRORS + (httpx.ConnectError, httpx.ReadError)
+# Any ProviderError (4xx auth/model, 429, 5xx, timeout) may chain or fall back offline.
+_FALLBACK_ERRORS = (ProviderError, httpx.ConnectError, httpx.ReadError)
 from .completion_meta import model_for_provider, set_completion_meta
 from .provider_call_stats import take_provider_call_stats
 from .gateway_metrics import record_fallback as record_gateway_fallback
@@ -88,7 +89,7 @@ class NarrationGateway:
                     record_provider_success(entry.name)
                     self._record_success_meta(entry, delivered=True)
                     return text.strip(), "narrated"
-            except _RETRYABLE as exc:
+            except _FALLBACK_ERRORS as exc:
                 last_exc = exc
                 last_failed_provider = entry.name
                 reason = type(exc).__name__
@@ -144,7 +145,7 @@ class NarrationGateway:
                 )
                 yield StreamReplaceFrame(fallback)
                 return
-            except _RETRYABLE as exc:
+            except _FALLBACK_ERRORS as exc:
                 last_exc = exc
                 last_failed_provider = entry.name
                 if self.paid_strict or index + 1 >= len(self.providers):

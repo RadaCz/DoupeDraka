@@ -18,6 +18,22 @@ from .engine.quests import (
 
 from .journal_prose import narration_beats_from_journal as _narration_beats_from_journal
 
+# Outcome flags offline narrator prose must read (quest steps alone omit these).
+NARRATOR_QUEST_FLAG_KEYS: tuple[str, ...] = (
+    "bell_quest_complete",
+    "chapter_one_complete",
+    "echo_ward_bound",
+    "echo_ward_complete",
+    "echo_ward_fought",
+    "echo_ward_silenced",
+    "vault_hint_given",
+    "vault_unlocked",
+)
+
+
+def _narrator_quest_flags(flags: dict[str, bool]) -> dict[str, bool]:
+    return {key: True for key in NARRATOR_QUEST_FLAG_KEYS if flags.get(key)}
+
 
 def narration_beats_from_journal(entries: list[str], *, limit: int = 5) -> tuple[str, ...]:
     """Previous story beats without mechanical lines (implemented in journal_prose)."""
@@ -107,6 +123,7 @@ def scene_dossier_for_character(
         },
         "location": loc_block,
         "quests": _quest_progress(dict(character.quest_flags)),
+        "quest_flags": _narrator_quest_flags(dict(character.quest_flags)),
         "inventory_highlights": list(character.inventory[:8]),
         "in_combat": character.in_combat,
     }

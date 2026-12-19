@@ -33,7 +33,7 @@ from app.engine.waterway_arc import (
     river_crossing_complete,
     stalker_challenge_resolved,
 )
-from app.engine.locations import LOCATIONS, travel_allowed, visible_connections
+from app.engine.locations import LOCATIONS, first_hop_toward, travel_allowed, visible_connections
 from app.engine.models import CharacterState
 from app.engine.moral_choices import get_moral_choice_for_location
 from app.engine.srd_chapter_one_facts import (
@@ -229,49 +229,47 @@ def _report_warden_coda_travel(character: CharacterState) -> list[dict[str, Any]
         return []
     if not flags.get("chapter_one_complete") or flags.get("caldus_warden_victory_reported"):
         return []
+    if flags.get("green_hand_campaign_complete") or flags.get("echo_ward_complete"):
+        return []
+    if flags.get("silt_heart_echo_settled"):
+        return []
+    hop = first_hop_toward(character.location, SHRINE, flags)
+    if not hop:
+        return []
+
+    def _short(place: str) -> str:
+        return place[4:] if place.startswith("The ") else place
+
+    direct = hop == SHRINE
     return [
         interaction_to_dict(
             interaction_id="coda.return_report_caldus",
-            label="Return to the shrine to tell Caldus the Warden fell",
+            label=(
+                "Return to the shrine to tell Caldus the Warden fell"
+                if direct
+                else f"Return toward the shrine via {_short(hop)}"
+            ),
             category="travel",
-            suggested_action_text="travel to The Shrine of the Forgotten",
+            suggested_action_text=f"travel to {hop}",
             preconditions={
                 "not_in_combat": True,
                 "quest_flags_required": ["chapter_one_complete"],
                 "quest_flags_absent": ["caldus_warden_victory_reported"],
             },
             resolution={"type": "engine_intent", "intent_kind": "travel"},
-            outcomes_summary="Chapter coda: report the Warden's fall to Caldus at the shrine.",
+            outcomes_summary=(
+                "Chapter coda: report the Warden's fall to Caldus at the shrine."
+                if direct
+                else (
+                    f"Travel to {_short(hop)} on the way back to Caldus at the shrine — "
+                    "report how the Warden fell."
+                )
+            ),
         )
     ]
 
 
-def _first_hop_toward(
-    start: str, goal: str, quest_flags: dict[str, Any]
-) -> str | None:
-    """Next legal travel stop on the shortest open route toward goal (existing graph only)."""
-    if start == goal or goal not in LOCATIONS or start not in LOCATIONS:
-        return None
-    from collections import deque
-
-    queue: deque[str] = deque([start])
-    parent: dict[str, str | None] = {start: None}
-    while queue:
-        current = queue.popleft()
-        for nxt in visible_connections(current, quest_flags):
-            if nxt in parent:
-                continue
-            parent[nxt] = current
-            if nxt == goal:
-                cursor = nxt
-                while parent[cursor] != start:
-                    prev = parent[cursor]
-                    if prev is None:
-                        return cursor
-                    cursor = prev
-                return cursor
-            queue.append(nxt)
-    return None
+_first_hop_toward = first_hop_toward  # tests + legacy imports
 
 
 def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
@@ -288,7 +286,7 @@ def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
         return place[4:] if place.startswith("The ") else place
 
     if loc != CRYPT and not flags.get("crypt_relic_claimed"):
-        hop = _first_hop_toward(loc, CRYPT, flags)
+        hop = first_hop_toward(loc, CRYPT, flags)
         if hop:
             direct = hop == CRYPT
             rows.append(
@@ -323,7 +321,7 @@ def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
                 )
             )
     if loc != "The Bandit Camp" and not flags.get("bandit_shrine_evidence"):
-        hop = _first_hop_toward(loc, "The Bandit Camp", flags)
+        hop = first_hop_toward(loc, "The Bandit Camp", flags)
         if hop:
             direct = hop == "The Bandit Camp"
             rows.append(
@@ -368,6 +366,13 @@ def _finalize_location_interactions(
     exhausted = primary_discoveries_exhausted(character)
     recovery = _recovery_interactions(character)
     coda = _report_warden_coda_travel(character)
+    from .green_hand_catalog import (
+        report_brass_manifests_travel,
+        waterway_ferry_breach_travel_routing,
+    )
+
+    brass_report = report_brass_manifests_travel(character)
+    breach_travel = waterway_ferry_breach_travel_routing(character)
     level_prep = _level_gate_xp_travel(character)
     non_survey = [row for row in out if row.get("interaction_id") != "explore.survey"]
     surveys = [row for row in out if row.get("interaction_id") == "explore.survey"]
@@ -377,8 +382,8 @@ def _finalize_location_interactions(
         surveys = [_survey_ix(character.location, priority=1, exhausted=True)]
     elif non_survey:
         surveys = [_survey_ix(character.location, priority=5, exhausted=False)]
-    # Recovery, coda, level-gate XP paths, then travel/talk; survey last when others exist.
-    return recovery + coda + level_prep + non_survey + surveys
+    # Recovery, coda, GH brass report route, level-gate XP paths, then travel/talk; survey last.
+    return recovery + coda + brass_report + breach_travel + level_prep + non_survey + surveys
 
 
 def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, Any]]:
@@ -554,7 +559,21 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
-        if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+        from app.engine.waterway_silt_breach import (
+            breach_report_pending,
+            ferry_rumormonger_pending,
+            ferry_standing_pending,
+            waterway_brass_road_closed,
+        )
+
+        if (
+            flags.get("chapter_one_complete")
+            and not flags.get("caldus_warden_victory_reported")
+            and not breach_report_pending(flags)
+            and not ferry_standing_pending(flags)
+            and not ferry_rumormonger_pending(flags)
+            and not waterway_brass_road_closed(flags)
+        ):
             out.append(
                 interaction_to_dict(
                     interaction_id="shrine.report_warden_victory",
@@ -569,9 +588,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
-        from .green_hand_catalog import shrine_green_hand_interactions
+        from .green_hand_catalog import (
+            shrine_green_hand_interactions,
+            shrine_silt_breach_interactions,
+        )
 
         out.extend(shrine_green_hand_interactions(character))
+        out.extend(shrine_silt_breach_interactions(character))
         choice = get_moral_choice_for_location(SHRINE)
         if choice and _moral_choice_surface_eligible(character, choice):
             out.extend(
@@ -826,6 +849,27 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 and not flags.get("caldus_warden_victory_reported")
             )
         )
+        from app.engine.waterway_silt_coda import waterway_gossip_seal_pending
+
+        if waterway_gossip_seal_pending(flags):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.seal_waterway_gossip",
+                    label="Seal the market gossip with Caldus",
+                    category="talk",
+                    suggested_action_text="tell Caldus to seal the market gossip with the wet brass chalk",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_fence_chalk_secured"],
+                        "quest_flags_absent": ["waterway_market_gossip_sealed"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Caldus burns the rumor line in the shrine ledger and pays coffer gold — "
+                        "the post-war fence chalk dies here."
+                    ),
+                )
+            )
         if not quest_talk_pending:
             out.append(
                 interaction_to_dict(
@@ -1258,6 +1302,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     if knows_guidance(character)
                     else "bind the Echo Ward"
                 )
+                silence_action = (
+                    "silence the Echo Ward with Guidance"
+                    if knows_guidance(character)
+                    else "silence the Echo Ward"
+                )
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.bind_echo_ward",
@@ -1277,10 +1326,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         interaction_id="crypt.silence_echo_ward",
                         label="Silence the echo (erase the memory)",
                         category="talk",
-                        suggested_action_text="silence the Echo Ward",
+                        suggested_action_text=silence_action,
                         preconditions={"not_in_combat": True},
                         resolution={"type": "engine_intent", "intent_kind": "talk"},
-                        outcomes_summary="Arcana/Intimidation — erase the brass haunt.",
+                        outcomes_summary=(
+                            "Arcana/Intimidation — erase the brass haunt. "
+                            "Cast Guidance first (concentration d4) — skill_check consumes it."
+                        ),
                     )
                 )
             out.append(
@@ -1293,7 +1345,46 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "attack"},
                 )
             )
-        if not flags.get("crypt_relic_claimed"):
+        if (
+            flags.get("echo_ward_complete")
+            and not flags.get("crypt_relic_claimed")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="crypt.revisit_claw_marks_after_echo",
+                    label="Study the claw marks on the lid",
+                    category="inspect",
+                    suggested_action_text="inspect the claw marks on the sarcophagus lid",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["echo_ward_complete"],
+                        "quest_flags_absent": ["crypt_relic_claimed"],
+                    },
+                    resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                    outcomes_summary=(
+                        "The niche is spent — claw marks remain, but no relic hunt restarts after the Echo Ward."
+                    ),
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="crypt.revisit_sarcophagus_after_echo",
+                    label="Inspect the cracked sarcophagus",
+                    category="inspect",
+                    suggested_action_text="inspect the cracked sarcophagus",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["echo_ward_complete"],
+                        "quest_flags_absent": ["crypt_relic_claimed"],
+                    },
+                    resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                    outcomes_summary=(
+                        "Confirm the empty niche — vault or river routes still pull onward."
+                    ),
+                )
+            )
+        if not flags.get("crypt_relic_claimed") and not flags.get("echo_ward_complete"):
             if not flags.get("crypt_sarcophagus_inspected"):
                 out.append(
                     interaction_to_dict(
@@ -1393,11 +1484,177 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.append(_survey_ix(CRYPT))
 
     elif loc == MARKET:
+        from app.engine.waterway_silt_coda import (
+            silt_market_hush_pending,
+            waterway_fence_line_pending,
+        )
+
+        if silt_market_hush_pending(flags):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.collect_silt_ledger_hush",
+                    label="Collect the Soft Ledger hush",
+                    category="talk",
+                    suggested_action_text="talk to Nib about the Soft Ledger hush",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "silt_heart_echo_settled",
+                            "waterway_river_ledger_closed",
+                            "soft_ledger_silt_crossing_hush",
+                        ],
+                        "quest_flags_absent": ["soft_ledger_silt_market_hush_collected"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Nib names the discounted potion chalk — buy a healing potion or talk the hush through."
+                    ),
+                )
+            )
+        if waterway_fence_line_pending(flags):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.waterway_fence_line",
+                    label="Hear Nib's fence-line gossip",
+                    category="talk",
+                    suggested_action_text="talk to Nib about the market fence line",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "waterway_pilgrim_watch_complete",
+                            "waterway_river_ledger_closed",
+                        ],
+                        "quest_flags_absent": ["waterway_market_fence_line_heard"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary="Runners and pilgrims still trade rumors behind Nib's boards after the river ledger closed.",
+                )
+            )
+        from app.engine.waterway_silt_coda import (
+            preferred_waterway_fence_chalk_action,
+            waterway_fence_chalk_pending,
+        )
+
+        if waterway_fence_chalk_pending(flags):
+            chalk_action = preferred_waterway_fence_chalk_action(character)
+            from app.engine.cellar_passage import carries_thieves_tools, knows_guidance
+
+            tools_help = carries_thieves_tools(character)
+            fighter_force = (character.character_class or "").casefold() == "fighter" and not tools_help
+            cleric_guide = knows_guidance(character) and not tools_help and not fighter_force
+            if tools_help:
+                chalk_summary = "Investigation DC 10 with thieves' tools — wet brass chalk scrap; miss avoids the nail snag."
+            elif fighter_force:
+                chalk_summary = "Athletics DC 12 — wet brass chalk scrap; miss can snag a nail (−1 HP)."
+            elif cleric_guide:
+                chalk_summary = "Guidance then Investigation DC 12 — wet brass chalk scrap."
+            else:
+                chalk_summary = "Investigation DC 12 — wet brass chalk scrap; miss can snag a nail (−1 HP)."
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.search_waterway_fence_chalk",
+                    label="Search the fence board for wet brass chalk",
+                    category="inspect",
+                    suggested_action_text=chalk_action,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["waterway_market_fence_line_heard"],
+                        "quest_flags_absent": ["waterway_fence_chalk_secured"],
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "waterway_silt_coda.try_search_waterway_fence_chalk",
+                    },
+                    requires_roll=True,
+                    outcomes_summary=chalk_summary,
+                )
+            )
+        from app.engine.waterway_silt_breach import (
+            ferry_rumormonger_pending,
+            preferred_ferry_rumormonger_action,
+        )
+
+        if ferry_rumormonger_pending(flags):
+            sting_action = preferred_ferry_rumormonger_action(character)
+            rogue_l5 = (
+                (character.character_class or "").casefold() == "rogue"
+                and int(character.level or 1) >= 5
+            )
+            sting_summary = (
+                "Stealth or Deception DC 12 — ferry grease Expertise proves the fake claw chalk; "
+                "coin and rumor heat move on success."
+                if rogue_l5
+                else "Class skill vs the hawker — rogues at fifth rank use the ferry grease read; "
+                "success seizes rumor coin at Nib's fence."
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.sting_ferry_rumormonger",
+                    label="Sting the ferry rumormonger",
+                    category="talk",
+                    suggested_action_text=sting_action,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "waterway_market_gossip_sealed",
+                            "waterway_silt_breach_complete",
+                            "waterway_ferry_quiet_standing_acknowledged",
+                        ],
+                        "quest_flags_absent": ["waterway_ferry_rumormonger_stung"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    requires_roll=True,
+                    outcomes_summary=sting_summary,
+                )
+            )
+        from app.engine.waterway_silt_breach import (
+            brass_invent_scheme_pending,
+            preferred_brass_invent_scheme_action,
+        )
+
+        if brass_invent_scheme_pending(flags):
+            invent_action = preferred_brass_invent_scheme_action(character)
+            cls = (character.character_class or "").casefold()
+            if cls == "rogue":
+                invent_summary = (
+                    "Stealth or Investigation DC 12–14 — map the runner cache behind Nib's boards; "
+                    "success pays hush coin and story XP."
+                )
+            elif cls == "fighter":
+                invent_summary = "Intimidation DC 13 — case the brass chalk trail; fail-forward lets you try again."
+            elif cls == "cleric":
+                invent_summary = "Insight DC 13 — read grease and gossip at the fence; fail-forward keeps the beat honest."
+            elif cls == "wizard":
+                invent_summary = "Investigation DC 14 — tie smears to repeat runners; success closes the one-shot invent beat."
+            else:
+                invent_summary = "Class skill vs DC 15 — trace brass chalk smugglers at Nib's fence."
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.invent_brass_scheme",
+                    label="Invent a scheme against the brass smugglers",
+                    category="talk",
+                    suggested_action_text=invent_action,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "waterway_market_gossip_sealed",
+                            "waterway_silt_breach_complete",
+                            "waterway_ferry_quiet_standing_acknowledged",
+                            "waterway_ferry_rumormonger_stung",
+                        ],
+                        "quest_flags_absent": ["waterway_brass_invent_scheme_done"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    requires_roll=True,
+                    outcomes_summary=invent_summary,
+                )
+            )
         if (
             flags.get("bandit_shrine_evidence")
             and not flags.get("nib_ledger_bargain_resolved")
             and not flags.get(FLAG_NIB_BELL_DECEPTION_USED)
             and not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED)
+            and not flags.get("waterway_river_ledger_closed")
         ):
             ledger_pre = {
                 "quest_flags_required": ["bandit_shrine_evidence"],
@@ -1484,12 +1741,12 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         proof = nib_bell_proof(flags)
-        if (
+        bell_quest_open = (
             flags.get("bell_quest_accepted")
             and not flags.get("bell_acquired")
             and not flags.get("bell_found")
-            and (not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED) or proof)
-        ):
+        )
+        if bell_quest_open and (not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED) or proof):
             honoring_proof = proof is not None
             absent_flags = ["bell_acquired", "bell_found"]
             if not honoring_proof:
@@ -1513,6 +1770,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        if bell_quest_open:
             if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
                 out.append(
                     interaction_to_dict(
@@ -2156,6 +2414,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 resolution={"type": "engine_intent", "intent_kind": "talk"},
             )
         )
+        from .green_hand_catalog import (
+            corridor_green_hand_routing_interactions,
+            corridor_silt_breach_interactions,
+        )
+
+        out.extend(corridor_green_hand_routing_interactions(character))
+        out.extend(corridor_silt_breach_interactions(character))
         slug = location_slug(CORRIDOR)
         if not flags.get(clue_flag(slug)):
             out.append(
@@ -2259,6 +2524,29 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "engine_intent", "intent_kind": "travel"},
                     outcomes_summary="The logged footprints climb under the shrine doors.",
+                )
+            )
+        if (
+            flags.get("echo_ward_complete")
+            and not flags.get("waterway_silt_heart_named")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.ask_mara_deeper_pulse",
+                    label="Ask Mara about the deeper pulse",
+                    category="talk",
+                    suggested_action_text="ask Mara about the deeper pulse",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["echo_ward_complete"],
+                        "quest_flags_absent": ["waterway_silt_heart_named"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Mara names the silt-heart under the ferry stones and points toward "
+                        "the Underground River."
+                    ),
                 )
             )
         if not flags.get("mara_warned") and not flags.get("heard_waterway_danger"):
@@ -3688,6 +3976,62 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "The Shrine goods ledger still waits for Caldus — show it to him for Bell Chorus preparation."
             )
+        if flags.get("echo_ward_complete"):
+            inv_folded = {str(item).casefold() for item in (character.inventory or [])}
+            if flags.get("echo_ward_bound"):
+                if flags.get("echo_charm_shrine_blessing"):
+                    if not flags.get("soft_ledger_pilgrim_door"):
+                        facts.append(
+                            "Caldus sealed your Echo warning charm into a pilgrim blessing — "
+                            "on Play, carry the hush-sign to the Soft Ledger when brass rumors run hot."
+                        )
+                    elif not flags.get("mara_pilgrim_pier_tip"):
+                        facts.append(
+                            "Your shrine blessing still rides the Soft Ledger hush-mark — "
+                            "ask Mara in the Sunken Corridor about the pilgrim pier ferry tip."
+                        )
+                elif "echo warning charm" in inv_folded:
+                    facts.append(
+                        "On Play, present the Echo warning charm to Caldus — "
+                        "binding left pilgrims a warning hum he can still shape into mercy."
+                    )
+                else:
+                    facts.append(
+                        "Talk to Caldus about the Echo Ward you bound — "
+                        "the returned bell still carries the warning mercy spared."
+                    )
+            elif flags.get("echo_ward_silenced"):
+                if flags.get("muted_brass_dust_spent") or flags.get("muted_brass_stealth_ready"):
+                    facts.append(
+                        "Caldus tends the shrine in a hollow quiet — "
+                        "you erased the crypt warning and already spent muted brass dust downstream."
+                    )
+                elif "muted brass dust" in inv_folded:
+                    facts.append(
+                        "The shrine feels emptier after you silenced the Echo Ward — "
+                        "talk to Caldus, then use muted brass dust before the next Stealth beat that cannot echo."
+                    )
+                else:
+                    facts.append(
+                        "Caldus mourns the warning you silenced in the crypt — "
+                        "the haunt is gone, and he will not pretend the cost was nothing."
+                    )
+            elif flags.get("echo_ward_fought"):
+                if flags.get("muted_brass_dust_spent") or flags.get("muted_brass_stealth_ready"):
+                    facts.append(
+                        "Caldus traces steel's nick on the returned bell — "
+                        "you ended the Echo Ward in combat and already spent muted brass dust on a quiet crossing."
+                    )
+                elif "muted brass dust" in inv_folded:
+                    facts.append(
+                        "Caldus heard steel ended the Echo Ward — talk to him at the altar, "
+                        "then spend muted brass dust before the next watchful door."
+                    )
+                else:
+                    facts.append(
+                        "Caldus rubs a gouge on the returned bell — "
+                        "the haunt fell to steel, and pilgrims lost the warning bind would have preserved."
+                    )
         slug = location_slug(SHRINE)
         if flags.get("green_hand_lore"):
             if flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):
@@ -4184,6 +4528,17 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "or spend it on the river if the crossing still blocks you."
                 )
             # The leading arrival fact already describes the claimed niche and actual inventory.
+        elif flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
+            from app.engine.crypt_relic import echo_ward_crypt_aftermath_description
+
+            facts.append(
+                echo_ward_crypt_aftermath_description(
+                    silenced=bool(flags.get("echo_ward_silenced"))
+                )
+            )
+            facts.append(
+                "The vault stairs and the river crossing still offer routes back into the underways."
+            )
         elif flags.get("crypt_sarcophagus_inspected"):
             if flags.get("crypt_echo_shadow_spawned"):
                 facts.append(
@@ -4262,7 +4617,9 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 "state": stall_state,
             }
         )
-        if (
+        from app.engine.waterway_silt_coda import waterway_fence_chalk_pending
+
+        if waterway_fence_chalk_pending(flags) or (
             flags.get("mc_helped_bandit")
             and not flags.get("mc_bandit_runner_cache_found")
             and not flags.get("chapter_one_complete")
@@ -4272,7 +4629,7 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                     "object_id": "market_fence_board",
                     "label": "Loose fence board behind the stall",
                     "inspectable": True,
-                    "state": "loose",
+                    "state": "chalk" if waterway_fence_chalk_pending(flags) else "loose",
                 }
             )
     elif loc == BANDIT_CAMP:
@@ -4424,6 +4781,8 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
     elif loc == CRYPT:
         if flags.get("crypt_relic_claimed"):
             sarcophagus_state = "claimed"
+        elif flags.get("echo_ward_complete") and not flags.get("crypt_relic_claimed"):
+            sarcophagus_state = "spent"
         elif flags.get("crypt_sarcophagus_inspected"):
             sarcophagus_state = "warded"
         elif flags.get(clue_flag(location_slug(CRYPT))):
@@ -4647,8 +5006,23 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
 def _caldus_talk_action_hint(character: CharacterState) -> str:
     """Scene Context Talk must match the living Caldus chip, not a stale bell default."""
     flags = character.quest_flags
+    from app.engine.waterway_silt_breach import (
+        breach_needs_caldus_naming,
+        breach_report_pending,
+    )
+
+    if breach_report_pending(flags):
+        return "tell Caldus how you quelled the ferry silt breach"
+    if breach_needs_caldus_naming(flags):
+        return "ask Caldus about the kobold threat under the ferry stones"
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         return "talk to Caldus about the Bell Warden"
+    if (
+        flags.get("caldus_warden_victory_reported")
+        and not flags.get("green_hand_quest_accepted")
+        and not flags.get("green_hand_quest_complete")
+    ):
+        return "ask Caldus about the green hand tolls"
     if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get(
         "bell_quest_complete"
     ):
@@ -4698,6 +5072,10 @@ _CALDUS_PRIORITY_SHRINE_TALK: dict[str, tuple[str, str]] = {
     "talk to Caldus about the vault of echoes": (
         "shrine.talk_caldus_vault",
         "Ask Caldus about the Vault",
+    ),
+    "ask Caldus about the green hand tolls": (
+        "shrine.accept_green_hand_toll",
+        "Ask Caldus about the Green Hand tolls",
     ),
 }
 
@@ -4766,6 +5144,14 @@ def _nib_talk_action_hint(character: CharacterState) -> str:
 def _mara_talk_action_hint(character: CharacterState) -> str:
     """Scene Context Talk prefers brass / tracks / river living OPTIONS over bare hello."""
     flags = character.quest_flags
+    if flags.get("echo_ward_complete") and not flags.get("waterway_silt_heart_named"):
+        return "ask Mara about the deeper pulse"
+    if (
+        flags.get("waterway_silt_heart_named")
+        and flags.get("river_brass_scavenge_known")
+        and not flags.get("river_brass_scavenge_complete")
+    ):
+        return "ask Mara about the silt-heart"
     if (
         flags.get("disc_clue_sunken_corridor")
         and not flags.get("corridor_brass_moon_pressed_on_nib")
@@ -4778,6 +5164,8 @@ def _mara_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("chapter_one_complete")
     ):
         return "ask Mara about the wet footprints"
+    if flags.get("soft_ledger_pilgrim_door") and not flags.get("mara_pilgrim_pier_tip"):
+        return "ask Mara about the pilgrim pier"
     if (
         river_crossing_complete(flags)
         or flags.get(FLAG_RIVER_CHAIN_SLIPPED)
@@ -4854,6 +5242,7 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
 
 
 def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
+    from app.director.ui_suggestion_pay import with_pay_affordance
     """Merge specialized Vault/Crypt/Shrine chips with catalog travel + demoted survey.
 
     Specialized chapter_one_scenes chips keep their authored priorities. Catalog
@@ -4862,8 +5251,14 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
     """
     interactions = build_available_interactions(character)
     suggestions: list[UiSuggestion] = []
-    seen_actions: set[str] = set()
+    seen_suggestion_keys: set[str] = set()
     seen_ids: set[str] = set()
+
+    def _suggestion_dedupe_key(iid: str, action: str, label: str) -> str:
+        action_key = action.casefold()
+        if "." in iid:
+            return f"{action_key}\0{label.casefold()}"
+        return action_key
 
     if character.location in {VAULT, CRYPT, SHRINE, MARKET_SCENE}:
         for chip in build_ui_suggestions(character):
@@ -4871,15 +5266,18 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
                 continue
             suggestions.append(chip)
             seen_ids.add(chip.interaction_id)
-            seen_actions.add(chip.action.casefold())
+            seen_suggestion_keys.add(
+                _suggestion_dedupe_key(chip.interaction_id, chip.action, chip.label_key)
+            )
 
     priority = 55
-    # Story/travel chips before prep XP hops so a shared "travel to X" action keeps the
-    # labeled bounty/ledger/moral Market route instead of only "Seek the crypt relic via…".
+    # Level-gate prep before generic graph travel: crypt/bandit prep chips share
+    # "travel to …" with shrine.descend_to_vault / travel.to_* — prep sorts first;
+    # distinct labels (e.g. refuse IOU press) still become ui_suggestions.
     ordered_interactions = sorted(
         interactions,
         key=lambda row: (
-            1 if str(row.get("interaction_id") or "").startswith("prep.") else 0,
+            0 if str(row.get("interaction_id") or "").startswith("prep.") else 1,
             0,
         ),
     )
@@ -4888,7 +5286,9 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
         iid = str(row.get("interaction_id") or "")
         if not action or iid == "explore.survey":
             continue
-        if iid in seen_ids or action.casefold() in seen_actions:
+        label = str(row.get("label") or "")
+        dedupe_key = _suggestion_dedupe_key(iid, action, label)
+        if iid in seen_ids or dedupe_key in seen_suggestion_keys:
             continue
         # After soft paths are spent, captain fight outranks moral chips. Before that, keep
         # sneak/talk ahead so steel is a real choice without burying class-friendly approaches.
@@ -4906,7 +5306,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
             )
         )
         seen_ids.add(iid)
-        seen_actions.add(action.casefold())
+        seen_suggestion_keys.add(dedupe_key)
         if not (iid == "bandit.attack_captain" and soft_spent):
             priority -= 5
 
@@ -4922,4 +5322,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
                 priority=1 if (exhausted and has_forward) else (5 if has_forward else 10),
             )
         )
-    return sorted(suggestions, key=lambda s: -s.priority)
+    return sorted(
+        [with_pay_affordance(character, s) for s in suggestions],
+        key=lambda s: -s.priority,
+    )

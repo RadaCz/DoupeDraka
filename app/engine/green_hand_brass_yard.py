@@ -32,6 +32,7 @@ FLAG_YARD_FIGHT_ENGAGED = "green_hand_vex_fight_engaged"
 FLAG_VEX_DEFEATED = "green_hand_vex_defeated"
 FLAG_VEX_BOUGHT_OFF = "green_hand_vex_bought_off"
 FLAG_VEX_PERSUADED = "green_hand_vex_persuaded"
+FLAG_VEX_PERSUADE_FAILED = "green_hand_vex_persuade_failed"
 FLAG_VEX_EXPOSED = "green_hand_vex_exposed"  # investigation → report path
 FLAG_ADVENTURE_COMPLETE = "green_hand_adventure_complete"
 FLAG_STORY_XP = "story_xp_green_hand_adventure_awarded"
@@ -289,10 +290,35 @@ def try_persuade_vex(
         folded,
     ):
         return None
+
+    from .story_beat_common import is_persuasion_inquiry
+
+    if is_persuasion_inquiry(folded, subjects=("vex", "fence", "yard", "brass")):
+        dc = persuade_vex_dc(flags)
+        cost = vex_hush_gp(flags)
+        return TurnResult(
+            action,
+            [
+                f"Vex runs the North Brass Yard fence — a real Persuasion attempt is DC {dc}. "
+                f"Name persuading him when you mean it, pay {cost} gp hush, or draw steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     if yard_should_ambush(flags):
         return TurnResult(
             action,
             ["Heat is too high for words — the yard will meet steel first, or silence the alarm."],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_VEX_PERSUADE_FAILED):
+        return TurnResult(
+            action,
+            [
+                "Vex already refused your words once — hush gold, manifests, or steel remain.",
+            ],
             False,
             costs_adventure_mana=False,
         )
@@ -306,6 +332,7 @@ def try_persuade_vex(
         "challenge_id": "green_hand_vex_persuade",
     }
     if not success:
+        flags[FLAG_VEX_PERSUADE_FAILED] = True
         return TurnResult(
             action,
             [
@@ -382,6 +409,23 @@ def try_investigate_brass_yard(
         folded,
     ):
         return None
+
+    from .story_beat_common import is_investigation_inquiry
+
+    if is_investigation_inquiry(
+        folded, subjects=("yard", "brass", "vex", "manifest", "stacks", "fence")
+    ):
+        dc = investigate_yard_dc(flags)
+        return TurnResult(
+            action,
+            [
+                f"The north brass manifests hide behind stacked bells — a real Investigation attempt is DC {dc}. "
+                "Name investigating the yard when you mean it, pay Vex hush, persuade him, or draw steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     dc = investigate_yard_dc(flags)
     check, success, lucky = engine.skill_check(character, "Investigation", dc)
     skill_facts = {
@@ -407,6 +451,7 @@ def try_investigate_brass_yard(
         f"Investigation check: {check.total} vs DC {dc} — success.{lucky}",
         "You copy the north brass manifests — enough proof for Caldus to break the Green Hand's shrine racket.",
         "Take the proof to Caldus at the Shrine of the Forgotten to seal this adventure.",
+        "The same habits will make pier crate seals and river silt marks easier to lift for him later.",
     ]
     if flags.get("mc_freed_prisoner"):
         events.insert(
@@ -453,6 +498,51 @@ def try_fight_vex(character: CharacterState, action: str, engine):
         folded,
     ):
         return None
+
+    from .story_beat_common import is_fight_inquiry
+
+    if is_fight_inquiry(folded, subjects=("vex", "yard", "brass", "fence", "hobgoblin")):
+        cost = vex_hush_gp(flags)
+        persuade_dc = persuade_vex_dc(flags)
+        investigate_dc = investigate_yard_dc(flags)
+        if yard_should_ambush(flags) and not flags.get(FLAG_ALARM_DISABLED):
+            ambush_note = (
+                " Heat may spring hobgoblins from the stacks before you reach Vex — "
+                "silence the chalk alarm or expect an ambush."
+            )
+        elif flags.get(FLAG_ALARM_DISABLED):
+            ambush_note = " The chalk alarm is muted — Vex meets you without a trap."
+        else:
+            ambush_note = ""
+        cls = (character.character_class or "").casefold()
+        if cls == "rogue":
+            class_note = (
+                " Rogues can sabotage the yard alarm first, then strike from the brass stacks."
+            )
+        elif cls == "fighter":
+            class_note = (
+                " Martial training favors a straight challenge once the yard is clear."
+            )
+        elif cls in {"cleric", "paladin"}:
+            class_note = " Words or shrine proof may spare blood — steel still breaks the racket."
+        else:
+            class_note = ""
+        return (
+            TurnResult(
+                action,
+                [
+                    "Vex's hobgoblin fence answers steel — a real fight means attacking or "
+                    f"challenging him in the North Brass Yard.{ambush_note} "
+                    f"Hush is {cost} gp; persuasion is DC {persuade_dc}; manifests need "
+                    f"Investigation DC {investigate_dc}."
+                    f"{class_note}"
+                ],
+                False,
+                costs_adventure_mana=False,
+            ),
+            None,
+        )
+
     monster, events = _spawn_vex(character, ambush=False, engine=engine)
     return TurnResult(action, events, True, costs_adventure_mana=False), monster
 

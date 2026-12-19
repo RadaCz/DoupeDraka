@@ -252,6 +252,22 @@ def try_persuade_sera(engine: GameEngine, character: CharacterState, action: str
         return None
     if re.search(r"\b(pay|bribe|buy|attack|fight|zapla[tť]|zaútoč|zautoc)\b", folded):
         return None
+
+    from .story_beat_common import is_persuasion_inquiry
+
+    if is_persuasion_inquiry(folded, subjects=("sera", "crate", "wharf", "pier")):
+        dc = persuade_sera_dc(flags)
+        cost = crate_hush_gp(flags)
+        return TurnResult(
+            action,
+            [
+                f"Sera guards the last broken-moon crate — a real Persuasion attempt is DC {dc}. "
+                f"Name persuading her when you mean it, pay {cost} gp crate hush, investigate seals, or draw steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     dc = persuade_sera_dc(flags)
     success_extra = [
         "Sera exhales and slides the broken-moon crate aside — no more shrine brass leaves this pier.",
@@ -337,6 +353,24 @@ def try_investigate_wharf(engine: GameEngine, character: CharacterState, action:
         folded,
     ) and not re.search(r"\b(crate\s+seals?|broken[- ]moon\s+seals?|wax\s+seals?)\b", folded):
         return None
+
+    from .story_beat_common import is_investigation_inquiry
+
+    if is_investigation_inquiry(
+        folded,
+        subjects=("wharf", "crate", "seal", "seals", "sera", "broken", "moon", "pier", "wax"),
+    ):
+        dc = investigate_crate_dc(flags)
+        return TurnResult(
+            action,
+            [
+                f"The broken-moon crate seals hide behind Sera's ledger — a real Investigation attempt is DC {dc}. "
+                "Name investigating the seals when you mean it, pay crate hush, persuade her, or draw steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     dc = investigate_crate_dc(flags)
     check, success, lucky = engine.skill_check(character, "Investigation", dc)
     skill_facts = {

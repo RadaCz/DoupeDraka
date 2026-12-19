@@ -186,6 +186,159 @@ def test_e2e_white_shard_pack_stops_at_five_and_spares_echo(client, monkeypatch)
     _clear_settings_cache()
 
 
+def test_e2e_pin_next_skill_success_flag(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    monkeypatch.setenv("E2E_RNG_SEED", "27")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    pin = client.post(f"/characters/{char_id}/__e2e/pin-next-skill-success", headers=headers)
+    assert pin.status_code == 200
+    flags = pin.json().get("quest_flags") or pin.json().get("character", {}).get("quest_flags") or {}
+    assert flags.get("e2e_pin_next_skill_success") is True
+    _clear_settings_cache()
+
+
+def test_e2e_echo_fight_hp_floor_only_heals(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    user = f"e2e-{uuid.uuid4().hex[:8]}"
+    client.post("/auth/register", json={"username": user, "password": "password123"})
+    token = client.post("/auth/login", json={"username": user, "password": "password123"}).json()[
+        "access_token"
+    ]
+    headers = {"Authorization": f"Bearer {token}"}
+    char_id = client.post(
+        "/characters",
+        json={"name": "Wizard HP", "race": "elf", "character_class": "wizard"},
+        headers=headers,
+    ).json()["id"]
+    before = client.get(f"/characters/{char_id}", headers=headers).json()
+    before_char = before.get("character") or before
+    known_before = list(before_char.get("known_spells") or [])
+    prepared_before = list(before_char.get("prepared_spells") or [])
+    slots_before = dict(before_char.get("spell_slots") or {})
+
+    async def _hurt_hero() -> None:
+        from dataclasses import asdict
+
+        from app.engine.equipment import load_character_state
+
+        async with Session() as session:
+            record = await session.get(CharacterRecord, char_id)
+            assert record is not None
+            character = load_character_state(decode_character_state(record.payload))
+            character.hp = 3
+            character.max_hp = 22
+            record.payload = encode_character_state(asdict(character))
+            await session.commit()
+
+    asyncio.run(_hurt_hero())
+
+    floor = client.post(f"/characters/{char_id}/__e2e/echo-fight-hp-floor", headers=headers)
+    assert floor.status_code == 200
+    body = floor.json()
+    char = body.get("character") or body
+    assert int(char.get("hp") or 0) == int(char.get("max_hp") or 0)
+    assert char.get("known_spells") == known_before
+    assert char.get("prepared_spells") == prepared_before
+    assert dict(char.get("spell_slots") or {}) == slots_before
+    # Guidance must not appear on wizards via E2E hook.
+    assert "Guidance" not in (char.get("known_spells") or [])
+    assert "Guidance" not in (char.get("prepared_spells") or [])
+    _clear_settings_cache()
+
+
+def test_e2e_echo_charm_payoff_seeds_bind_charm(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    path = f"/characters/{char_id}/__e2e/echo-charm-payoff"
+    first = client.post(path, headers=headers)
+    assert first.status_code == 200
+    body = first.json()
+    flags = body.get("quest_flags") or body["character"]["quest_flags"]
+    inventory = body.get("inventory") or body["character"]["inventory"]
+    assert flags.get("echo_ward_bound")
+    assert flags.get("green_hand_campaign_complete")
+    assert flags.get("green_hand_courier_met")
+    assert "Echo warning charm" in inventory
+    assert not flags.get("echo_charm_shrine_blessing")
+    again = client.post(path, headers=headers)
+    assert again.status_code == 409
+    _clear_settings_cache()
+
+
+def test_e2e_echo_fight_payoff_seeds_steel_dust(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    path = f"/characters/{char_id}/__e2e/echo-fight-payoff"
+    first = client.post(path, headers=headers)
+    assert first.status_code == 200
+    body = first.json()
+    flags = body.get("quest_flags") or body["character"]["quest_flags"]
+    inventory = body.get("inventory") or body["character"]["inventory"]
+    assert flags.get("echo_ward_fought")
+    assert flags.get("echo_ward_complete")
+    assert not flags.get("echo_ward_bound")
+    assert flags.get("green_hand_courier_met")
+    assert "Muted brass dust" in inventory
+    again = client.post(path, headers=headers)
+    assert again.status_code == 409
+    _clear_settings_cache()
+
+
+def test_e2e_echo_silence_payoff_seeds_mute_dust(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    path = f"/characters/{char_id}/__e2e/echo-silence-payoff"
+    first = client.post(path, headers=headers)
+    assert first.status_code == 200
+    body = first.json()
+    flags = body.get("quest_flags") or body["character"]["quest_flags"]
+    inventory = body.get("inventory") or body["character"]["inventory"]
+    assert flags.get("echo_ward_silenced")
+    assert flags.get("echo_ward_complete")
+    assert not flags.get("echo_ward_bound")
+    assert "Muted brass dust" in inventory
+    again = client.post(path, headers=headers)
+    assert again.status_code == 409
+    _clear_settings_cache()
+
+
+def test_e2e_chapter_one_natural_closure_seeds_shrine_campaign_bridge(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    path = f"/characters/{char_id}/__e2e/chapter-one-natural-closure?character_class=rogue&seed=2"
+    first = client.post(path, headers=headers)
+    assert first.status_code == 200
+    body = first.json()
+    flags = body.get("quest_flags") or body["character"]["quest_flags"]
+    assert flags.get("chapter_one_complete")
+    assert flags.get("caldus_warden_victory_reported")
+    assert flags.get("e2e_natural_chapter_closure")
+    assert not flags.get("green_hand_quest_accepted")
+    location = body.get("location") or body["character"]["location"]
+    assert location == "The Shrine of the Forgotten"
+    again = client.post(path, headers=headers)
+    assert again.status_code == 409
+    _clear_settings_cache()
+
+
 def test_e2e_green_hand_post_coda_seeds_shrine_ready(client, monkeypatch):
     monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
     monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)

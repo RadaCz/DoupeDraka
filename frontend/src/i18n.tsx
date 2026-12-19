@@ -113,6 +113,8 @@ const cs: Record<string, string> = {
     'Vyber hotového hrdinu nebo si postav vlastního — po vytvoření tě hra přenese do Hry a Kapitoly 1.',
   'Your first turn is on the Adventure tab — tap a chip or type what you try.':
     'První tah je na záložce Hra — klepni na čip nebo napiš, co zkusíš.',
+  'Lite storyteller is free for every turn in this beta. Adventure tab: tap the d6 or any chip — Czech or English works.':
+    'Vypravěč Lite je v této betě zdarma na každý tah. Záložka Hra: klepni na kostku nebo na chip — česky i anglicky.',
   'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.':
     'Záložka Hra: klepni na kostku d6 a prozkoumej okolí, nebo na libovolný čip — česky i anglicky.',
   'Your adventure begins, {name}.': 'Tvoje dobrodružství začíná, {name}.',
@@ -444,6 +446,12 @@ const cs: Record<string, string> = {
     'Vyber počáteční kouzla — objeví se v boji i na listu postavy.',
   'Choose a spell to cast': 'Vyber kouzlo k seslani',
   'Use potion': 'Pouzit lektvar',
+  'Use muted brass dust': 'Použít ztlumený mosazný prach',
+  'Leave combat before you sift muted brass dust over your gear.':
+    'Nejdřív ukonči boj, než posypeš výbavu ztlumeným mosazným prašem.',
+  'No muted brass dust in your pack.': 'V batohu nemáš ztlumený mosazný prach.',
+  'Present to Caldus from the Play tab when you are at the shrine — not from the pack.':
+    'Předej Caldusovi z karty Hra u svatyně — ne z batohu.',
   'Drink a healing potion': 'Vypij lecivy lektvar',
   'NEXT STEP': 'DALŠÍ KROK',
   'On the way to': 'Cestou k cíli',
@@ -907,6 +915,20 @@ const cs: Record<string, string> = {
   'About Adventure Mana': 'O dobrodružné mane',
   'Adventure Mana pays for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.': 'Dobrodružná mana: v closed betě hraješ na Lite, změněné tahy jsou zdarma.',
   'Top-ups are not available yet': 'Dobití zatím není dostupné',
+  'Buy narrator credits': 'Koupit narrator credits',
+  'Buy with Telegram Stars': 'Koupit přes Telegram Stars',
+  'Narrator credits purchase': 'Nákup narrator credits',
+  'Stars are only for narrator credits — never for gold, HP, or spell slots.':
+    'Stars platí jen narrator credits — nikdy za zlato, HP ani spell sloty.',
+  'Payment cancelled.': 'Platba zrušena.',
+  'Payment failed. Try again or contact /paysupport in the bot.':
+    'Platba selhala. Zkus znovu nebo kontaktuj /paysupport v botovi.',
+  'Credits added after Telegram confirms payment. Reopen Settings if balance looks stale.':
+    'Kredity přibydou po potvrzení platby Telegramem. Když zůstatek nesedí, znovu otevři Nastavení.',
+  'Purchasing…': 'Platím…',
+  'Open Settings to buy credits': 'Otevři Nastavení pro nákup kreditů',
+  'Open this purchase inside the Telegram Mini App.':
+    'Nákup otevři uvnitř Telegram Mini App.',
   'Your spells': 'Tvoje kouzla',
   'Mana (historical)': 'Mana (historická)',
   'This legacy character resource does not power spells or Adventure Mana.': 'Tento historicky zdroj postavy nepohani kouzla ani dobrodružnou manu.',
@@ -1902,6 +1924,8 @@ const cs: Record<string, string> = {
   'The cellar can breathe again — tell Caldus the Warden fell, then the campaign continues.':
     'Sklep může znovu dýchat — řekni Caldovi o pádu Strážce, pak kampaň pokračuje.',
   'Tell Caldus the Warden fell': 'Řekni Caldusovi, že Strážce padl',
+  'The brass road is closed': 'Mosazná stezka je uzavřená',
+  'Invent your next move': 'Vymysli další tah',
   'Report the Bell Warden’s defeat and hear what still stirs below.':
     'Ohlas porážku Strážce zvonu a vyslechni, co ještě víří v hlubinách.',
   'Caldus waits to hear how the Bell Warden fell — and what still stirs beneath the quiet.':

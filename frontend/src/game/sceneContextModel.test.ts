@@ -318,6 +318,72 @@ describe('buildSceneContextView', () => {
     expect(view?.objective?.hint).not.toMatch(/explore the cellar/i);
   });
 
+  it('surfaces post-Echo optional lead on scene objective when engine timeline is idle', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Forgotten Crypt',
+      inventory: ['Muted brass dust'],
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_courier_met: true,
+        green_hand_north_yard_known: true,
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_known: true,
+        broken_moon_wharf_complete: true,
+        green_hand_camp_fallout_known: true,
+        green_hand_camp_fallout_complete: true,
+        river_brass_scavenge_known: true,
+        river_brass_scavenge_complete: true,
+        green_hand_coda_ready: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_accepted: true,
+        echo_ward_complete: true,
+        echo_ward_silenced: true,
+      },
+      scene_package: fullPkg('The Forgotten Crypt', {
+        quest_context: {
+          main_quest_step_id: null,
+          completed_step_ids: ['chapter_one_complete', 'echo_ward_complete'],
+        },
+        description_facts: [
+          'The niche is empty — claw marks and river routes still pull you onward.',
+        ],
+      }),
+    });
+    const view = buildSceneContextView(character);
+    expect(view?.objective?.label).toMatch(/Muted brass dust|Echo Ward silence/i);
+    expect(view?.objective?.hint).toMatch(/muted brass dust|Caldus|shrine/i);
+  });
+
+  it('surfaces GH-to-Echo coaching on adventure objective without Quests tab', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        chapter_one_complete: true,
+        green_hand_campaign_complete: true,
+        echo_ward_quest_offered: true,
+      },
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        quest_context: {
+          main_quest_step_id: 'echo_ward_quest_accepted',
+          active_side_quests: [],
+          completed_flags: ['green_hand_campaign_complete'],
+        },
+      }),
+    });
+    const view = buildSceneContextView(character);
+    expect(view?.objective?.label).toMatch(/Ask Caldus about the Echo Ward/i);
+    expect(view?.objective?.hint).toMatch(/hums wrong/i);
+  });
+
   it('surfaces campaign_recall summaries as scene facts without duplicating description_facts', () => {
     const character = characterStub({
       id: '1',
@@ -465,6 +531,35 @@ describe('buildSceneContextView', () => {
     expect(view?.echoLine).toMatch(/helped a wounded bandit|mercy reaches Nib/i);
   });
 
+  it('prioritizes Echo Ward outcome recall over older moral beats at the shrine', () => {
+    const character = characterStub({
+      id: 'echo-shrine',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Shrine of the Forgotten',
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        description_facts: [
+          'Caldus keeps the returned bell near the altar — a faint brass hum still warns pilgrims that shrine metal must not be fenced.',
+        ],
+        campaign_recall: [
+          {
+            fact_id: 'moral:vault:freed_chained_scribe',
+            summary: 'You freed the chained vault scribe — chalk arrows still mark that quiet mercy.',
+          },
+          {
+            fact_id: 'story:hero:echo_ward_fought',
+            summary:
+              'You shattered the Echo Ward haunt in steel — muted brass dust marks the blade-work; Caldus feels the missing warning, and Nib smells scavenger luck.',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.echoLine).toMatch(/shattered the Echo Ward|muted brass dust/i);
+    expect(view?.echoLine).not.toMatch(/freed the chained vault scribe/i);
+  });
+
   it('surfaces bandit-refuse market aftermath facts for Scene Context', () => {
     const character = characterStub({
       id: '2',
@@ -543,6 +638,41 @@ describe('buildSceneContextView', () => {
     expect(view?.objects[0]?.inspectAction).toBe(
       "force open the fence board behind Nib's stall",
     );
+  });
+
+  it('surfaces Defeat the Bell Warden on Play when engine overlay is empty at the pit', () => {
+    const pit = characterStub({
+      id: 'pit-obj',
+      name: 'Hero',
+      character_class: 'fighter',
+      level: 3,
+      location: "The Bell Warden's Pit",
+      quest_flags: {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+        bell_quest_complete: true,
+        vault_hint_given: true,
+        vault_unlocked: true,
+        vault_first_descent_story_awarded: true,
+      },
+      scene_package: fullPkg("The Bell Warden's Pit", {
+        quest_context: {
+          main_quest_step_id: 'chapter_one_complete',
+          active_side_quests: [],
+          completed_flags: [],
+          completed_step_ids: [
+            'bell_quest_accepted',
+            'bell_acquired',
+            'bell_quest_complete',
+            'vault_hint_given',
+            'vault_first_descent',
+          ],
+        },
+      }),
+    });
+    const view = buildSceneContextView(pit);
+    expect(view?.objective?.label).toMatch(/Defeat the Bell Warden/i);
+    expect(view?.objective?.hint).toMatch(/Warden|toll carving/i);
   });
 
   it('wires pit toll carving and corridor brass token Inspect actions for mobile scene context', () => {

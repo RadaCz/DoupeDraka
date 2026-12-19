@@ -4,7 +4,14 @@
  * Auth and character reads only. Playwright ≠ Telegram WebView.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
+import {
+  closeCombatTurnIfStalled,
+  ensureHpBelowMaxForPotionUse,
+  fetchCharacterState,
+  postGameAction,
+  resolvePendingReactionForE2E,
+  syncPlayScreen,
+} from './chapter-one-e2e-helpers.ts';
 import {
   clickOverviewResume,
   dismissTurnMomentIfPresent,
@@ -88,46 +95,46 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
   await syncPlayScreen(page);
   await dismissTurnMomentIfPresent(page);
 
-  const advance = page.getByRole('button', { name: /^Advance\b|^Přiblížit\b|^Priblizit\b/i });
-  const sprint = page.getByRole('button', { name: /^Sprint\b/i });
   const endTurn = page.getByRole('button', { name: /^End turn\b|^Konec tahu\b/i });
   const hub = page.getByRole('button', { name: /^Cast spell\b|^Seslat\b/i });
-  let healed = false;
-  for (let step = 0; step < 14 && !healed; step += 1) {
+  const cure = page.getByRole('button', { name: /^Cure Wounds\b|^Léčení ran\b/i });
+
+  const hurt = await ensureHpBelowMaxForPotionUse(request, token, characterId!, 48);
+  expect(hurt.in_combat, 'Combat must stay active until Cure Wounds is cast').toBeTruthy();
+  expect((hurt.hp ?? 0)).toBeLessThan(hurt.max_hp ?? 0);
+
+  await page.reload();
+  await clickOverviewResume(page);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+
+  await expect.poll(async () => {
+    await resolvePendingReactionForE2E(request, token, characterId!);
     state = await fetchCharacterState(request, token, characterId!);
-    if (!state.in_combat) break;
-    const wounded = (state.hp ?? 0) < (state.max_hp ?? 0);
-    const playerTurn = state.combat_turn === 'player';
-    const actionFree = !state.combat_flags?.action_used;
-    const distanceFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
-    const movementLeftFt = state.combat_tactics?.movement_remaining_ft
-      ?? state.combat_movement_remaining_ft
-      ?? 0;
-    if (wounded && playerTurn && actionFree) {
-      await expect(hub).toBeVisible({ timeout: 10_000 });
-      if ((await hub.getAttribute('aria-expanded')) !== 'true') {
-        await hub.click();
-      }
-      const cure = page.getByRole('button', { name: /^Cure Wounds\b|^Léčení ran\b/i });
-      if (await cure.isEnabled({ timeout: 1_000 }).catch(() => false)) {
-        await clickStream(page, cure);
-        healed = true;
-        break;
-      }
+    if (!state.in_combat || (state.hp ?? 0) >= (state.max_hp ?? 0)) return false;
+    if (state.combat_turn !== 'player' || state.combat_flags?.action_used) {
+      await postGameAction(request, token, characterId!, 'end turn');
+      await closeCombatTurnIfStalled(request, token, characterId!);
+      return false;
     }
-    if (playerTurn && distanceFt > 5 && movementLeftFt > 0
-      && await advance.isEnabled({ timeout: 1_000 }).catch(() => false)) {
-      await clickStream(page, advance);
-    } else if (playerTurn && actionFree && await sprint.isEnabled({ timeout: 1_000 }).catch(() => false)) {
-      // Move toward the foe and spend a non-Dodge action; Dodge would give the incoming attack disadvantage.
-      await clickStream(page, sprint);
-    } else if (await endTurn.isEnabled({ timeout: 1_000 }).catch(() => false)) {
-      await clickStream(page, endTurn);
-      await dismissTurnMomentIfPresent(page);
-    }
-    await syncPlayScreen(page);
+    return true;
+  }, { timeout: 120_000, intervals: [300, 600, 1200] }).toBe(true);
+
+  await expect(hub).toBeVisible({ timeout: 15_000 });
+  if ((await hub.getAttribute('aria-expanded')) !== 'true') {
+    await hub.click();
   }
-  expect(healed, 'Expected a wound and a Cure Wounds cast').toBeTruthy();
+  if (!(await cure.isEnabled())) {
+    await expect(endTurn).toBeEnabled({ timeout: 10_000 });
+    await clickStream(page, endTurn);
+    await dismissTurnMomentIfPresent(page);
+    await syncPlayScreen(page);
+    if ((await hub.getAttribute('aria-expanded')) !== 'true') {
+      await hub.click();
+    }
+  }
+  await expect(cure).toBeEnabled({ timeout: 15_000 });
+  await clickStream(page, cure);
   await syncPlayScreen(page);
   await expect(page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment/i })).toContainText(
     /Cure Wounds: \+\d+ HP|Léčení ran: \+\d+ HP/i,

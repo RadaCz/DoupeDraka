@@ -253,6 +253,8 @@ class CombatFlowSurface:
         from . import green_hand_arc as _green_hand_arc  # noqa: F401
         from . import green_hand_brass_yard as _green_hand_brass_yard  # noqa: F401
         from . import river_brass_scavenge as _river_brass_scavenge  # noqa: F401
+        from . import silt_heart_echo as _silt_heart_echo  # noqa: F401
+        from . import waterway_silt_breach as _waterway_silt_breach  # noqa: F401
 
         events.extend(note_all_story_fight_victory(character, defeated_key, game._level_up))
         events.extend(level_events)

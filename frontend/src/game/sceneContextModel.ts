@@ -6,8 +6,17 @@ import type {
   ScenePackageObject,
   ScenePackageRisk,
 } from '../types';
-import { visibleQuestTimelineForCharacter, type QuestStep } from '../questProgress';
+import {
+  greenHandEchoTransitionCoaching,
+  questObjectiveSource,
+  visibleQuestTimelineForCharacter,
+  type QuestStep,
+} from '../questProgress';
+import { firstActionablePlayLead } from '../quests/playAftermathCoaching';
+import { QUEST_RESUME_RECALL_PRIORITY } from '../i18n/campaignRecallDisplay';
 import { scenePackageForCharacter } from './scenePackage';
+
+const CAMPAIGN_ECHO_FACT_PREFIX = /^(moral|warning|promise|debt|favor|story:hero):/;
 
 export interface SceneContextNpcView {
   npcId: string;
@@ -62,7 +71,11 @@ const OBJECT_ACTION_IDS: Record<string, string[]> = {
   cellar_stone_panel: ['cellar.inspect_panel'],
   shrine_offering_bowl: ['shrine.inspect_bowl'],
   market_nib_stall: ['market.inspect_stall'],
-  market_fence_board: ['market.search_runner_cache'],
+  market_fence_board: [
+    'market.search_runner_cache',
+    'market.search_waterway_fence_chalk',
+    'market.invent_brass_scheme',
+  ],
   bandit_bounty_notice: ['bandit.read_bounty'],
   bandit_wounded_runner: ['bandit.help_wounded'],
   bandit_captain_stash: ['bandit.search_captain_stash'],
@@ -126,12 +139,40 @@ function inspectActionForObject(
 
 function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestStep | null {
   const stepId = pkg.quest_context?.main_quest_step_id;
-  const { active } = visibleQuestTimelineForCharacter(character);
-  if (!active) return null;
-  if (stepId && stepId !== active.id) {
-    // visibleQuestTimeline already prefers engine main_quest_step_id from the package.
+  const engineObjective = questObjectiveSource(character);
+  const engineLabel = engineObjective.objective_label?.trim();
+  const engineHint = engineObjective.objective_hint?.trim();
+  if (engineLabel && engineHint) {
+    return {
+      id: stepId ?? engineObjective.main_quest_step_id ?? 'engine_objective',
+      label: engineLabel,
+      hint: engineHint,
+      location: engineObjective.objective_location?.trim() || undefined,
+    };
   }
-  return active;
+  const echoCoach = greenHandEchoTransitionCoaching(
+    character.quest_flags ?? {},
+    character.location,
+  );
+  if (echoCoach) {
+    return {
+      id: stepId ?? 'echo_ward_transition',
+      ...echoCoach,
+    };
+  }
+  const { active } = visibleQuestTimelineForCharacter(character);
+  if (active) {
+    return active;
+  }
+  const playLead = firstActionablePlayLead(character);
+  if (playLead) {
+    return {
+      id: stepId ?? 'optional_play_lead',
+      label: playLead.label,
+      hint: playLead.hint,
+    };
+  }
+  return null;
 }
 
 export interface BuildSceneContextOptions {
@@ -164,13 +205,27 @@ export function buildSceneContextView(
     }
     return false;
   };
+  const recallRows = pkg.campaign_recall ?? [];
+  const recallById = new Map(
+    recallRows
+      .map(row => [String(row.fact_id || '').trim(), row] as const)
+      .filter(([id]) => id.length > 0),
+  );
   let echoLine: string | null = null;
-  for (const row of pkg.campaign_recall ?? []) {
+  for (const factId of QUEST_RESUME_RECALL_PRIORITY) {
+    const row = recallById.get(factId);
+    const summary = String(row?.summary || '').trim();
+    if (summary) {
+      echoLine = summary;
+      break;
+    }
+  }
+  for (const row of recallRows) {
     const summary = String(row.summary || '').trim();
     if (!summary) continue;
     const factId = String(row.fact_id || '').toLowerCase();
-    const isEcho = /^(moral|warning|promise|debt|favor):/.test(factId)
-      || /mercy|refused|warned|altar|helped|nib|caldus|mara/i.test(summary);
+    const isEcho = CAMPAIGN_ECHO_FACT_PREFIX.test(factId)
+      || /mercy|refused|warned|altar|helped|nib|caldus|mara|echo ward|muted brass/i.test(summary);
     if (isEcho && !echoLine) {
       echoLine = summary;
     }
@@ -185,11 +240,11 @@ export function buildSceneContextView(
   }
   // Prefer a distinct recall echo even when description_facts already paraphrase it.
   if (!echoLine) {
-    for (const row of pkg.campaign_recall ?? []) {
+    for (const row of recallRows) {
       const summary = String(row.summary || '').trim();
       const factId = String(row.fact_id || '').toLowerCase();
       if (!summary) continue;
-      if (/^(moral|warning|promise|debt|favor):/.test(factId)) {
+      if (CAMPAIGN_ECHO_FACT_PREFIX.test(factId)) {
         echoLine = summary;
         break;
       }

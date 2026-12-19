@@ -207,7 +207,11 @@ export function CharacterWizard({
   const toggleClassSkill = (skill: string) => {
     const limit = meta?.class_skill_picks[classKey]?.count ?? 0;
     setClassSkills(current => {
-      if (current.includes(skill)) return current.filter(item => item !== skill);
+      if (current.includes(skill)) {
+        const next = current.filter(item => item !== skill);
+        setExpertiseSkills(expert => expert.filter(item => item !== skill));
+        return next;
+      }
       if (current.length >= limit) return current;
       return [...current, skill];
     });

@@ -18,6 +18,7 @@ from app.campaign_memory import effective_long_term_memory, structured_campaign_
 from app.db import decode_character_state, encode_character_state
 from app.director.scene_package import build_scene_package
 from app.engine.chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS
+from app.engine.economy_balance import healing_potion_price_gp
 from app.engine.models import CharacterState
 from app.engine.service import GameEngine
 from app.memory_summarizer import merge_long_term_memory
@@ -95,6 +96,20 @@ def test_backward_compat_old_payload_without_campaign_facts_field():
     loaded = load_character_state(raw)
     recall = recall_campaign_facts(loaded, location=SHRINE, npc_id="caldus")
     assert any(r["fact_id"] == "moral:caldus:respected_altar" for r in recall)
+
+
+def test_soft_ledger_read_recall_uses_player_voice_not_double_hero():
+    fact = {
+        "fact_id": "story:hero:soft_ledger_read",
+        "kind": "story_resolution",
+        "subject_id": "hero",
+        "predicate": "read_soft_ledger_cut",
+        "object_value": "soft_ledger_cut",
+        "status": "active",
+    }
+    line = fact_recall_line(fact)
+    assert "hero recalls that the hero" not in line.casefold()
+    assert "soft ledger" in line.casefold()
 
 
 def test_warden_report_recall_localization_keeps_legacy_identity_and_npc_scope():
@@ -389,3 +404,189 @@ def test_superseded_green_hand_clue_is_not_recalled_from_legacy_flags():
     ids = {row["fact_id"] for row in recall_campaign_facts(hero, limit=0)}
     assert FACT_GREEN_HAND_LORE in ids
     assert FACT_GREEN_HAND_SMUDGED not in ids
+
+
+def _green_hand_mid_campaign_hero() -> CharacterState:
+    game = GameEngine()
+    hero = game.create_character(1, "Walker", "human", "fighter")
+    hero.quest_flags.update(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "bell_quest_complete": True,
+        }
+    )
+    return hero
+
+
+def test_river_brass_fought_aftermath_at_shrine_and_market():
+    hero = _green_hand_mid_campaign_hero()
+    hero.quest_flags["river_brass_scavenge_known"] = True
+    hero.quest_flags["river_brass_scavenge_complete"] = True
+    hero.quest_flags["river_brass_scavenge_fought"] = True
+    record_fact_for_quest_flag(hero, "river_brass_scavenge_complete")
+    record_fact_for_quest_flag(hero, "river_brass_scavenge_fought")
+
+    hero.location = SHRINE
+    pkg = build_scene_package(hero)
+    shrine_text = " ".join(pkg["description_facts"]).casefold()
+    assert "river" in shrine_text or "silt" in shrine_text or "steel" in shrine_text
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:river_brass_scavenge_fought" in recall_ids
+
+    game = GameEngine()
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    caldus = " ".join(talk.events).casefold()
+    assert "river" in caldus and ("steel" in caldus or "scavenger" in caldus)
+
+    hero.location = MARKET
+    pkg_m = build_scene_package(hero)
+    market_text = " ".join(pkg_m["description_facts"]).casefold()
+    assert "river" in market_text or "silt" in market_text or "steel" in market_text
+    nib, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_text = " ".join(nib.events).casefold()
+    assert "river" in nib_text and ("steel" in nib_text or "silt" in nib_text or "scavenger" in nib_text)
+
+
+def test_green_hand_coda_ready_standing_at_shrine_and_market():
+    hero = _green_hand_mid_campaign_hero()
+    hero.quest_flags["river_brass_scavenge_complete"] = True
+    hero.quest_flags["green_hand_coda_ready"] = True
+    record_fact_for_quest_flag(hero, "river_brass_scavenge_complete")
+    record_fact_for_quest_flag(hero, "green_hand_coda_ready")
+
+    hero.location = SHRINE
+    pkg = build_scene_package(hero)
+    shrine_text = " ".join(pkg["description_facts"]).casefold()
+    assert "caldus" in shrine_text and ("close" in shrine_text or "report" in shrine_text)
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:green_hand_coda_ready" in recall_ids
+
+    game = GameEngine()
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    caldus = " ".join(talk.events).casefold()
+    assert "close" in caldus or "report" in caldus or "quiet" in caldus
+
+    hero.location = MARKET
+    pkg_m = build_scene_package(hero)
+    market_text = " ".join(pkg_m["description_facts"]).casefold()
+    assert "caldus" in market_text or "shrine" in market_text
+    nib, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_text = " ".join(nib.events).casefold()
+    assert "caldus" in nib_text or "close" in nib_text or "green hand" in nib_text
+
+
+def test_green_hand_quiet_standing_after_campaign_at_shrine_and_market():
+    hero = _green_hand_mid_campaign_hero()
+    hero.quest_flags.update(
+        {
+            "river_brass_scavenge_complete": True,
+            "green_hand_coda_ready": True,
+            "green_hand_campaign_complete": True,
+            "green_hand_lasting_quiet_favor": True,
+            "bell_quest_complete": True,
+        }
+    )
+    record_fact_for_quest_flag(hero, "green_hand_campaign_complete")
+    record_fact_for_quest_flag(hero, "green_hand_coda_ready")
+
+    hero.location = SHRINE
+    pkg = build_scene_package(hero)
+    shrine_text = " ".join(pkg["description_facts"]).casefold()
+    assert "quiet" in shrine_text or "caldus" in shrine_text
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:green_hand_campaign_complete" in recall_ids
+
+    game = GameEngine()
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    caldus = " ".join(talk.events).casefold()
+    assert "quiet" in caldus
+
+    hero.location = MARKET
+    pkg_m = build_scene_package(hero)
+    market_text = " ".join(pkg_m["description_facts"]).casefold()
+    assert "quiet" in market_text or "caldus" in market_text
+    nib, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_text = " ".join(nib.events).casefold()
+    assert "quiet" in nib_text or str(healing_potion_price_gp(hero.quest_flags)) in nib_text
+
+
+def test_broken_moon_wharf_bought_aftermath_at_shrine_and_market():
+    hero = _green_hand_mid_campaign_hero()
+    hero.quest_flags["broken_moon_wharf_known"] = True
+    hero.quest_flags["broken_moon_wharf_complete"] = True
+    hero.quest_flags["broken_moon_sera_bought"] = True
+    record_fact_for_quest_flag(hero, "broken_moon_wharf_complete")
+    record_fact_for_quest_flag(hero, "broken_moon_sera_bought")
+
+    hero.location = SHRINE
+    pkg = build_scene_package(hero)
+    shrine_text = " ".join(pkg["description_facts"]).casefold()
+    assert "broken" in shrine_text or "moon" in shrine_text or "pier" in shrine_text or "wharf" in shrine_text
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:broken_moon_sera_bought" in recall_ids
+
+    game = GameEngine()
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    caldus = " ".join(talk.events).casefold()
+    assert "sera" in caldus or "broken-moon" in caldus or "pier" in caldus
+
+    hero.location = MARKET
+    pkg_m = build_scene_package(hero)
+    market_text = " ".join(pkg_m["description_facts"]).casefold()
+    assert "broken" in market_text or "moon" in market_text or "pier" in market_text
+    nib, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_text = " ".join(nib.events).casefold()
+    assert "sera" in nib_text or "broken" in nib_text or "pier" in nib_text
+
+
+def test_echo_charm_payoff_chain_campaign_facts_recall_at_corridor_and_river():
+    """Echo bound → charm blessing → ledger door → Mara pier tip — journal recall on corridor/river."""
+    from app.director.chapter_one_catalog import CORRIDOR, RIVER
+    from app.engine.green_hand_arc import SOFT_LEDGER
+
+    hero = _green_hand_mid_campaign_hero()
+    hero.quest_flags.update(
+        {
+            "echo_ward_bound": True,
+            "echo_ward_complete": True,
+            "green_hand_campaign_complete": True,
+            "echo_charm_shrine_blessing": True,
+            "soft_ledger_pilgrim_door": True,
+            "mara_pilgrim_pier_tip": True,
+        }
+    )
+    for flag in (
+        "echo_ward_bound",
+        "echo_ward_complete",
+        "echo_charm_shrine_blessing",
+        "soft_ledger_pilgrim_door",
+        "mara_pilgrim_pier_tip",
+    ):
+        record_fact_for_quest_flag(hero, flag)
+
+    hero.location = CORRIDOR
+    pkg = build_scene_package(hero)
+    corridor_text = " ".join(pkg["description_facts"]).casefold()
+    assert "pilgrim" in corridor_text or "mara" in corridor_text or "ferry" in corridor_text
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:mara_pilgrim_pier_tip" in recall_ids
+    assert "story:hero:soft_ledger_pilgrim_door" in recall_ids
+
+    hero.location = RIVER
+    pkg_r = build_scene_package(hero)
+    river_text = " ".join(pkg_r["description_facts"]).casefold()
+    assert "pilgrim" in river_text or "chalk" in river_text or "ferry" in river_text
+    river_recall = {row["fact_id"] for row in pkg_r["campaign_recall"]}
+    assert "story:hero:mara_pilgrim_pier_tip" in river_recall
+
+    hero.location = SOFT_LEDGER
+    ledger_recall = {row["fact_id"] for row in recall_campaign_facts(hero, location=SOFT_LEDGER)}
+    assert "story:hero:soft_ledger_pilgrim_door" in ledger_recall
+
+    game = GameEngine()
+    hero.location = CORRIDOR
+    hero.quest_flags["mara_warned"] = True
+    talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    mara = " ".join(talk.events).casefold()
+    assert "pilgrim" in mara or "ferry" in mara or "chalk" in mara

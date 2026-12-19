@@ -135,6 +135,19 @@ def preferred_relic_study_skill(character: CharacterState) -> str:
     return _skill_for_action(_fold(preferred_relic_study_action(character)))
 
 
+def echo_ward_crypt_aftermath_description(*, silenced: bool) -> str:
+    if silenced:
+        return (
+            "You work the cracked lid anyway. Claw marks still scar the stone from the inside, "
+            "but the niche behind them is empty — the Echo Ward's brass is gone, and nothing here "
+            "still hums like a relic to claim."
+        )
+    return (
+        "The cracked sarcophagus opens on a spent niche. The Echo Ward conflict is over — "
+        "only bone dust and cold stone answer; no shard waits here anymore."
+    )
+
+
 def claimed_crypt_relic_description(character: CharacterState) -> str:
     """Describe the claimed niche from current inventory, not from its historical reward flag."""
     if any(item.casefold() == "echo shard" for item in character.inventory):
@@ -228,6 +241,37 @@ def try_crypt_relic_action(
                 None,
             )
         return None
+
+    if flags.get("echo_ward_complete") and not flags.get(FLAG_CLAIMED):
+        relic_touch = _is_inspect_step(folded) or _is_skill_step(folded) or any(
+            token in folded
+            for token in ("echo shard", "relic", "ward", "niche", "sarcophagus", "claw", "shard")
+        )
+        if relic_touch:
+            if not flags.get(FLAG_SARCOPHAGUS_INSPECTED):
+                flags[FLAG_SARCOPHAGUS_INSPECTED] = True
+                from app.campaign_facts import record_fact_for_quest_flag
+                from app.engine.discoveries import clue_flag, location_slug
+
+                clue_key = clue_flag(location_slug(CRYPT_LOCATION))
+                if not flags.get(clue_key):
+                    flags[clue_key] = True
+                    record_fact_for_quest_flag(character, clue_key)
+                record_fact_for_quest_flag(character, FLAG_SARCOPHAGUS_INSPECTED)
+            return (
+                TurnResult(
+                    action,
+                    [
+                        echo_ward_crypt_aftermath_description(
+                            silenced=bool(flags.get("echo_ward_silenced"))
+                        ),
+                        "The vault route or the river crossing can still pull you onward.",
+                    ],
+                    True,
+                    costs_adventure_mana=False,
+                ),
+                None,
+            )
 
     clawish = any(
         token in folded for token in ("claw", "marks", "lid", "drápy", "drapy", "víko", "viko")

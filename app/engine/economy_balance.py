@@ -48,6 +48,8 @@ MARKET_BRASS_RUMOR_SURCHARGE_GP = 5
 # Green Hand climax: quiet end cools Nib; steel at Vex heats the stall.
 GREEN_HAND_QUIET_DISCOUNT_GP = 5
 GREEN_HAND_STEEL_HEAT_GP = 5
+# Silt-heart quiet path: crypt hush crosses Nib's Soft Ledger cut at the ferry stones.
+SILT_HEART_LEDGER_HUSH_DISCOUNT_GP = 5
 
 def green_hand_quiet_market_active(quest_flags: dict) -> bool:
     """Quiet path residue — lasting coda favor wins; else transient quiet beats while heat is low."""
@@ -201,6 +203,8 @@ def healing_potion_price_gp(quest_flags: dict) -> int:
         price = max(0, price - WATERWAY_SAFE_ROUTE_DISCOUNT_GP)
     if green_hand_quiet_market_active(quest_flags):
         price = max(0, price - GREEN_HAND_QUIET_DISCOUNT_GP)
+    if quest_flags.get("soft_ledger_silt_crossing_hush"):
+        price = max(0, price - SILT_HEART_LEDGER_HUSH_DISCOUNT_GP)
     return price
 
 

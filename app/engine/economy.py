@@ -56,10 +56,12 @@ class Package:
     label: str
     mana_tenths: int
     price_rub: int
+    price_stars: int | None = None
 
 
 PACKAGES = {
-    "starter": Package("starter", "Starter Pack", 500, 100),
+    "starter": Package("starter", "Starter Pack", 500, 100, price_stars=50),
+    "refill": Package("refill", "Refill Pack", 200, 40, price_stars=25),
 }
 
 
@@ -98,6 +100,13 @@ def package_for(key: str) -> Package:
         raise ValueError(f"Unknown package: {key}") from error
 
 
+def package_for_stars(key: str) -> Package:
+    package = package_for(key)
+    if package.price_stars is None or package.price_stars <= 0:
+        raise ValueError(f"Package has no Telegram Stars price: {key}")
+    return package
+
+
 def tier_list() -> list[dict]:
     return [
         {
@@ -110,13 +119,16 @@ def tier_list() -> list[dict]:
     ]
 
 
-def package_list() -> list[dict]:
-    return [
-        {
+def package_list(*, include_stars: bool = False) -> list[dict]:
+    rows: list[dict] = []
+    for package in PACKAGES.values():
+        row = {
             "key": package.key,
             "label": package.label,
             "mana": to_units(package.mana_tenths),
             "price_rub": package.price_rub,
         }
-        for package in PACKAGES.values()
-    ]
+        if include_stars and package.price_stars is not None:
+            row["price_stars"] = package.price_stars
+        rows.append(row)
+    return rows

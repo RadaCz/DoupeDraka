@@ -39,4 +39,38 @@ describe('cross-screen quest consistency', () => {
     expect(buildTravelAction(destination)).toBe(`travel to ${destination}`);
     expect(travelEligibility(destination, newHero, locations).canTravel).toBe(true);
   });
+
+  it('Overview matches engine crate-seal report hint on broken_moon step', () => {
+    const atWharf = {
+      ...newHero,
+      location: 'The Broken Moon Wharf',
+      quest_flags: {
+        chapter_one_complete: true,
+        caldus_warden_victory_reported: true,
+        green_hand_quest_accepted: true,
+        green_hand_quest_complete: true,
+        green_hand_adventure_complete: true,
+        broken_moon_wharf_known: true,
+        broken_moon_sera_exposed: true,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'test-wharf-report',
+        location_id: 'The Broken Moon Wharf',
+        ui_suggestions: [],
+        quest_context: {
+          main_quest_step_id: 'broken_moon_wharf_complete',
+          objective_label: 'Bring crate seals to Caldus',
+          objective_hint:
+            'You copied the broken-moon crate seals — report to Caldus at the Shrine of the Forgotten.',
+          objective_location: 'The Shrine of the Forgotten',
+        },
+      },
+    } as Character;
+    const timeline = visibleQuestTimelineForCharacter(atWharf, questStepsFromCatalog());
+    expect(timeline.active?.label).toBe('Bring crate seals to Caldus');
+    expect(timeline.active?.hint).toMatch(/report to Caldus/i);
+    expect(timeline.active?.hint).not.toMatch(/negotiate with Sera/i);
+  });
 });

@@ -141,7 +141,7 @@ export type InventoryCategory = 'weapon' | 'consumable' | 'gear';
 
 export function inventoryItemCategory(rawLabel: string): InventoryCategory {
   const key = rawLabel.toLowerCase().trim();
-  if (key.includes('potion') || key.includes('lektvar')) return 'consumable';
+  if (key.includes('potion') || key.includes('lektvar') || key.includes('muted brass dust')) return 'consumable';
   if (
     key.includes('sword')
     || key.includes('dagger')

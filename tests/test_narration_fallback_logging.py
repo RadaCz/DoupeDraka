@@ -169,6 +169,17 @@ def test_not_configured_when_normal_tier_lacks_online_provider(caplog, monkeypat
     assert _category(warnings[0]) == "not_configured"
 
 
+def test_client_provider_error_falls_back_offline(caplog):
+    caplog.set_level(logging.DEBUG, logger="app.ai.fallback_logging")
+    from app.ai.errors import ProviderError
+
+    exc = ProviderError("410 Gone", provider="NVIDIA NIM", status_code=410)
+    gateway = NarrationGateway([NamedProvider("NVIDIA NIM", _RaisingProvider(exc))], paid_strict=True)
+    text, status = asyncio.run(gateway.complete(_request()))
+    assert status == "fallback"
+    assert text.strip()
+
+
 def test_http_error_category_for_server_status(caplog):
     caplog.set_level(logging.DEBUG, logger="app.ai.fallback_logging")
     exc = ProviderServerError("502", provider="NVIDIA NIM", status_code=502)

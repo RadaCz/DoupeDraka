@@ -304,7 +304,19 @@ def npc_talk_prose_v2_cs(context: NarrationContext) -> str | None:
         seed = variety_seed(context)
         category = f"D-{npc_id}"
         if npc_id == "caldus":
-            if flags.get("vault_hint_given") and any(
+            if flags.get("echo_ward_silenced"):
+                options = (
+                    "Poslouchej — ten zvuk mi chybí.",
+                    "Varování je pryč a já nebudu předstírat, že je svatyně celá.",
+                )
+            elif flags.get("echo_ward_fought"):
+                options = (
+                    "Ocel odpověděla tam, kde by vázání mohlo ušetřit varování.",
+                    "Strašidlo je pryč, ale i mosazný hukot, na který poutníci spoléhali.",
+                )
+            elif flags.get("echo_ward_bound"):
+                options = NPC_CALDUS["grateful"]
+            elif flags.get("vault_hint_given") and any(
                 word in action for word in ("vault", "komnata", "ozvěn", "echo", "strážce")
             ):
                 options = NPC_CALDUS["vault"]

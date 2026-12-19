@@ -142,9 +142,71 @@ export const E2E_TELEGRAM_ID = {
   echoShardWardenAdvantage: 781_110_001,
   /** Green Hand post-coda UI playpass through Soft Ledger → North Brass Yard. */
   greenHandAdventure: 781_130_001,
+  /** Main RC: UI Ch1 → GH → Echo — one session, no story-seed hooks. */
+  campaignContinuousSameHero: 781_131_500,
+  /** Ch1 engine-natural closure → UI Green Hand campaign entry (not post-coda seed). */
+  campaignCh1Entry: 781_132_001,
+  /** Ch1 natural closure → GH spine → Echo silence + Caldus/recall (rogue seed 2). */
+  campaignCh1Silence: 781_132_002,
+  /** Ch1 natural closure → GH spine → Echo fight + Caldus/recall (fighter seed 2). */
+  campaignCh1Fight: 781_132_003,
+  /**
+   * Ch1 natural closure (cleric) → GH spine → Echo bind + shrine charm payoff.
+   * Human cleric Heloise. Name must stay Heloise.
+   */
+  campaignCh1ClericBind: 781_132_004,
+  /**
+   * Ch1 natural closure (cleric) → GH spine → Echo silence + Caldus/recall (cleric seed 2).
+   * Human cleric Heloise. Name must stay Heloise.
+   */
+  campaignCh1ClericSilence: 781_132_005,
+  /**
+   * Ch1 natural closure (cleric) → GH spine → Echo fight + Caldus/recall (cleric seed 2).
+   * Human cleric Heloise. Name must stay Heloise.
+   */
+  campaignCh1ClericFight: 781_132_008,
+  /**
+   * Ch1 natural closure (wizard) → GH spine → Echo bind + shrine charm payoff.
+   * Elf wizard Orin. Name must stay Orin.
+   */
+  campaignCh1WizardBind: 781_132_006,
+  /**
+   * Ch1 natural closure (wizard) → GH spine → Echo silence + Caldus/recall (wizard seed 2).
+   * Elf wizard Orin. Name must stay Orin.
+   */
+  campaignCh1WizardSilence: 781_132_007,
+  /**
+   * Ch1 natural closure (wizard) → GH spine → Echo fight + Caldus/recall (wizard seed 2).
+   * Elf wizard Orin. Name must stay Orin.
+   */
+  campaignCh1WizardFight: 781_132_009,
   /**
    * Echo Ward campaign UI: accept at shrine → Forgotten Crypt → Detect Magic study.
    * Elf wizard. Name must stay Echo Ward UI.
    */
   echoWardCampaign: 781_140_001,
+  /** Echo charm pilgrim chain: echo-charm-payoff seed only (no GH marathon). */
+  echoCharmConsequence: 781_140_006,
+  /** Echo fight chronicle: echo-fight-payoff seed only. */
+  echoFightConsequence: 781_140_007,
+  /** Echo silence chronicle: echo-silence-payoff seed only. */
+  echoSilenceConsequence: 781_140_008,
+  /** Echo Ward silence UI: crypt study → silence → muted brass dust pack visibility. */
+  echoWardSilence: 781_140_002,
+  /** Echo Ward fight UI: crypt attack → combat deck → muted brass dust pack visibility. */
+  echoWardFight: 781_140_003,
+  /**
+   * Cleric Echo Ward bind UI: Heloise → Guidance + pinned crypt disarm → charm pack.
+   * Name must stay Heloise.
+   */
+  clericEchoWardBind: 781_140_004,
+  /** Rogue Echo Ward bind: thieves' tools crypt disarm + charm pack. */
+  rogueEchoWardBind: 781_140_005,
+  /** Fighter Echo Ward bind: Dex disarm pin + charm pack. */
+  fighterEchoWardBind: 781_140_006,
+  /**
+   * Wizard Echo Ward bind UI: Orin → Mage Hand crypt disarm → charm pack.
+   * Name must stay Orin.
+   */
+  wizardEchoWardBind: 781_140_009,
 } as const;

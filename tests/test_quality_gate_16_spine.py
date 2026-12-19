@@ -48,7 +48,9 @@ def test_quality_gate_16_harness_journey_spine_schedules_primary_spec():
     )
     assert m, "JOURNEY_SPINE_PHASES missing from harness config"
     first_phase = m.group(1).strip().split("\n", 1)[0]
-    assert dedicated_key in first_phase, "chapterOneSpine must be first journey-spine phase"
+    assert dedicated_key in first_phase, (
+        "quality-gate-16 primary_spine harness_dedicated_key must be first journey-spine phase"
+    )
 
 
 def test_quality_gate_16_state_master_row_done():

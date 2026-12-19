@@ -71,6 +71,18 @@ def persuasion_dc(flags: dict) -> int:
     return PERSUASION_DC_BASE
 
 
+def persuasion_dc_hint(flags: dict) -> str:
+    """Short player-facing note for toll Persuasion inquire lines."""
+    notes: list[str] = []
+    if flags.get(FLAG_MC_HELPED_BANDIT):
+        notes.append("camp mercy softens Rell")
+    if flags.get("mc_abandoned_prisoner"):
+        notes.append("abandoned prisoner hardens him")
+    if not notes:
+        return ""
+    return " (" + "; ".join(notes) + ")."
+
+
 def landing_travel_unlocked(flags: dict) -> bool:
     """Landing opens after the Chapter One coda report to Caldus."""
     return bool(flags.get("caldus_warden_victory_reported"))
@@ -210,6 +222,22 @@ def try_persuade_green_hand_toll(
         # Bare "mluv" / talk without persuade intent — leave for other talk handlers.
         if not re.search(r"\btalk\s+to\s+rell\b", folded):
             return None
+
+    from .story_beat_common import is_persuasion_inquiry
+
+    if is_persuasion_inquiry(folded, subjects=("rell", "toll", "collector")):
+        flags = character.quest_flags
+        dc = persuasion_dc(flags)
+        return TurnResult(
+            action,
+            [
+                f"Rell's false toll is a Green Hand shakedown — a real Persuasion attempt is DC {dc}"
+                f"{persuasion_dc_hint(flags)} "
+                f"Name persuading him to drop the rope when you mean it, pay {TOLL_GOLD_GP} gp, or cut the rope with steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
 
     flags = character.quest_flags
     if flags.get(FLAG_TOLL_PERSUADE_FAILED):
@@ -355,9 +383,14 @@ def note_green_hand_toll_fight_fled(character: CharacterState) -> list[str]:
         return []
     flags.pop(FLAG_TOLL_FIGHT_ENGAGED, None)
     flags[FLAG_TOLL_FLED] = True
+    if flags.get(FLAG_TOLL_PERSUADE_FAILED):
+        return [
+            "You leave Rell's hired blade behind. The false toll rope still bars the pier — "
+            f"pay {TOLL_GOLD_GP} gp if you have it, or return to cut the rope with steel."
+        ]
     return [
         "You leave Rell's hired blade behind. The false toll rope still bars the pier — "
-        "persuade (if you have not already failed), pay the toll, or return to cut the rope."
+        "persuade him, pay the toll, or return to cut the rope."
     ]
 
 
@@ -368,6 +401,11 @@ def note_green_hand_toll_fight_defeated(character: CharacterState) -> list[str]:
         return []
     flags.pop(FLAG_TOLL_FIGHT_ENGAGED, None)
     flags[FLAG_TOLL_FLED] = True
+    if flags.get(FLAG_TOLL_PERSUADE_FAILED):
+        return [
+            "Rell's blade left you broken. The Moonbroken Landing toll still stands — "
+            f"return when you can pay {TOLL_GOLD_GP} gp or cut the rope again."
+        ]
     return [
         "Rell's blade left you broken. The Moonbroken Landing toll still stands — "
         "return when you can pay, persuade, or fight again."
@@ -534,6 +572,7 @@ def try_green_hand_arc(
     from .echo_ward import try_echo_ward_arc
     from .green_hand_coda import try_green_hand_coda
     from .river_brass_scavenge import try_river_brass_scavenge_arc
+    from .silt_heart_echo import try_silt_heart_echo
 
     accept = try_accept_green_hand_quest(character, action)
     if accept is not None:
@@ -546,6 +585,41 @@ def try_green_hand_arc(
     coda = try_green_hand_coda(engine, character, action)
     if coda is not None:
         return coda
+
+    from .waterway_silt_coda import (
+        try_close_waterway_ledger_at_caldus,
+        try_pilgrim_watch_patrol,
+        try_search_waterway_fence_chalk,
+        try_seal_waterway_gossip_at_caldus,
+    )
+
+    ledger_close = try_close_waterway_ledger_at_caldus(engine, character, action)
+    if ledger_close is not None:
+        return ledger_close
+
+    gossip_seal = try_seal_waterway_gossip_at_caldus(
+        character, action, engine=engine
+    )
+    if gossip_seal is not None:
+        return gossip_seal, monster
+
+    pilgrim_watch = try_pilgrim_watch_patrol(engine, character, action)
+    if pilgrim_watch is not None:
+        return pilgrim_watch, monster
+
+    fence_chalk = try_search_waterway_fence_chalk(engine, character, action)
+    if fence_chalk is not None:
+        return fence_chalk, monster
+
+    from .waterway_silt_breach import try_waterway_silt_breach_arc
+
+    breach = try_waterway_silt_breach_arc(engine, character, action, monster)
+    if breach is not None:
+        return breach
+
+    silt_echo = try_silt_heart_echo(engine, character, action, monster)
+    if silt_echo is not None:
+        return silt_echo
 
     river = try_river_brass_scavenge_arc(engine, character, action, monster)
     if river is not None:

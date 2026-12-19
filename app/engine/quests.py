@@ -225,6 +225,22 @@ _SHRINE = "The Shrine of the Forgotten"
 
 
 _MARKET = "The Goblin Market"
+_PIT = "The Bell Warden's Pit"
+
+
+def _warden_coda_objective_deferred(flags: dict) -> bool:
+    """Match chapter_one_catalog coda travel — do not mask post-vault continuation."""
+    if flags.get("green_hand_campaign_complete") or flags.get("echo_ward_complete"):
+        return True
+    if flags.get("silt_heart_echo_settled"):
+        return True
+    from .silt_heart_echo import FLAG_FIGHT_ENGAGED, FLAG_SETTLED, silt_heart_echo_eligible
+
+    if silt_heart_echo_eligible(flags) or (
+        flags.get(FLAG_FIGHT_ENGAGED) and not flags.get(FLAG_SETTLED)
+    ):
+        return True
+    return False
 
 
 def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
@@ -232,7 +248,214 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
     from .nib_ledger_bargain import nib_ledger_bargain_eligible
 
     flags = character.quest_flags or {}
-    if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+    if (
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("silt_heart_echo_settled")
+    ):
+        ledger_closed = flags.get("waterway_river_ledger_closed")
+        if not ledger_closed:
+            if flags.get("soft_ledger_silt_crossing_hush"):
+                return {
+                    "objective_label": "Collect the Soft Ledger hush at Nib's stall",
+                    "objective_hint": (
+                        "Travel to the Goblin Market — healing potions should run 5 gp softer "
+                        "while the crossing hush rides your Soft Ledger mark."
+                    ),
+                    "objective_location": _MARKET,
+                }
+            return {
+                "objective_label": "Tell Caldus the silt-heart stilled",
+                "objective_hint": (
+                    "Return to the Shrine of the Forgotten — Caldus closes the river ledger "
+                    "and names how your Echo rite still echoes in the mud."
+                ),
+                "objective_location": _SHRINE,
+            }
+        if flags.get("soft_ledger_pilgrim_door") and not flags.get("mara_pilgrim_pier_tip"):
+            return {
+                "objective_label": "Ask Mara about the pilgrim pier",
+                "objective_hint": (
+                    "In the Sunken Corridor, ask Mara about the pilgrim pier — "
+                    "her chalk ferry tip softens the river chain when you cross again."
+                ),
+                "objective_location": "The Sunken Corridor",
+            }
+        if flags.get("waterway_pilgrim_watch_named") and not flags.get(
+            "waterway_pilgrim_watch_complete"
+        ):
+            return {
+                "objective_label": "Walk the pilgrim watch",
+                "objective_hint": (
+                    "In the Sunken Corridor, walk Caldus's pilgrim watch — Survival reads wet chalk "
+                    "and runner gossip before the fence rumor hardens at the Goblin Market."
+                ),
+                "objective_location": "The Sunken Corridor",
+            }
+        if character.pending_ability_score_improvement:
+            return {
+                "objective_label": "Claim your level training",
+                "objective_hint": (
+                    "Your road earned a rank — on Play, choose an ability score improvement "
+                    "before the next serious fight."
+                ),
+                "objective_location": character.location or _SHRINE,
+            }
+        from .waterway_silt_coda import silt_market_hush_pending, waterway_fence_line_pending
+
+        if silt_market_hush_pending(flags):
+            return {
+                "objective_label": "Collect the Soft Ledger hush at Nib's stall",
+                "objective_hint": (
+                    "At the Goblin Market, talk to Nib or buy a healing potion — the Soft Ledger "
+                    "hush should read 5 gp softer on his counter while the crossing stays quiet."
+                ),
+                "objective_location": _MARKET,
+            }
+        if waterway_fence_line_pending(flags):
+            return {
+                "objective_label": "Hear the market fence line",
+                "objective_hint": (
+                    "The Green Hand river is closed — at the Goblin Market, talk to Nib about what "
+                    "pilgrims and runners whisper now that shrine brass stopped moving through the silt."
+                ),
+                "objective_location": _MARKET,
+            }
+        from .waterway_silt_coda import waterway_fence_chalk_pending, waterway_gossip_seal_pending
+
+        if waterway_fence_chalk_pending(flags):
+            echo_tail = ""
+            if flags.get("silt_heart_echo_quiet") or flags.get("echo_ward_silenced"):
+                echo_tail = " Crypt silence should let you lift the chalk without market steel."
+            elif flags.get("silt_heart_echo_steel"):
+                echo_tail = " Rust on the chalk still smells of the steel that ended your Echo Ward."
+            return {
+                "objective_label": "Recover Nib's wet brass chalk",
+                "objective_hint": (
+                    "At the Goblin Market, search the loose fence board behind Nib's stall — "
+                    "runners still copy rumors that shrine brass died in the silt."
+                    + echo_tail
+                ),
+                "objective_location": _MARKET,
+            }
+        if waterway_gossip_seal_pending(flags):
+            return {
+                "objective_label": "Seal the market gossip with Caldus",
+                "objective_hint": (
+                    "Return to the Shrine of the Forgotten with the wet brass chalk scrap — "
+                    "Caldus must burn the rumor line before pilgrims pay fence tax again."
+                ),
+                "objective_location": _SHRINE,
+            }
+        from .waterway_silt_breach import (
+            breach_needs_caldus_naming,
+            breach_needs_river_resolution,
+            breach_needs_scout,
+            silt_breach_eligible,
+        )
+
+        if silt_breach_eligible(flags):
+            if breach_needs_caldus_naming(flags):
+                return {
+                    "objective_label": "Ask Caldus about the ferry threat",
+                    "objective_hint": (
+                        "Burning the gossip chalk stirred claws under the ferry stones — "
+                        "ask Caldus at the shrine what woke in the silt."
+                    ),
+                    "objective_location": _SHRINE,
+                }
+            if breach_needs_scout(flags):
+                echo_tail = ""
+                if flags.get("echo_ward_silenced"):
+                    echo_tail = " Crypt silence may let you scout without waking the nest."
+                return {
+                    "objective_label": "Scout the ferry silt breach",
+                    "objective_hint": (
+                        "Travel to the Underground River — listen or search under the ferry chain "
+                        "for the kobold tunnel the burned chalk exposed."
+                        + echo_tail
+                    ),
+                    "objective_location": "The Underground River",
+                }
+            if breach_needs_river_resolution(flags):
+                return {
+                    "objective_label": "Quell the ferry silt breach",
+                    "objective_hint": (
+                        "Under the ferry chain, deal with the kobolds: bargain, pay them off, "
+                        "hush the tunnel with stealth, or fight — Mara and pilgrim watch change the odds."
+                    ),
+                    "objective_location": "The Underground River",
+                }
+        from .waterway_silt_breach import (
+            FLAG_INVENT_SCHEME_DONE,
+            breach_report_pending,
+            ferry_rumormonger_pending,
+            ferry_standing_pending,
+            waterway_brass_road_closed,
+        )
+
+        if breach_report_pending(flags):
+            return {
+                "objective_label": "Tell Caldus the ferry is quiet",
+                "objective_hint": (
+                    "Return to the Shrine of the Forgotten — report how you quelled the silt breach "
+                    "so pilgrims stop paying rumor tax for claws that already slept."
+                ),
+                "objective_location": _SHRINE,
+            }
+        if ferry_standing_pending(flags):
+            return {
+                "objective_label": "Stand watch at the quiet ferry",
+                "objective_hint": (
+                    "At the Underground River, guard the crossing once — rogues read claw grease, "
+                    "fighters show steel, clerics bless pilgrims. On Normal, free text lets the narrator "
+                    "braid your class into what you invent."
+                ),
+                "objective_location": "The Underground River",
+            }
+        if ferry_rumormonger_pending(flags):
+            cls = (character.character_class or "").casefold()
+            if cls == "rogue" and int(character.level or 1) >= 5:
+                hint = (
+                    "At the Goblin Market, sting the hawker selling fake claw fright — your ferry-watch "
+                    "grease read counts as real L5 expertise on Stealth or Deception."
+                )
+            else:
+                hint = (
+                    "At the Goblin Market, confront the hawker still selling ferry claw rumors after Caldus "
+                    "sealed gossip — class skills apply; rogues at fifth rank read the grease scrape."
+                )
+            return {
+                "objective_label": "Sting the ferry rumormonger",
+                "objective_hint": hint,
+                "objective_location": _MARKET,
+            }
+        if waterway_brass_road_closed(flags):
+            if not flags.get(FLAG_INVENT_SCHEME_DONE):
+                return {
+                    "objective_label": "Invent your next move",
+                    "objective_hint": (
+                        "At the Goblin Market or shrine, use the invent-scheme chip against the brass chalk "
+                        "smugglers — trace runners at Nib's fence or map a hush angle. Normal free text "
+                        "still resolves the same class skill check."
+                    ),
+                    "objective_location": _MARKET,
+                }
+            return {
+                "objective_label": "The brass road is closed",
+                "objective_hint": (
+                    "Chapter One's brass smuggler arc is done — ask Mara what pilgrims still fear, search the "
+                    "river for leftover brass buyers, or scheme at Nib's fence in free text. Normal resolves "
+                    "skill checks; Lite uses prepared chips only."
+                ),
+                "objective_location": character.location or _MARKET,
+            }
+        return {}
+    if (
+        flags.get("chapter_one_complete")
+        and not flags.get("caldus_warden_victory_reported")
+        and not _warden_coda_objective_deferred(flags)
+    ):
         if character.location == _SHRINE:
             return {
                 "objective_label": "Tell Caldus the Warden fell",
@@ -258,13 +481,36 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_location": _SHRINE,
         }
     if flags.get("green_hand_quest_accepted") and not flags.get("green_hand_quest_complete"):
-        return {
-            "objective_label": "Silence the false tolls",
-            "objective_hint": (
+        from .green_hand_arc import FLAG_TOLL_PERSUADE_FAILED, TOLL_GOLD_GP, green_hand_toll_cleared
+
+        if flags.get(FLAG_TOLL_PERSUADE_FAILED) and not green_hand_toll_cleared(flags):
+            gold = character.gold or 0
+            if gold < TOLL_GOLD_GP:
+                toll_hint = (
+                    f"Rell already refused persuasion at Moonbroken Landing. "
+                    f"Cut the false toll rope with steel — the {TOLL_GOLD_GP} gp buy-in waits until you have coin."
+                )
+            else:
+                toll_hint = (
+                    f"Rell already refused persuasion at Moonbroken Landing. "
+                    f"Pay the {TOLL_GOLD_GP} gp toll or cut the false toll rope with steel — "
+                    "words will not work again."
+                )
+            objective_hint = toll_hint
+        elif flags.get("moonbroken_landing_surveyed"):
+            objective_hint = (
+                f"Rell holds a false Green Hand toll at Moonbroken Landing. "
+                f"Persuade him once, pay {TOLL_GOLD_GP} gp, or cut the rope to open the courier trail."
+            )
+        else:
+            objective_hint = (
                 "Travel to the Moonbroken Landing past the Goblin Market. "
                 "Persuade Rell, pay the toll gold, or cut the rope in a fight — "
                 "Chapter One choices change how hard Rell is to move."
-            ),
+            )
+        return {
+            "objective_label": "Silence the false tolls",
+            "objective_hint": objective_hint,
             "objective_location": "The Moonbroken Landing",
         }
     if flags.get("green_hand_quest_complete") and not (
@@ -288,6 +534,8 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_location": "The Soft Ledger Cut",
         }
     if flags.get("green_hand_north_yard_known") and not flags.get("green_hand_adventure_complete"):
+        from .green_hand_brass_yard import FLAG_VEX_PERSUADE_FAILED, vex_hush_gp
+
         if flags.get("green_hand_vex_exposed") and not flags.get("green_hand_adventure_complete"):
             return {
                 "objective_label": "Bring brass proof to Caldus",
@@ -296,12 +544,33 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 ),
                 "objective_location": _SHRINE,
             }
-        return {
-            "objective_label": "End Vex's brass racket",
-            "objective_hint": (
+        if flags.get(FLAG_VEX_PERSUADE_FAILED):
+            gold = character.gold or 0
+            hush = vex_hush_gp(flags)
+            if gold < hush:
+                yard_hint = (
+                    f"Vex already refused persuasion and your purse holds only {gold} gp — "
+                    f"investigate the north brass manifests or draw steel; the {hush} gp hush waits until you have coin."
+                )
+            else:
+                yard_hint = (
+                    f"Vex already refused persuasion at the North Brass Yard. "
+                    f"Pay {hush} gp hush, investigate the manifests, or fight — words will not work again."
+                )
+        elif flags.get("green_hand_brass_yard_arrived"):
+            yard_hint = (
+                "Vex hides north brass manifests behind stacked bells at the yard. Negotiate with him, "
+                "buy hush, investigate for Caldus, or fight — bandit mercy, altar heat, and toll path "
+                "change DCs, prices, and ambush risk."
+            )
+        else:
+            yard_hint = (
                 "Travel to The North Brass Yard. Negotiate with Vex, buy hush, investigate for Caldus, "
                 "or fight — bandit mercy, altar heat, and toll path change DCs, prices, and ambush risk."
-            ),
+            )
+        return {
+            "objective_label": "End Vex's brass racket",
+            "objective_hint": yard_hint,
             "objective_location": "The North Brass Yard",
         }
     if flags.get("green_hand_adventure_complete") and not (
@@ -406,14 +675,125 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_location": _SHRINE,
         }
     if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+        crypt = "The Forgotten Crypt"
+        if (character.location or "").strip() == crypt:
+            if not flags.get("echo_ward_studied") and not flags.get("echo_ward_study_failed"):
+                crypt_hint = (
+                    "Study the Echo Ward in the niche — Investigation or Arcana before you touch the glyph trap."
+                )
+            elif not flags.get("echo_ward_trap_disarmed") and not flags.get(
+                "echo_ward_trap_triggered"
+            ):
+                crypt_hint = (
+                    "Disarm the glyph trap — Dexterity, thieves' tools, or careful magic. "
+                    "Failure may spawn the brass shadow."
+                )
+            else:
+                crypt_hint = (
+                    "Bind the echo to preserve the warning, silence it to erase the memory — "
+                    "or attack if you will not bargain with the haunt."
+                )
+        else:
+            crypt_hint = (
+                "Travel to the Forgotten Crypt through the Sunken Corridor and Underground River. "
+                "Then study the ward, disarm its trap, and bind or silence the echo."
+            )
         return {
             "objective_label": "Face the Echo Ward",
-            "objective_hint": (
-                "Travel to the Forgotten Crypt. Study the ward, disarm its trap, bind or silence the echo — "
-                "class magic and moral choice matter here."
-            ),
-            "objective_location": "The Forgotten Crypt",
+            "objective_hint": crypt_hint,
+            "objective_location": crypt,
         }
+    if (
+        flags.get("green_hand_campaign_complete")
+        and flags.get("echo_ward_complete")
+        and flags.get("echo_ward_bound")
+        and not flags.get("silt_heart_echo_settled")
+        and not flags.get("waterway_silt_heart_named")
+    ):
+        if (
+            flags.get("echo_charm_shrine_blessing")
+            and not flags.get("echo_pilgrim_hush_used")
+            and not flags.get("soft_ledger_pilgrim_door")
+        ):
+            return {
+                "objective_label": "Carry the pilgrim hush-sign",
+                "objective_hint": (
+                    "Travel to The Soft Ledger Cut — give Caldus's pilgrim hush-sign at the ledger "
+                    "for a chalk side door, not a potion discount."
+                ),
+                "objective_location": "The Soft Ledger Cut",
+            }
+        if (
+            (flags.get("soft_ledger_pilgrim_door") or flags.get("echo_pilgrim_hush_used"))
+            and not flags.get("mara_pilgrim_pier_tip")
+        ):
+            return {
+                "objective_label": "Ask Mara about the pilgrim pier",
+                "objective_hint": (
+                    "In the Sunken Corridor, ask Mara about the pilgrim pier — "
+                    "her chalk ferry tip softens the river chain when you cross again."
+                ),
+                "objective_location": "The Sunken Corridor",
+            }
+        return {
+            "objective_label": "Ask Mara about the deeper pulse",
+            "objective_hint": (
+                "In the Sunken Corridor or Underground River, ask Mara about the deeper pulse — "
+                "she names the silt-heart where Green Hand brass still washes."
+            ),
+            "objective_location": "The Sunken Corridor",
+        }
+    if flags.get("echo_ward_complete") and flags.get("waterway_silt_heart_named"):
+        if flags.get("river_brass_scavenge_known") and not flags.get("river_brass_scavenge_complete"):
+            echo_hint = ""
+            if flags.get("echo_ward_bound"):
+                echo_hint = " Your bound crypt warning softens words at the silt crate."
+            elif flags.get("echo_ward_silenced"):
+                echo_hint = " Crypt silence makes bargains harder — coin, seals, or steel may still move scavengers."
+            elif flags.get("echo_ward_fought"):
+                echo_hint = " River scavengers smell the steel that ended your Echo Ward."
+            return {
+                "objective_label": "Clear the river brass silt",
+                "objective_hint": (
+                    "Travel to The Underground River. Bargain, buy scavengers off, recover seals for Caldus, "
+                    "or fight — the silt-heart turns where Green Hand brass still washes."
+                    + echo_hint
+                ),
+                "objective_location": "The Underground River",
+            }
+        if flags.get("river_brass_scavenge_complete") and not flags.get("silt_heart_echo_settled"):
+            attuned = bool(flags.get("silt_heart_echo_attuned"))
+            agitated = bool(flags.get("silt_heart_echo_agitated"))
+            if attuned:
+                if agitated:
+                    pulse_hint = (
+                        "The pulse doubled when your first listen slipped — answer with bound memory "
+                        "at the ferry stones, or steel before the remnant climbs."
+                    )
+                else:
+                    pulse_hint = (
+                        "You caught the rhythm under the ferry stones — answer the echo-touched "
+                        "remnant with memory, your Echo charm, or steel."
+                    )
+            elif flags.get("echo_ward_bound"):
+                pulse_hint = (
+                    "Listen at the ferry stones — bound warning memory or your Echo charm may calm the pulse."
+                )
+            elif flags.get("echo_ward_silenced"):
+                pulse_hint = (
+                    "Listen at the ferry stones — Stealth and muted brass dust can hush the pulse without steel."
+                )
+            elif flags.get("echo_ward_fought"):
+                pulse_hint = (
+                    "The silt-heart foams for steel — listen, or attack what rises from the echo-touched mud."
+                )
+            else:
+                pulse_hint = "Listen at the ferry stones — study how your Echo rite changed the black water."
+            return {
+                "objective_label": "Answer the silt-heart pulse",
+                "objective_hint": pulse_hint,
+                "objective_location": "The Underground River",
+            }
     if flags.get("chapter_one_complete") and flags.get("green_hand_campaign_complete"):
         return {}
     if flags.get("chapter_one_complete") and flags.get("river_brass_scavenge_complete"):
@@ -473,8 +853,31 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "objective_hint": "Travel to the Goblin Market and press Nib for the stolen shrine bell.",
                 "objective_location": _MARKET,
             }
+        return {
+            "objective_label": "Obtain the bell from Nib",
+            "objective_hint": (
+                "Press Nib for the stolen shrine bell — Persuasion, bluff, threaten, "
+                "or trade the ledger if you earned it."
+            ),
+            "objective_location": _MARKET,
+        }
+    if step == "bell_quest_complete":
+        if flags.get("bell_acquired") or flags.get("bell_found"):
+            if character.location == _SHRINE:
+                return {
+                    "objective_label": "Return the bell to Caldus",
+                    "objective_hint": "Give the stolen shrine bell back to Caldus at the altar.",
+                    "objective_location": _SHRINE,
+                }
+            return {
+                "objective_label": "Return the bell to Caldus",
+                "objective_hint": (
+                    "Return to the Shrine of the Forgotten and give the bell back to Caldus."
+                ),
+                "objective_location": _SHRINE,
+            }
     if (
-        step == "bell_quest_complete"
+        step == "vault_hint_given"
         and not flags.get("vault_hint_given")
         and not flags.get("vault_unlocked")
     ):
@@ -493,6 +896,39 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
                 "Caldus warned the Bell Warden needs experience before the pit."
             ),
             "objective_location": character.location or _SHRINE,
+        }
+    if step == "chapter_one_complete" and not flags.get("chapter_one_complete"):
+        if character.level < 3:
+            return {
+                "objective_label": "Reach level 3 before the Bell Warden",
+                "objective_hint": (
+                    "Brave the Vault of Echoes, the Forgotten Crypt relic, or the Bandit Camp — "
+                    "Caldus warned the Bell Warden needs experience before the pit."
+                ),
+                "objective_location": character.location or _SHRINE,
+            }
+        if flags.get("pit_toll_carving_studied"):
+            pit_hint = (
+                "The carving warned how the Chorus feeds on sound — face the Bell Warden when you are ready."
+            )
+            if character.location != _PIT:
+                pit_hint = (
+                    "Return to the Bell Warden's Pit — you already studied the toll carving; face the Warden when ready."
+                )
+        elif character.location == _PIT:
+            pit_hint = (
+                "Study the toll carving on the pit wall for Bell Chorus lore, then face the Bell Warden "
+                "when you are ready."
+            )
+        else:
+            pit_hint = (
+                "Travel to the Bell Warden's Pit when you are ready — study the toll carving for a "
+                "clue before you face the Warden."
+            )
+        return {
+            "objective_label": "Defeat the Bell Warden",
+            "objective_hint": pit_hint,
+            "objective_location": _PIT,
         }
     return {}
 

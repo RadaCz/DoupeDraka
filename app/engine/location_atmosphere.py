@@ -25,6 +25,10 @@ CORRIDOR = "The Sunken Corridor"
 VAULT = "The Vault of Echoes"
 CRYPT = "The Forgotten Crypt"
 RIVER = "The Underground River"
+LANDING = "The Moonbroken Landing"
+SOFT_LEDGER = "The Soft Ledger Cut"
+BRASS_YARD = "The North Brass Yard"
+WHARF = "The Broken Moon Wharf"
 
 
 def location_arrival_atmosphere(character: CharacterState) -> str:
@@ -80,6 +84,82 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == SHRINE:
+        if flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "Caldus keeps the returned bell near the altar — a faint brass hum still warns "
+                    "pilgrims that shrine metal must not be fenced. He heard you bound the Echo Ward."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Caldus tends the shrine in a silence that unsettles him — the Echo Ward went dark "
+                    "in the crypt, and he will not pretend the missing warning costs nothing."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Caldus rubs a nick on the returned bell — he heard you ended the Echo Ward in steel. "
+                    "Pilgrims are safe, but the warning died with the haunt."
+                )
+        if flags.get("green_hand_campaign_complete"):
+            if flags.get("green_hand_lasting_steel_heat"):
+                return (
+                    "Caldus tends the shrine with a hard eye — he closed the Green Hand war counting your steel, "
+                    "and Nib's heat still shadows pilgrim purses."
+                )
+            if flags.get("green_hand_lasting_quiet_favor"):
+                return (
+                    "Caldus keeps the returned bell steady — he named you a quiet hand after the brass war closed, "
+                    "and the shrine favors word and coin over blood."
+                )
+            if flags.get("green_hand_lasting_mixed_standing"):
+                return (
+                    "Caldus weighs a mixed ledger by the altar — the Green Hand campaign is closed, "
+                    "yet the market stays wary of your road."
+                )
+            return (
+                "The shrine feels settled after Caldus closed the Green Hand brass war — "
+                "false tolls and fenced shrine metal are done."
+            )
+        if flags.get("green_hand_coda_ready"):
+            return (
+                "Caldus waits by the cracked altar — the brass road from landing to river is broken, "
+                "and he will close the Green Hand war when you report."
+            )
+        if flags.get("river_brass_scavenge_complete"):
+            if flags.get("river_brass_scavenge_fought"):
+                return (
+                    "Caldus keeps the returned bell steady, yet river mud still ghosts the shrine steps — "
+                    "steel ended Green Hand scavengers in the silt below."
+                )
+            if flags.get("river_brass_scavenge_recovered"):
+                return (
+                    "Caldus sorts silt-stained seals by the altar — he heard you hauled river-crate proof "
+                    "from the Underground River without another pier brawl."
+                )
+            if flags.get("river_brass_scavenge_paid") or flags.get("river_brass_scavenge_deal"):
+                return (
+                    "Caldus tends the shrine in a calmer hush — word reached him the river scavengers "
+                    "left their Green Hand crate for coin or bargain, not blood."
+                )
+            return (
+                "The shrine air feels lighter — Caldus heard the Underground River silt no longer carries "
+                "Green Hand brass in the current."
+            )
+        if flags.get("broken_moon_wharf_complete"):
+            if flags.get("broken_moon_sera_defeated"):
+                return (
+                    "Caldus listens past the quiet bell — dock steel at the broken-moon pier still echoes "
+                    "in pilgrim whispers."
+                )
+            if flags.get("broken_moon_sera_exposed"):
+                return (
+                    "Caldus weighs copied broken-moon seals by the altar — the last pier crate closed "
+                    "before bandit runners chased the brass inland."
+                )
+            return (
+                "Caldus tends the shrine knowing the Broken Moon Wharf went dark — "
+                "the north brass road broke at the pier before the river mud stirred."
+            )
         if flags.get("caldus_warden_victory_reported"):
             return (
                 "The shrine feels settled. Caldus tends the returned bell, listening past the quiet "
@@ -102,6 +182,68 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == MARKET:
+        if flags.get("echo_ward_bound"):
+            return (
+                "Nib's stall still glitters, but pilgrims whisper about a warning charm — "
+                "he heard you bound the crypt haunt and sends shrine brass talk back to Caldus."
+            )
+        if flags.get("echo_ward_silenced"):
+            return (
+                "Nib pretends not to listen, yet his claws still — "
+                "market gossip says the crypt went mute, and muted brass dust is not his price chalk."
+            )
+        if flags.get("echo_ward_fought"):
+            return (
+                "Nib's stall still glitters, but scavengers whisper — "
+                "you scraped muted brass from a haunt you broke in steel, not rite."
+            )
+        if flags.get("green_hand_campaign_complete"):
+            if flags.get("green_hand_lasting_steel_heat"):
+                return (
+                    "Nib's claws tighten on his counter — Caldus closed the brass war counting your steel, "
+                    "and Green Hand heat still warms every potion price chalk."
+                )
+            if flags.get("green_hand_lasting_quiet_favor"):
+                return (
+                    "Nib sells charms under a softer hush — Caldus named you a quiet hand, "
+                    "and shrine favor cools his potion surcharges for now."
+                )
+            if flags.get("green_hand_lasting_mixed_standing"):
+                return (
+                    "Nib mutters over mixed Green Hand gossip — the campaign closed at the shrine, "
+                    "but his stall still measures quiet against steel on your road."
+                )
+            return (
+                "Market noise thins when shrine brass talk dies — Nib heard Caldus closed the Green Hand war."
+            )
+        if flags.get("green_hand_coda_ready"):
+            return (
+                "Nib keeps glancing toward the shrine road — word says Caldus waits to close the Green Hand brass war."
+            )
+        if flags.get("river_brass_scavenge_complete"):
+            if flags.get("river_brass_scavenge_fought"):
+                return (
+                    "Nib's stall still glitters, but wet-boot gossip says steel took the river silt scavengers — "
+                    "Green Hand crate dust still warms his price chalk."
+                )
+            if flags.get("river_brass_scavenge_paid") or flags.get("river_brass_scavenge_deal"):
+                return (
+                    "Nib minds his charms while travelers mutter — coin or bargain cleared the river brass crate, "
+                    "and fences breathe easier for a day."
+                )
+            return (
+                "Market noise thins when river mud tracks in — Nib heard the Underground River silt went quiet."
+            )
+        if flags.get("broken_moon_wharf_complete"):
+            if flags.get("broken_moon_sera_defeated"):
+                return (
+                    "Nib's claws tighten on his counter — pier steel at the broken moon still heats every "
+                    "shrine-brass rumor."
+                )
+            return (
+                "Nib sells charms under pier gossip — the Broken Moon Wharf crate closed, and broken-moon brass "
+                "stopped walking his fences."
+            )
         if flags.get("chapter_one_complete"):
             if flags.get("nib_ledger_bargain_gold"):
                 return (
@@ -192,6 +334,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == CORRIDOR:
+        if flags.get("mara_pilgrim_pier_tip"):
+            return (
+                "Wet chalk marks downstream still echo Mara's pilgrim pier tip — "
+                "the low ferry approach fights the current less when brass rumors run hot."
+            )
+        if flags.get("soft_ledger_pilgrim_door") and flags.get("echo_charm_shrine_blessing"):
+            return (
+                "A spent Soft Ledger hush-sign still rides your palm — Mara waits downstream "
+                "if you mean to name the quieter chalk crossing."
+            )
         if flags.get("chapter_one_complete"):
             return (
                 "Black water still whispers past the stone, but the corridor feels like a road "
@@ -243,6 +395,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "The crypt is oddly mute. Where the Echo Ward sang, only cold stone answers — "
                     "the warning memory is gone."
                 )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Scraped brass dust glints where the haunt fell — steel stilled the Echo Ward, "
+                    "not binding rope or hush-rite."
+                )
             return (
                 "Brass dust lies inert on the crypt floor. The Echo Ward's conflict is over."
             )
@@ -283,6 +440,96 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == RIVER:
+        from .silt_heart_echo import silt_heart_echo_eligible
+
+        if flags.get("silt_heart_echo_settled"):
+            if flags.get("soft_ledger_silt_crossing_hush"):
+                return (
+                    "The silt-heart lies still under the chain anchor — your crypt hush crossed Nib's Soft "
+                    "Ledger cut, and even the black water stopped counting pilgrims aloud."
+                )
+            if flags.get("silt_heart_echo_memory"):
+                return (
+                    "The ferry stones carry a faint bell hum — bound warning memory sealed the silt-heart, "
+                    "and Caldus's pilgrims already whisper about the current that listens back."
+                )
+            if flags.get("silt_heart_echo_steel"):
+                return (
+                    "Brass foam stains the slick stones where steel ended the echo-touched remnant — the "
+                    "silt-heart is still, and Green Hand gossip drifts back toward Nib's stall."
+                )
+            if flags.get("silt_heart_echo_quiet"):
+                return (
+                    "Black water slaps the stones without waking another haunt — the silt-heart matched "
+                    "the silence you bought in the crypt."
+                )
+            return (
+                "The named silt-heart no longer turns below the crossing — only the open crypt route "
+                "and shrine roads still pull travelers onward."
+            )
+        if silt_heart_echo_eligible(flags):
+            if flags.get("silt_heart_echo_attuned") and not flags.get("silt_heart_echo_agitated"):
+                return (
+                    "The silt-heart keeps the rhythm you caught — foam gathers, and the echo-touched remnant "
+                    "waits for memory, hush, or steel."
+                )
+            if flags.get("silt_heart_echo_agitated"):
+                return (
+                    "Brass foam boils at the chain anchor — the silt-heart doubled when your first listen slipped, "
+                    "and something brass-eyed may climb if you hesitate."
+                )
+            if flags.get("echo_ward_bound"):
+                return (
+                    "The silt-heart drums under the ferry stones — bound crypt memory still rides the current, "
+                    "and the pulse asks whether pilgrims hear it again."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Black water slaps the stones in a jealous hush — the silt-heart turns where you erased "
+                    "the crypt warning, hungry for a quiet answer."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Brass foam gathers at the chain anchor — steel already ended one haunt, and the silt-heart "
+                    "tests whether blade-work is your only tongue here."
+                )
+            return (
+                "The named silt-heart still turns below the crossing — something in the mud remembers your Echo rite."
+            )
+        # Echo Ward resolve echoes on the crypt crossing — same moral axes as shrine/Market.
+        if flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "The current runs clearer — word already crossed that you bound the crypt haunt. "
+                    "A faint brass hum still rides the water toward pilgrims who fear desecration."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Black water slaps the stones in an odd hush — the Echo Ward went mute in the crypt, "
+                    "and the crossing lost the warning hum pilgrims once feared."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Scraped brass dust ghosts the slick stones — steel ended the haunt below, "
+                    "and the river carries that blade-work back toward Caldus."
+                )
+        if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_studied"):
+                return (
+                    "The crossing murmurs toward the Forgotten Crypt — you already mapped the Echo Ward; "
+                    "bind, silence, or steel still waits on the far bank."
+                )
+            return (
+                "Black water tugs toward the crypt route. Caldus charged you with the Echo Ward — "
+                "study the brass-fed haunt before you bind, silence, or call it out in steel."
+            )
+        if flags.get("mara_pilgrim_pier_tip") and not (
+            flags.get("river_chain_secured") or flags.get("river_acrobatics_crossed")
+        ):
+            return (
+                "Low chalk at the waterline marks Mara's pilgrim pier tip — "
+                "the ferry approach here fights the current less when brass heat runs hot."
+            )
         # The crossing is a visible physical consequence, not just a quest objective.
         if flags.get("river_chain_secured"):
             return (
@@ -313,6 +560,133 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "The underground current slides past mossy stone — the shrine bell's trail "
                 "has already left this waterway behind."
+            )
+        return baseline
+
+    if location == LANDING:
+        if flags.get("green_hand_campaign_complete"):
+            return (
+                "Broken moon tokens still glitter in the silt, but the toll rope is gone — "
+                "Rell's booth stays shuttered after Caldus closed the brass war."
+            )
+        if flags.get("green_hand_toll_fought"):
+            return (
+                "Cracked shrine bells lie scattered in the mud where you cut Rell's rope. "
+                "The crooked pier breathes easier without the false toll."
+            )
+        if flags.get("green_hand_toll_persuaded") or flags.get("green_hand_toll_paid"):
+            return (
+                "The toll rope sags slack — Rell let you pass, whether by words or gold. "
+                "Green-hand chalk still marks crates bound for the ledger cut."
+            )
+        if flags.get("green_hand_toll_fled"):
+            return (
+                "The toll rope is still strung with cracked bells. Rell's hired blade "
+                "already chased you once — pay, persuade, or steel still waits."
+            )
+        if flags.get("green_hand_toll_persuade_failed"):
+            return (
+                "Rell keeps one hand on the rope. Your last persuasion failed — "
+                "only gold or steel will clear the Moonbroken pier now."
+            )
+        if flags.get("moonbroken_landing_surveyed"):
+            return (
+                "You mapped the crooked pier: green-hand chalk, broken moon tokens, "
+                "and a toll rope ringing cracked shrine bells for the Green Hand."
+            )
+        if flags.get("green_hand_quest_accepted"):
+            return (
+                "Broken moon tokens glitter in the silt. Rell watches the toll rope — "
+                "survey the pier, talk him down, pay, or cut the rope with steel."
+            )
+        return baseline
+
+    if location == SOFT_LEDGER:
+        if flags.get("green_hand_campaign_complete"):
+            return (
+                "The culvert air is damp but quiet — no fresh chalk marks the soft ledger "
+                "since Caldus closed the brass war."
+            )
+        if flags.get("soft_ledger_cut_heat"):
+            return (
+                "Chalk arrows jerk toward ambush alcoves. The soft ledger left heat on you — "
+                "the North Brass Yard will answer with steel if you linger."
+            )
+        if flags.get("soft_ledger_cut_read"):
+            if flags.get("green_hand_north_yard_known"):
+                return (
+                    "The culvert still smells of ink and brass dust. The ledger named Vex's yard — "
+                    "wagon ruts packed with green-hand chalk lead north."
+                )
+            return (
+                "Soft-bound pages dried in the damp air. Shrine brass moves here without bells — "
+                "the ledger hints at a north yard fence."
+            )
+        if flags.get("green_hand_courier_met"):
+            return (
+                "Damp culvert air; a courier's chalk still frames the narrow cut. "
+                "The soft-bound ledger waits if you mean to read it."
+            )
+        return baseline
+
+    if location == BRASS_YARD:
+        if flags.get("green_hand_adventure_complete"):
+            return (
+                "Stacked shrine brass cools in the yard — Vex's racket is done, and chalk alarms "
+                "no longer answer your boots."
+            )
+        if flags.get("green_hand_vex_exposed"):
+            return (
+                "Manifest scraps still flutter from your pack. Vex's yard smells of copper — "
+                "Caldus still waits for proof if you have not reported."
+            )
+        if flags.get("green_hand_yard_alarm_disabled"):
+            return (
+                "Chalk trip-lines hang harmless. Thieves' work bought you a quieter yard — "
+                "persuade, pay, investigate, or steel against Vex still waits."
+            )
+        if flags.get("green_hand_brass_yard_ambush_done"):
+            return (
+                "Scorched chalk marks where enforcers tried an ambush. Stacked brass still hums "
+                "with fenced shrine metal — Vex is not finished."
+            )
+        if flags.get("green_hand_vex_persuade_failed"):
+            return (
+                "Vex's hobgoblin grin hardens. Persuasion already failed — pay hush gold, "
+                "copy manifests for Caldus, or call steel."
+            )
+        if flags.get("green_hand_north_yard_known"):
+            return (
+                "Wagon ruts pack green-hand chalk around stacked shrine brass. "
+                "Vex watches alarms and manifests — disable, deal, investigate, or fight."
+            )
+        return baseline
+
+    if location == WHARF:
+        if flags.get("broken_moon_wharf_complete"):
+            return (
+                "Black water slaps pilings under a faded broken-moon mark. Sera's crate is gone — "
+                "the last Green Hand pier run closed."
+            )
+        if flags.get("broken_moon_sera_exposed"):
+            return (
+                "Wax seals match the Soft Ledger scrap in your notes. The warehouse crate waits "
+                "for Caldus unless you already reported."
+            )
+        if flags.get("broken_moon_wharf_ambush_done"):
+            return (
+                "Wet boot prints circle the warehouse door. Ambush steel already met you — "
+                "Sera still guards the last crate by pay, words, or proof."
+            )
+        if flags.get("broken_moon_sera_persuade_failed"):
+            return (
+                "Sera keeps her hand on the crate nails. Persuasion failed — pay pier gold, "
+                "investigate seals, or fight for the broken-moon proof."
+            )
+        if flags.get("broken_moon_wharf_known"):
+            return (
+                "Broken-moon chalk marks a warehouse above black water. Sera guards shrine brass "
+                "in a pier crate — bargain, buy, investigate, or steel."
             )
         return baseline
 

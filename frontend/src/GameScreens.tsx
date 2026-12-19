@@ -33,6 +33,7 @@ import { isLiteOnlyNarration } from './economy/narratorAvailability';
 function ManaHelp({ economy }: { economy: Economy | null }) {
   const { t } = useI18n();
   const liteOnlyNarration = isLiteOnlyNarration(economy);
+  const starsOn = Boolean(economy?.stars_payments_enabled);
   return (
     <details className="mana-info">
       <summary aria-label={t('About narrator credits')} title={t('About narrator credits')}>?</summary>
@@ -40,7 +41,10 @@ function ManaHelp({ economy }: { economy: Economy | null }) {
         <p>{t(liteOnlyNarration
           ? 'Lite is free. No narrator credits are charged in this beta.'
           : 'Narrator credits pay for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.')}</p>
-        <p>{t('Top-ups are not available yet')}</p>
+        {!starsOn && <p>{t('Top-ups are not available yet')}</p>}
+        {starsOn && (
+          <p>{t('Stars are only for narrator credits — never for gold, HP, or spell slots.')}</p>
+        )}
       </div>
     </details>
   );
@@ -88,7 +92,19 @@ export function HomeScreen({
   : null;
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
-  const freshCampaign = Boolean(character && freshHeroThisSession && events.length === 0 && !lastBeat);
+  const emptyJournalOverview = events.length === 0 && !lastBeat;
+  const chapterOneFreshStart = Boolean(
+    character
+      && emptyJournalOverview
+      && character.level <= 1
+      && character.hp > 0
+      && !flags.bell_quest_accepted
+      && !flags.chapter_one_complete,
+  );
+  const freshCampaign = Boolean(
+    character && (freshHeroThisSession || chapterOneFreshStart) && emptyJournalOverview,
+  );
+  const liteOnlyNarration = isLiteOnlyNarration(economy);
   const resumePlace = character ? displayLocation(character.location, locale) : '';
   const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
   const fight = character ? combatInterruptView(character) : null;
@@ -153,9 +169,13 @@ export function HomeScreen({
               {t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.')}
             </p>
           )}
-          {!unfinishedTurn && events.length === 0 && character.hp > 0 && (
+          {!unfinishedTurn && emptyJournalOverview && character.hp > 0 && (
             <p className="home-first-session-hint" role="status" data-testid="home-first-session-hint">
-              {t('Adventure tab: tap the d6 to survey, or any chip — Czech or English works.')}
+              {t(
+                freshCampaign && liteOnlyNarration
+                  ? 'Lite storyteller is free for every turn in this beta. Adventure tab: tap the d6 or any chip — Czech or English works.'
+                  : 'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.',
+              )}
             </p>
           )}
           {unfinishedTurn && character.hp > 0 && (
@@ -637,6 +657,9 @@ export function SettingsScreen({
   telegramLinkBusy,
   telegramLinkNotice,
   onLinkTelegram,
+  onPurchaseStarsPackage,
+  purchaseBusy,
+  purchaseNotice,
 }: {
   character: Character | null;
   economy: Economy | null;
@@ -656,9 +679,14 @@ export function SettingsScreen({
   telegramLinkBusy?: boolean;
   telegramLinkNotice?: string | null;
   onLinkTelegram?: () => void;
+  onPurchaseStarsPackage?: (packageKey: string) => void;
+  purchaseBusy?: boolean;
+  purchaseNotice?: string | null;
 }) {
   const { t, locale, setLocale } = useI18n();
   const liteOnlyNarration = isLiteOnlyNarration(economy);
+  const starsOn = Boolean(economy?.stars_payments_enabled);
+  const starsPackages = (economy?.packages ?? []).filter(pkg => typeof pkg.price_stars === 'number');
   const [wipeConfirm, setWipeConfirm] = useState('');
   const [gameSoundsOn, setGameSoundsOn] = useState(() => readGameAudioEnabled());
   const accountStatusLabel =
@@ -791,6 +819,45 @@ export function SettingsScreen({
             <p>{t('Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.')}</p>
           </div>
         </article>
+      ) : starsOn && onPurchaseStarsPackage ? (
+        <>
+          <section className="section-block" data-testid="settings-stars-purchase">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow"><span aria-hidden="true">⭐</span> {t('Narrator credits purchase')}</p>
+                <h2>{t('Buy narrator credits')}</h2>
+              </div>
+            </div>
+            <p className="settings-tier-hint muted">{t('Stars are only for narrator credits — never for gold, HP, or spell slots.')}</p>
+            <div className="tier-list">
+              {starsPackages.map(pkg => (
+                <button
+                  type="button"
+                  key={pkg.key}
+                  className="tier-card"
+                  disabled={busy || purchaseBusy}
+                  onClick={() => onPurchaseStarsPackage(pkg.key)}
+                >
+                  <span className="tier-copy">
+                    <strong>{t(pkg.label)}</strong>
+                    <small>{pkg.mana.toFixed(1)} ⚡</small>
+                  </span>
+                  <span className="tier-cost">
+                    {pkg.price_stars} <small>⭐</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {purchaseNotice && <p className="notice" role="status">{purchaseNotice}</p>}
+          </section>
+          <section className="section-block">
+            <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">⚡</span> {t('HOW IT WORKS')}</p><h2>{t('Narrator credits')}</h2></div></div>
+            <div className="mana-explainer">
+              <div><strong>⚡ {t('Narrator credits')}</strong><p>{t('Pays for a story turn when the game state changes. Balance is shared by your Telegram account.')}</p></div>
+              <div><strong>✦ {t('Spell slots')}</strong><p>{t('Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.')}</p></div>
+            </div>
+          </section>
+        </>
       ) : (
         <>
           <article className="notice-card"><span aria-hidden="true">ⓘ</span><div><strong>{t('Top-ups are not available yet')}</strong><p>{t('This build does not process payments. No real-money purchase can be made from the Mini App.')}</p></div></article>
