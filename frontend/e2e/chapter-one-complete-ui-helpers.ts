@@ -2861,30 +2861,19 @@ export async function defeatBellWardenViaUiOnly(
 
   const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
 
-  function usesClassIdentityCombatLoop(klass: string | undefined): boolean {
-    return klass === 'rogue';
-  }
-
-  // Rogue: Sneak Attack hide loop via resolveOpenCombatViaUi. Fighter/Wizard/Cleric use the
-  // proven completeBellWardenBossViaUI deck (Action Surge / spells) — fighter class loop timed out CI.
   let defeatRecoveries = 0;
   const maxDefeatRecoveries = 4;
   while (true) {
     let boss: { token: string; completedChapter: boolean };
-    const loopKlass = (await fetchCharacterState(request, activeToken, characterId)).character_class;
     try {
-      if (usesClassIdentityCombatLoop(loopKlass)) {
-        boss = await resolveOpenCombatViaUi(
-          page,
-          request,
-          activeToken,
-          characterId,
-          maxRounds,
-          phaseTracker,
-        );
-      } else {
-        boss = { token: activeToken, completedChapter: false };
-      }
+      boss = await resolveOpenCombatViaUi(
+        page,
+        request,
+        activeToken,
+        characterId,
+        maxRounds,
+        phaseTracker,
+      );
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       if (
@@ -2939,7 +2928,8 @@ export async function defeatBellWardenViaUiOnly(
       continue;
     }
 
-    if (!probe.quest_flags?.chapter_one_complete) {
+    if (!probe.quest_flags?.chapter_one_complete && defeatRecoveries < maxDefeatRecoveries) {
+      defeatRecoveries += 1;
       const priorHooks = resolveCombatBellWardenHooks;
       resolveCombatBellWardenHooks = {
         tracker: phaseTracker,
@@ -2984,6 +2974,7 @@ export async function defeatBellWardenViaUiOnly(
       if (probe.quest_flags?.chapter_one_complete) {
         break;
       }
+      continue;
     }
 
     break;

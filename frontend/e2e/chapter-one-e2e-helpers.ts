@@ -1874,6 +1874,239 @@ function logBellWardenRound(round: number, action: string, state: CharacterSnaps
   );
 }
 
+type BellWardenClickCtx = {
+  page: Page;
+  request: APIRequestContext;
+  token: string;
+  characterId: string;
+};
+
+async function waitForBossOutcomeAfterZeroFoeHp(ctx: BellWardenClickCtx): Promise<void> {
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(ctx.request, ctx.token, ctx.characterId);
+    return Boolean(probe.quest_flags?.chapter_one_complete) || !probe.in_combat;
+  }, { timeout: 25_000, intervals: [200, 400, 800] }).toBe(true);
+}
+
+async function bwClickActionId(
+  ctx: BellWardenClickCtx,
+  state: CharacterSnapshot,
+  actionId: string,
+  label?: string,
+): Promise<CharacterSnapshot> {
+  await clickCombatActionIdAwaitState(ctx.page, actionId, {
+    request: ctx.request,
+    token: ctx.token,
+    characterId: ctx.characterId,
+    state,
+    label: label ?? actionId,
+  });
+  return fetchCharacterState(ctx.request, ctx.token, ctx.characterId);
+}
+
+function enabledSpellActionIds(ids: string[]): string[] {
+  return ids.filter((id) => id.startsWith('spell-'));
+}
+
+/**
+ * Single Bell Warden player turn from live combat state + enabled action IDs.
+ * Prefer damage in melee before healing; fail-fast when no legal progress action.
+ */
+export async function executeBellWardenPlayerTurnFromLiveDeck(
+  ctx: BellWardenClickCtx,
+): Promise<'acted' | 'waiting_enemy' | 'chapter_complete' | 'out_of_combat'> {
+  let state = await settleCombatEconomyForMainAction(ctx.page, ctx.request, ctx.token, ctx.characterId);
+  if (state.quest_flags?.chapter_one_complete) return 'chapter_complete';
+  if (!state.in_combat) return 'out_of_combat';
+  if (state.combat_turn !== 'player') return 'waiting_enemy';
+
+  const foeHp = state.combatant?.hp;
+  if (foeHp != null && foeHp <= 0) {
+    await waitForBossOutcomeAfterZeroFoeHp(ctx);
+    return 'out_of_combat';
+  }
+
+  let combatFlags = state.combat_flags ?? {};
+  const maxHp = state.max_hp ?? 12;
+  const heroHp = state.hp ?? maxHp;
+  let distance = combatDistanceFt(state);
+  const moveLeft = movementRemainingFt(state);
+  const lowHp = heroHp < Math.max(10, Math.floor(maxHp * 0.45));
+  const criticalHp = heroHp < Math.max(8, Math.floor(maxHp * 0.35));
+  const onBellWardenBoss =
+    atBellWardenPit(state)
+    || /bell warden|str[aá]žce zvonu/i.test(String(state.combatant?.name ?? ''));
+  const fighterPrefersSecondWind =
+    onBellWardenBoss
+    && state.character_class === 'fighter'
+    && state.second_wind_available
+    && !combatFlags.bonus_action_used;
+  const fighterSecondWindHpGate =
+    fighterPrefersSecondWind
+      ? Math.max(Math.max(10, Math.floor(maxHp * 0.45)), Math.floor(maxHp * 0.55))
+      : Math.max(10, Math.floor(maxHp * 0.45));
+  const fighterShouldSecondWind =
+    fighterPrefersSecondWind && heroHp <= fighterSecondWindHpGate;
+
+  const enabledIds = await discoverEnabledCombatActionIds(ctx.page);
+  const failNoAction = (choice: string): never => {
+    throw new Error(
+      `Bell Warden UI: no legal enabled action (${choice}). ${bossLoopSnapshot(state, -1, choice)} `
+      + `enabled=[${enabledIds.join(', ')}]`,
+    );
+  };
+
+  if (fighterShouldSecondWind && enabledIds.includes('second_wind')) {
+    state = await bwClickActionId(ctx, state, 'second_wind');
+    await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+    return 'acted';
+  }
+
+  if (!combatFlags.action_used && distance > MELEE_REACH_FT && moveLeft > 0 && enabledIds.includes('advance')) {
+    state = await bwClickActionId(ctx, state, 'advance');
+    return 'acted';
+  }
+
+  if (!combatFlags.action_used && distance <= MELEE_REACH_FT && enabledIds.includes('attack')) {
+    state = await bwClickActionId(ctx, state, 'attack');
+    await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+    return 'acted';
+  }
+
+  if (state.character_class === 'wizard' && !combatFlags.action_used) {
+    const mageArmorActive =
+      Boolean(state.mage_armor_active)
+      || /mage armor/i.test(String(state.concentration_spell ?? ''));
+    if (!mageArmorActive && enabledIds.includes('spell-Mage Armor')) {
+      state = await bwClickActionId(ctx, state, 'spell-Mage Armor');
+      await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+      return 'acted';
+    }
+    const wizardSpell =
+      enabledSpellActionIds(enabledIds).find((id) =>
+        /spell-(Magic Missile|Fire Bolt|Ray of Frost)/i.test(id),
+      ) ?? enabledSpellActionIds(enabledIds)[0];
+    if (wizardSpell) {
+      state = await bwClickActionId(ctx, state, wizardSpell);
+      await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+      return 'acted';
+    }
+  }
+
+  if (state.character_class === 'cleric' && !combatFlags.action_used) {
+    const slotsLeft = spellSlotsRemaining(state);
+    if (criticalHp) {
+      if (enabledIds.includes('preserve_life')) {
+        state = await bwClickActionId(ctx, state, 'preserve_life');
+        return 'acted';
+      }
+      const healSpell = await firstEnabledCombatActionId(ctx.page, [
+        'spell-Healing Word',
+        'spell-Cure Wounds',
+      ]);
+      if (healSpell && slotsLeft > 0) {
+        const hpBeforeHeal = state.hp ?? 0;
+        state = await bwClickActionId(ctx, state, healSpell);
+        const afterHeal = await fetchCharacterState(ctx.request, ctx.token, ctx.characterId);
+        if (healSpell !== 'spell-Healing Word' || afterHeal.combat_flags?.bonus_action_used) {
+          await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+          return 'acted';
+        }
+        if ((afterHeal.hp ?? 0) > hpBeforeHeal) return 'acted';
+      }
+    }
+    const foeMax = Math.max(1, state.combatant?.max_hp ?? state.combatant?.hp ?? 1);
+    const foeHpNow = state.combatant?.hp ?? foeMax;
+    const halfHp = Math.floor(foeMax / 2);
+    const guidingBoltReach = 14;
+    const chorusWindow = foeHpNow > halfHp && foeHpNow <= halfHp + guidingBoltReach;
+    const concentrating = Boolean((state.concentration_spell || '').trim());
+    if (
+      chorusWindow
+      && !concentrating
+      && slotsLeft > 0
+      && !criticalHp
+      && enabledIds.includes('spell-Bless')
+    ) {
+      state = await bwClickActionId(ctx, state, 'spell-Bless');
+      await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+      return 'acted';
+    }
+    const clericSpell = await firstEnabledCombatActionId(ctx.page, [
+      'spell-Guiding Bolt',
+      'spell-Inflict Wounds',
+      'spell-Sacred Flame',
+    ]);
+    if (clericSpell) {
+      state = await bwClickActionId(ctx, state, clericSpell);
+      await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+      return 'acted';
+    }
+  }
+
+  if (
+    state.character_class === 'fighter'
+    && !combatFlags.bonus_action_used
+    && lowHp
+    && enabledIds.includes('second_wind')
+  ) {
+    state = await bwClickActionId(ctx, state, 'second_wind');
+    await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+    return 'acted';
+  }
+
+  if (criticalHp && !combatFlags.action_used && enabledIds.includes('potion')) {
+    state = await bwClickActionId(ctx, state, 'potion');
+    await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+    return 'acted';
+  }
+
+  if (combatFlags.action_used) {
+    if (
+      state.character_class === 'cleric'
+      && criticalHp
+      && !combatFlags.bonus_action_used
+      && spellSlotsRemaining(state) > 0
+      && enabledIds.includes('spell-Healing Word')
+    ) {
+      await bwClickActionId(ctx, state, 'spell-Healing Word');
+      return 'acted';
+    }
+    if (enabledIds.includes('action_surge')) {
+      await bwClickActionId(ctx, state, 'action_surge');
+      return 'acted';
+    }
+    if (enabledIds.includes('attack')) {
+      await bwClickActionId(ctx, state, 'attack');
+      return 'acted';
+    }
+    if (enabledIds.includes('end_turn')) {
+      await bwClickActionId(ctx, state, 'end_turn');
+      return 'acted';
+    }
+    failNoAction('action_spent_no_followup');
+  }
+
+  if (!combatFlags.action_used && criticalHp && enabledIds.includes('defend')) {
+    state = await bwClickActionId(ctx, state, 'defend');
+    await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+    return 'acted';
+  }
+
+  if (!combatFlags.action_used && enabledIds.includes('attack')) {
+    state = await bwClickActionId(ctx, state, 'attack');
+    await endCombatTurnViaUiIfSpent(ctx.page, ctx.request, ctx.token, ctx.characterId);
+    return 'acted';
+  }
+
+  if (enabledIds.includes('end_turn')) {
+    await bwClickActionId(ctx, state, 'end_turn');
+    return 'acted';
+  }
+
+  failNoAction('no_btn');
+}
+
 /** Close player turn via UI when engage chip or deck spent action/bonus (matches Sprint 25 economy). */
 export async function endCombatTurnViaUiIfSpent(
   page: Page,
@@ -2096,31 +2329,16 @@ export async function completeBellWardenBossViaUI(
       continue;
     }
 
-    const deck = page.getByRole('group', { name: COMBAT_DECK });
-    const progressSig = combatProgressSignature(state);
-    if (priorProgressSig !== undefined && progressSig === priorProgressSig) {
-      noProgressStreak += 1;
-    } else {
-      noProgressStreak = 0;
-    }
-    priorProgressSig = progressSig;
-    expect(
-      noProgressStreak,
-      `Bell Warden UI no combat progress for ${noProgressStreak} polls. ${bossLoopSnapshot(state, round, 'stall')}`,
-    ).toBeLessThan(12);
-
     if (state.in_combat && state.combatant?.hp != null) {
       const foeHp = state.combatant.hp;
       if (priorFoeHp !== undefined && foeHp < priorFoeHp) {
         sawDamage = true;
       }
       priorFoeHp = foeHp;
-      if (foeHp <= 0) {
-        continue;
-      }
     }
 
     if (state.in_combat && state.combat_turn !== 'player') {
+      const deck = page.getByRole('group', { name: COMBAT_DECK });
       const declineUi = deck.getByRole('button', { name: DECLINE_REACTION });
       if (reactionPending(state)) {
         if (await declineUi.isVisible().catch(() => false) && await declineUi.isEnabled().catch(() => false)) {
@@ -2149,376 +2367,58 @@ export async function completeBellWardenBossViaUI(
       continue;
     }
 
-    const maxHp = state.max_hp ?? 12;
-    const heroHp = state.hp ?? maxHp;
-    let distance = combatDistanceFt(state);
-    let moveLeft = movementRemainingFt(state);
-    let combatFlags = state.combat_flags ?? {};
-    const lowHp = heroHp < Math.max(10, Math.floor(maxHp * 0.45));
-    const criticalHp = heroHp < Math.max(8, Math.floor(maxHp * 0.35));
-    const onBellWardenBoss =
-      atBellWardenPit(state)
-      || /bell warden|str[aá]žce zvonu/i.test(String(state.combatant?.name ?? ''));
-    const fighterPrefersSecondWind =
-      onBellWardenBoss
-      && state.character_class === 'fighter'
-      && state.second_wind_available
-      && !combatFlags.bonus_action_used;
-    const fighterSecondWindHpGate =
-      fighterPrefersSecondWind
-        ? Math.max(Math.max(10, Math.floor(maxHp * 0.45)), Math.floor(maxHp * 0.55))
-        : Math.max(10, Math.floor(maxHp * 0.45));
-    const fighterShouldSecondWind =
-      fighterPrefersSecondWind && heroHp <= fighterSecondWindHpGate;
-    if (state.in_combat && state.combat_turn !== 'player') {
-      throw new Error(
-        `Bell Warden UI: expected player turn before deck actions. ${bossLoopSnapshot(state, round, 'not_player')}`,
-      );
-    }
-
-    state = await fetchCharacterState(request, activeToken, characterId);
-
-    const logAfterClick = async (act: string) => {
-      const foeHpBefore = state.in_combat ? state.combatant?.hp : undefined;
-      const post = await fetchCharacterState(request, activeToken, characterId);
-      const foeHpAfter = post.in_combat ? post.combatant?.hp : undefined;
-      if (foeHpBefore != null && foeHpAfter != null && foeHpAfter < foeHpBefore) {
-        sawDamage = true;
-      } else if (
-        foeHpBefore != null
-        && foeHpBefore > 0
-        && post.quest_flags?.chapter_one_complete
-        && /attack|spell|second_wind|hide/i.test(act)
-      ) {
-        sawDamage = true;
-      }
-      logBellWardenRound(round, act, post, fightT0);
-      hooks?.onRound?.(round, act, post);
-      return post;
-    };
-
-    // Fighter primary journey: Second Wind beat must persist — prefer class feature over potion on Bell Warden.
-    if (
-      fighterShouldSecondWind
-      && await combatActionIdEnabled(page, 'second_wind')
-    ) {
-      await logAfterClick(await clickCombatActionIdAwaitState(page, 'second_wind'));
-      await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+    if (!state.in_combat) {
       continue;
     }
 
-    await openCombatHubIfNeeded(page, ITEMS_HUB, 'items');
-    const potionBtn = deck.getByRole('button', { name: POTION_BTN });
-    if (lowHp && !fighterPrefersSecondWind && await potionBtn.isEnabled().catch(() => false)) {
-      await logAfterClick(await clickBoss(POTION_BTN, 'potion', ITEMS_HUB));
-      await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-      continue;
-    }
-    const secondWind = deck.getByRole('button', { name: /Second Wind|Druhý dech/i });
-    if (
-      lowHp
-      && !fighterPrefersSecondWind
-      && combatFlags.action_used
-      && !combatFlags.bonus_action_used
-      && await secondWind.isEnabled().catch(() => false)
-    ) {
-      await logAfterClick(await clickBoss(/Second Wind|Druhý dech/i, 'second_wind', ABILITIES_HUB));
-      await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-      continue;
-    }
-
-    if (state.character_class === 'wizard' && !combatFlags.action_used) {
-      const mageArmorActive =
-        Boolean(state.mage_armor_active)
-        || /mage armor/i.test(String(state.concentration_spell ?? ''));
-      const mageArmorBtn = deck.getByRole('button', { name: /^Mage Armor$/i });
-      if (
-        !mageArmorActive
-        && await mageArmorBtn.isEnabled().catch(() => false)
-      ) {
-        await logAfterClick(await clickBoss(/^Mage Armor$/i, 'spell-Mage Armor', ABILITIES_HUB));
-        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-        continue;
-      }
-      const magicMissile = deck.getByRole('button', { name: /^Magic Missile$/i });
-      const fireBolt = deck.getByRole('button', { name: /^Fire Bolt$/i });
-      const spellBtn = (await magicMissile.isEnabled().catch(() => false))
-        ? magicMissile
-        : (await fireBolt.isEnabled().catch(() => false))
-          ? fireBolt
-          : null;
-      if (spellBtn) {
-        const label = (await spellBtn.innerText()).trim();
-        await logAfterClick(await clickBoss(new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), 'wizard_spell', ABILITIES_HUB));
-        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-        continue;
-      }
-    }
-
-    // Cleric: one Bless for Chorus, heal only with slots, then damage — never Turn Undead
-    // on the living Warden (immune). Healing Word is bonus — do not end the turn after it.
-    if (state.character_class === 'cleric' && !combatFlags.action_used) {
-      const slotsLeft = spellSlotsRemaining(state);
-      if (criticalHp) {
-        if (await combatActionIdEnabled(page, 'preserve_life')) {
-          await logAfterClick(await clickCombatActionIdAwaitState(page, 'preserve_life'));
-          continue;
-        }
-        if (slotsLeft > 0 && !combatFlags.bonus_action_used) {
-          const healSpell = await firstEnabledCombatActionId(page, [
-            'spell-Healing Word',
-            'spell-Cure Wounds',
-          ]);
-          if (healSpell) {
-            const hpBeforeHeal = state.hp ?? 0;
-            await logAfterClick(await clickCombatActionIdAwaitState(page, healSpell));
-            const afterHeal = await fetchCharacterState(request, activeToken, characterId);
-            if (healSpell === 'spell-Healing Word') {
-              // Bonus heal leaves the Action free for Sacred Flame on the next loop poll.
-              if (
-                (afterHeal.hp ?? 0) <= hpBeforeHeal
-                && !afterHeal.combat_flags?.bonus_action_used
-              ) {
-                // Resolver rejected (e.g. stale enabled button) — fall through to damage.
-              } else {
-                continue;
-              }
-            } else {
-              await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-              continue;
-            }
-          }
-        }
-      }
-      // Bless before a Guiding Bolt can cross the Chorus threshold (≤50% foe HP).
-      // Early re-Bless every turn burns slots; wait until the next hit could trigger Chorus.
-      const foeMax = Math.max(1, state.combatant?.max_hp ?? state.combatant?.hp ?? 1);
-      const foeHpNow = state.combatant?.hp ?? foeMax;
-      const halfHp = Math.floor(foeMax / 2);
-      const guidingBoltReach = 14;
-      const chorusWindow = foeHpNow > halfHp && foeHpNow <= halfHp + guidingBoltReach;
-      const concentrating = Boolean((state.concentration_spell || '').trim());
-      if (
-        chorusWindow
-        && !concentrating
-        && slotsLeft > 0
-        && !criticalHp
-        && await combatActionIdEnabled(page, 'spell-Bless')
-      ) {
-        await logAfterClick(await clickCombatActionIdAwaitState(page, 'spell-Bless'));
-        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-        continue;
-      }
-      // Holding Bless in the Chorus window — do not replace it; spend the Action on damage.
-      if (chorusWindow && concentrating) {
-        const finishSpell = await firstEnabledCombatActionId(page, [
-          'spell-Guiding Bolt',
-          'spell-Inflict Wounds',
-          'spell-Sacred Flame',
-        ]);
-        if (finishSpell) {
-          await logAfterClick(await clickCombatActionIdAwaitState(page, finishSpell));
-          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-          continue;
-        }
-      }
-      // Prefer attack-roll damage on the Warden — Sacred Flame DEX saves often deal 0.
-      const clericSpell = await firstEnabledCombatActionId(page, [
-        'spell-Guiding Bolt',
-        'spell-Inflict Wounds',
-        'spell-Sacred Flame',
-      ]);
-      if (clericSpell) {
-        await logAfterClick(await clickCombatActionIdAwaitState(page, clericSpell));
-        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-        continue;
-      }
-    }
-
-    // Fighter: stream-aware deck via data-combat-action-id (mirrors resolveOpenCombatViaUi).
-    if (state.character_class === 'fighter' && state.in_combat) {
-      if (lowHp && !fighterPrefersSecondWind && await combatActionIdEnabled(page, 'potion')) {
-        await openCombatHubIfNeeded(page, ITEMS_HUB, 'items');
-        await logAfterClick(await clickCombatActionIdAwaitState(page, 'potion'));
-        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-        continue;
-      }
-      if (
-        fighterShouldSecondWind
-        && await combatActionIdEnabled(page, 'second_wind')
-      ) {
-        await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
-        await logAfterClick(await clickCombatActionIdAwaitState(page, 'second_wind'));
-        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-        continue;
-      }
-      if (distance > MELEE_REACH_FT && moveLeft > 0 && await combatActionIdEnabled(page, 'advance')) {
-        await logAfterClick(await clickCombatActionIdAwaitState(page, 'advance'));
-        continue;
-      }
-      if (combatFlags.action_used) {
-        if (await combatActionIdEnabled(page, 'action_surge')) {
-          await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
-          await logAfterClick(await clickCombatActionIdAwaitState(page, 'action_surge'));
-          continue;
-        }
-        if (await combatActionIdEnabled(page, 'attack')) {
-          await logAfterClick(await clickCombatActionIdAwaitState(page, 'attack'));
-          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-          continue;
-        }
-      }
-      if (!combatFlags.action_used && await combatActionIdEnabled(page, 'attack')) {
-        await logAfterClick(await clickCombatActionIdAwaitState(page, 'attack'));
-        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-        continue;
-      }
-    }
-
-    const advanceBtn = deck.getByRole('button', { name: ADVANCE_BTN });
-    const attackBtn = deck.getByRole('button', { name: ATTACK_BTN });
-    const endBtn = deck.getByRole('button', { name: END_TURN_BTN });
-    const attackEnabled = await attackBtn.isEnabled().catch(() => false);
-    const defendBtn = deck.getByRole('button', { name: DEFEND_BTN });
-
-    if (criticalHp && !combatFlags.action_used && await defendBtn.isEnabled().catch(() => false)) {
-      await logAfterClick(await clickBoss(DEFEND_BTN, 'defend'));
-      await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-      continue;
-    }
-
-    if (combatFlags.action_used) {
-      // Bonus heal after the Action — then End turn. Prefer data-action-id over role names.
-      if (
-        state.character_class === 'cleric'
-        && criticalHp
-        && !combatFlags.bonus_action_used
-        && spellSlotsRemaining(state) > 0
-        && await combatActionIdEnabled(page, 'spell-Healing Word')
-      ) {
-        await logAfterClick(await clickCombatActionIdAwaitState(page, 'spell-Healing Word'));
-        continue;
-      }
-      if (await combatActionIdEnabled(page, 'action_surge')) {
-        await logAfterClick(await clickCombatActionIdAwaitState(page, 'action_surge'));
-        continue;
-      }
-      if (await combatActionIdEnabled(page, 'attack')) {
-        await logAfterClick(await clickCombatActionIdAwaitState(page, 'attack'));
-        continue;
-      }
-      if (await combatActionIdEnabled(page, 'end_turn')) {
-        await logAfterClick(await clickCombatActionIdAwaitState(page, 'end_turn'));
-        continue;
-      }
-      if (await endBtn.isEnabled().catch(() => false)) {
-        await logAfterClick(await clickBoss(END_TURN_BTN, 'end_turn'));
-        continue;
-      }
-      throw new Error(
-        `Bell Warden UI: action spent but no legal follow-up. dist=${distance} move=${moveLeft} `
-          + bossLoopSnapshot(state, round, 'action_used'),
-      );
-    }
-
-    if (distance > MELEE_REACH_FT && moveLeft > 0) {
-      if (await advanceBtn.isEnabled().catch(() => false)) {
-        const distBefore = distance;
-        const moveBefore = moveLeft;
-        const post = await logAfterClick(await clickBoss(ADVANCE_BTN, 'advance'));
-        if (
-          combatDistanceFt(post) >= distBefore
-          && movementRemainingFt(post) >= moveBefore
-          && post.combat_turn === 'player'
-        ) {
-          throw new Error(
-            `Bell Warden UI: Advance did not change distance/movement. `
-              + bossLoopSnapshot(post, round, 'advance_noop'),
-          );
-        }
-        continue;
-      }
-      if (await endBtn.isEnabled().catch(() => false)) {
-        await logAfterClick(await clickBoss(END_TURN_BTN, 'end_turn'));
-        continue;
-      }
-    }
-
-    if (!combatFlags.action_used && !attackEnabled && moveLeft === 0 && distance > MELEE_REACH_FT) {
-      if (await endBtn.isEnabled().catch(() => false)) {
-        await logAfterClick(await clickBoss(END_TURN_BTN, 'end_turn'));
-        continue;
-      }
-    }
-
-    if (!attackEnabled) {
-      await expect(attackBtn).toBeEnabled({ timeout: 3_000 }).catch(() => undefined);
-    }
-    let afterAction = state;
-    type DeckChoice = 'attack' | 'end_turn' | 'defend' | 'enemy' | '';
-    let deckChoice = '' as DeckChoice;
-    if (await attackBtn.isEnabled().catch(() => false)) {
-      deckChoice = 'attack';
-    } else if (await endBtn.isEnabled().catch(() => false)) {
-      deckChoice = 'end_turn';
-    } else if (await deck.getByRole('button', { name: DEFEND_BTN }).isEnabled().catch(() => false)) {
-      deckChoice = 'defend';
+  state = await fetchCharacterState(request, activeToken, characterId);
+  const progressSig = combatProgressSignature(state);
+  if (state.combat_turn === 'player') {
+    if (priorProgressSig !== undefined && progressSig === priorProgressSig) {
+      noProgressStreak += 1;
     } else {
-      try {
-        await expect.poll(async () => {
-          const probe = await fetchCharacterState(request, activeToken, characterId);
-          if (probe.combat_turn !== 'player') {
-            deckChoice = 'enemy';
-            return true;
-          }
-          const deckProbe = page.getByRole('group', { name: COMBAT_DECK });
-          const atk = deckProbe.getByRole('button', { name: ATTACK_BTN });
-          const end = deckProbe.getByRole('button', { name: END_TURN_BTN });
-          const def = deckProbe.getByRole('button', { name: DEFEND_BTN });
-          if (await atk.isEnabled().catch(() => false)) {
-            deckChoice = 'attack';
-            return true;
-          }
-          if (await end.isEnabled().catch(() => false)) {
-            deckChoice = 'end_turn';
-            return true;
-          }
-          if (await def.isEnabled().catch(() => false)) {
-            deckChoice = 'defend';
-            return true;
-          }
-          return false;
-        }, { timeout: 8_000, intervals: [200, 400, 800] }).toBe(true);
-      } catch {
-        const stuck = await fetchCharacterState(request, activeToken, characterId);
-        throw new Error(
-          `Bell Warden UI: no Attack/End turn/Defend enabled after 8s. ${bossLoopSnapshot(stuck, round, 'no_buttons')}`,
-        );
-      }
+      noProgressStreak = 0;
     }
+    priorProgressSig = progressSig;
+    expect(
+      noProgressStreak,
+      `Bell Warden UI no combat progress for ${noProgressStreak} polls. ${bossLoopSnapshot(state, round, 'stall')}`,
+    ).toBeLessThan(12);
+  }
 
-    switch (deckChoice) {
-      case 'enemy':
-        continue;
-      case 'attack':
-        afterAction = await logAfterClick(await clickBoss(ATTACK_BTN, 'attack'));
-        break;
-      case 'end_turn':
-        afterAction = await logAfterClick(await clickBoss(END_TURN_BTN, 'end_turn'));
-        continue;
-      case 'defend':
-        afterAction = await logAfterClick(await clickBoss(DEFEND_BTN, 'defend'));
-        break;
-      default:
-        break;
-    }
+  const clickCtx: BellWardenClickCtx = { page, request, token: activeToken, characterId };
+  const beforeAct = state;
+  const foeBefore = beforeAct.combatant?.hp;
+  let turnAction = 'player_turn';
+  try {
+    const turnOutcome = await executeBellWardenPlayerTurnFromLiveDeck(clickCtx);
+    turnAction = turnOutcome;
+  } catch (error) {
+    const deckRows = await formatLiveCombatDeckRows(page);
+    const enabled = await discoverEnabledCombatActionIds(page);
+    throw new Error(
+      `${error instanceof Error ? error.message : String(error)} `
+      + `deck=[${deckRows.join(' | ')}] enabled=[${enabled.join(', ')}]`,
+    );
+  }
+  const afterAct = await fetchCharacterState(request, activeToken, characterId);
+  const foeAfter = afterAct.combatant?.hp;
+  if (foeBefore != null && foeAfter != null && foeAfter < foeBefore) {
+    sawDamage = true;
+  } else if (
+    foeBefore != null
+    && foeBefore > 0
+    && afterAct.quest_flags?.chapter_one_complete
+  ) {
+    sawDamage = true;
+  }
+  logBellWardenRound(round, turnAction, afterAct, fightT0);
+  hooks?.onRound?.(round, turnAction, afterAct);
+  if (afterAct.quest_flags?.chapter_one_complete) {
+    break;
+  }
+  continue;
 
-    if (afterAction.quest_flags?.chapter_one_complete) {
-      break;
-    }
-    if (await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId)) {
-      logBellWardenRound(round, 'end_turn_cleanup', await fetchCharacterState(request, activeToken, characterId), fightT0);
-    }
   }
 
   const afterLoop = await fetchCharacterState(request, activeToken, characterId);
