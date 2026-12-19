@@ -374,15 +374,15 @@ export function visibleQuestTimeline(
   const engineStepMatchesActive =
     Boolean(objectiveSource?.main_quest_step_id)
     && objectiveSource!.main_quest_step_id === active.id;
-  const greenHandEngineOverlay =
+  const continuationEngineOverlay =
     enginePackagedObjective
     && engineStepMatchesActive
     && typeof active.id === 'string'
-    && active.id.startsWith('green_hand_')
+    && isContinuationStep(active.id, resolvedSteps)
     && !continuationStepDone(active.id, quests);
   if (
     enginePackagedObjective
-    && (staleCaldusCoda || greenHandEngineOverlay)
+    && (staleCaldusCoda || continuationEngineOverlay)
   ) {
     active = {
       ...active,
