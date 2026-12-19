@@ -222,6 +222,41 @@ describe('playActionChips scene package slice', () => {
     expect(chips.some(c => c.key === 'travel')).toBe(true);
   });
 
+  it('keeps refuse IOU market travel when prep shares the same hop action', () => {
+    const character = stub({
+      level: 2,
+      location: 'The Bandit Camp',
+      quest_flags: {
+        vault_unlocked: true,
+        mc_refused_bandit: true,
+        mc_bandit_refuse_scrap_taken: true,
+      },
+      scene_package: pkgFor('The Bandit Camp', [
+        {
+          interaction_id: 'prep.seek_crypt_relic_via_route',
+          label_key: 'Seek the crypt relic via Goblin Market',
+          action: 'travel to The Goblin Market',
+          priority: 80,
+        },
+        {
+          interaction_id: 'bandit.press_iou_at_market',
+          label_key: 'Press Nib with the bloodstained IOU',
+          action: 'travel to The Goblin Market',
+          priority: 75,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Bandit Camp',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineCorridorGraph, t, false, false);
+    expect(chips.some(c => c.key === 'bandit.press_iou_at_market')).toBe(true);
+    expect(chips.some(c => c.key === 'prep.seek_crypt_relic_via_route')).toBe(true);
+  });
+
   it('pins under-level prep via_route chips above the Play row cap at the shrine', () => {
     const character = stub({
       level: 1,

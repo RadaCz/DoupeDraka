@@ -447,7 +447,10 @@ export function playActionChips(
   const seen = new Set<string>();
   const out: PlayActionChip[] = [];
   const push = (key: string, label: string, action?: string, run?: PlayActionChip['run']) => {
-    const dedupe = (action ?? run ?? key).toLowerCase();
+    const actionKey = (action ?? run ?? key).toLowerCase();
+    // Authored ScenePackage chips: same travel destination can have distinct labels (prep vs IOU press).
+    // Duplicate catalog rows with the same action+label still collapse to one chip.
+    const dedupe = key.includes('.') ? `${actionKey}\0${label.toLowerCase()}` : actionKey;
     if (seen.has(dedupe)) return;
     seen.add(dedupe);
     out.push({ key, label, action, run });
@@ -666,6 +669,8 @@ function isMoralAftermathPlayChip(chip: { key: string }): boolean {
     case 'market.claim_pilgrim_favor':
     case 'market.wash_pilgrim_coins':
     case 'bandit.search_refuse_scrap':
+    case 'bandit.press_iou_at_market':
+    case 'bandit.press_slip_at_market':
     case 'bandit.help_wounded':
     case 'bandit.refuse_wounded':
       return true;
