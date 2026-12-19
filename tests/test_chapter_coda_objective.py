@@ -39,6 +39,22 @@ def test_non_shrine_offers_coda_travel_chip():
     assert "coda.return_report_caldus" in ids
 
 
+def test_coda_travel_hidden_after_echo_or_silt_heart_continuation():
+    from app.engine.river_brass_scavenge import FLAG_RIVER_COMPLETE, FLAG_RIVER_KNOWN
+
+    _game, hero = _hero_after_warden(
+        green_hand_campaign_complete=True,
+        echo_ward_complete=True,
+        silt_heart_echo_settled=True,
+    )
+    hero.quest_flags[FLAG_RIVER_KNOWN] = True
+    hero.quest_flags[FLAG_RIVER_COMPLETE] = True
+    hero.location = "The Underground River"
+    ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "coda.return_report_caldus" not in ids
+    assert "river.travel_shrine_after_pulse" in ids
+
+
 def test_pit_coda_travel_uses_first_hop_not_direct_shrine():
     game, hero = _hero_after_warden()
     hero.quest_flags["vault_unlocked"] = True

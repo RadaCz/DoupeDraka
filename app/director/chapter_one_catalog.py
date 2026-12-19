@@ -229,6 +229,10 @@ def _report_warden_coda_travel(character: CharacterState) -> list[dict[str, Any]
         return []
     if not flags.get("chapter_one_complete") or flags.get("caldus_warden_victory_reported"):
         return []
+    if flags.get("green_hand_campaign_complete") or flags.get("echo_ward_complete"):
+        return []
+    if flags.get("silt_heart_echo_settled"):
+        return []
     hop = first_hop_toward(character.location, SHRINE, flags)
     if not hop:
         return []
