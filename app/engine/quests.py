@@ -656,13 +656,33 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             "objective_location": _SHRINE,
         }
     if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+        crypt = "The Forgotten Crypt"
+        if (character.location or "").strip() == crypt:
+            if not flags.get("echo_ward_studied") and not flags.get("echo_ward_study_failed"):
+                crypt_hint = (
+                    "Study the Echo Ward in the niche — Investigation or Arcana before you touch the glyph trap."
+                )
+            elif not flags.get("echo_ward_trap_disarmed") and not flags.get(
+                "echo_ward_trap_triggered"
+            ):
+                crypt_hint = (
+                    "Disarm the glyph trap — Dexterity, thieves' tools, or careful magic. "
+                    "Failure may spawn the brass shadow."
+                )
+            else:
+                crypt_hint = (
+                    "Bind the echo to preserve the warning, silence it to erase the memory — "
+                    "or attack if you will not bargain with the haunt."
+                )
+        else:
+            crypt_hint = (
+                "Travel to the Forgotten Crypt through the Sunken Corridor and Underground River. "
+                "Then study the ward, disarm its trap, and bind or silence the echo."
+            )
         return {
             "objective_label": "Face the Echo Ward",
-            "objective_hint": (
-                "Travel to the Forgotten Crypt. Study the ward, disarm its trap, bind or silence the echo — "
-                "class magic and moral choice matter here."
-            ),
-            "objective_location": "The Forgotten Crypt",
+            "objective_hint": crypt_hint,
+            "objective_location": crypt,
         }
     if flags.get("echo_ward_complete") and flags.get("waterway_silt_heart_named"):
         if flags.get("river_brass_scavenge_known") and not flags.get("river_brass_scavenge_complete"):

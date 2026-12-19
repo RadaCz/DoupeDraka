@@ -134,6 +134,20 @@ def test_green_hand_toll_objective_after_persuade_fails():
     assert "steel" in hint or "rope" in hint
 
 
+def test_echo_ward_objective_at_crypt_does_not_repeat_travel():
+    hero = _hero(
+        {
+            "green_hand_campaign_complete": True,
+            "echo_ward_quest_accepted": True,
+        },
+        "The Forgotten Crypt",
+    )
+    overlay = chapter_one_objective_overlay(hero)
+    assert overlay["objective_label"] == "Face the Echo Ward"
+    assert "travel to the forgotten crypt" not in overlay["objective_hint"].casefold()
+    assert "study" in overlay["objective_hint"].casefold()
+
+
 def test_green_hand_yard_objective_after_persuade_fails():
     hero = _hero(
         {
