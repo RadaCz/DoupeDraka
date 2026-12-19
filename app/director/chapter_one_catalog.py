@@ -4967,6 +4967,12 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
         return "ask Caldus about the kobold threat under the ferry stones"
     if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
         return "talk to Caldus about the Bell Warden"
+    if (
+        flags.get("caldus_warden_victory_reported")
+        and not flags.get("green_hand_quest_accepted")
+        and not flags.get("green_hand_quest_complete")
+    ):
+        return "ask Caldus about the green hand tolls"
     if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get(
         "bell_quest_complete"
     ):
@@ -5016,6 +5022,10 @@ _CALDUS_PRIORITY_SHRINE_TALK: dict[str, tuple[str, str]] = {
     "talk to Caldus about the vault of echoes": (
         "shrine.talk_caldus_vault",
         "Ask Caldus about the Vault",
+    ),
+    "ask Caldus about the green hand tolls": (
+        "shrine.accept_green_hand_toll",
+        "Ask Caldus about the Green Hand tolls",
     ),
 }
 
