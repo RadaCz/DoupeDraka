@@ -552,7 +552,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
-        if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+        from app.engine.waterway_silt_breach import breach_report_pending
+
+        if (
+            flags.get("chapter_one_complete")
+            and not flags.get("caldus_warden_victory_reported")
+            and not breach_report_pending(flags)
+        ):
             out.append(
                 interaction_to_dict(
                     interaction_id="shrine.report_warden_victory",

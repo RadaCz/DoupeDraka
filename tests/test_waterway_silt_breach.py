@@ -289,3 +289,17 @@ def test_post_brass_creative_intent_after_invent_one_shot(monkeypatch):
     overlay = chapter_one_objective_overlay(hero)
     assert overlay["objective_label"] == "Invent your next move"
     assert "Mara" in overlay["objective_hint"]
+
+
+def test_shrine_hides_stale_warden_report_while_breach_report_pending():
+    """Post-warden coda chips must not compete with the living ferry report beat."""
+    from app.director.chapter_one_catalog import build_available_interactions
+
+    _game, hero = _post_gossip_hero(
+        chapter_one_complete=True,
+        **{FLAG_BREACH_COMPLETE: True},
+    )
+    hero.location = "The Shrine of the Forgotten"
+    ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "shrine.report_silt_breach_quelled" in ids
+    assert "shrine.report_warden_victory" not in ids

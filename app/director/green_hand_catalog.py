@@ -835,7 +835,7 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
             out.append(
                 interaction_to_dict(
                     interaction_id="river.travel_shrine_breach_report",
-                    label="Tell Caldus the ferry is quiet",
+                    label=_shrine_travel_label("Tell Caldus the ferry is quiet", character),
                     category="travel",
                     suggested_action_text=shrine_travel,
                     preconditions={
