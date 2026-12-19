@@ -54,6 +54,11 @@ describe('cross-screen quest consistency', () => {
         broken_moon_sera_exposed: true,
       },
       scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'test-wharf-report',
+        location_id: 'The Broken Moon Wharf',
+        ui_suggestions: [],
         quest_context: {
           main_quest_step_id: 'broken_moon_wharf_complete',
           objective_label: 'Bring crate seals to Caldus',
