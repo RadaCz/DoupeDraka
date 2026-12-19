@@ -2084,7 +2084,7 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
       await bwClickActionId(ctx, state, 'end_turn');
       return 'acted';
     }
-    failNoAction('action_spent_no_followup');
+    return failNoAction('action_spent_no_followup');
   }
 
   if (!combatFlags.action_used && criticalHp && enabledIds.includes('defend')) {
@@ -2104,7 +2104,7 @@ export async function executeBellWardenPlayerTurnFromLiveDeck(
     return 'acted';
   }
 
-  failNoAction('no_btn');
+  return failNoAction('no_btn');
 }
 
 /** Close player turn via UI when engage chip or deck spent action/bonus (matches Sprint 25 economy). */
