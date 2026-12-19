@@ -1741,12 +1741,12 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         proof = nib_bell_proof(flags)
-        if (
+        bell_quest_open = (
             flags.get("bell_quest_accepted")
             and not flags.get("bell_acquired")
             and not flags.get("bell_found")
-            and (not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED) or proof)
-        ):
+        )
+        if bell_quest_open and (not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED) or proof):
             honoring_proof = proof is not None
             absent_flags = ["bell_acquired", "bell_found"]
             if not honoring_proof:
@@ -1770,6 +1770,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        if bell_quest_open:
             if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
                 out.append(
                     interaction_to_dict(
